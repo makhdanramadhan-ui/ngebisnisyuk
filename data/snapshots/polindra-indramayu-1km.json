@@ -1,0 +1,40 @@
+{
+  "name": "polindra-indramayu-1km",
+  "lat": -6.4086,
+  "lng": 108.282,
+  "radiusKm": 1,
+  "fetchedAt": "2026-12-04T05:37:19.899Z",
+  "elements": [
+    {
+      "type": "node",
+      "id": 6112158320,
+      "lat": -6.4087683,
+      "lon": 108.287002,
+      "tags": {
+        "amenity": "restaurant",
+        "name": "Warung Nasi Mimi"
+      }
+    },
+    {
+      "type": "way",
+      "id": 651852621,
+      "center": {
+        "lat": -6.4077931,
+        "lon": 108.2805508
+      },
+      "nodes": [
+        6112161699,
+        6112161700,
+        6112161701,
+        6112161702,
+        6112161703,
+        6112161699
+      ],
+      "tags": {
+        "amenity": "restaurant",
+        "building": "yes",
+        "name": "Kantin Politeknik Negeri Indramayu"
+      }
+    }
+  ]
+}
