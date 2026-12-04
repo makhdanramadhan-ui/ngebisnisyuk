@@ -26,8 +26,7 @@ export function loadDemoSnapshot(
     }
 
     const files = fs.readdirSync(SNAPSHOTS_DIR).filter((file) => file.endsWith(".json"));
-    let bestMatch: { file: DemoSnapshotFile; distanceKm: number; radiusDiff: number } | null =
-      null;
+    let bestMatch: { file: DemoSnapshotFile; distanceKm: number; radiusDiff: number } | null = null;
 
     for (const fileName of files) {
       const fullPath = path.join(SNAPSHOTS_DIR, fileName);

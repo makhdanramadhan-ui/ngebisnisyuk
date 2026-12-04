@@ -4,26 +4,13 @@ export type LatLng = {
 };
 
 export type BusinessCategory =
-  | "kuliner"
-  | "kafe"
-  | "minimarket"
-  | "laundry"
-  | "fotokopi"
-  | "apotek"
-  | "barbershop"
-  | "bengkel";
+  "kuliner" | "kafe" | "minimarket" | "laundry" | "fotokopi" | "apotek" | "barbershop" | "bengkel";
 
 export type DemandSource =
-  | "kampus"
-  | "sekolah"
-  | "kantor"
-  | "permukiman"
-  | "faskes"
-  | "transportasi";
+  "kampus" | "sekolah" | "kantor" | "permukiman" | "faskes" | "transportasi";
 
 export type PoiKind =
-  | { kind: "business"; category: BusinessCategory }
-  | { kind: "demand"; source: DemandSource };
+  { kind: "business"; category: BusinessCategory } | { kind: "demand"; source: DemandSource };
 
 export type RawPoi = {
   id: string;

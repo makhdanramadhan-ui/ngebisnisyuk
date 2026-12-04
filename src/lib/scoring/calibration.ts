@@ -7,10 +7,10 @@ const DEFAULT_CALIBRATION_PATH = path.join(process.cwd(), "data", "calibration.j
 
 export function loadCalibration(filePath: string = DEFAULT_CALIBRATION_PATH): CalibrationMap {
   try {
-    if (!fs.existsSync(filePath)) {
+    if (!fs.existsSync(/*turbopackIgnore: true*/ filePath)) {
       return {};
     }
-    const raw = fs.readFileSync(filePath, "utf8");
+    const raw = fs.readFileSync(/*turbopackIgnore: true*/ filePath, "utf8");
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       return {};

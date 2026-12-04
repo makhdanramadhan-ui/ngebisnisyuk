@@ -15,9 +15,7 @@ export function haversineDistanceKm(a: LatLng, b: LatLng): number {
   const sinHalfLat = Math.sin(dLat / 2);
   const sinHalfLng = Math.sin(dLng / 2);
 
-  const h =
-    sinHalfLat * sinHalfLat +
-    Math.cos(lat1) * Math.cos(lat2) * sinHalfLng * sinHalfLng;
+  const h = sinHalfLat * sinHalfLat + Math.cos(lat1) * Math.cos(lat2) * sinHalfLng * sinHalfLng;
 
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(h)));
 }

@@ -181,8 +181,7 @@ export function scoreLocation(input: ScoringInput): ScoringResult {
     const calibrationK =
       typeof rawK === "number" && Number.isFinite(rawK) && rawK > 0 ? rawK : null;
 
-    const score =
-      calibrationK !== null ? Math.round((100 * ratio) / (ratio + calibrationK)) : null;
+    const score = calibrationK !== null ? Math.round((100 * ratio) / (ratio + calibrationK)) : null;
     const label = score !== null ? getScoreLabel(score) : null;
 
     const competitorCount = supplyAccum[category].count;
