@@ -1,4 +1,4 @@
-# Dokumentasi API Peta Peluang
+# Dokumentasi API Ngebisnisyuk!
 
 Semua endpoint berada di bawah `/api/...` dan berjalan di server (Next.js Route Handlers). Validasi input menggunakan Zod.
 
