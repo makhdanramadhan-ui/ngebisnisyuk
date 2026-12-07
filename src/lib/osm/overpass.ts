@@ -90,7 +90,7 @@ export async function fetchOverpassPois(
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
-          "User-Agent": "Ngebisnisyuk!/1.0 (https://github.com/makhdanramadhan-ui/ngebisnisyuk)",
+          "User-Agent": "Ngebisnisyuk/1.0 (https://github.com/makhdanramadhan-ui/ngebisnisyuk)",
         },
         body,
         signal: controller.signal,
