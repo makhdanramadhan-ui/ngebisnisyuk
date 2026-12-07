@@ -93,11 +93,11 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                 Fitur
               </a>
               <a
-                href="#posisi"
-                onClick={(event) => handleSectionClick(event, "posisi")}
+                href="#isi-laporan"
+                onClick={(event) => handleSectionClick(event, "isi-laporan")}
                 className="hidden rounded-4xl px-3 py-2 text-sm text-[#C3C3CC] transition-colors hover:text-[#F4F5F9] md:inline-block"
               >
-                Perbandingan
+                Isi Laporan
               </a>
 
               {user ? (

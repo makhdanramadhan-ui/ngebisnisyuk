@@ -59,6 +59,39 @@ const FEATURES = [
   },
 ] as const;
 
+const REPORT_FEATURE_GROUPS = [
+  {
+    icon: MapPin,
+    title: "Analisis Lokasi & Kompetitor",
+    items: [
+      "Peta interaktif usaha sejenis di radius 0,5 / 1 / 2 km dari data OpenStreetMap",
+      "Tambah kompetitor yang belum tercatat di peta secara manual",
+      "Faktor permintaan sekitar: kampus, sekolah, kantor, permukiman, faskes & transportasi",
+      "Skor peluang & peringkat 8 jenis usaha lengkap dengan grafik perbandingan",
+    ],
+  },
+  {
+    icon: Calculator,
+    title: "Simulasi Modal & Balik Modal",
+    items: [
+      "Hitung laba kotor per unit & laba bersih bulanan dari harga jual, HPP, dan biaya rutin",
+      "Estimasi lama balik modal (BEP) dan jumlah penjualan impas per bulan",
+      "Status untung / impas / rugi beserta peringatan bila harga jual di bawah HPP",
+      "Simulasi tersimpan otomatis per laporan",
+    ],
+  },
+  {
+    icon: ClipboardCheck,
+    title: "Strategi, Izin & Laporan",
+    items: [
+      "AI Advisor merangkum kelebihan, risiko, dan strategi berdasarkan hasil hitungan Anda",
+      "Checklist izin usaha sesuai jenis usaha (NIB OSS-RBA, Halal, dll.) dengan progres tersimpan",
+      "Unduh laporan rencana bisnis dalam format PDF siap cetak",
+      "Riwayat laporan di dashboard & tautan laporan untuk dibagikan",
+    ],
+  },
+] as const;
+
 export function LandingClient() {
   const [previewCategory, setPreviewCategory] = useState<BusinessCategory>("kafe");
   const [previewRadius, setPreviewRadius] = useState<0.5 | 1 | 2>(1);
@@ -109,8 +142,8 @@ export function LandingClient() {
           </h1>
 
           <p className="mt-5 max-w-xl text-base leading-[1.6] text-[#EDEDF3]/85 sm:text-lg">
-            Mulai dari memilih lokasi potensial, menghitung modal dan balik modal, menyusun
-            strategi AI, hingga menyiapkan izin usaha—semua dalam satu rencana bisnis berbasis data.
+            Mulai dari memilih lokasi potensial, menghitung modal dan balik modal, menyusun strategi
+            AI, hingga menyiapkan izin usaha—semua dalam satu rencana bisnis berbasis data.
           </p>
 
           {/* Dual Mercury Pill CTAs */}
@@ -159,8 +192,8 @@ export function LandingClient() {
               Rancang fondasi bisnis untuk 8 sektor UMKM
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#C3C3CC]">
-              Pilih jenis usaha yang ingin Anda bangun dan atur jangkauan area (0,5 km, 1 km, atau
-              2 km) untuk melihat potensi pasar dan lingkungan di sekitar calon tempat usaha Anda.
+              Pilih jenis usaha yang ingin Anda bangun dan atur jangkauan area (0,5 km, 1 km, atau 2
+              km) untuk melihat potensi pasar dan lingkungan di sekitar calon tempat usaha Anda.
             </p>
 
             <div className="mt-5 space-y-2.5 text-sm text-[#EDEDF3]">
@@ -269,9 +302,7 @@ export function LandingClient() {
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#5266EB] text-white">
                   <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <h3 className="mt-4 text-base font-medium text-[#F4F5F9]">
-                  Alur Cepat 3 Langkah
-                </h3>
+                <h3 className="mt-4 text-base font-medium text-[#F4F5F9]">Alur Cepat 3 Langkah</h3>
                 <ol className="mt-2 space-y-1.5 text-sm text-[#EDEDF3]">
                   <li>1. Pilih jenis usaha & titik lokasi di peta</li>
                   <li>2. Tinjau skor, grafik & simulasi BEP</li>
@@ -289,47 +320,50 @@ export function LandingClient() {
           </div>
         </section>
 
-        {/* Section 3: Positioning Card — Membangun Bisnis vs Operasional */}
-        <section id="posisi" className="scroll-mt-24 pt-4">
+        {/* Section 3: Isi Laporan — rincian fitur per tahap perencanaan */}
+        <section id="isi-laporan" className="scroll-mt-24 pt-4">
           <div className="mercury-inverted-card rounded-3xl p-6 sm:p-10">
             <div className="max-w-2xl">
               <span className="text-xs font-medium uppercase tracking-[0.06em] text-[#9CB4E8]">
-                Posisi Ekosistem UMKM
+                Isi Laporan Rencana Bisnis
               </span>
               <h2 className="mt-2 text-2xl font-medium text-[#F4F5F9] sm:text-3xl">
-                Melengkapi tahap sebelum bisnis berjalan
+                Semua yang Anda dapat dalam satu laporan
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[#C3C3CC]">
-                Platform operasional seperti Mekari membantu bisnis yang sudah buka. Ngebisnisyuk!
-                hadir satu langkah sebelumnya agar modal awal Anda tidak terbuang di lokasi yang
-                keliru.
+                Setiap analisis menghasilkan laporan lengkap—dari kondisi lokasi, hitungan modal,
+                sampai strategi dan izin usaha—yang bisa Anda simpan, bagikan, dan unduh kapan saja.
               </p>
             </div>
 
-            <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="rounded-2xl border border-[#9CB4E8]/35 bg-[#5266EB]/15 p-5">
-                <span className="inline-block rounded-full bg-[#5266EB] px-3 py-0.5 text-xs font-medium text-white">
-                  Membangun Bisnis · Ngebisnisyuk!
-                </span>
-                <ul className="mt-3.5 space-y-2 text-sm text-[#EDEDF3]">
-                  <li>• Memetakan potensi lokasi & sumber pelanggan sekitar</li>
-                  <li>• Menilai skor peluang objektif 0–100 untuk 8 sektor usaha</li>
-                  <li>• Merencanakan modal awal, titik impas & lama balik modal</li>
-                  <li>• Menyiapkan strategi bisnis & izin awal (NIB OSS-RBA, Halal, dll.)</li>
-                </ul>
-              </div>
-
-              <div className="rounded-2xl border border-white/10 bg-[#272735]/70 p-5">
-                <span className="inline-block rounded-full bg-white/10 px-3 py-0.5 text-xs font-medium text-[#C3C3CC]">
-                  Sesudah Buka · Ekosistem Operasional (mis. Mekari)
-                </span>
-                <ul className="mt-3.5 space-y-2 text-sm text-[#C3C3CC]">
-                  <li>• Pembukuan akuntansi harian & pelaporan pajak rutin</li>
-                  <li>• Manajemen absensi, penggajian, dan HR karyawan</li>
-                  <li>• Aplikasi kasir (POS) dan transaksi penjualan harian</li>
-                  <li>• CRM dan layanan pelanggan omnichannel</li>
-                </ul>
-              </div>
+            <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-3">
+              {REPORT_FEATURE_GROUPS.map((group) => {
+                const Icon = group.icon;
+                return (
+                  <div
+                    key={group.title}
+                    className="rounded-2xl border border-white/10 bg-[#272735]/70 p-5"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#5266EB]/20 text-[#9CB4E8]">
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <h3 className="text-sm font-medium text-[#F4F5F9]">{group.title}</h3>
+                    </div>
+                    <ul className="mt-4 space-y-2.5 text-sm text-[#EDEDF3]">
+                      {group.items.map((item) => (
+                        <li key={item} className="flex items-start gap-2">
+                          <CheckCircle2
+                            className="mt-0.5 h-4 w-4 shrink-0 text-[#77C599]"
+                            aria-hidden="true"
+                          />
+                          <span className="leading-relaxed">{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -340,8 +374,8 @@ export function LandingClient() {
             Siap mulai membangun bisnis impianmu?
           </h2>
           <p className="mx-auto mt-2 max-w-lg text-sm text-[#C3C3CC]">
-            Buat akun dalam hitungan detik untuk merencanakan lokasi, modal, strategi, dan
-            legalitas bisnis Anda dalam satu laporan terpadu.
+            Buat akun dalam hitungan detik untuk merencanakan lokasi, modal, strategi, dan legalitas
+            bisnis Anda dalam satu laporan terpadu.
           </p>
           <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
