@@ -142,14 +142,6 @@ export function LandingClient() {
             )}
           </div>
         </div>
-
-        {/* Bottom Floating Dark Translucent Transparency Pill */}
-        <div className="relative z-10 mx-auto w-full max-w-3xl">
-          <div className="rounded-2xl border border-white/12 bg-[#1E1E2A]/80 px-4 py-3 text-center text-xs leading-relaxed text-[#C3C3CC] backdrop-blur-[20px] sm:rounded-full sm:px-6">
-            Angka skor peluang & simulasi BEP dihitung secara deterministik dari data OpenStreetMap.
-            AI hanya membantu menjelaskan strategi tanpa mengarang angka baru.
-          </div>
-        </div>
       </section>
 
       {/* Seamless Dark Mercury Neutral Canvas (#171721 -> #1E1E2A -> #272735) */}
