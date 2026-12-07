@@ -139,9 +139,9 @@ function ReportPdfDocument({ data }: { data: ReportPdfData }) {
     <Document title={`Laporan Ngebisnisyuk! - ${data.reportId}`}>
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
-          <Text style={styles.brand}>Ngebisnisyuk! — Laporan Analisis Lokasi Usaha</Text>
+          <Text style={styles.brand}>Ngebisnisyuk! — Laporan Perencanaan Bisnis</Text>
           <Text style={styles.tagline}>
-            Cek persaingan sebelum buka usaha · ID Laporan: {data.reportId}
+            Bangun bisnis berbasis data · ID Laporan: {data.reportId}
           </Text>
 
           <View style={styles.metaRow}>

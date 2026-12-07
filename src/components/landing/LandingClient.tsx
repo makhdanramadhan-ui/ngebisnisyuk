@@ -34,28 +34,28 @@ const HeroRadiusDiorama = dynamic(
 const FEATURES = [
   {
     icon: MapPin,
-    title: "Peta Persaingan & Kompetitor Manual",
-    desc: "Visualisasikan sebaran kompetitor 8 kategori dan sumber permintaan di radius 0,5–2 km, plus tambah warung lokal manual.",
+    title: "Pemetaan Potensi Lokasi",
+    desc: "Pahami lingkungan sekitar calon tempat usaha Anda—mulai dari pusat keramaian, sumber pelanggan, hingga usaha sejenis di radius 0,5–2 km.",
   },
   {
     icon: BarChart3,
-    title: "Skor Peluang 0–100 & Rekomendasi",
-    desc: "Rumus deterministik menghitung kepadatan, porsi pasar, dan 6 faktor permintaan (kampus, sekolah, kantor, permukiman, faskes, transportasi).",
+    title: "Skor Peluang & Rekomendasi Usaha",
+    desc: "Dapatkan skor objektif 0–100 dan rekomendasi jenis usaha paling cocok berdasarkan kampus, sekolah, kantor, permukiman, faskes, dan transportasi.",
   },
   {
     icon: Calculator,
     title: "Simulasi Modal & Balik Modal (BEP)",
-    desc: "Hitung omzet bulanan, laba bersih, titik impas unit, dan estimasi bulan balik modal dari target penjualan Anda sendiri.",
+    desc: "Rencanakan modal awal, harga jual, biaya bulanan, dan estimasi waktu balik modal dari target penjualan harian Anda sendiri.",
   },
   {
     icon: Sparkles,
     title: "AI Business Advisor + Checklist Izin",
-    desc: "Strategi bisnis berbasis data hitungan (tanpa mengarang angka) dilengkapi daftar izin resmi OSS-RBA, Halal, dan instansi terkait.",
+    desc: "Dapatkan strategi membangun bisnis yang merujuk langsung pada data hitungan Anda, lengkap dengan daftar izin resmi OSS-RBA dan Halal.",
   },
   {
     icon: FileText,
-    title: "Laporan Siap Bagikan & Ekspor PDF",
-    desc: "Simpan riwayat analisis di akun Anda, bagikan tautan laporan, dan unduh dokumen PDF ringkas siap cetak untuk diskusi modal.",
+    title: "Laporan Rencana Bisnis & Ekspor PDF",
+    desc: "Simpan seluruh rencana bisnis di akun Anda, bagikan ke rekan atau investor, dan unduh dokumen PDF ringkas siap cetak.",
   },
 ] as const;
 
@@ -75,7 +75,7 @@ export function LandingClient() {
   return (
     <main className="w-full">
       {/* Full-Bleed Mercury Atmospheric Blurred Hero */}
-      <section className="relative flex min-h-[88vh] w-full flex-col justify-between overflow-hidden bg-[#171721] px-4 pb-8 pt-[112px] text-white sm:min-h-[92vh] sm:px-6 lg:px-8">
+      <section className="relative flex min-h-[calc(100vh-72px)] w-full flex-col justify-between overflow-hidden bg-[#171721] px-4 pb-8 pt-14 text-white sm:px-6 lg:px-8">
         {/* Background Editorial Image with Soft Blur */}
         <div
           aria-hidden="true"
@@ -98,19 +98,19 @@ export function LandingClient() {
         <div className="relative z-10 mx-auto my-auto flex max-w-3xl flex-col items-center py-10 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-medium tracking-wide text-white/95 backdrop-blur-[20px]">
             <Sparkles className="h-3.5 w-3.5 text-[#9CB4E8]" aria-hidden="true" />
-            <span>Riset Lokasi Pra-Pembukaan UMKM Indonesia</span>
+            <span>Platform Perencanaan & Membangun Bisnis UMKM Indonesia</span>
           </div>
 
           <h1 className="mt-6 text-[clamp(36px,5.2vw,68px)] font-[480] leading-[1.08] tracking-[-0.02em] text-white">
-            Cek persaingan{" "}
+            Bangun bisnis Anda{" "}
             <span className="font-serif italic font-normal text-[#C8D6FA]">
-              sebelum buka usaha.
+              dengan langkah pasti.
             </span>
           </h1>
 
           <p className="mt-5 max-w-xl text-base leading-[1.6] text-white/85 sm:text-lg">
-            Analisis kepadatan kompetitor, skor peluang 0–100, simulasi balik modal, strategi AI,
-            hingga checklist izin usaha dalam satu laporan objektif.
+            Mulai dari memilih lokasi potensial, menghitung modal dan balik modal, menyusun
+            strategi AI, hingga menyiapkan izin usaha—semua dalam satu rencana bisnis berbasis data.
           </p>
 
           {/* Dual Mercury Pill CTAs (No Input Clutter) */}
@@ -161,24 +161,24 @@ export function LandingClient() {
         >
           <div className="lg:col-span-5">
             <span className="text-xs font-medium uppercase tracking-[0.06em] text-[#5266EB]">
-              Pratinjau Spasial Interaktif
+              Pratinjau Rencana Lokasi
             </span>
             <h2 className="mt-2 text-2xl font-[480] leading-snug text-[#1E1E2A] sm:text-3xl">
-              Visualisasi radius persaingan untuk 8 kategori UMKM
+              Rancang fondasi bisnis untuk 8 sektor UMKM
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#535461]">
-              Pilih jenis usaha dan atur radius jangkauan (0,5 km, 1 km, atau 2 km) untuk melihat
-              bagaimana Ngebisnisyuk! memetakan kepadatan kompetitor di sekitar calon lokasi Anda.
+              Pilih jenis usaha yang ingin Anda bangun dan atur jangkauan area (0,5 km, 1 km, atau
+              2 km) untuk melihat potensi pasar dan lingkungan di sekitar calon tempat usaha Anda.
             </p>
 
             <div className="mt-5 space-y-2.5 text-sm text-[#272735]">
               <p className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-[#188554]" aria-hidden="true" />
-                <span>Bobot jarak Haversine — kompetitor terdekat paling berpengaruh</span>
+                <span>Menghitung potensi permintaan & lingkungan sekitar secara objektif</span>
               </p>
               <p className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-[#188554]" aria-hidden="true" />
-                <span>Mendukung input kompetitor lokal manual yang belum ada di peta</span>
+                <span>Mendukung penyesuaian kondisi lapangan secara manual agar makin akurat</span>
               </p>
             </div>
           </div>
@@ -243,10 +243,10 @@ export function LandingClient() {
         <section id="fitur" className="scroll-mt-24 border-t border-[#70739324] py-14 lg:py-20">
           <div className="max-w-2xl">
             <span className="text-xs font-medium uppercase tracking-[0.06em] text-[#5266EB]">
-              5 Fitur Utama Pra-Pembukaan
+              5 Pilar Membangun Bisnis
             </span>
             <h2 className="mt-2 text-2xl font-[480] text-[#1E1E2A] sm:text-3xl">
-              Semua yang perlu Anda cek sebelum menandatangani sewa tempat
+              Semua yang Anda butuhkan untuk menyiapkan bisnis dari nol
             </h2>
           </div>
 
@@ -317,13 +317,13 @@ export function LandingClient() {
             <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="rounded-2xl border border-[#9CB4E8]/35 bg-[#5266EB]/15 p-5">
                 <span className="inline-block rounded-full bg-[#5266EB] px-3 py-0.5 text-xs font-medium text-white">
-                  Sebelum Buka · Ngebisnisyuk!
+                  Membangun Bisnis · Ngebisnisyuk!
                 </span>
                 <ul className="mt-3.5 space-y-2 text-sm text-[#EDEDF3]">
-                  <li>• Cek kepadatan kompetitor & sumber permintaan sekitar</li>
-                  <li>• Hitung skor peluang objektif 0–100 per kategori</li>
-                  <li>• Simulasi modal awal, titik impas & lama balik modal</li>
-                  <li>• Checklist izin usaha awal (NIB OSS-RBA, Halal, dll.)</li>
+                  <li>• Memetakan potensi lokasi & sumber pelanggan sekitar</li>
+                  <li>• Menilai skor peluang objektif 0–100 untuk 8 sektor usaha</li>
+                  <li>• Merencanakan modal awal, titik impas & lama balik modal</li>
+                  <li>• Menyiapkan strategi bisnis & izin awal (NIB OSS-RBA, Halal, dll.)</li>
                 </ul>
               </div>
 
@@ -345,11 +345,11 @@ export function LandingClient() {
         {/* Bottom CTA */}
         <section className="mt-14 text-center">
           <h2 className="text-2xl font-[480] text-[#1E1E2A] sm:text-3xl">
-            Siap uji lokasi usaha pertama Anda?
+            Siap mulai membangun bisnis pertama Anda?
           </h2>
           <p className="mx-auto mt-2 max-w-lg text-sm text-[#535461]">
-            Buat akun dalam hitungan detik untuk mulai menganalisis lokasi, menyimpan riwayat
-            laporan, dan mengunduh ringkasan PDF.
+            Buat akun dalam hitungan detik untuk merencanakan lokasi, modal, strategi, dan
+            legalitas bisnis Anda dalam satu laporan terpadu.
           </p>
           <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link

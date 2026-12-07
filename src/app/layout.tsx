@@ -25,9 +25,9 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Ngebisnisyuk! — Cek persaingan sebelum buka usaha",
+  title: "Ngebisnisyuk! — Bangun bisnis berbasis data",
   description:
-    "Platform analisis kompetitor, skor peluang lokasi, simulasi balik modal, dan checklist izin usaha berbasis lokasi untuk calon pelaku UMKM di Indonesia.",
+    "Platform perencanaan dan pembangunan bisnis UMKM Indonesia: pemetaan potensi lokasi, skor peluang usaha, simulasi modal & balik modal, strategi AI, dan panduan izin usaha.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

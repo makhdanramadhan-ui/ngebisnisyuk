@@ -301,14 +301,14 @@ export function HomeClient() {
       {/* Compact Workspace Header */}
       <section className="pb-6">
         <span className="text-xs font-medium uppercase tracking-[0.06em] text-[#5266EB]">
-          Workspace Analisis Lokasi
+          Perencanaan Bisnis Baru
         </span>
         <h1 className="mt-1 text-2xl font-[480] text-[#1E1E2A] sm:text-3xl">
-          Mulai Analisis Lokasi Baru
+          Mulai Rancang Bisnis Anda
         </h1>
         <p className="mt-1 text-sm text-[#535461]">
-          Pilih jenis usaha dan titik lokasi di peta Indonesia untuk menghitung skor peluang,
-          simulasi balik modal, dan checklist izin.
+          Pilih jenis usaha dan calon lokasi di Indonesia untuk menyusun skor peluang, simulasi
+          balik modal, strategi AI, dan panduan izin usaha.
         </p>
       </section>
 

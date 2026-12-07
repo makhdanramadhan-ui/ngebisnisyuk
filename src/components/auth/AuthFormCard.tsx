@@ -101,8 +101,8 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
           </h1>
           <p className="mt-1.5 text-sm text-[#535461]">
             {isRegister
-              ? "Simpan riwayat analisis lokasi, simulasi BEP, dan laporan PDF Anda."
-              : "Lanjutkan analisis lokasi dan buka laporan bisnis Anda."}
+              ? "Mulai rancang bisnis Anda—simpan rencana lokasi, simulasi BEP, dan laporan PDF."
+              : "Lanjutkan perencanaan bisnis dan buka laporan Anda."}
           </p>
         </div>
 
