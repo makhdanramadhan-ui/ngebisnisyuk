@@ -6,13 +6,16 @@ import {
   BarChart3,
   Calculator,
   CheckCircle2,
+  ChevronDown,
   ClipboardCheck,
   FileText,
   MapPin,
   Sparkles,
 } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 import { fetchCurrentSession } from "@/lib/auth/client";
+import { cn } from "@/lib/client/format";
 
 const FEATURES = [
   {
@@ -75,6 +78,29 @@ const REPORT_FEATURE_GROUPS = [
   },
 ] as const;
 
+const FAQS = [
+  {
+    q: "Apa itu Ngebisnisyuk?",
+    a: "Ngebisnisyuk! adalah platform perencanaan bisnis berbasis lokasi untuk calon pelaku UMKM di Indonesia. Kami membantu Anda menilai peluang sebuah lokasi, menghitung modal dan balik modal, menyusun strategi dengan AI, hingga menyiapkan izin usaha—semua dalam satu laporan rencana bisnis. Prinsip kami sederhana: cek persaingan dan potensi lokasi sebelum membuka usaha.",
+  },
+  {
+    q: "Apa saja fitur yang dimiliki Ngebisnisyuk?",
+    a: "Ada lima pilar utama: (1) pemetaan potensi lokasi & kompetitor dalam radius 0,5–2 km, (2) skor peluang 0–100 untuk 8 jenis usaha, (3) simulasi modal & balik modal (BEP), (4) AI Business Advisor beserta checklist izin usaha, dan (5) laporan rencana bisnis yang bisa disimpan, dibagikan, dan diunduh sebagai PDF.",
+  },
+  {
+    q: "Siapa saja yang dapat menggunakan produk ini?",
+    a: "Cocok untuk calon pelaku UMKM dan founder yang ingin membuka usaha baru, mahasiswa atau lulusan yang merintis bisnis pertama, pelaku usaha yang ingin pindah atau mengekspansi lokasi, serta siapa pun yang ingin mengambil keputusan buka usaha berbasis data—mulai dari kuliner, kafe, minimarket, laundry, fotokopi, apotek, barbershop, hingga bengkel motor.",
+  },
+  {
+    q: "Bagaimana Ngebisnisyuk dapat membantu ide saya?",
+    a: "Angka dihitung dengan rumus yang jelas, dan AI hanya menjelaskan. Anda memilih jenis usaha dan titik lokasi, lalu sistem menghitung potensi permintaan dan persaingan di sekitarnya, memberi skor peluang, serta merekomendasikan usaha yang paling cocok. Simulasi BEP membantu Anda melihat modal, harga jual, dan perkiraan waktu balik modal, sementara AI Advisor dan checklist izin menyiapkan langkah berikutnya—sehingga ide bisnis Anda punya dasar yang terukur, bukan sekadar tebakan.",
+  },
+  {
+    q: "Bagaimana saya memulai menggunakan Ngebisnisyuk?",
+    a: "Pertama, buat akun gratis lalu masuk ke dashboard. Pilih jenis usaha yang ingin dijalankan, tentukan lokasi lewat pencarian alamat atau peta dan pilih radius 0,5 / 1 / 2 km, kemudian klik “Analisis Lokasi”. Dalam hitungan detik Anda akan melihat skor peluang, peta kompetitor, simulasi BEP, AI Advisor, dan checklist izin yang bisa disimpan serta diunduh sebagai PDF.",
+  },
+] as const;
+
 export function LandingClient() {
   const { data: session } = useQuery({
     queryKey: ["auth", "session"],
@@ -82,6 +108,8 @@ export function LandingClient() {
     staleTime: 30_000,
     retry: false,
   });
+
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   const isAuthenticated = session?.status === "authenticated";
 
@@ -260,12 +288,58 @@ export function LandingClient() {
           </div>
         </section>
 
-        {/* Section 4: FAQ (placeholder — konten menyusul) */}
-        <section
-          id="faq"
-          aria-label="FAQ"
-          className="scroll-mt-24 mt-16 min-h-[280px] border-t border-white/10 pt-14 lg:pt-20"
-        />
+        {/* Section 4: FAQ */}
+        <section id="faq" className="scroll-mt-24 mt-16 border-t border-white/10 pt-14 lg:pt-20">
+          <div className="max-w-2xl">
+            <span className="text-xs font-medium uppercase tracking-[0.06em] text-[#9CB4E8]">
+              Pertanyaan Umum
+            </span>
+            <h2 className="mt-2 text-2xl font-medium text-[#F4F5F9] sm:text-3xl">
+              Hal yang sering ditanyakan
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#C3C3CC]">
+              Jawaban singkat seputar Ngebisnisyuk! dan cara memulainya.
+            </p>
+          </div>
+
+          <div className="mt-8 max-w-3xl space-y-3">
+            {FAQS.map((faq, idx) => {
+              const open = openFaq === idx;
+              return (
+                <div key={faq.q} className="mercury-card rounded-2xl overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(open ? null : idx)}
+                    aria-expanded={open}
+                    aria-controls={`faq-panel-${idx}`}
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#9CB4E8]"
+                  >
+                    <span className="text-sm font-medium text-[#F4F5F9] sm:text-base">{faq.q}</span>
+                    <ChevronDown
+                      className={cn(
+                        "h-5 w-5 shrink-0 text-[#9CB4E8] transition-transform duration-300",
+                        open && "rotate-180",
+                      )}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  <div
+                    id={`faq-panel-${idx}`}
+                    role="region"
+                    className={cn(
+                      "grid transition-all duration-300 ease-out",
+                      open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+                    )}
+                  >
+                    <div className="overflow-hidden">
+                      <p className="px-5 pb-5 text-sm leading-relaxed text-[#C3C3CC]">{faq.a}</p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
 
         {/* Bottom CTA */}
         <section className="mt-16 text-center">
