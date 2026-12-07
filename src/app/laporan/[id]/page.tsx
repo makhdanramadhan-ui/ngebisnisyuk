@@ -1,11 +1,16 @@
 import { Loader2 } from "lucide-react";
 import { Suspense } from "react";
+import { AuthGuard } from "@/components/auth/AuthGuard";
 import { Navbar } from "@/components/layout/Navbar";
 import { ReportDashboardClient } from "@/components/report/ReportDashboardClient";
 
 async function ReportContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <ReportDashboardClient reportId={id} />;
+  return (
+    <AuthGuard>
+      <ReportDashboardClient reportId={id} />
+    </AuthGuard>
+  );
 }
 
 export default function ReportPage({ params }: { params: Promise<{ id: string }> }) {

@@ -236,10 +236,10 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
           </p>
           <div className="mt-6">
             <Link
-              href="/"
+              href="/dashboard"
               className="mercury-btn-primary inline-flex h-10 items-center rounded-4xl px-5 text-sm font-medium"
             >
-              Kembali ke Halaman Utama
+              Kembali ke Dashboard
             </Link>
           </div>
         </div>

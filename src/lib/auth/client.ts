@@ -1,0 +1,136 @@
+import { ApiClientError } from "@/lib/client/api";
+import type { BusinessCategory } from "@/lib/scoring/types";
+
+export type AuthUser = {
+  id: string;
+  name: string;
+  email: string;
+};
+
+export type UserReportSummary = {
+  id: string;
+  address: string | null;
+  lat: number;
+  lng: number;
+  radiusKm: number;
+  jenis?: BusinessCategory | string | null;
+  topScore: number | null;
+  createdAt: string;
+};
+
+async function parseAuthResponse<T>(res: Response): Promise<T> {
+  const contentType = res.headers.get("content-type") ?? "";
+  const data = contentType.includes("application/json")
+    ? ((await res.json().catch(() => ({}))) as { error?: string; details?: unknown })
+    : {};
+
+  if (!res.ok) {
+    if (res.status === 404 || res.status === 503) {
+      throw new ApiClientError(
+        "Layanan autentikasi backend belum aktif. Pastikan endpoint /api/auth/* sudah di-deploy.",
+        res.status,
+      );
+    }
+    throw new ApiClientError(
+      data.error || `Permintaan autentikasi gagal (HTTP ${res.status})`,
+      res.status,
+      data.details,
+    );
+  }
+
+  return data as T;
+}
+
+export async function registerUser(payload: {
+  name: string;
+  email: string;
+  password: string;
+}): Promise<{ user: AuthUser }> {
+  const res = await fetch("/api/auth/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "same-origin",
+    body: JSON.stringify(payload),
+  });
+  return parseAuthResponse<{ user: AuthUser }>(res);
+}
+
+export async function loginUser(payload: {
+  email: string;
+  password: string;
+}): Promise<{ user: AuthUser }> {
+  const res = await fetch("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "same-origin",
+    body: JSON.stringify(payload),
+  });
+  return parseAuthResponse<{ user: AuthUser }>(res);
+}
+
+export async function logoutUser(): Promise<{ ok: boolean }> {
+  const res = await fetch("/api/auth/logout", {
+    method: "POST",
+    credentials: "same-origin",
+  });
+  return parseAuthResponse<{ ok: boolean }>(res);
+}
+
+export type SessionCheckResult =
+  | { status: "authenticated"; user: AuthUser }
+  | { status: "unauthenticated"; user: null }
+  | { status: "unavailable"; user: null };
+
+export async function fetchCurrentSession(): Promise<SessionCheckResult> {
+  try {
+    const res = await fetch("/api/auth/me", {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+
+    if (res.status === 401) {
+      return { status: "unauthenticated", user: null };
+    }
+    if (res.status === 404 || res.status === 503) {
+      return { status: "unavailable", user: null };
+    }
+    if (!res.ok) {
+      return { status: "unauthenticated", user: null };
+    }
+
+    const data = (await res.json()) as { user?: AuthUser };
+    if (data.user) {
+      return { status: "authenticated", user: data.user };
+    }
+    return { status: "unauthenticated", user: null };
+  } catch {
+    return { status: "unavailable", user: null };
+  }
+}
+
+export async function fetchUserReports(): Promise<UserReportSummary[] | null> {
+  try {
+    const res = await fetch("/api/reports", {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      return null;
+    }
+    const data = (await res.json()) as { reports?: UserReportSummary[] };
+    return Array.isArray(data.reports) ? data.reports : null;
+  } catch {
+    return null;
+  }
+}
+
+export function sanitizeNextPath(nextParam: string | null | undefined): string {
+  if (!nextParam) return "/dashboard";
+  const trimmed = nextParam.trim();
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) {
+    return "/dashboard";
+  }
+  return trimmed;
+}

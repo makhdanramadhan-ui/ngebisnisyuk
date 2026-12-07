@@ -1,25 +1,25 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQuery } from "@tanstack/react-query";
 import {
   AlertCircle,
   ArrowRight,
-  CheckCircle2,
   Clock,
   Crosshair,
   Loader2,
   MapPin,
   Search,
-  Sparkles,
   Trash2,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useSyncExternalStore, type FormEvent } from "react";
+import { useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
+import { fetchUserReports } from "@/lib/auth/client";
 import {
   analyzeLocation,
   ApiClientError,
@@ -32,7 +32,7 @@ import {
   CATEGORY_META,
   DEMO_PRESETS,
 } from "@/lib/client/constants";
-import { cn, formatDateId, getScoreTone } from "@/lib/client/format";
+import { cn, formatDateId, getScoreTone, resolveCanonicalCategory } from "@/lib/client/format";
 import {
   getReportHistory,
   getServerReportHistory,
@@ -40,6 +40,7 @@ import {
   saveReportHistoryItem,
   subscribeStorage,
   updateReportExtras,
+  type ReportHistoryItem,
 } from "@/lib/client/storage";
 import type { BusinessCategory } from "@/lib/scoring/types";
 
@@ -50,18 +51,6 @@ const LocationPickerMap = dynamic(
     loading: () => (
       <div className="flex h-[320px] w-full items-center justify-center rounded-2xl border border-[#70739338] bg-[#F4F5F9] text-sm text-[#535461] sm:h-[380px]">
         Memuat peta interaktif...
-      </div>
-    ),
-  },
-);
-
-const HeroDioramaSlot = dynamic(
-  () => import("@/components/three/HeroRadiusDiorama").then((mod) => mod.HeroRadiusDiorama),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="flex h-[260px] w-full items-center justify-center rounded-3xl border border-[#70739338] bg-[#F4F5F9] text-sm text-[#535461] sm:h-[300px]">
-        Menyiapkan pratinjau radius...
       </div>
     ),
   },
@@ -102,8 +91,46 @@ export function HomeClient() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analyzeError, setAnalyzeError] = useState<string | null>(null);
 
-  // Local history & direct ID opener
-  const history = useSyncExternalStore(subscribeStorage, getReportHistory, getServerReportHistory);
+  // Server history (GET /api/reports) merged gracefully with localStorage fallback
+  const localHistory = useSyncExternalStore(
+    subscribeStorage,
+    getReportHistory,
+    getServerReportHistory,
+  );
+  const { data: remoteReports } = useQuery({
+    queryKey: ["reports", "history"],
+    queryFn: fetchUserReports,
+    staleTime: 30_000,
+    retry: false,
+  });
+
+  const history = useMemo<ReportHistoryItem[]>(() => {
+    const map = new Map<string, ReportHistoryItem>();
+    for (const item of localHistory) {
+      map.set(item.reportId, item);
+    }
+    if (remoteReports) {
+      for (const r of remoteReports) {
+        if (!map.has(r.id)) {
+          map.set(r.id, {
+            reportId: r.id,
+            address: r.address || `${r.lat.toFixed(4)}, ${r.lng.toFixed(4)}`,
+            lat: r.lat,
+            lng: r.lng,
+            radiusKm: r.radiusKm,
+            category: resolveCanonicalCategory(r.jenis),
+            topScore: r.topScore,
+            confidenceLevel: "Sedang",
+            createdAt: r.createdAt,
+          });
+        }
+      }
+    }
+    return [...map.values()].sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    );
+  }, [localHistory, remoteReports]);
+
   const [lookupReportId, setLookupReportId] = useState("");
 
   const {
@@ -241,6 +268,10 @@ export function HomeClient() {
 
       router.push(`/laporan/${response.reportId}`);
     } catch (err) {
+      if (err instanceof ApiClientError && err.status === 401) {
+        router.push("/masuk?next=/dashboard");
+        return;
+      }
       if (err instanceof ApiClientError && err.status === 422) {
         setAnalyzeError(
           "Lokasi di luar wilayah Indonesia. Pilih titik di dalam wilayah Indonesia (lintang -11 s.d. 6, bujur 95 s.d. 141).",
@@ -266,47 +297,19 @@ export function HomeClient() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-[1360px] px-4 pb-20 pt-8 sm:px-6 lg:px-8 lg:pt-12">
-      {/* Hero Section */}
-      <section className="grid grid-cols-1 items-center gap-8 pb-12 lg:grid-cols-12 lg:gap-10 lg:pb-16">
-        <div className="lg:col-span-7">
-          <div className="inline-flex items-center gap-2 rounded-full bg-[#5266EB1A] px-3.5 py-1.5 text-xs font-medium tracking-wide text-[#5266EB]">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Riset Lokasi Pra-Pembukaan UMKM Indonesia</span>
-          </div>
-
-          <h1 className="mt-4 text-[clamp(30px,4.2vw,50px)] font-[480] leading-[1.12] tracking-[-0.015em] text-[#1E1E2A]">
-            Cek persaingan{" "}
-            <span className="font-serif italic font-normal text-[#5266EB]">
-              sebelum buka usaha.
-            </span>
-          </h1>
-
-          <p className="mt-4 max-w-xl text-base leading-[1.5] text-[#535461]">
-            Pilih jenis usaha dan titik lokasi di peta. Radiusaha menghitung kepadatan kompetitor,
-            skor peluang 0–100 secara objektif, simulasi balik modal, strategi AI, hingga checklist
-            izin usaha dalam satu laporan.
-          </p>
-
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#535461]">
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-[#188554]" aria-hidden="true" />
-              Rumus deterministik transparan
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-[#188554]" aria-hidden="true" />
-              Simulasi BEP & izin usaha
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-[#188554]" aria-hidden="true" />
-              Gratis, tanpa login
-            </span>
-          </div>
-        </div>
-
-        <div className="lg:col-span-5">
-          <HeroDioramaSlot category={selectedCategory} radiusKm={radiusKm} />
-        </div>
+    <main className="mx-auto w-full max-w-[1360px] px-4 pb-20 pt-7 sm:px-6 lg:px-8">
+      {/* Compact Workspace Header */}
+      <section className="pb-6">
+        <span className="text-xs font-medium uppercase tracking-[0.06em] text-[#5266EB]">
+          Workspace Analisis Lokasi
+        </span>
+        <h1 className="mt-1 text-2xl font-[480] text-[#1E1E2A] sm:text-3xl">
+          Mulai Analisis Lokasi Baru
+        </h1>
+        <p className="mt-1 text-sm text-[#535461]">
+          Pilih jenis usaha dan titik lokasi di peta Indonesia untuk menghitung skor peluang,
+          simulasi balik modal, dan checklist izin.
+        </p>
       </section>
 
       {/* Main Analysis Flow */}
@@ -597,7 +600,7 @@ export function HomeClient() {
           <div>
             <h2 className="text-xl font-[480] text-[#1E1E2A]">Riwayat Analisis</h2>
             <p className="mt-1 text-sm text-[#535461]">
-              Tersimpan otomatis di browser Anda tanpa perlu akun atau login.
+              Tersinkron dengan riwayat akun Anda dan penyimpanan lokal browser.
             </p>
           </div>
 

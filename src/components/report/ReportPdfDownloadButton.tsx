@@ -136,10 +136,10 @@ function ReportPdfDocument({ data }: { data: ReportPdfData }) {
   const sorted = [...data.scores.categories].sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
 
   return (
-    <Document title={`Laporan Radiusaha - ${data.reportId}`}>
+    <Document title={`Laporan Ngebisnisyuk! - ${data.reportId}`}>
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
-          <Text style={styles.brand}>Radiusaha — Laporan Analisis Lokasi Usaha</Text>
+          <Text style={styles.brand}>Ngebisnisyuk! — Laporan Analisis Lokasi Usaha</Text>
           <Text style={styles.tagline}>
             Cek persaingan sebelum buka usaha · ID Laporan: {data.reportId}
           </Text>
@@ -242,7 +242,7 @@ function ReportPdfDocument({ data }: { data: ReportPdfData }) {
         )}
 
         <View style={styles.footer} fixed>
-          <Text>Radiusaha — Data spasial OpenStreetMap & perhitungan deterministik</Text>
+          <Text>Ngebisnisyuk! — Data spasial OpenStreetMap & perhitungan deterministik</Text>
           <Text>Angka dihitung oleh rumus, AI hanya menjelaskan</Text>
         </View>
       </Page>
@@ -260,7 +260,7 @@ export function ReportPdfDownloadButton({ data }: { data: ReportPdfData }) {
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = `radiusaha-laporan-${data.reportId}.pdf`;
+      anchor.download = `ngebisnisyuk-laporan-${data.reportId}.pdf`;
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();

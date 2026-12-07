@@ -419,7 +419,8 @@ export function ScoreChartsAndRanking({
                   Bagaimana Skor Dihitung?
                 </h3>
                 <p className="mt-0.5 text-xs text-[#535461]">
-                  Prinsip Radiusaha: angka dihitung oleh rumus deterministik, AI hanya menjelaskan.
+                  Prinsip Ngebisnisyuk!: angka dihitung oleh rumus deterministik, AI hanya
+                  menjelaskan.
                 </p>
               </div>
               <button

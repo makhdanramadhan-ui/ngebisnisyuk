@@ -1,0 +1,81 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import { AlertTriangle, Loader2, Lock } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, type ReactNode } from "react";
+import { fetchCurrentSession } from "@/lib/auth/client";
+
+type AuthGuardProps = {
+  children: ReactNode;
+};
+
+export function AuthGuard({ children }: AuthGuardProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["auth", "session"],
+    queryFn: fetchCurrentSession,
+    staleTime: 30_000,
+    retry: false,
+  });
+
+  useEffect(() => {
+    if (data?.status === "unauthenticated") {
+      const next = encodeURIComponent(pathname || "/dashboard");
+      router.replace(`/masuk?next=${next}`);
+    }
+  }, [data, pathname, router]);
+
+  if (isLoading) {
+    return (
+      <main className="mx-auto flex min-h-[60vh] max-w-[1360px] flex-col items-center justify-center gap-3 px-4 text-sm text-[#535461]">
+        <Loader2 className="h-6 w-6 animate-spin text-[#5266EB]" aria-hidden="true" />
+        <span>Memeriksa sesi login...</span>
+      </main>
+    );
+  }
+
+  if (data?.status === "unauthenticated") {
+    return (
+      <main className="mx-auto flex min-h-[60vh] max-w-[520px] flex-col items-center justify-center px-4 text-center">
+        <div className="mercury-card w-full rounded-3xl p-8">
+          <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[#5266EB1A] text-[#5266EB]">
+            <Lock className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <h1 className="mt-4 text-lg font-medium text-[#1E1E2A]">Sesi login diperlukan</h1>
+          <p className="mt-1.5 text-sm text-[#535461]">
+            Mengarahkan Anda ke halaman masuk...
+          </p>
+          <div className="mt-5">
+            <Link
+              href={`/masuk?next=${encodeURIComponent(pathname || "/dashboard")}`}
+              className="mercury-btn-primary inline-flex h-10 items-center rounded-4xl px-5 text-sm font-medium"
+            >
+              Masuk Sekarang
+            </Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <>
+      {data?.status === "unavailable" && (
+        <div className="no-print border-b border-[#C4500033] bg-[#FFF6ED] px-4 py-2.5 text-center text-xs text-[#C45000]">
+          <span className="inline-flex items-center gap-1.5">
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>
+              Endpoint autentikasi <code className="font-mono">/api/auth/*</code> belum aktif di
+              backend — menampilkan mode pratinjau antarmuka.
+            </span>
+          </span>
+        </div>
+      )}
+      {children}
+    </>
+  );
+}
