@@ -18,13 +18,13 @@ import { useState } from "react";
 import { fetchCurrentSession } from "@/lib/auth/client";
 import { cn } from "@/lib/client/format";
 
-const RestaurantDiorama = dynamic(
-  () => import("@/components/three/RestaurantDiorama").then((mod) => mod.RestaurantDiorama),
+const LocationScoutDiorama = dynamic(
+  () => import("@/components/three/LocationScoutDiorama").then((mod) => mod.LocationScoutDiorama),
   {
     ssr: false,
     loading: () => (
       <div className="mercury-card flex h-[280px] w-full items-center justify-center rounded-3xl border border-white/10 bg-[#1E1E2A] text-sm text-[#C3C3CC] sm:h-[340px] lg:h-[420px]">
-        Menyiapkan suasana rumah makan 3D...
+        Menyiapkan peta lokasi 3D...
       </div>
     ),
   },
@@ -362,7 +362,7 @@ export function LandingClient() {
 
             <div className="lg:col-span-5">
               <div className="lg:sticky lg:top-24">
-                <RestaurantDiorama />
+                <LocationScoutDiorama />
               </div>
             </div>
           </div>
