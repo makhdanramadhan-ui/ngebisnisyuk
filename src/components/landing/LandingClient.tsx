@@ -135,10 +135,7 @@ export function LandingClient() {
           </div>
 
           <h1 className="mt-6 text-[clamp(36px,5.2vw,68px)] font-medium leading-[1.08] tracking-[-0.02em] text-[#F4F5F9]">
-            Bangun bisnis Anda{" "}
-            <span className="font-serif italic font-normal text-[#9CB4E8]">
-              dengan langkah pasti.
-            </span>
+            Bangun bisnis Anda <span className="text-[#9CB4E8]">dengan langkah pasti.</span>
           </h1>
 
           <p className="mt-5 max-w-xl text-base leading-[1.6] text-[#EDEDF3]/85 sm:text-lg">
