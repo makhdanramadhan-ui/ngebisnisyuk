@@ -79,13 +79,6 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
           {variant === "landing" && (
             <>
               <a
-                href="#diorama"
-                onClick={(event) => handleSectionClick(event, "diorama")}
-                className="hidden rounded-4xl px-3 py-2 text-sm text-[#C3C3CC] transition-colors hover:text-[#F4F5F9] md:inline-block"
-              >
-                Pratinjau 3D
-              </a>
-              <a
                 href="#fitur"
                 onClick={(event) => handleSectionClick(event, "fitur")}
                 className="hidden rounded-4xl px-3 py-2 text-sm text-[#C3C3CC] transition-colors hover:text-[#F4F5F9] md:inline-block"
@@ -98,6 +91,13 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                 className="hidden rounded-4xl px-3 py-2 text-sm text-[#C3C3CC] transition-colors hover:text-[#F4F5F9] md:inline-block"
               >
                 Isi Laporan
+              </a>
+              <a
+                href="#faq"
+                onClick={(event) => handleSectionClick(event, "faq")}
+                className="hidden rounded-4xl px-3 py-2 text-sm text-[#C3C3CC] transition-colors hover:text-[#F4F5F9] md:inline-block"
+              >
+                FAQ
               </a>
 
               {user ? (
