@@ -11,25 +11,8 @@ import {
   MapPin,
   Sparkles,
 } from "lucide-react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useState } from "react";
 import { fetchCurrentSession } from "@/lib/auth/client";
-import { ALLOWED_RADII_KM, BUSINESS_CATEGORIES, CATEGORY_META } from "@/lib/client/constants";
-import { cn } from "@/lib/client/format";
-import type { BusinessCategory } from "@/lib/scoring/types";
-
-const HeroRadiusDiorama = dynamic(
-  () => import("@/components/three/HeroRadiusDiorama").then((mod) => mod.HeroRadiusDiorama),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="flex h-[290px] w-full items-center justify-center rounded-3xl border border-white/10 bg-[#1E1E2A] text-sm text-[#C3C3CC]">
-        Menyiapkan pratinjau 3D...
-      </div>
-    ),
-  },
-);
 
 const FEATURES = [
   {
@@ -93,9 +76,6 @@ const REPORT_FEATURE_GROUPS = [
 ] as const;
 
 export function LandingClient() {
-  const [previewCategory, setPreviewCategory] = useState<BusinessCategory>("kafe");
-  const [previewRadius, setPreviewRadius] = useState<0.5 | 1 | 2>(1);
-
   const { data: session } = useQuery({
     queryKey: ["auth", "session"],
     queryFn: fetchCurrentSession,
@@ -176,93 +156,8 @@ export function LandingClient() {
 
       {/* Seamless Dark Mercury Neutral Canvas (#171721 -> #1E1E2A -> #272735) */}
       <div className="mx-auto w-full max-w-[1360px] px-4 pb-20 sm:px-6 lg:px-8">
-        {/* Section 1: Interactive 3D Radius Diorama Preview */}
-        <section
-          id="diorama"
-          className="scroll-mt-24 grid grid-cols-1 items-center gap-8 py-14 lg:grid-cols-12 lg:gap-12 lg:py-20"
-        >
-          <div className="lg:col-span-5">
-            <span className="text-xs font-medium uppercase tracking-[0.06em] text-[#9CB4E8]">
-              Pratinjau Rencana Lokasi
-            </span>
-            <h2 className="mt-2 text-2xl font-medium leading-snug text-[#F4F5F9] sm:text-3xl">
-              Rancang fondasi bisnis untuk 8 sektor UMKM
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#C3C3CC]">
-              Pilih jenis usaha yang ingin Anda bangun dan atur jangkauan area (0,5 km, 1 km, atau 2
-              km) untuk melihat potensi pasar dan lingkungan di sekitar calon tempat usaha Anda.
-            </p>
-
-            <div className="mt-5 space-y-2.5 text-sm text-[#EDEDF3]">
-              <p className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#77C599]" aria-hidden="true" />
-                <span>Menghitung potensi permintaan & lingkungan sekitar secara objektif</span>
-              </p>
-              <p className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#77C599]" aria-hidden="true" />
-                <span>Mendukung penyesuaian kondisi lapangan secara manual agar makin akurat</span>
-              </p>
-            </div>
-          </div>
-
-          <div className="space-y-3 lg:col-span-7">
-            <HeroRadiusDiorama category={previewCategory} radiusKm={previewRadius} />
-
-            <div className="mercury-card rounded-2xl p-3.5 sm:p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-medium text-[#C3C3CC]">
-                  Coba ganti kategori & radius:
-                </span>
-                <div className="flex items-center gap-1.5">
-                  {ALLOWED_RADII_KM.map((r) => (
-                    <button
-                      key={r}
-                      type="button"
-                      onClick={() => setPreviewRadius(r)}
-                      className={cn(
-                        "h-7 rounded-full px-2.5 text-[11px] font-medium tabular-nums transition-colors",
-                        previewRadius === r
-                          ? "bg-[#5266EB] text-white"
-                          : "bg-white/8 text-[#C3C3CC] hover:bg-white/14 hover:text-white",
-                      )}
-                    >
-                      {r} km
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                {BUSINESS_CATEGORIES.map((cat) => {
-                  const meta = CATEGORY_META[cat];
-                  const active = previewCategory === cat;
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => setPreviewCategory(cat)}
-                      className={cn(
-                        "inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium transition-colors",
-                        active
-                          ? "border-[#9CB4E8]/60 bg-[#5266EB]/25 text-[#F4F5F9]"
-                          : "border-white/10 bg-[#272735] text-[#C3C3CC] hover:bg-[#2F2F40] hover:text-[#F4F5F9]",
-                      )}
-                    >
-                      <span
-                        className="h-2 w-2 rounded-full"
-                        style={{ backgroundColor: meta.color }}
-                      />
-                      <span>{meta.shortLabel}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 2: 5 Core Features Grid */}
-        <section id="fitur" className="scroll-mt-24 border-t border-white/10 py-14 lg:py-20">
+        {/* Section 1: 5 Core Features Grid */}
+        <section id="fitur" className="scroll-mt-24 py-14 lg:py-20">
           <div className="max-w-2xl">
             <span className="text-xs font-medium uppercase tracking-[0.06em] text-[#9CB4E8]">
               5 Pilar Membangun Bisnis
@@ -364,6 +259,13 @@ export function LandingClient() {
             </div>
           </div>
         </section>
+
+        {/* Section 4: FAQ (placeholder — konten menyusul) */}
+        <section
+          id="faq"
+          aria-label="FAQ"
+          className="scroll-mt-24 mt-16 min-h-[280px] border-t border-white/10 pt-14 lg:pt-20"
+        />
 
         {/* Bottom CTA */}
         <section className="mt-16 text-center">
