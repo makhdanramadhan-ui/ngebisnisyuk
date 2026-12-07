@@ -12,10 +12,23 @@ import {
   MapPin,
   Sparkles,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useState } from "react";
 import { fetchCurrentSession } from "@/lib/auth/client";
 import { cn } from "@/lib/client/format";
+
+const RestaurantDiorama = dynamic(
+  () => import("@/components/three/RestaurantDiorama").then((mod) => mod.RestaurantDiorama),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="mercury-card flex h-[280px] w-full items-center justify-center rounded-3xl border border-white/10 bg-[#1E1E2A] text-sm text-[#C3C3CC] sm:h-[340px] lg:h-[420px]">
+        Menyiapkan suasana rumah makan 3D...
+      </div>
+    ),
+  },
+);
 
 const FEATURES = [
   {
@@ -290,54 +303,68 @@ export function LandingClient() {
 
         {/* Section 4: FAQ */}
         <section id="faq" className="scroll-mt-24 mt-16 border-t border-white/10 pt-14 lg:pt-20">
-          <div className="max-w-2xl">
-            <span className="text-xs font-medium uppercase tracking-[0.06em] text-[#9CB4E8]">
-              Pertanyaan Umum
-            </span>
-            <h2 className="mt-2 text-2xl font-medium text-[#F4F5F9] sm:text-3xl">
-              Hal yang sering ditanyakan
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#C3C3CC]">
-              Jawaban singkat seputar Ngebisnisyuk! dan cara memulainya.
-            </p>
-          </div>
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-7">
+              <div className="max-w-2xl">
+                <span className="text-xs font-medium uppercase tracking-[0.06em] text-[#9CB4E8]">
+                  Pertanyaan Umum
+                </span>
+                <h2 className="mt-2 text-2xl font-medium text-[#F4F5F9] sm:text-3xl">
+                  Hal yang sering ditanyakan
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-[#C3C3CC]">
+                  Jawaban singkat seputar Ngebisnisyuk! dan cara memulainya.
+                </p>
+              </div>
 
-          <div className="mt-8 max-w-3xl space-y-3">
-            {FAQS.map((faq, idx) => {
-              const open = openFaq === idx;
-              return (
-                <div key={faq.q} className="mercury-card rounded-2xl overflow-hidden">
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(open ? null : idx)}
-                    aria-expanded={open}
-                    aria-controls={`faq-panel-${idx}`}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#9CB4E8]"
-                  >
-                    <span className="text-sm font-medium text-[#F4F5F9] sm:text-base">{faq.q}</span>
-                    <ChevronDown
-                      className={cn(
-                        "h-5 w-5 shrink-0 text-[#9CB4E8] transition-transform duration-300",
-                        open && "rotate-180",
-                      )}
-                      aria-hidden="true"
-                    />
-                  </button>
-                  <div
-                    id={`faq-panel-${idx}`}
-                    role="region"
-                    className={cn(
-                      "grid transition-all duration-300 ease-out",
-                      open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
-                    )}
-                  >
-                    <div className="overflow-hidden">
-                      <p className="px-5 pb-5 text-sm leading-relaxed text-[#C3C3CC]">{faq.a}</p>
+              <div className="mt-8 space-y-3">
+                {FAQS.map((faq, idx) => {
+                  const open = openFaq === idx;
+                  return (
+                    <div key={faq.q} className="mercury-card rounded-2xl overflow-hidden">
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaq(open ? null : idx)}
+                        aria-expanded={open}
+                        aria-controls={`faq-panel-${idx}`}
+                        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#9CB4E8]"
+                      >
+                        <span className="text-sm font-medium text-[#F4F5F9] sm:text-base">
+                          {faq.q}
+                        </span>
+                        <ChevronDown
+                          className={cn(
+                            "h-5 w-5 shrink-0 text-[#9CB4E8] transition-transform duration-300",
+                            open && "rotate-180",
+                          )}
+                          aria-hidden="true"
+                        />
+                      </button>
+                      <div
+                        id={`faq-panel-${idx}`}
+                        role="region"
+                        className={cn(
+                          "grid transition-all duration-300 ease-out",
+                          open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+                        )}
+                      >
+                        <div className="overflow-hidden">
+                          <p className="px-5 pb-5 text-sm leading-relaxed text-[#C3C3CC]">
+                            {faq.a}
+                          </p>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </div>
-              );
-            })}
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="lg:col-span-5">
+              <div className="lg:sticky lg:top-24">
+                <RestaurantDiorama />
+              </div>
+            </div>
           </div>
         </section>
 
