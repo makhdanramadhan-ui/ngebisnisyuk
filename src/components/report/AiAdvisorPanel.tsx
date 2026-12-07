@@ -195,7 +195,7 @@ export function AiAdvisorPanel({
       {notice && (
         <div
           role="status"
-          className="flex items-start gap-2.5 rounded-2xl border border-[#C4500033] bg-[#FFF6ED] p-4 text-xs text-[#C45000]"
+          className="flex items-start gap-2.5 rounded-2xl border border-[#FC9B6F]/30 bg-[#C45000]/20 p-4 text-xs text-[#FC9B6F]"
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{notice}</span>
@@ -206,17 +206,17 @@ export function AiAdvisorPanel({
       {advice && (
         <div className="mercury-card rounded-3xl p-5 sm:p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h4 className="text-base font-medium text-[#1E1E2A]">
+            <h4 className="text-base font-medium text-[#F4F5F9]">
               Rekomendasi Strategi — {CATEGORY_META[targetCategory].label}
             </h4>
             <div className="flex items-center gap-2 text-[11px]">
               {provider && (
-                <span className="rounded-full bg-[#5266EB1A] px-2.5 py-0.5 font-medium uppercase text-[#5266EB]">
+                <span className="rounded-full bg-[#5266EB]/20 px-2.5 py-0.5 font-medium uppercase text-[#9CB4E8]">
                   {provider}
                 </span>
               )}
               {cached && (
-                <span className="rounded-full bg-[#EDEDF3] px-2.5 py-0.5 text-[#535461]">
+                <span className="rounded-full bg-[#272735]/10 px-2.5 py-0.5 text-[#C3C3CC]">
                   Tersimpan (cached)
                 </span>
               )}
@@ -224,36 +224,36 @@ export function AiAdvisorPanel({
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="rounded-2xl border border-[#18855433] bg-[#ECFDF3]/70 p-4">
-              <div className="flex items-center gap-2 text-sm font-medium text-[#188554]">
+            <div className="rounded-2xl border border-[#77C599]/30 bg-[#188554]/18 p-4">
+              <div className="flex items-center gap-2 text-sm font-medium text-[#77C599]">
                 <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Kelebihan Lokasi</span>
               </div>
-              <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-[#272735]">
+              <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-[#EDEDF3]">
                 {advice.kelebihan.map((item, idx) => (
                   <li key={idx}>{item}</li>
                 ))}
               </ul>
             </div>
 
-            <div className="rounded-2xl border border-[#C4500033] bg-[#FFF6ED]/70 p-4">
-              <div className="flex items-center gap-2 text-sm font-medium text-[#C45000]">
+            <div className="rounded-2xl border border-[#FC9B6F]/30 bg-[#C45000]/18 p-4">
+              <div className="flex items-center gap-2 text-sm font-medium text-[#FC9B6F]">
                 <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Risiko & Tantangan</span>
               </div>
-              <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-[#272735]">
+              <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-[#EDEDF3]">
                 {advice.risiko.map((item, idx) => (
                   <li key={idx}>{item}</li>
                 ))}
               </ul>
             </div>
 
-            <div className="rounded-2xl border border-[#5266EB33] bg-[#5266EB0D] p-4">
-              <div className="flex items-center gap-2 text-sm font-medium text-[#5266EB]">
+            <div className="rounded-2xl border border-[#5266EB33] bg-[#5266EB]/18 p-4">
+              <div className="flex items-center gap-2 text-sm font-medium text-[#9CB4E8]">
                 <Lightbulb className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Strategi Diferensiasi</span>
               </div>
-              <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-[#272735]">
+              <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-[#EDEDF3]">
                 {advice.strategi.map((item, idx) => (
                   <li key={idx}>{item}</li>
                 ))}

@@ -1,63 +1,74 @@
 @import "tailwindcss";
 
 :root {
-  --background-default: #fbfcfd;
-  --background-secondary: #f4f5f9;
-  --surface-default: #ededf3;
-  --surface-elevated: #ffffff;
-  --surface-hover: #dddde5;
+  /* Mercury dark-neutral-theme tokens */
+  --background-default: #171721;
+  --background-secondary: #1e1e2a;
+  --surface-default: #1e1e2a;
+  --surface-elevated: #272735;
+  --surface-hover: #2f2f40;
   --surface-primary: #5266eb;
   --surface-primary-hover: #4354c8;
   --surface-primary-active: #3442a6;
-  --surface-emphasized: #5266eb1a;
-  --surface-frosted: #7073931a;
-  --surface-frosted-hover: #70739326;
+  --surface-emphasized: rgba(82, 102, 235, 0.16);
+  --surface-frosted: rgba(255, 255, 255, 0.08);
+  --surface-frosted-hover: rgba(255, 255, 255, 0.14);
   --surface-inverted: #1e1e2a;
 
-  --text-default: #272735;
-  --text-subdued: #535461;
-  --text-emphasized: #1e1e2a;
-  --text-error: #d03275;
-  --text-success: #188554;
-  --text-warning: #c45000;
-  --text-info: #007f95;
+  --text-default: #ededf3;
+  --text-subdued: #c3c3cc;
+  --text-emphasized: #f4f5f9;
+  --text-primary-dark: #9cb4e8;
+  --text-error: #fc92b4;
+  --text-success: #77c599;
+  --text-warning: #fc9b6f;
+  --text-info: #77becf;
 
-  --border-frosted: #70739338;
-  --border-subdued: #c3c3cc;
-  --border-focus: #5266eb;
+  --border-frosted: rgba(255, 255, 255, 0.1);
+  --border-subdued: rgba(255, 255, 255, 0.08);
+  --border-focus: #9cb4e8;
 
   --shadow-mercury-card:
-    0 10px 16px rgba(28, 28, 35, 0.02), 0 6px 10px rgba(28, 28, 35, 0.04),
-    0 0 3px rgba(28, 28, 35, 0.09);
+    0 10px 24px rgba(0, 0, 0, 0.28),
+    0 2px 6px rgba(0, 0, 0, 0.22);
   --shadow-mercury-hover:
-    0 0 3px rgba(0, 0, 0, 0.05), 0 8px 12px rgba(0, 0, 0, 0.05), 0 12px 20px rgba(0, 0, 0, 0.05);
-  --shadow-mercury-modal: 0 20px 24px rgba(0, 0, 0, 0.15), 0 36px 120px rgba(0, 0, 0, 0.15);
+    0 14px 32px rgba(0, 0, 0, 0.36),
+    0 4px 10px rgba(0, 0, 0, 0.26);
+  --shadow-mercury-modal:
+    0 20px 36px rgba(0, 0, 0, 0.45),
+    0 36px 120px rgba(0, 0, 0, 0.5);
 }
 
 @theme inline {
   --color-background: var(--background-default);
   --color-foreground: var(--text-default);
-  --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
+  --font-sans: var(--font-sans-mercury), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-serif-mercury), "Newsreader", Georgia, serif;
   --font-mono: var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    color-scheme: dark;
   }
 
   body {
     background-color: var(--background-default);
     color: var(--text-default);
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     overflow-x: clip;
   }
 }
 
 .mercury-card {
-  background-color: var(--surface-elevated);
+  background-color: var(--surface-default);
   border: 1px solid var(--border-frosted);
+  box-shadow: var(--shadow-mercury-card);
+}
+
+.mercury-card-elevated {
+  background-color: var(--surface-elevated);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: var(--shadow-mercury-card);
 }
 
@@ -69,25 +80,27 @@
 }
 
 .mercury-card-hover:hover {
+  border-color: rgba(156, 180, 232, 0.28);
   box-shadow: var(--shadow-mercury-hover);
 }
 
 .mercury-inverted-card {
-  background-color: var(--surface-inverted);
+  background: linear-gradient(135deg, #232334 0%, #1e1e2a 100%);
+  border: 1px solid rgba(156, 180, 232, 0.22);
   color: #f4f5f9;
   box-shadow: var(--shadow-mercury-hover);
 }
 
 .mercury-frosted {
-  background-color: rgba(251, 252, 253, 0.84);
-  border: 1px solid var(--border-frosted);
+  background-color: rgba(23, 23, 33, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
 }
 
 .mercury-search-pill {
-  background-color: var(--surface-frosted);
-  border: 1px solid var(--border-frosted);
+  background-color: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   transition:
@@ -96,7 +109,7 @@
 }
 
 .mercury-search-pill:hover {
-  background-color: var(--surface-frosted-hover);
+  background-color: rgba(255, 255, 255, 0.11);
 }
 
 .mercury-btn-primary {
@@ -115,8 +128,8 @@
 
 .mercury-btn-frosted {
   background-color: var(--surface-frosted);
-  border: 1px solid var(--border-frosted);
-  color: var(--text-default);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text-emphasized);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   transition: background-color 200ms ease-out;
@@ -126,20 +139,27 @@
   background-color: var(--surface-frosted-hover);
 }
 
-/* Leaflet overrides to keep Mercury typography and clean z-index stacking */
+/* Leaflet overrides for calm dark Mercury integration */
 .leaflet-container {
-  font-family: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans-mercury), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  background-color: #1e1e2a;
   z-index: 1;
+}
+
+.leaflet-tile-pane {
+  filter: brightness(0.86) contrast(1.06) saturate(0.85);
 }
 
 .leaflet-popup-content-wrapper {
   border-radius: 12px !important;
-  border: 1px solid #70739338;
+  background-color: #1e1e2a !important;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: var(--shadow-mercury-card) !important;
-  color: #272735 !important;
+  color: #ededf3 !important;
 }
 
 .leaflet-popup-tip {
+  background-color: #1e1e2a !important;
   box-shadow: none !important;
 }
 
@@ -155,6 +175,8 @@
 
   .mercury-card,
   .mercury-inverted-card {
+    background: #ffffff !important;
+    color: #272735 !important;
     box-shadow: none !important;
     border: 1px solid #dddde5 !important;
     break-inside: avoid;

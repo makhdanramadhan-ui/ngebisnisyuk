@@ -63,32 +63,32 @@ export function resolveCanonicalCategory(jenis?: string | null): BusinessCategor
 export function getScoreTone(score: number | null, label?: ScoreLabel | null) {
   if (score === null) {
     return {
-      text: "text-[#535461]",
-      bg: "bg-[#EDEDF3]",
-      border: "border-[#C3C3CC]",
+      text: "text-[#C3C3CC]",
+      bg: "bg-white/8",
+      border: "border-white/15",
       badgeText: "Belum terkalibrasi",
     };
   }
   if (score >= 60) {
     return {
-      text: "text-[#188554]",
-      bg: "bg-[#ECFDF3]",
-      border: "border-[#188554]/25",
+      text: "text-[#77C599]",
+      bg: "bg-[#188554]/20",
+      border: "border-[#77C599]/30",
       badgeText: label ?? "Berpeluang",
     };
   }
   if (score >= 40) {
     return {
-      text: "text-[#C45000]",
-      bg: "bg-[#FFF6ED]",
-      border: "border-[#C45000]/25",
+      text: "text-[#FC9B6F]",
+      bg: "bg-[#C45000]/20",
+      border: "border-[#FC9B6F]/30",
       badgeText: label ?? "Sedang",
     };
   }
   return {
-    text: "text-[#D03275]",
-    bg: "bg-[#FDF2F7]",
-    border: "border-[#D03275]/25",
+    text: "text-[#FC92B4]",
+    bg: "bg-[#D03275]/20",
+    border: "border-[#FC92B4]/30",
     badgeText: label ?? "Jenuh / berisiko",
   };
 }

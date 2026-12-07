@@ -141,7 +141,7 @@ function ReportPdfDocument({ data }: { data: ReportPdfData }) {
         <View style={styles.header}>
           <Text style={styles.brand}>Ngebisnisyuk! — Laporan Perencanaan Bisnis</Text>
           <Text style={styles.tagline}>
-            Bangun bisnis berbasis data · ID Laporan: {data.reportId}
+            Siap Membantu Bisnis Impianmu · ID Laporan: {data.reportId}
           </Text>
 
           <View style={styles.metaRow}>

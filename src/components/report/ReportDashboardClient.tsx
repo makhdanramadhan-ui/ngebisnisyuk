@@ -49,7 +49,7 @@ const CompetitorMap = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-[380px] w-full items-center justify-center rounded-2xl border border-[#70739338] bg-[#F4F5F9] text-sm text-[#535461] sm:h-[460px]">
+      <div className="flex h-[380px] w-full items-center justify-center rounded-2xl border border-white/12 bg-[#272735] text-sm text-[#C3C3CC] sm:h-[460px]">
         Memuat peta persaingan...
       </div>
     ),
@@ -212,8 +212,8 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
 
   if (isLoading) {
     return (
-      <main className="mx-auto flex min-h-[60vh] max-w-[1360px] flex-col items-center justify-center gap-3 px-4 text-sm text-[#535461]">
-        <Loader2 className="h-6 w-6 animate-spin text-[#5266EB]" aria-hidden="true" />
+      <main className="mx-auto flex min-h-[60vh] max-w-[1360px] flex-col items-center justify-center gap-3 px-4 text-sm text-[#C3C3CC]">
+        <Loader2 className="h-6 w-6 animate-spin text-[#9CB4E8]" aria-hidden="true" />
         <span>Memuat laporan analisis lokasi...</span>
       </main>
     );
@@ -224,10 +224,10 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
     return (
       <main className="mx-auto max-w-[680px] px-4 py-16 text-center">
         <div className="mercury-card rounded-3xl p-8">
-          <h1 className="text-xl font-medium text-[#1E1E2A]">
+          <h1 className="text-xl font-medium text-[#F4F5F9]">
             {is404 ? "Laporan tidak ditemukan" : "Gagal memuat laporan"}
           </h1>
-          <p className="mt-2 text-sm text-[#535461]">
+          <p className="mt-2 text-sm text-[#C3C3CC]">
             {is404
               ? `Laporan dengan ID "${reportId}" tidak tersedia di database.`
               : error instanceof Error
@@ -252,10 +252,10 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
   const targetTone = getScoreTone(targetCategoryData?.score ?? null, targetCategoryData?.label);
   const confidenceTone =
     scores.confidence.level === "Tinggi"
-      ? "bg-[#ECFDF3] text-[#188554] border-[#188554]/25"
+      ? "bg-[#188554]/20 text-[#77C599] border-[#188554]/25"
       : scores.confidence.level === "Sedang"
-        ? "bg-[#FFF6ED] text-[#C45000] border-[#C45000]/25"
-        : "bg-[#FDF2F7] text-[#D03275] border-[#D03275]/25";
+        ? "bg-[#C45000]/20 text-[#FC9B6F] border-[#C45000]/25"
+        : "bg-[#D03275]/20 text-[#FC92B4] border-[#D03275]/25";
 
   const tabs: Array<{ key: TabKey; label: string; icon: typeof MapIcon }> = [
     { key: "peta", label: "Peta & Kompetitor", icon: MapIcon },
@@ -269,7 +269,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
       {/* Header & Quick Actions */}
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#535461]">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#C3C3CC]">
             <span className="font-mono">ID: {report.id}</span>
             <span>·</span>
             <span className="tabular-nums">Radius {report.radiusKm} km</span>
@@ -290,8 +290,8 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
             )}
           </div>
 
-          <h1 className="mt-1.5 flex items-start gap-2 text-2xl font-[480] leading-snug text-[#1E1E2A] sm:text-[30px]">
-            <MapPin className="mt-1.5 h-5 w-5 shrink-0 text-[#5266EB]" aria-hidden="true" />
+          <h1 className="mt-1.5 flex items-start gap-2 text-2xl font-[480] leading-snug text-[#F4F5F9] sm:text-[30px]">
+            <MapPin className="mt-1.5 h-5 w-5 shrink-0 text-[#9CB4E8]" aria-hidden="true" />
             <span className="break-words">{displayAddress}</span>
           </h1>
         </div>
@@ -301,7 +301,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
             aria-label="Ganti kategori usaha fokus"
             value={targetCategory}
             onChange={(e) => setCategoryOverride(e.target.value as BusinessCategory)}
-            className="h-9 rounded-full border border-[#70739338] bg-white px-3.5 text-xs font-medium text-[#272735] focus-visible:outline-2 focus-visible:outline-[#5266EB]"
+            className="h-9 rounded-full border border-white/12 bg-[#272735] px-3.5 text-xs font-medium text-[#EDEDF3] focus-visible:outline-2 focus-visible:outline-[#5266EB]"
           >
             {BUSINESS_CATEGORIES.map((cat) => (
               <option key={cat} value={cat}>
@@ -313,16 +313,16 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
           <button
             type="button"
             onClick={handleCopyLink}
-            className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3.5 text-xs font-medium text-[#272735]"
+            className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3.5 text-xs font-medium text-[#EDEDF3]"
           >
             {copiedLink ? (
               <>
-                <Check className="h-3.5 w-3.5 text-[#188554]" aria-hidden="true" />
+                <Check className="h-3.5 w-3.5 text-[#77C599]" aria-hidden="true" />
                 <span>Tersalin</span>
               </>
             ) : (
               <>
-                <Copy className="h-3.5 w-3.5 text-[#535461]" aria-hidden="true" />
+                <Copy className="h-3.5 w-3.5 text-[#C3C3CC]" aria-hidden="true" />
                 <span>Salin Link</span>
               </>
             )}
@@ -349,7 +349,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
       {scores.confidence.level === "Rendah" && (
         <div
           role="status"
-          className="mt-5 flex flex-col justify-between gap-3 rounded-2xl border border-[#C4500033] bg-[#FFF6ED] p-4 text-xs text-[#C45000] sm:flex-row sm:items-center"
+          className="mt-5 flex flex-col justify-between gap-3 rounded-2xl border border-[#FC9B6F]/30 bg-[#C45000]/20 p-4 text-xs text-[#FC9B6F] sm:flex-row sm:items-center"
         >
           <div className="flex items-start gap-2.5">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -358,7 +358,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
                 Kelengkapan data OpenStreetMap di titik ini masih rendah ({scores.totalBusinesses}{" "}
                 bisnis tercatat).
               </p>
-              <p className="mt-0.5 text-[#272735]/80">
+              <p className="mt-0.5 text-[#EDEDF3]/80">
                 Tambahkan warung/kios lokal di sekitar lokasi lewat fitur{" "}
                 <strong>Tambah Kompetitor Manual</strong> agar skor lebih akurat.
               </p>
@@ -379,7 +379,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
         {/* Card 1: Target Category Score */}
         <div className="mercury-card rounded-2xl p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-[#535461]">
+            <span className="text-xs font-medium text-[#C3C3CC]">
               Skor {CATEGORY_META[targetCategory].shortLabel}
             </span>
             <span
@@ -393,12 +393,12 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
               {targetTone.badgeText}
             </span>
           </div>
-          <p className="mt-2 text-3xl font-[480] tabular-nums text-[#1E1E2A]">
+          <p className="mt-2 text-3xl font-[480] tabular-nums text-[#F4F5F9]">
             {targetCategoryData?.score !== null && targetCategoryData?.score !== undefined
               ? `${targetCategoryData.score}/100`
               : "—"}
           </p>
-          <p className="mt-1 text-xs text-[#535461] tabular-nums">
+          <p className="mt-1 text-xs text-[#C3C3CC] tabular-nums">
             {targetCategoryData?.competitorCount ?? 0} kompetitor ·{" "}
             {formatNumber(targetCategoryData?.densityPerKm2 ?? 0, 2)}/km²
           </p>
@@ -407,7 +407,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
         {/* Card 2: Data Confidence */}
         <div className="mercury-card rounded-2xl p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-[#535461]">Kelengkapan Data</span>
+            <span className="text-xs font-medium text-[#C3C3CC]">Kelengkapan Data</span>
             <span
               className={cn(
                 "rounded-full border px-2 py-0.5 text-[11px] font-medium",
@@ -417,10 +417,10 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
               {scores.confidence.level}
             </span>
           </div>
-          <p className="mt-2 text-3xl font-[480] tabular-nums text-[#1E1E2A]">
+          <p className="mt-2 text-3xl font-[480] tabular-nums text-[#F4F5F9]">
             {scores.totalBusinesses}
           </p>
-          <p className="mt-1 text-xs text-[#535461] tabular-nums">
+          <p className="mt-1 text-xs text-[#C3C3CC] tabular-nums">
             Bisnis terdeteksi ({manualCompetitors.length} manual ·{" "}
             {formatNumber(scores.confidence.scaledCount, 1)}/km²)
           </p>
@@ -429,23 +429,23 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
         {/* Card 3: BEP Summary */}
         <div className="mercury-card rounded-2xl p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-[#535461]">Simulasi Balik Modal</span>
+            <span className="text-xs font-medium text-[#C3C3CC]">Simulasi Balik Modal</span>
             <button
               type="button"
               onClick={() => setActiveTab("simulasi")}
-              className="text-[11px] font-medium text-[#5266EB] hover:text-[#4354C8]"
+              className="text-[11px] font-medium text-[#9CB4E8] hover:text-white"
             >
               {extras.simulationResult ? "Ubah →" : "Hitung →"}
             </button>
           </div>
-          <p className="mt-2 text-3xl font-[480] tabular-nums text-[#1E1E2A]">
+          <p className="mt-2 text-3xl font-[480] tabular-nums text-[#F4F5F9]">
             {extras.simulationResult
               ? extras.simulationResult.bepBulan !== null
                 ? `${formatNumber(extras.simulationResult.bepBulan, 1)} bln`
                 : "Belum BEP"
               : "Belum dihitung"}
           </p>
-          <p className="mt-1 text-xs text-[#535461] tabular-nums">
+          <p className="mt-1 text-xs text-[#C3C3CC] tabular-nums">
             {extras.simulationResult
               ? `Laba/bln: ${formatRupiah(extras.simulationResult.labaBersihBulanan)}`
               : "Isi modal & target jual harian"}
@@ -491,7 +491,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
                 "inline-flex h-10 shrink-0 items-center gap-2 rounded-4xl border px-4 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5266EB] sm:text-sm",
                 isActive
                   ? "border-[#5266EB] bg-[#5266EB] text-white"
-                  : "border-[#70739338] bg-white text-[#272735] hover:bg-[#F4F5F9]",
+                  : "border-white/12 bg-[#272735] text-[#EDEDF3] hover:bg-[#272735]",
               )}
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
@@ -508,11 +508,11 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
             {/* Category Filter Chips + Legend */}
             <div className="mercury-card rounded-2xl p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-xs font-medium text-[#1E1E2A]">
-                  <Layers className="h-3.5 w-3.5 text-[#5266EB]" aria-hidden="true" />
+                <div className="flex items-center gap-1.5 text-xs font-medium text-[#F4F5F9]">
+                  <Layers className="h-3.5 w-3.5 text-[#9CB4E8]" aria-hidden="true" />
                   <span>Filter Kategori & Layer Peta</span>
                 </div>
-                <div className="flex items-center gap-2 text-[11px] text-[#535461]">
+                <div className="flex items-center gap-2 text-[11px] text-[#C3C3CC]">
                   <span className="inline-flex items-center gap-1">
                     <span className="h-2.5 w-2.5 rounded-full bg-[#5266EB] ring-2 ring-white" />
                     OSM
@@ -539,8 +539,8 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
                       className={cn(
                         "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
                         active
-                          ? "border-[#272735]/20 bg-white text-[#1E1E2A] shadow-2xs"
-                          : "border-[#70739324] bg-[#F4F5F9] text-[#535461] opacity-60",
+                          ? "border-[#272735]/20 bg-[#272735] text-[#F4F5F9] shadow-2xs"
+                          : "border-white/10 bg-[#272735] text-[#C3C3CC] opacity-60",
                       )}
                     >
                       <span
@@ -548,7 +548,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
                         style={{ backgroundColor: meta.color }}
                       />
                       <span>{meta.shortLabel}</span>
-                      <span className="tabular-nums text-[#535461]">({count})</span>
+                      <span className="tabular-nums text-[#C3C3CC]">({count})</span>
                     </button>
                   );
                 })}
@@ -560,8 +560,8 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
                   className={cn(
                     "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
                     showDemandPoints
-                      ? "border-[#5266EB]/40 bg-[#5266EB14] text-[#5266EB]"
-                      : "border-[#70739324] bg-[#F4F5F9] text-[#535461]",
+                      ? "border-[#5266EB]/40 bg-[#5266EB]/20 text-[#9CB4E8]"
+                      : "border-white/10 bg-[#272735] text-[#C3C3CC]",
                   )}
                 >
                   <span>Sumber Permintaan ({scores.demandPoints.length})</span>

@@ -49,7 +49,7 @@ const LocationPickerMap = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-[320px] w-full items-center justify-center rounded-2xl border border-[#70739338] bg-[#F4F5F9] text-sm text-[#535461] sm:h-[380px]">
+      <div className="flex h-[320px] w-full items-center justify-center rounded-2xl border border-white/12 bg-[#272735] text-sm text-[#C3C3CC] sm:h-[380px]">
         Memuat peta interaktif...
       </div>
     ),
@@ -300,13 +300,13 @@ export function HomeClient() {
     <main className="mx-auto w-full max-w-[1360px] px-4 pb-20 pt-7 sm:px-6 lg:px-8">
       {/* Compact Workspace Header */}
       <section className="pb-6">
-        <span className="text-xs font-medium uppercase tracking-[0.06em] text-[#5266EB]">
+        <span className="text-xs font-medium uppercase tracking-[0.06em] text-[#9CB4E8]">
           Perencanaan Bisnis Baru
         </span>
-        <h1 className="mt-1 text-2xl font-[480] text-[#1E1E2A] sm:text-3xl">
+        <h1 className="mt-1 text-2xl font-[480] text-[#F4F5F9] sm:text-3xl">
           Mulai Rancang Bisnis Anda
         </h1>
-        <p className="mt-1 text-sm text-[#535461]">
+        <p className="mt-1 text-sm text-[#C3C3CC]">
           Pilih jenis usaha dan calon lokasi di Indonesia untuk menyusun skor peluang, simulasi
           balik modal, strategi AI, dan panduan izin usaha.
         </p>
@@ -318,14 +318,14 @@ export function HomeClient() {
         <div className="mercury-card rounded-3xl p-5 sm:p-7">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div>
-              <span className="text-xs font-medium uppercase tracking-[0.06em] text-[#5266EB]">
+              <span className="text-xs font-medium uppercase tracking-[0.06em] text-[#9CB4E8]">
                 Langkah 1 dari 2
               </span>
-              <h2 className="mt-1 text-xl font-[480] text-[#1E1E2A] sm:text-2xl">
+              <h2 className="mt-1 text-xl font-[480] text-[#F4F5F9] sm:text-2xl">
                 Mau buka usaha apa?
               </h2>
             </div>
-            <p className="text-sm text-[#535461]">
+            <p className="text-sm text-[#C3C3CC]">
               Kategori terpilih otomatis menyelaraskan skor, saran AI, dan checklist izin.
             </p>
           </div>
@@ -343,8 +343,8 @@ export function HomeClient() {
                   className={cn(
                     "mercury-card-hover flex flex-col items-start rounded-2xl border p-3.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5266EB] sm:p-4",
                     isSelected
-                      ? "border-[#5266EB] bg-[#5266EB1A] text-[#1E1E2A]"
-                      : "border-[#70739338] bg-white text-[#272735] hover:border-[#5266EB]/50",
+                      ? "border-[#5266EB] bg-[#5266EB]/20 text-[#F4F5F9]"
+                      : "border-white/12 bg-[#272735] text-[#EDEDF3] hover:border-[#5266EB]/50",
                   )}
                 >
                   <span
@@ -353,10 +353,10 @@ export function HomeClient() {
                   >
                     <CategoryIcon category={catId} className="h-4 w-4" />
                   </span>
-                  <span className="mt-3 text-sm font-medium leading-snug text-[#1E1E2A]">
+                  <span className="mt-3 text-sm font-medium leading-snug text-[#F4F5F9]">
                     {meta.label}
                   </span>
-                  <span className="mt-0.5 line-clamp-1 text-xs text-[#535461]">{meta.hint}</span>
+                  <span className="mt-0.5 line-clamp-1 text-xs text-[#C3C3CC]">{meta.hint}</span>
                 </button>
               );
             })}
@@ -367,14 +367,14 @@ export function HomeClient() {
         <div className="mercury-card rounded-3xl p-5 sm:p-7">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div>
-              <span className="text-xs font-medium uppercase tracking-[0.06em] text-[#5266EB]">
+              <span className="text-xs font-medium uppercase tracking-[0.06em] text-[#9CB4E8]">
                 Langkah 2 dari 2
               </span>
-              <h2 className="mt-1 text-xl font-[480] text-[#1E1E2A] sm:text-2xl">
+              <h2 className="mt-1 text-xl font-[480] text-[#F4F5F9] sm:text-2xl">
                 Pilih lokasi target & radius analisis
               </h2>
             </div>
-            <span className="font-mono text-xs text-[#535461] tabular-nums">
+            <span className="font-mono text-xs text-[#C3C3CC] tabular-nums">
               {lat.toFixed(4)}, {lng.toFixed(4)}
             </span>
           </div>
@@ -385,14 +385,14 @@ export function HomeClient() {
               onSubmit={handleGeocodeSearch}
               className="mercury-search-pill flex h-12 w-full items-center gap-2 rounded-4xl pl-4 pr-1.5 focus-within:outline-2 focus-within:outline-[#5266EB]"
             >
-              <Search className="h-4 w-4 shrink-0 text-[#535461]" aria-hidden="true" />
+              <Search className="h-4 w-4 shrink-0 text-[#C3C3CC]" aria-hidden="true" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari nama jalan, kecamatan, atau kota di Indonesia (tekan Enter)..."
                 aria-label="Cari alamat di Indonesia"
-                className="w-full bg-transparent text-sm text-[#272735] placeholder:text-[#535461] focus:outline-none"
+                className="w-full bg-transparent text-sm text-[#EDEDF3] placeholder:text-[#C3C3CC] focus:outline-none"
               />
               <button
                 type="submit"
@@ -408,27 +408,27 @@ export function HomeClient() {
             </form>
 
             {searchError && (
-              <p className="text-xs text-[#D03275]" role="alert">
+              <p className="text-xs text-[#FC92B4]" role="alert">
                 {searchError}
               </p>
             )}
 
             {searchResults.length > 0 && (
-              <ul className="divide-y divide-[#70739324] overflow-hidden rounded-2xl border border-[#70739338] bg-white shadow-sm">
+              <ul className="divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/12 bg-[#272735] shadow-sm">
                 {searchResults.map((item) => (
                   <li key={item.placeId}>
                     <button
                       type="button"
                       onClick={() => handleSelectCandidate(item)}
-                      className="flex w-full items-start gap-2.5 px-4 py-3 text-left text-sm transition-colors hover:bg-[#F4F5F9]"
+                      className="flex w-full items-start gap-2.5 px-4 py-3 text-left text-sm transition-colors hover:bg-[#272735]"
                     >
                       <MapPin
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[#5266EB]"
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[#9CB4E8]"
                         aria-hidden="true"
                       />
                       <div>
-                        <p className="font-medium text-[#1E1E2A]">{item.displayName}</p>
-                        <p className="font-mono text-xs text-[#535461] tabular-nums">
+                        <p className="font-medium text-[#F4F5F9]">{item.displayName}</p>
+                        <p className="font-mono text-xs text-[#C3C3CC] tabular-nums">
                           {item.lat.toFixed(4)}, {item.lng.toFixed(4)}
                         </p>
                       </div>
@@ -440,15 +440,15 @@ export function HomeClient() {
 
             {/* Demo Presets & Geolocation */}
             <div className="flex flex-wrap items-center gap-2 pt-1">
-              <span className="text-xs font-medium text-[#535461]">Coba cepat:</span>
+              <span className="text-xs font-medium text-[#C3C3CC]">Coba cepat:</span>
               {DEMO_PRESETS.map((preset) => (
                 <button
                   key={preset.id}
                   type="button"
                   onClick={() => handleApplyPreset(preset.id)}
-                  className="mercury-btn-frosted inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-[#272735]"
+                  className="mercury-btn-frosted inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-[#EDEDF3]"
                 >
-                  <MapPin className="h-3.5 w-3.5 text-[#5266EB]" aria-hidden="true" />
+                  <MapPin className="h-3.5 w-3.5 text-[#9CB4E8]" aria-hidden="true" />
                   <span>{preset.city}</span>
                 </button>
               ))}
@@ -456,7 +456,7 @@ export function HomeClient() {
                 type="button"
                 onClick={handleUseMyLocation}
                 disabled={isLocating}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#5266EB1A] px-3 text-xs font-medium text-[#5266EB] transition-colors hover:bg-[#5266EB29] disabled:opacity-60"
+                className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#5266EB]/20 px-3 text-xs font-medium text-[#9CB4E8] transition-colors hover:bg-[#5266EB29] disabled:opacity-60"
               >
                 {isLocating ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -477,8 +477,8 @@ export function HomeClient() {
                 radiusKm={radiusKm}
                 onSelectPoint={handleMapClick}
               />
-              <p className="mt-2.5 flex items-center gap-1.5 text-xs text-[#535461]">
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#5266EB]" aria-hidden="true" />
+              <p className="mt-2.5 flex items-center gap-1.5 text-xs text-[#C3C3CC]">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#9CB4E8]" aria-hidden="true" />
                 <span className="truncate">{address}</span>
               </p>
             </div>
@@ -490,10 +490,10 @@ export function HomeClient() {
               <div className="space-y-4">
                 {/* Radius Selector */}
                 <div>
-                  <label className="block text-sm font-medium text-[#1E1E2A]">
+                  <label className="block text-sm font-medium text-[#F4F5F9]">
                     Radius Analisis
                   </label>
-                  <p className="mt-0.5 text-xs text-[#535461]">
+                  <p className="mt-0.5 text-xs text-[#C3C3CC]">
                     Jarak jangkauan kompetitor & sumber permintaan
                   </p>
                   <div className="mt-2.5 grid grid-cols-3 gap-2">
@@ -509,7 +509,7 @@ export function HomeClient() {
                             "h-10 rounded-full border text-sm font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5266EB]",
                             active
                               ? "border-[#5266EB] bg-[#5266EB] text-white"
-                              : "border-[#70739338] bg-[#FBFCFD] text-[#272735] hover:bg-[#EDEDF3]",
+                              : "border-white/12 bg-[#272735] text-[#EDEDF3] hover:bg-[#272735]/12",
                           )}
                         >
                           {r} km
@@ -520,13 +520,13 @@ export function HomeClient() {
                 </div>
 
                 {/* Optional Business Plan */}
-                <div className="space-y-3 rounded-2xl border border-[#70739324] bg-[#F4F5F9]/70 p-4">
-                  <p className="text-xs font-medium uppercase tracking-[0.05em] text-[#535461]">
+                <div className="space-y-3 rounded-2xl border border-white/10 bg-[#272735]/70 p-4">
+                  <p className="text-xs font-medium uppercase tracking-[0.05em] text-[#C3C3CC]">
                     Rencana Usaha (Opsional — untuk AI Advisor)
                   </p>
 
                   <div>
-                    <label htmlFor="modalText" className="block text-xs font-medium text-[#272735]">
+                    <label htmlFor="modalText" className="block text-xs font-medium text-[#EDEDF3]">
                       Perkiraan Modal Awal (Rp)
                     </label>
                     <input
@@ -535,15 +535,15 @@ export function HomeClient() {
                       inputMode="numeric"
                       placeholder="Contoh: 15000000"
                       {...register("modalText")}
-                      className="mt-1 h-11 w-full rounded-xl border border-[#70739338] bg-white px-3 text-sm tabular-nums text-[#272735] placeholder:text-[#535461]/70 focus-visible:outline-2 focus-visible:outline-[#5266EB]"
+                      className="mt-1 h-11 w-full rounded-xl border border-white/12 bg-[#272735] px-3 text-sm tabular-nums text-[#EDEDF3] placeholder:text-[#C3C3CC]/70 focus-visible:outline-2 focus-visible:outline-[#5266EB]"
                     />
                     {errors.modalText && (
-                      <p className="mt-1 text-xs text-[#D03275]">{errors.modalText.message}</p>
+                      <p className="mt-1 text-xs text-[#FC92B4]">{errors.modalText.message}</p>
                     )}
                   </div>
 
                   <div>
-                    <label htmlFor="target" className="block text-xs font-medium text-[#272735]">
+                    <label htmlFor="target" className="block text-xs font-medium text-[#EDEDF3]">
                       Target Pembeli Utama
                     </label>
                     <input
@@ -551,10 +551,10 @@ export function HomeClient() {
                       type="text"
                       placeholder="Contoh: Mahasiswa & pekerja kantoran"
                       {...register("target")}
-                      className="mt-1 h-11 w-full rounded-xl border border-[#70739338] bg-white px-3 text-sm text-[#272735] placeholder:text-[#535461]/70 focus-visible:outline-2 focus-visible:outline-[#5266EB]"
+                      className="mt-1 h-11 w-full rounded-xl border border-white/12 bg-[#272735] px-3 text-sm text-[#EDEDF3] placeholder:text-[#C3C3CC]/70 focus-visible:outline-2 focus-visible:outline-[#5266EB]"
                     />
                     {errors.target && (
-                      <p className="mt-1 text-xs text-[#D03275]">{errors.target.message}</p>
+                      <p className="mt-1 text-xs text-[#FC92B4]">{errors.target.message}</p>
                     )}
                   </div>
                 </div>
@@ -564,7 +564,7 @@ export function HomeClient() {
                 {analyzeError && (
                   <div
                     role="alert"
-                    className="flex items-start gap-2 rounded-xl border border-[#D0327538] bg-[#FDF2F7] p-3 text-xs text-[#D03275]"
+                    className="flex items-start gap-2 rounded-xl border border-[#FC92B4]/30 bg-[#D03275]/20 p-3 text-xs text-[#FC92B4]"
                   >
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{analyzeError}</span>
@@ -598,8 +598,8 @@ export function HomeClient() {
       <section id="riwayat" className="mt-12 scroll-mt-24">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <h2 className="text-xl font-[480] text-[#1E1E2A]">Riwayat Analisis</h2>
-            <p className="mt-1 text-sm text-[#535461]">
+            <h2 className="text-xl font-[480] text-[#F4F5F9]">Riwayat Analisis</h2>
+            <p className="mt-1 text-sm text-[#C3C3CC]">
               Tersinkron dengan riwayat akun Anda dan penyimpanan lokal browser.
             </p>
           </div>
@@ -611,11 +611,11 @@ export function HomeClient() {
               onChange={(e) => setLookupReportId(e.target.value)}
               placeholder="Buka lewat ID laporan..."
               aria-label="Buka laporan lewat ID"
-              className="h-10 w-full rounded-xl border border-[#70739338] bg-white px-3 font-mono text-xs text-[#272735] placeholder:font-sans placeholder:text-[#535461] focus-visible:outline-2 focus-visible:outline-[#5266EB] sm:w-52"
+              className="h-10 w-full rounded-xl border border-white/12 bg-[#272735] px-3 font-mono text-xs text-[#EDEDF3] placeholder:font-sans placeholder:text-[#C3C3CC] focus-visible:outline-2 focus-visible:outline-[#5266EB] sm:w-52"
             />
             <button
               type="submit"
-              className="mercury-btn-frosted inline-flex h-10 shrink-0 items-center rounded-4xl px-4 text-xs font-medium text-[#272735]"
+              className="mercury-btn-frosted inline-flex h-10 shrink-0 items-center rounded-4xl px-4 text-xs font-medium text-[#EDEDF3]"
             >
               Buka
             </button>
@@ -623,7 +623,7 @@ export function HomeClient() {
         </div>
 
         {history.length === 0 ? (
-          <div className="mt-4 rounded-2xl border border-dashed border-[#70739338] bg-[#F4F5F9]/60 p-8 text-center text-sm text-[#535461]">
+          <div className="mt-4 rounded-2xl border border-dashed border-white/12 bg-[#272735]/60 p-8 text-center text-sm text-[#C3C3CC]">
             Belum ada riwayat analisis di perangkat ini. Pilih jenis usaha dan titik lokasi di atas
             untuk membuat laporan pertama Anda.
           </div>
@@ -639,7 +639,7 @@ export function HomeClient() {
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F5F9] px-2.5 py-1 text-xs font-medium text-[#272735]">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#272735] px-2.5 py-1 text-xs font-medium text-[#EDEDF3]">
                         {catMeta ? catMeta.label : "Analisis Lokasi"}
                       </span>
                       <span
@@ -654,11 +654,11 @@ export function HomeClient() {
                       </span>
                     </div>
 
-                    <p className="mt-3 line-clamp-2 text-sm font-medium text-[#1E1E2A]">
+                    <p className="mt-3 line-clamp-2 text-sm font-medium text-[#F4F5F9]">
                       {item.address}
                     </p>
 
-                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#535461]">
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#C3C3CC]">
                       <span className="tabular-nums">Radius {item.radiusKm} km</span>
                       <span>Data: {item.confidenceLevel}</span>
                       <span className="inline-flex items-center gap-1">
@@ -668,10 +668,10 @@ export function HomeClient() {
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-[#70739324] pt-3">
+                  <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
                     <Link
                       href={`/laporan/${item.reportId}`}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[#5266EB] hover:text-[#4354C8]"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#9CB4E8] hover:text-white"
                     >
                       <span>Buka Laporan</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -681,7 +681,7 @@ export function HomeClient() {
                       type="button"
                       onClick={() => handleDeleteHistory(item.reportId)}
                       aria-label={`Hapus riwayat ${item.address}`}
-                      className="rounded-lg p-1.5 text-[#535461] transition-colors hover:bg-[#FDF2F7] hover:text-[#D03275]"
+                      className="rounded-lg p-1.5 text-[#C3C3CC] transition-colors hover:bg-[#D03275]/20 hover:text-[#FC92B4]"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>

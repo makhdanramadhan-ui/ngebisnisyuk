@@ -64,7 +64,7 @@ export function LocationPickerMap({ lat, lng, radiusKm, onSelectPoint }: Locatio
         />
       </MapContainer>
 
-      <div className="pointer-events-none absolute bottom-3 left-3 z-[400] rounded-full mercury-frosted px-3 py-1 text-xs text-[#272735]">
+      <div className="pointer-events-none absolute bottom-3 left-3 z-[400] rounded-full mercury-frosted px-3 py-1 text-xs text-[#F4F5F9]">
         Klik titik mana saja di peta Indonesia untuk memindahkan pin
       </div>
     </div>

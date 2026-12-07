@@ -55,7 +55,7 @@ export function CompetitorMap({
   return (
     <div
       className={`relative h-[380px] w-full overflow-hidden rounded-2xl border sm:h-[460px] ${
-        pickMode ? "border-[#5266EB] ring-2 ring-[#5266EB]/25" : "border-[#70739338]"
+        pickMode ? "border-[#5266EB] ring-2 ring-[#5266EB]/25" : "border-white/12"
       }`}
     >
       <MapContainer
@@ -96,11 +96,11 @@ export function CompetitorMap({
         >
           <Popup>
             <div className="text-xs">
-              <p className="font-semibold text-[#1E1E2A]">Titik Lokasi Target</p>
-              <p className="mt-0.5 font-mono text-[11px] text-[#535461]">
+              <p className="font-semibold text-[#F4F5F9]">Titik Lokasi Target</p>
+              <p className="mt-0.5 font-mono text-[11px] text-[#C3C3CC]">
                 {center.lat.toFixed(5)}, {center.lng.toFixed(5)}
               </p>
-              <p className="mt-0.5 text-[#535461]">Radius analisis: {radiusKm} km</p>
+              <p className="mt-0.5 text-[#C3C3CC]">Radius analisis: {radiusKm} km</p>
             </div>
           </Popup>
         </CircleMarker>
@@ -129,10 +129,10 @@ export function CompetitorMap({
                     >
                       Sumber Permintaan · {meta.label}
                     </span>
-                    <p className="mt-1 font-medium text-[#1E1E2A]">
+                    <p className="mt-1 font-medium text-[#F4F5F9]">
                       {dp.name || `${meta.label} (OSM)`}
                     </p>
-                    <p className="mt-0.5 text-[#535461] tabular-nums">
+                    <p className="mt-0.5 text-[#C3C3CC] tabular-nums">
                       Jarak: {formatNumber(dp.distanceKm, 2)} km
                     </p>
                   </div>
@@ -179,16 +179,16 @@ export function CompetitorMap({
                     </span>
                     <span
                       className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
-                        comp.isManual ? "bg-[#1E1E2A] text-white" : "bg-[#EDEDF3] text-[#535461]"
+                        comp.isManual ? "bg-[#1E1E2A] text-white" : "bg-[#272735]/10 text-[#C3C3CC]"
                       }`}
                     >
                       {comp.isManual ? "Manual" : "OSM"}
                     </span>
                   </div>
-                  <p className="mt-1.5 font-semibold text-[#1E1E2A]">
+                  <p className="mt-1.5 font-semibold text-[#F4F5F9]">
                     {comp.name || `${meta.label} tanpa nama`}
                   </p>
-                  <p className="mt-0.5 text-[#535461] tabular-nums">
+                  <p className="mt-0.5 text-[#C3C3CC] tabular-nums">
                     Jarak: {formatNumber(comp.distanceKm, 2)} km dari titik target
                   </p>
                 </div>
