@@ -1,26 +1,162 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background-default: #fbfcfd;
+  --background-secondary: #f4f5f9;
+  --surface-default: #ededf3;
+  --surface-elevated: #ffffff;
+  --surface-hover: #dddde5;
+  --surface-primary: #5266eb;
+  --surface-primary-hover: #4354c8;
+  --surface-primary-active: #3442a6;
+  --surface-emphasized: #5266eb1a;
+  --surface-frosted: #7073931a;
+  --surface-frosted-hover: #70739326;
+  --surface-inverted: #1e1e2a;
+
+  --text-default: #272735;
+  --text-subdued: #535461;
+  --text-emphasized: #1e1e2a;
+  --text-error: #d03275;
+  --text-success: #188554;
+  --text-warning: #c45000;
+  --text-info: #007f95;
+
+  --border-frosted: #70739338;
+  --border-subdued: #c3c3cc;
+  --border-focus: #5266eb;
+
+  --shadow-mercury-card:
+    0 10px 16px rgba(28, 28, 35, 0.02), 0 6px 10px rgba(28, 28, 35, 0.04),
+    0 0 3px rgba(28, 28, 35, 0.09);
+  --shadow-mercury-hover:
+    0 0 3px rgba(0, 0, 0, 0.05), 0 8px 12px rgba(0, 0, 0, 0.05), 0 12px 20px rgba(0, 0, 0, 0.05);
+  --shadow-mercury-modal: 0 20px 24px rgba(0, 0, 0, 0.15), 0 36px 120px rgba(0, 0, 0, 0.15);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--background-default);
+  --color-foreground: var(--text-default);
+  --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
+  --font-mono: var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--background-default);
+    color: var(--text-default);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    overflow-x: clip;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.mercury-card {
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--border-frosted);
+  box-shadow: var(--shadow-mercury-card);
+}
+
+.mercury-card-hover {
+  transition:
+    box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 200ms cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.mercury-card-hover:hover {
+  box-shadow: var(--shadow-mercury-hover);
+}
+
+.mercury-inverted-card {
+  background-color: var(--surface-inverted);
+  color: #f4f5f9;
+  box-shadow: var(--shadow-mercury-hover);
+}
+
+.mercury-frosted {
+  background-color: rgba(251, 252, 253, 0.84);
+  border: 1px solid var(--border-frosted);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.mercury-search-pill {
+  background-color: var(--surface-frosted);
+  border: 1px solid var(--border-frosted);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  transition:
+    background-color 200ms ease-out,
+    border-color 200ms ease-out;
+}
+
+.mercury-search-pill:hover {
+  background-color: var(--surface-frosted-hover);
+}
+
+.mercury-btn-primary {
+  background-color: var(--surface-primary);
+  color: #ffffff;
+  transition: background-color 300ms ease-out;
+}
+
+.mercury-btn-primary:hover:not(:disabled) {
+  background-color: var(--surface-primary-hover);
+}
+
+.mercury-btn-primary:active:not(:disabled) {
+  background-color: var(--surface-primary-active);
+}
+
+.mercury-btn-frosted {
+  background-color: var(--surface-frosted);
+  border: 1px solid var(--border-frosted);
+  color: var(--text-default);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  transition: background-color 200ms ease-out;
+}
+
+.mercury-btn-frosted:hover:not(:disabled) {
+  background-color: var(--surface-frosted-hover);
+}
+
+/* Leaflet overrides to keep Mercury typography and clean z-index stacking */
+.leaflet-container {
+  font-family: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+  z-index: 1;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 12px !important;
+  border: 1px solid #70739338;
+  box-shadow: var(--shadow-mercury-card) !important;
+  color: #272735 !important;
+}
+
+.leaflet-popup-tip {
+  box-shadow: none !important;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #272735 !important;
+  }
+
+  .mercury-card,
+  .mercury-inverted-card {
+    box-shadow: none !important;
+    border: 1px solid #dddde5 !important;
+    break-inside: avoid;
+  }
 }

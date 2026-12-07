@@ -1,0 +1,650 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import {
+  AlertTriangle,
+  BarChart3,
+  Calculator,
+  Check,
+  Copy,
+  Database,
+  Layers,
+  Loader2,
+  Map as MapIcon,
+  MapPin,
+  Sparkles,
+} from "lucide-react";
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import type { AiAdvice } from "@/lib/ai/advisor";
+import { ApiClientError, fetchReport, type ManualCompetitorItem } from "@/lib/client/api";
+import { BUSINESS_CATEGORIES, CATEGORY_META } from "@/lib/client/constants";
+import {
+  cn,
+  formatDateId,
+  formatNumber,
+  formatRupiah,
+  getScoreTone,
+  resolveCanonicalCategory,
+} from "@/lib/client/format";
+import {
+  getReportExtras,
+  getServerReportExtras,
+  saveReportHistoryItem,
+  subscribeStorage,
+  updateReportExtras,
+} from "@/lib/client/storage";
+import type { BreakEvenInput, BreakEvenResult } from "@/lib/finance/breakEven";
+import type { BusinessCategory, ScoringResult } from "@/lib/scoring/types";
+import { AiAdvisorPanel } from "./AiAdvisorPanel";
+import { BreakEvenSimulator } from "./BreakEvenSimulator";
+import type { SelectedCompetitor } from "./CompetitorMap";
+import { ManualCompetitorPanel } from "./ManualCompetitorPanel";
+import { PermitChecklist } from "./PermitChecklist";
+import { ScoreChartsAndRanking } from "./ScoreChartsAndRanking";
+
+const CompetitorMap = dynamic(
+  () => import("@/components/report/CompetitorMap").then((mod) => mod.CompetitorMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-[380px] w-full items-center justify-center rounded-2xl border border-[#70739338] bg-[#F4F5F9] text-sm text-[#535461] sm:h-[460px]">
+        Memuat peta persaingan...
+      </div>
+    ),
+  },
+);
+
+const CompetitorSpotlight3D = dynamic(
+  () => import("@/components/three/CompetitorSpotlight3D").then((mod) => mod.CompetitorSpotlight3D),
+  { ssr: false },
+);
+
+const ReportPdfDownloadButton = dynamic(
+  () =>
+    import("@/components/report/ReportPdfDownloadButton").then(
+      (mod) => mod.ReportPdfDownloadButton,
+    ),
+  { ssr: false },
+);
+
+type TabKey = "peta" | "skor" | "simulasi" | "advisor";
+
+export function ReportDashboardClient({ reportId }: { reportId: string }) {
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["report", reportId],
+    queryFn: () => fetchReport(reportId),
+  });
+
+  const [scoresOverride, setScoresOverride] = useState<ScoringResult | null>(null);
+  const [manualOverride, setManualOverride] = useState<ManualCompetitorItem[] | null>(null);
+  const [categoryOverride, setCategoryOverride] = useState<BusinessCategory | null>(null);
+
+  const [activeTab, setActiveTab] = useState<TabKey>("peta");
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  // Map filter & interaction states
+  const [activeCategories, setActiveCategories] = useState<Set<BusinessCategory>>(
+    () => new Set(BUSINESS_CATEGORIES),
+  );
+  const [showDemandPoints, setShowDemandPoints] = useState(true);
+  const [pickMode, setPickMode] = useState(false);
+  const [pickedCoords, setPickedCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [selectedCompetitor, setSelectedCompetitor] = useState<SelectedCompetitor | null>(null);
+
+  // Local persisted extras (dataSource, BEP simulation, simulation-backed AI advice, permit checks)
+  const getExtrasSnapshot = useCallback(() => getReportExtras(reportId), [reportId]);
+  const extras = useSyncExternalStore(subscribeStorage, getExtrasSnapshot, getServerReportExtras);
+
+  const [adviceOverride, setAdviceOverride] = useState<{
+    advice: AiAdvice;
+    provider: "groq" | "gemini" | null;
+    cached: boolean;
+  } | null>(null);
+
+  const targetCategory =
+    categoryOverride ?? resolveCanonicalCategory(data?.report.businessPlan?.jenis) ?? "kafe";
+
+  const activeAdvice =
+    adviceOverride?.advice ?? extras.simulationAdvice?.advice ?? data?.report.aiAdvice ?? null;
+  const adviceProvider = adviceOverride?.provider ?? extras.simulationAdvice?.provider ?? null;
+  const adviceCached =
+    adviceOverride?.cached ?? (!extras.simulationAdvice && Boolean(data?.report.aiAdvice));
+
+  useEffect(() => {
+    if (!data) return;
+    const resolvedCat = resolveCanonicalCategory(data.report.businessPlan?.jenis);
+    const catScore = resolvedCat
+      ? (data.report.scores.categories.find((c) => c.category === resolvedCat)?.score ?? null)
+      : null;
+
+    saveReportHistoryItem({
+      reportId: data.report.id,
+      address:
+        data.report.address || `${data.report.lat.toFixed(4)}, ${data.report.lng.toFixed(4)}`,
+      lat: data.report.lat,
+      lng: data.report.lng,
+      radiusKm: data.report.radiusKm,
+      category: resolvedCat,
+      topScore: catScore,
+      confidenceLevel: data.report.scores.confidence.level,
+      createdAt: data.report.createdAt,
+    });
+  }, [data]);
+
+  const scores = scoresOverride ?? data?.report.scores ?? null;
+  const manualCompetitors = manualOverride ?? data?.manualCompetitors ?? [];
+
+  const targetCategoryData = useMemo(
+    () => scores?.categories.find((c) => c.category === targetCategory) ?? null,
+    [scores, targetCategory],
+  );
+
+  function toggleCategoryFilter(cat: BusinessCategory) {
+    setActiveCategories((prev) => {
+      const next = new Set(prev);
+      if (next.has(cat)) {
+        next.delete(cat);
+      } else {
+        next.add(cat);
+      }
+      return next;
+    });
+  }
+
+  async function handleCopyLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2200);
+    } catch {
+      // Ignore clipboard permission errors
+    }
+  }
+
+  function handleManualCompetitorsUpdated(
+    nextScores: ScoringResult,
+    nextManualList: ManualCompetitorItem[],
+  ) {
+    setScoresOverride(nextScores);
+    setManualOverride(nextManualList);
+    setSelectedCompetitor(null);
+  }
+
+  function handleSimulated(input: BreakEvenInput, result: BreakEvenResult) {
+    updateReportExtras(reportId, {
+      simulationInput: input,
+      simulationResult: result,
+    });
+  }
+
+  function handleAdviceReceived(payload: {
+    advice: AiAdvice;
+    provider: "groq" | "gemini" | null;
+    cached: boolean;
+    withSimulation: boolean;
+  }) {
+    setAdviceOverride({
+      advice: payload.advice,
+      provider: payload.provider,
+      cached: payload.cached,
+    });
+
+    if (payload.withSimulation) {
+      updateReportExtras(reportId, {
+        simulationAdvice: {
+          advice: payload.advice,
+          provider: payload.provider,
+          updatedAt: new Date().toISOString(),
+        },
+      });
+    }
+  }
+
+  function handleTogglePermit(key: string, checked: boolean) {
+    const nextMap = {
+      ...(extras.checkedPermits ?? {}),
+      [key]: checked,
+    };
+    updateReportExtras(reportId, { checkedPermits: nextMap });
+  }
+
+  if (isLoading) {
+    return (
+      <main className="mx-auto flex min-h-[60vh] max-w-[1360px] flex-col items-center justify-center gap-3 px-4 text-sm text-[#535461]">
+        <Loader2 className="h-6 w-6 animate-spin text-[#5266EB]" aria-hidden="true" />
+        <span>Memuat laporan analisis lokasi...</span>
+      </main>
+    );
+  }
+
+  if (error || !data || !scores) {
+    const is404 = error instanceof ApiClientError && error.status === 404;
+    return (
+      <main className="mx-auto max-w-[680px] px-4 py-16 text-center">
+        <div className="mercury-card rounded-3xl p-8">
+          <h1 className="text-xl font-medium text-[#1E1E2A]">
+            {is404 ? "Laporan tidak ditemukan" : "Gagal memuat laporan"}
+          </h1>
+          <p className="mt-2 text-sm text-[#535461]">
+            {is404
+              ? `Laporan dengan ID "${reportId}" tidak tersedia di database.`
+              : error instanceof Error
+                ? error.message
+                : "Terjadi kesalahan saat mengambil data laporan."}
+          </p>
+          <div className="mt-6">
+            <Link
+              href="/"
+              className="mercury-btn-primary inline-flex h-10 items-center rounded-4xl px-5 text-sm font-medium"
+            >
+              Kembali ke Halaman Utama
+            </Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  const report = data.report;
+  const displayAddress = report.address || `${report.lat.toFixed(4)}, ${report.lng.toFixed(4)}`;
+  const targetTone = getScoreTone(targetCategoryData?.score ?? null, targetCategoryData?.label);
+  const confidenceTone =
+    scores.confidence.level === "Tinggi"
+      ? "bg-[#ECFDF3] text-[#188554] border-[#188554]/25"
+      : scores.confidence.level === "Sedang"
+        ? "bg-[#FFF6ED] text-[#C45000] border-[#C45000]/25"
+        : "bg-[#FDF2F7] text-[#D03275] border-[#D03275]/25";
+
+  const tabs: Array<{ key: TabKey; label: string; icon: typeof MapIcon }> = [
+    { key: "peta", label: "Peta & Kompetitor", icon: MapIcon },
+    { key: "skor", label: "Skor & Grafik", icon: BarChart3 },
+    { key: "simulasi", label: "Simulasi BEP", icon: Calculator },
+    { key: "advisor", label: "AI Advisor & Izin", icon: Sparkles },
+  ];
+
+  return (
+    <main className="mx-auto w-full max-w-[1360px] px-4 pb-20 pt-6 sm:px-6 lg:px-8">
+      {/* Header & Quick Actions */}
+      <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#535461]">
+            <span className="font-mono">ID: {report.id}</span>
+            <span>·</span>
+            <span className="tabular-nums">Radius {report.radiusKm} km</span>
+            <span>·</span>
+            <span>{formatDateId(report.createdAt)}</span>
+            {extras.dataSource && (
+              <>
+                <span>·</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#007F9514] px-2 py-0.5 font-medium text-[#007F95]">
+                  <Database className="h-3 w-3" aria-hidden="true" />
+                  <span>
+                    {extras.dataSource === "snapshot" && extras.snapshotName
+                      ? `Snapshot (${extras.snapshotName})`
+                      : `Sumber: ${extras.dataSource}`}
+                  </span>
+                </span>
+              </>
+            )}
+          </div>
+
+          <h1 className="mt-1.5 flex items-start gap-2 text-2xl font-[480] leading-snug text-[#1E1E2A] sm:text-[30px]">
+            <MapPin className="mt-1.5 h-5 w-5 shrink-0 text-[#5266EB]" aria-hidden="true" />
+            <span className="break-words">{displayAddress}</span>
+          </h1>
+        </div>
+
+        <div className="no-print flex flex-wrap items-center gap-2">
+          <select
+            aria-label="Ganti kategori usaha fokus"
+            value={targetCategory}
+            onChange={(e) => setCategoryOverride(e.target.value as BusinessCategory)}
+            className="h-9 rounded-full border border-[#70739338] bg-white px-3.5 text-xs font-medium text-[#272735] focus-visible:outline-2 focus-visible:outline-[#5266EB]"
+          >
+            {BUSINESS_CATEGORIES.map((cat) => (
+              <option key={cat} value={cat}>
+                Fokus: {CATEGORY_META[cat].label}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            onClick={handleCopyLink}
+            className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3.5 text-xs font-medium text-[#272735]"
+          >
+            {copiedLink ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-[#188554]" aria-hidden="true" />
+                <span>Tersalin</span>
+              </>
+            ) : (
+              <>
+                <Copy className="h-3.5 w-3.5 text-[#535461]" aria-hidden="true" />
+                <span>Salin Link</span>
+              </>
+            )}
+          </button>
+
+          <ReportPdfDownloadButton
+            data={{
+              reportId: report.id,
+              address: displayAddress,
+              lat: report.lat,
+              lng: report.lng,
+              radiusKm: report.radiusKm,
+              createdAt: report.createdAt,
+              targetCategory,
+              scores,
+              simulationResult: extras.simulationResult ?? null,
+              aiAdvice: activeAdvice,
+            }}
+          />
+        </div>
+      </div>
+
+      {/* Low Data Confidence Warning Banner */}
+      {scores.confidence.level === "Rendah" && (
+        <div
+          role="status"
+          className="mt-5 flex flex-col justify-between gap-3 rounded-2xl border border-[#C4500033] bg-[#FFF6ED] p-4 text-xs text-[#C45000] sm:flex-row sm:items-center"
+        >
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <div>
+              <p className="font-medium">
+                Kelengkapan data OpenStreetMap di titik ini masih rendah ({scores.totalBusinesses}{" "}
+                bisnis tercatat).
+              </p>
+              <p className="mt-0.5 text-[#272735]/80">
+                Tambahkan warung/kios lokal di sekitar lokasi lewat fitur{" "}
+                <strong>Tambah Kompetitor Manual</strong> agar skor lebih akurat.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActiveTab("peta")}
+            className="shrink-0 rounded-full bg-[#C45000] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#a64400]"
+          >
+            Tambah Manual
+          </button>
+        </div>
+      )}
+
+      {/* Top Summary Strip (Mekari Pattern: Summary Cards on Top) */}
+      <section className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Card 1: Target Category Score */}
+        <div className="mercury-card rounded-2xl p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-[#535461]">
+              Skor {CATEGORY_META[targetCategory].shortLabel}
+            </span>
+            <span
+              className={cn(
+                "rounded-full border px-2 py-0.5 text-[11px] font-medium",
+                targetTone.bg,
+                targetTone.text,
+                targetTone.border,
+              )}
+            >
+              {targetTone.badgeText}
+            </span>
+          </div>
+          <p className="mt-2 text-3xl font-[480] tabular-nums text-[#1E1E2A]">
+            {targetCategoryData?.score !== null && targetCategoryData?.score !== undefined
+              ? `${targetCategoryData.score}/100`
+              : "—"}
+          </p>
+          <p className="mt-1 text-xs text-[#535461] tabular-nums">
+            {targetCategoryData?.competitorCount ?? 0} kompetitor ·{" "}
+            {formatNumber(targetCategoryData?.densityPerKm2 ?? 0, 2)}/km²
+          </p>
+        </div>
+
+        {/* Card 2: Data Confidence */}
+        <div className="mercury-card rounded-2xl p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-[#535461]">Kelengkapan Data</span>
+            <span
+              className={cn(
+                "rounded-full border px-2 py-0.5 text-[11px] font-medium",
+                confidenceTone,
+              )}
+            >
+              {scores.confidence.level}
+            </span>
+          </div>
+          <p className="mt-2 text-3xl font-[480] tabular-nums text-[#1E1E2A]">
+            {scores.totalBusinesses}
+          </p>
+          <p className="mt-1 text-xs text-[#535461] tabular-nums">
+            Bisnis terdeteksi ({manualCompetitors.length} manual ·{" "}
+            {formatNumber(scores.confidence.scaledCount, 1)}/km²)
+          </p>
+        </div>
+
+        {/* Card 3: BEP Summary */}
+        <div className="mercury-card rounded-2xl p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-[#535461]">Simulasi Balik Modal</span>
+            <button
+              type="button"
+              onClick={() => setActiveTab("simulasi")}
+              className="text-[11px] font-medium text-[#5266EB] hover:text-[#4354C8]"
+            >
+              {extras.simulationResult ? "Ubah →" : "Hitung →"}
+            </button>
+          </div>
+          <p className="mt-2 text-3xl font-[480] tabular-nums text-[#1E1E2A]">
+            {extras.simulationResult
+              ? extras.simulationResult.bepBulan !== null
+                ? `${formatNumber(extras.simulationResult.bepBulan, 1)} bln`
+                : "Belum BEP"
+              : "Belum dihitung"}
+          </p>
+          <p className="mt-1 text-xs text-[#535461] tabular-nums">
+            {extras.simulationResult
+              ? `Laba/bln: ${formatRupiah(extras.simulationResult.labaBersihBulanan)}`
+              : "Isi modal & target jual harian"}
+          </p>
+        </div>
+
+        {/* Card 4: AI Advisor Quick CTA */}
+        <div className="mercury-inverted-card flex flex-col justify-between rounded-2xl p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-[#C3C3CC]">AI Business Advisor</span>
+            <Sparkles className="h-4 w-4 text-[#9CB4E8]" aria-hidden="true" />
+          </div>
+          <p className="mt-2 text-sm font-medium text-[#F4F5F9]">
+            {activeAdvice ? "Strategi AI sudah siap dibaca" : "Dapatkan strategi & cek izin usaha"}
+          </p>
+          <button
+            type="button"
+            onClick={() => setActiveTab("advisor")}
+            className="mt-3 inline-flex h-8 w-fit items-center gap-1.5 rounded-full bg-[#5266EB] px-3.5 text-xs font-medium text-white transition-colors hover:bg-[#4354C8]"
+          >
+            <span>{activeAdvice ? "Lihat Saran AI" : "Tanya AI Advisor"}</span>
+          </button>
+        </div>
+      </section>
+
+      {/* Tab Navigation (Opsi A) */}
+      <div
+        role="tablist"
+        aria-label="Bagian laporan analisis"
+        className="no-print mt-7 flex items-center gap-2 overflow-x-auto pb-1"
+      >
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setActiveTab(tab.key)}
+              className={cn(
+                "inline-flex h-10 shrink-0 items-center gap-2 rounded-4xl border px-4 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5266EB] sm:text-sm",
+                isActive
+                  ? "border-[#5266EB] bg-[#5266EB] text-white"
+                  : "border-[#70739338] bg-white text-[#272735] hover:bg-[#F4F5F9]",
+              )}
+            >
+              <Icon className="h-4 w-4" aria-hidden="true" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Tab Panels */}
+      <div className="mt-5">
+        {activeTab === "peta" && (
+          <div className="space-y-5">
+            {/* Category Filter Chips + Legend */}
+            <div className="mercury-card rounded-2xl p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-xs font-medium text-[#1E1E2A]">
+                  <Layers className="h-3.5 w-3.5 text-[#5266EB]" aria-hidden="true" />
+                  <span>Filter Kategori & Layer Peta</span>
+                </div>
+                <div className="flex items-center gap-2 text-[11px] text-[#535461]">
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#5266EB] ring-2 ring-white" />
+                    OSM
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#5266EB] ring-2 ring-[#1E1E2A]" />
+                    Manual
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                {BUSINESS_CATEGORIES.map((cat) => {
+                  const meta = CATEGORY_META[cat];
+                  const active = activeCategories.has(cat);
+                  const count =
+                    scores.categories.find((c) => c.category === cat)?.competitorCount ?? 0;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => toggleCategoryFilter(cat)}
+                      aria-pressed={active}
+                      className={cn(
+                        "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
+                        active
+                          ? "border-[#272735]/20 bg-white text-[#1E1E2A] shadow-2xs"
+                          : "border-[#70739324] bg-[#F4F5F9] text-[#535461] opacity-60",
+                      )}
+                    >
+                      <span
+                        className="h-2.5 w-2.5 rounded-full"
+                        style={{ backgroundColor: meta.color }}
+                      />
+                      <span>{meta.shortLabel}</span>
+                      <span className="tabular-nums text-[#535461]">({count})</span>
+                    </button>
+                  );
+                })}
+
+                <button
+                  type="button"
+                  onClick={() => setShowDemandPoints((prev) => !prev)}
+                  aria-pressed={showDemandPoints}
+                  className={cn(
+                    "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
+                    showDemandPoints
+                      ? "border-[#5266EB]/40 bg-[#5266EB14] text-[#5266EB]"
+                      : "border-[#70739324] bg-[#F4F5F9] text-[#535461]",
+                  )}
+                >
+                  <span>Sumber Permintaan ({scores.demandPoints.length})</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Interactive Leaflet Map */}
+            <CompetitorMap
+              center={{ lat: report.lat, lng: report.lng }}
+              radiusKm={report.radiusKm}
+              competitors={scores.competitors}
+              demandPoints={scores.demandPoints}
+              activeCategories={activeCategories}
+              showDemandPoints={showDemandPoints}
+              pickMode={pickMode}
+              pickedCoords={pickedCoords}
+              onMapPick={(nextLat, nextLng) => setPickedCoords({ lat: nextLat, lng: nextLng })}
+              onSelectCompetitor={(comp) => setSelectedCompetitor(comp)}
+            />
+
+            {/* 3D Competitor Spotlight Card on Marker Click */}
+            {selectedCompetitor && (
+              <CompetitorSpotlight3D
+                competitor={selectedCompetitor}
+                radiusKm={report.radiusKm}
+                onClose={() => setSelectedCompetitor(null)}
+              />
+            )}
+
+            {/* Manual Competitor Form & List */}
+            <ManualCompetitorPanel
+              reportId={report.id}
+              defaultCategory={targetCategory}
+              center={{ lat: report.lat, lng: report.lng }}
+              manualCompetitors={manualCompetitors}
+              pickMode={pickMode}
+              pickedCoords={pickedCoords}
+              onTogglePickMode={setPickMode}
+              onUpdated={handleManualCompetitorsUpdated}
+            />
+          </div>
+        )}
+
+        {activeTab === "skor" && (
+          <ScoreChartsAndRanking
+            scores={scores}
+            targetCategory={targetCategory}
+            onSelectCategory={(cat) => setCategoryOverride(cat)}
+          />
+        )}
+
+        {activeTab === "simulasi" && (
+          <BreakEvenSimulator
+            initialInput={extras.simulationInput}
+            initialResult={extras.simulationResult}
+            defaultModal={report.businessPlan?.modal}
+            onSimulated={handleSimulated}
+          />
+        )}
+
+        {activeTab === "advisor" && (
+          <div className="space-y-6">
+            <AiAdvisorPanel
+              reportId={report.id}
+              targetCategory={targetCategory}
+              businessPlan={report.businessPlan}
+              simulationInput={extras.simulationInput}
+              initialAdvice={activeAdvice}
+              initialProvider={adviceProvider}
+              initialCached={adviceCached}
+              onAdviceReceived={handleAdviceReceived}
+            />
+
+            <PermitChecklist
+              category={targetCategory}
+              onChangeCategory={setCategoryOverride}
+              checkedMap={extras.checkedPermits ?? {}}
+              onToggleItem={handleTogglePermit}
+            />
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}

@@ -1,26 +1,44 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { IBM_Plex_Mono, Instrument_Serif, Inter } from "next/font/google";
+import { QueryProvider } from "@/components/providers/QueryProvider";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
   subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  variable: "--font-ibm-plex-mono",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Ngebisnisyuk!",
-  description: "Cek persaingan sebelum buka usaha.",
+  title: "Ngebisnisyuk! — Cek persaingan sebelum buka usaha",
+  description:
+    "Platform analisis kompetitor, skor peluang lokasi, simulasi balik modal, dan checklist izin usaha berbasis lokasi untuk calon pelaku UMKM di Indonesia.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html
+      lang="id"
+      className={`${inter.variable} ${instrumentSerif.variable} ${ibmPlexMono.variable} h-full antialiased`}
+    >
+      <body className="min-h-full bg-[#FBFCFD] text-[#272735] font-sans selection:bg-[#5266EB]/15 selection:text-[#1E1E2A]">
+        <QueryProvider>{children}</QueryProvider>
+      </body>
     </html>
   );
 }
