@@ -4,17 +4,33 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Compass, History, LogOut, Plus, User } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { fetchCurrentSession, logoutUser } from "@/lib/auth/client";
+import { consumePendingSection, scrollToSection, setPendingSection } from "@/lib/client/scroll";
 
 type NavbarProps = {
   variant?: "landing" | "auth" | "dashboard" | "report";
 };
 
+function isModifiedClick(event: MouseEvent<HTMLAnchorElement>): boolean {
+  return event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+}
+
+/** Scroll halus ke section di halaman yang sama tanpa menambahkan `#id` ke URL. */
+function handleSectionClick(event: MouseEvent<HTMLAnchorElement>, id: string) {
+  if (isModifiedClick(event)) return;
+  if (scrollToSection(id)) event.preventDefault();
+}
+
 export function Navbar({ variant = "landing" }: NavbarProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [loggingOut, setLoggingOut] = useState(false);
+
+  useEffect(() => {
+    if (variant !== "landing" && variant !== "dashboard") return;
+    return consumePendingSection();
+  }, [variant]);
 
   const { data: session } = useQuery({
     queryKey: ["auth", "session"],
@@ -64,18 +80,21 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
             <>
               <a
                 href="#diorama"
+                onClick={(event) => handleSectionClick(event, "diorama")}
                 className="hidden rounded-4xl px-3 py-2 text-sm text-[#C3C3CC] transition-colors hover:text-[#F4F5F9] md:inline-block"
               >
                 Pratinjau 3D
               </a>
               <a
                 href="#fitur"
+                onClick={(event) => handleSectionClick(event, "fitur")}
                 className="hidden rounded-4xl px-3 py-2 text-sm text-[#C3C3CC] transition-colors hover:text-[#F4F5F9] md:inline-block"
               >
                 Fitur
               </a>
               <a
                 href="#posisi"
+                onClick={(event) => handleSectionClick(event, "posisi")}
                 className="hidden rounded-4xl px-3 py-2 text-sm text-[#C3C3CC] transition-colors hover:text-[#F4F5F9] md:inline-block"
               >
                 Perbandingan
@@ -121,6 +140,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
             <>
               <a
                 href="#riwayat"
+                onClick={(event) => handleSectionClick(event, "riwayat")}
                 className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3.5 text-sm font-medium"
               >
                 <History className="h-4 w-4 text-[#C3C3CC]" aria-hidden="true" />
@@ -149,7 +169,10 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
           {variant === "report" && (
             <>
               <Link
-                href="/dashboard#riwayat"
+                href="/dashboard"
+                onClick={(event) => {
+                  if (!isModifiedClick(event)) setPendingSection("riwayat");
+                }}
                 className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3.5 text-sm font-medium"
               >
                 <ArrowLeft className="h-4 w-4 text-[#C3C3CC]" aria-hidden="true" />
