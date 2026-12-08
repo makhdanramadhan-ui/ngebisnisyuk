@@ -447,12 +447,12 @@ export function LocationScoutDiorama() {
     ): void {
       const group = new THREE.Group();
       const body = new THREE.Mesh(
-        new THREE.BoxGeometry(1.3, 0.18, 0.52),
+        new THREE.BoxGeometry(1.04, 0.18, 0.5),
         new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.5, metalness: 0.4 }),
       );
       body.position.y = 0.22;
       const cabin = new THREE.Mesh(
-        new THREE.BoxGeometry(0.72, 0.14, 0.46),
+        new THREE.BoxGeometry(0.56, 0.14, 0.44),
         new THREE.MeshStandardMaterial({ color: 0x1a1a24, roughness: 0.3, metalness: 0.5 }),
       );
       cabin.position.set(-0.04, 0.38, 0);
@@ -469,19 +469,19 @@ export function LocationScoutDiorama() {
         roughness: 0.3,
       });
       const headL = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), headMat);
-      headL.position.set(0.66, 0.24, 0.16);
+      headL.position.set(0.52, 0.24, 0.15);
       const headR = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), headMat);
-      headR.position.set(0.66, 0.24, -0.16);
+      headR.position.set(0.52, 0.24, -0.15);
       const tailL = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), tailMat);
-      tailL.position.set(-0.66, 0.24, 0.16);
+      tailL.position.set(-0.52, 0.24, 0.15);
       const tailR = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), tailMat);
-      tailR.position.set(-0.66, 0.24, -0.16);
+      tailR.position.set(-0.52, 0.24, -0.15);
 
       const wheelGeo = new THREE.CylinderGeometry(0.095, 0.095, 0.07, 12);
       const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111118, roughness: 0.85 });
       const wheels: THREE.Mesh[] = [];
-      for (const wx of [-0.42, 0.42]) {
-        for (const wz of [-0.26, 0.26]) {
+      for (const wx of [-0.34, 0.34]) {
+        for (const wz of [-0.25, 0.25]) {
           const wheel = new THREE.Mesh(wheelGeo, wheelMat);
           wheel.rotation.x = Math.PI / 2;
           wheel.position.set(wx, 0.095, wz);
