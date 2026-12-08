@@ -24,7 +24,7 @@
 .canvas {
   position: absolute;
   inset: 0;
-  padding: 14px;
+  padding: 12px;
 }
 
 .pauseBtn {
@@ -176,8 +176,8 @@
 
 .donut {
   position: relative;
-  height: 118px;
-  width: 118px;
+  height: 100px;
+  width: 100px;
 }
 
 .donutTrack {
@@ -219,7 +219,7 @@
 }
 
 .scoreNum {
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 600;
   color: #f4f5f9;
   animation: popNum 5s ease-in-out infinite;

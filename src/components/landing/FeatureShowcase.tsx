@@ -267,7 +267,7 @@ function FeatureCard({
   const paused = userPaused || !active;
 
   return (
-    <article className="mercury-card overflow-hidden rounded-2xl p-3">
+    <article className="mercury-card overflow-hidden rounded-2xl p-2.5">
       <div className={cn(styles.stage, paused && styles.paused)}>
         <div className={styles.canvas} aria-hidden="true">
           {children}
@@ -278,17 +278,17 @@ function FeatureCard({
           className={styles.pauseBtn}
           aria-label={userPaused ? "Putar animasi" : "Jeda animasi"}
         >
-          {userPaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+          {userPaused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
         </button>
       </div>
-      <div className="px-2 pb-1 pt-4">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#5266EB]/20 text-[#9CB4E8]">
-            <Icon className="h-4 w-4" aria-hidden="true" />
+      <div className="px-1.5 pb-1 pt-3">
+        <div className="flex items-center gap-2">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#5266EB]/20 text-[#9CB4E8]">
+            <Icon className="h-3.5 w-3.5" aria-hidden="true" />
           </span>
-          <h3 className="text-base font-medium text-[#F4F5F9]">{title}</h3>
+          <h3 className="text-sm font-medium text-[#F4F5F9]">{title}</h3>
         </div>
-        <p className="mt-2 text-sm leading-relaxed text-[#C3C3CC]">{desc}</p>
+        <p className="mt-1.5 text-xs leading-relaxed text-[#C3C3CC]">{desc}</p>
         {footer}
       </div>
     </article>
@@ -311,7 +311,7 @@ export function FeatureShowcase({ isAuthenticated }: { isAuthenticated: boolean 
   }, []);
 
   return (
-    <div ref={gridRef} className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <div ref={gridRef} className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {FEATURES.map((feature) => {
         const Visual = VISUALS[feature.id];
         return (
@@ -335,7 +335,7 @@ export function FeatureShowcase({ isAuthenticated }: { isAuthenticated: boolean 
         footer={
           <Link
             href={isAuthenticated ? "/dashboard" : "/daftar"}
-            className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#9CB4E8] hover:text-white"
+            className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-[#9CB4E8] hover:text-white"
           >
             <span>{isAuthenticated ? "Lanjut ke Dashboard" : "Coba Sekarang"}</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
