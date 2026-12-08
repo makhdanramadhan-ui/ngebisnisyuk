@@ -371,10 +371,14 @@ export function LocationScoutDiorama() {
     const storefront = buildStorefrontGroup("minimarket");
     worldGroup.add(storefront);
 
-    // Two customers eating at a little table beside our store
+    // Customers eating at little tables beside our store
     const diningSet = makeDiningSet(7, 4);
     diningSet.position.set(1.22, 0, 0.3);
     worldGroup.add(diningSet);
+
+    const diningSet2 = makeDiningSet(2, 6);
+    diningSet2.position.set(1.3, 0, -0.5);
+    worldGroup.add(diningSet2);
 
     // Rising coins ("uang bertambah")
     const goldMat = new THREE.MeshStandardMaterial({
@@ -518,21 +522,6 @@ export function LocationScoutDiorama() {
     addWalker(0, 0.0, -0.92, 0.55, 0.06, 0.35, 0.5, 2.4, 6.5);
     addWalker(6, -0.95, 0.45, 0.05, 0.2, 0.4, 0.6, 3.1, 6);
 
-    // Idle customers near the storefront
-    const idleFigures: Array<{ person: Person; phase: number }> = [];
-    const idleLayout: Array<[number, number, number]> = [
-      [0.85, 0.5, 2],
-      [-0.85, 0.5, 4],
-      [0.0, 0.6, 6],
-    ];
-    for (const [x, z, seed] of idleLayout) {
-      const person = makePerson(seed);
-      person.group.position.set(x, 0, z);
-      person.group.rotation.y = Math.atan2(-x, -z);
-      worldGroup.add(person.group);
-      idleFigures.push({ person, phase: seed * 0.6 });
-    }
-
     const prefersReducedMotion =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -577,14 +566,6 @@ export function LocationScoutDiorama() {
         walker.armL.rotation.x = -swing * 0.8;
         walker.armR.rotation.x = swing * 0.8;
         walker.obj.position.y = Math.abs(Math.sin(gait)) * 0.02;
-      }
-
-      for (const figure of idleFigures) {
-        const bob = elapsed * 1.1 + figure.phase;
-        figure.person.group.position.y = Math.sin(bob) * 0.008;
-        figure.person.group.rotation.z = Math.sin(bob * 0.7) * 0.03;
-        figure.person.armL.rotation.x = Math.sin(bob * 0.9) * 0.08;
-        figure.person.armR.rotation.x = Math.sin(bob * 0.9 + 1) * 0.08;
       }
 
       // Night ambiance: twinkling stars, flickering windows & lamps
