@@ -94,9 +94,7 @@ export function LocationScoutDiorama() {
     keyLight.position.set(5, 8, 4);
     const fillLight = new THREE.DirectionalLight(0x9cb4e8, 0.5);
     fillLight.position.set(-6, 4, -4);
-    const beaconLight = new THREE.PointLight(0x5266eb, 1.4, 12, 2);
-    beaconLight.position.set(0, 2.1, 0);
-    scene.add(ambient, keyLight, fillLight, beaconLight);
+    scene.add(ambient, keyLight, fillLight);
 
     const worldGroup = new THREE.Group();
     scene.add(worldGroup);
@@ -155,7 +153,7 @@ export function LocationScoutDiorama() {
     for (const [x, z, w, h] of blockData) {
       const block = new THREE.Mesh(
         new THREE.BoxGeometry(w, h, w),
-        new THREE.MeshStandardMaterial({ color: 0x3a3a4d, roughness: 0.9, metalness: 0.02 }),
+        new THREE.MeshStandardMaterial({ color: 0x585874, roughness: 0.9, metalness: 0.02 }),
       );
       block.position.set(x, h / 2, z);
       worldGroup.add(block);
@@ -195,23 +193,41 @@ export function LocationScoutDiorama() {
     const storefront = buildStorefrontGroup("minimarket");
     worldGroup.add(storefront);
 
-    // Beacon above the storefront
-    const beaconPole = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.03, 0.03, 0.9, 8),
-      new THREE.MeshStandardMaterial({ color: 0x9cb4e8, roughness: 0.6 }),
-    );
-    beaconPole.position.set(0, 1.75, 0);
-    const beaconBall = new THREE.Mesh(
-      new THREE.SphereGeometry(0.14, 16, 16),
-      new THREE.MeshStandardMaterial({
-        color: 0x9cb4e8,
-        emissive: 0x5266eb,
-        emissiveIntensity: 1,
-        roughness: 0.35,
-      }),
-    );
-    beaconBall.position.set(0, 2.2, 0);
-    worldGroup.add(beaconPole, beaconBall);
+    // "Uang bertambah" — growing coin stack + rising coins
+    const goldMat = new THREE.MeshStandardMaterial({
+      color: 0xf5c451,
+      emissive: 0x8a5a12,
+      emissiveIntensity: 0.35,
+      roughness: 0.35,
+      metalness: 0.6,
+    });
+    const coinGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.03, 20);
+
+    const STACK_MAX = 8;
+    const coins: THREE.Mesh[] = [];
+    const coinStack = new THREE.Group();
+    for (let i = 0; i < STACK_MAX; i += 1) {
+      const coin = new THREE.Mesh(coinGeo, goldMat);
+      coin.position.y = 0.06 + i * 0.034;
+      coin.rotation.y = i * 0.5;
+      coinStack.add(coin);
+      coins.push(coin);
+    }
+    coinStack.position.set(1.15, 0, 0.3);
+    worldGroup.add(coinStack);
+
+    const floatCoins: Array<{ mesh: THREE.Mesh; x: number; phase: number; speed: number }> = [];
+    for (let i = 0; i < 6; i += 1) {
+      const mesh = new THREE.Mesh(coinGeo, goldMat);
+      const angle = (i / 6) * Math.PI * 2 + 0.4;
+      const radius = 0.55 + (i % 2) * 0.3;
+      const x = Math.cos(angle) * radius;
+      const z = Math.sin(angle) * radius * 0.7 + 0.35;
+      mesh.position.set(x, 0.4, z);
+      mesh.rotation.x = Math.PI / 2;
+      worldGroup.add(mesh);
+      floatCoins.push({ mesh, x, phase: i * 1.1, speed: 0.55 + (i % 3) * 0.12 });
+    }
 
     // Radius rings (0.5 / 1 / 2 km)
     const ringDefs: Array<{ radius: number; opacity: number }> = [
@@ -329,8 +345,23 @@ export function LocationScoutDiorama() {
       }
 
       radar.rotation.z = elapsed * 0.6;
-      beaconBall.position.y = 2.2 + Math.sin(elapsed * 1.6) * 0.06;
-      beaconLight.intensity = 1.3 + Math.sin(elapsed * 2) * 0.35;
+
+      // Coins growing & rising (uang bertambah)
+      const growCycle = elapsed % 4.5;
+      const visibleCoins =
+        growCycle < 3.5 ? Math.floor((growCycle / 3.5) * STACK_MAX) : STACK_MAX;
+      coins.forEach((coin, i) => {
+        coin.visible = i < visibleCoins;
+      });
+      for (const fc of floatCoins) {
+        const life = ((elapsed * fc.speed + fc.phase) % 2.2) / 2.2;
+        fc.mesh.position.y = 0.35 + life * 1.6;
+        fc.mesh.position.x = fc.x + Math.sin(elapsed * 0.8 + fc.phase) * 0.05;
+        fc.mesh.rotation.x = Math.PI / 2 + Math.sin(elapsed * 1.5 + fc.phase) * 0.5;
+        fc.mesh.rotation.y = elapsed * 3 + fc.phase;
+        fc.mesh.scale.setScalar(0.35 + Math.sin(life * Math.PI) * 0.75);
+      }
+
       worldGroup.rotation.y = Math.sin(elapsed * 0.2) * 0.08;
 
       renderFrame();
@@ -400,37 +431,20 @@ export function LocationScoutDiorama() {
 
   return (
     <div className="mercury-card relative overflow-hidden rounded-3xl bg-gradient-to-b from-[#232334] to-[#1A1A26] p-4">
-      <div className="flex items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-[#272735]/90 px-3 py-1 text-xs font-medium text-[#F4F5F9]">
-          <span className="h-2 w-2 rounded-full bg-[#5266EB]" />
-          <span>Analisis Lokasi</span>
+      {webglFallback ? (
+        <div className="flex h-[280px] flex-col items-center justify-center gap-3 text-center sm:h-[340px] lg:h-[420px]">
+          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#5266EB]/15 text-[#9CB4E8]">
+            <MapPin className="h-8 w-8" aria-hidden="true" />
+          </span>
+          <p className="text-xs text-[#C3C3CC]">Ilustrasi peta potensi & kompetitor di sekitar lokasi</p>
         </div>
-        <span className="rounded-full bg-[#5266EB]/20 px-2.5 py-1 font-mono text-[11px] font-medium tabular-nums text-[#9CB4E8]">
-          Radius 1 km
-        </span>
-      </div>
-
-      <div className="relative">
-        {webglFallback ? (
-          <div className="flex h-[280px] flex-col items-center justify-center gap-3 text-center sm:h-[340px] lg:h-[420px]">
-            <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#5266EB]/15 text-[#9CB4E8]">
-              <MapPin className="h-8 w-8" aria-hidden="true" />
-            </span>
-            <p className="text-xs text-[#C3C3CC]">Ilustrasi peta potensi & kompetitor di sekitar lokasi</p>
-          </div>
-        ) : (
-          <div
-            ref={containerRef}
-            aria-label="Diorama 3D peta potensi lokasi dan kompetitor di sekitar calon tempat usaha"
-            className="h-[280px] w-full sm:h-[340px] lg:h-[420px]"
-          />
-        )}
-
-        <div className="pointer-events-none absolute right-2 top-2 inline-flex items-center gap-1.5 rounded-full border border-[#77C599]/30 bg-[#188554]/20 px-3 py-1 text-[11px] font-medium text-[#77C599] backdrop-blur-sm">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#77C599]" />
-          <span>Skor 82 · Berpeluang</span>
-        </div>
-      </div>
+      ) : (
+        <div
+          ref={containerRef}
+          aria-label="Diorama 3D peta potensi lokasi dan kompetitor di sekitar calon tempat usaha"
+          className="h-[280px] w-full sm:h-[340px] lg:h-[420px]"
+        />
+      )}
     </div>
   );
 }
