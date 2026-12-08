@@ -9,6 +9,9 @@ const CLOTH_COLORS = [
   0x5266eb, 0x188554, 0x007f95, 0xc45000, 0xd03275, 0x8971b8, 0x77c599, 0xa38131,
 ];
 
+// Humans are kept small so the real-world car/person proportions read correctly
+const PERSON_SCALE = 0.62;
+
 type Walker = {
   obj: THREE.Object3D;
   legL: THREE.Object3D;
@@ -116,6 +119,7 @@ function makePerson(seed: number): Person {
   armRMesh.position.y = -0.12;
   armR.add(armRMesh);
 
+  group.scale.setScalar(PERSON_SCALE);
   group.add(torso, head, hair, legL, legR, armL, armR);
   return { group, legL, legR, armL, armR };
 }
@@ -374,10 +378,12 @@ export function LocationScoutDiorama() {
     // Customers eating at little tables beside our store
     const diningSet = makeDiningSet(7, 4);
     diningSet.position.set(1.22, 0, 0.3);
+    diningSet.scale.setScalar(PERSON_SCALE);
     worldGroup.add(diningSet);
 
     const diningSet2 = makeDiningSet(2, 6);
     diningSet2.position.set(1.3, 0, -0.5);
+    diningSet2.scale.setScalar(PERSON_SCALE);
     worldGroup.add(diningSet2);
 
     // Rising coins ("uang bertambah")
@@ -441,15 +447,15 @@ export function LocationScoutDiorama() {
     ): void {
       const group = new THREE.Group();
       const body = new THREE.Mesh(
-        new THREE.BoxGeometry(0.34, 0.13, 0.2),
+        new THREE.BoxGeometry(1.3, 0.18, 0.52),
         new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.5, metalness: 0.4 }),
       );
-      body.position.y = 0.13;
+      body.position.y = 0.22;
       const cabin = new THREE.Mesh(
-        new THREE.BoxGeometry(0.2, 0.1, 0.17),
+        new THREE.BoxGeometry(0.72, 0.14, 0.46),
         new THREE.MeshStandardMaterial({ color: 0x1a1a24, roughness: 0.3, metalness: 0.5 }),
       );
-      cabin.position.set(-0.02, 0.24, 0);
+      cabin.position.set(-0.04, 0.38, 0);
       const headMat = new THREE.MeshStandardMaterial({
         color: 0xfff2c4,
         emissive: 0xfff0b8,
@@ -462,15 +468,27 @@ export function LocationScoutDiorama() {
         emissiveIntensity: 1.5,
         roughness: 0.3,
       });
-      const headL = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 8), headMat);
-      headL.position.set(0.17, 0.13, 0.06);
-      const headR = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 8), headMat);
-      headR.position.set(0.17, 0.13, -0.06);
-      const tailL = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), tailMat);
-      tailL.position.set(-0.17, 0.13, 0.06);
-      const tailR = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), tailMat);
-      tailR.position.set(-0.17, 0.13, -0.06);
-      group.add(body, cabin, headL, headR, tailL, tailR);
+      const headL = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), headMat);
+      headL.position.set(0.66, 0.24, 0.16);
+      const headR = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), headMat);
+      headR.position.set(0.66, 0.24, -0.16);
+      const tailL = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), tailMat);
+      tailL.position.set(-0.66, 0.24, 0.16);
+      const tailR = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), tailMat);
+      tailR.position.set(-0.66, 0.24, -0.16);
+
+      const wheelGeo = new THREE.CylinderGeometry(0.095, 0.095, 0.07, 12);
+      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111118, roughness: 0.85 });
+      const wheels: THREE.Mesh[] = [];
+      for (const wx of [-0.42, 0.42]) {
+        for (const wz of [-0.26, 0.26]) {
+          const wheel = new THREE.Mesh(wheelGeo, wheelMat);
+          wheel.rotation.x = Math.PI / 2;
+          wheel.position.set(wx, 0.095, wz);
+          wheels.push(wheel);
+        }
+      }
+      group.add(body, cabin, headL, headR, tailL, tailR, ...wheels);
 
       if (axis === "x") {
         group.position.set(base, 0, lane);
@@ -478,10 +496,10 @@ export function LocationScoutDiorama() {
         group.position.set(lane, 0, base);
       }
       worldGroup.add(group);
-      cars.push({ group, axis, base, range: 0.7, speed, phase });
+      cars.push({ group, axis, base, range: 0.6, speed, phase });
     }
-    addCar(0x8a93b8, "z", -0.45, 2.1, 0.5, 0);
-    addCar(0xb87f6a, "z", 0.45, 1.8, 0.42, 2.4);
+    addCar(0x8a93b8, "z", -0.45, 2.0, 0.5, 0);
+    addCar(0xb87f6a, "z", 0.45, 2.0, 0.42, 2.4);
 
     // Pedestrians with a walking gait, following varied organic paths
     function addWalker(
