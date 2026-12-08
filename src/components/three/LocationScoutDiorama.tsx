@@ -120,6 +120,84 @@ function makePerson(seed: number): Person {
   return { group, legL, legR, armL, armR };
 }
 
+function makeSeatedPerson(seed: number): THREE.Group {
+  const group = new THREE.Group();
+  const shirt = new THREE.MeshStandardMaterial({
+    color: CLOTH_COLORS[seed % CLOTH_COLORS.length],
+    roughness: 0.75,
+    metalness: 0.05,
+  });
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xf2c9a0, roughness: 0.7 });
+  const pantsMat = new THREE.MeshStandardMaterial({ color: 0x2b2b3a, roughness: 0.85 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: 0x2b2233, roughness: 0.9 });
+
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.05, 0.18), pantsMat);
+  seat.position.set(0, 0.18, -0.02);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 0.04), pantsMat);
+  back.position.set(0, 0.31, -0.1);
+
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.22, 4, 10), shirt);
+  torso.position.y = 0.42;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 12), skinMat);
+  head.position.y = 0.62;
+  const hair = new THREE.Mesh(
+    new THREE.SphereGeometry(0.095, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.6),
+    hairMat,
+  );
+  hair.position.y = 0.62;
+
+  // Thighs (horizontal) + shins (vertical) bent into a sitting pose
+  const thighGeo = new THREE.CapsuleGeometry(0.05, 0.14, 3, 6);
+  const shinGeo = new THREE.CapsuleGeometry(0.045, 0.16, 3, 6);
+  // Arms reaching forward toward the table
+  const armGeo = new THREE.CapsuleGeometry(0.035, 0.2, 3, 6);
+  for (const side of [-1, 1]) {
+    const thigh = new THREE.Mesh(thighGeo, pantsMat);
+    thigh.rotation.x = Math.PI / 2;
+    thigh.position.set(side * 0.055, 0.22, 0.11);
+    const shin = new THREE.Mesh(shinGeo, pantsMat);
+    shin.position.set(side * 0.055, 0.1, 0.2);
+    const arm = new THREE.Mesh(armGeo, shirt);
+    arm.rotation.x = Math.PI / 2.4;
+    arm.position.set(side * 0.11, 0.44, 0.12);
+    group.add(thigh, shin, arm);
+  }
+
+  group.add(seat, back, torso, head, hair);
+  return group;
+}
+
+function makeDiningSet(seedA: number, seedB: number): THREE.Group {
+  const group = new THREE.Group();
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0x6b4a35, roughness: 0.7 });
+  const topMat = new THREE.MeshStandardMaterial({ color: 0x8a6a4f, roughness: 0.6 });
+  const plateMat = new THREE.MeshStandardMaterial({ color: 0xe8e8f0, roughness: 0.5 });
+  const foodMat = new THREE.MeshStandardMaterial({ color: 0xd98a4a, roughness: 0.6 });
+
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.2, 8), woodMat);
+  leg.position.y = 0.1;
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.03, 16), topMat);
+  top.position.y = 0.21;
+  group.add(leg, top);
+
+  for (const side of [-1, 1]) {
+    const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.012, 14), plateMat);
+    plate.position.set(side * 0.06, 0.23, side * 0.02);
+    const food = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 8), foodMat);
+    food.position.set(side * 0.06, 0.245, side * 0.02);
+    group.add(plate, food);
+  }
+
+  const dinerA = makeSeatedPerson(seedA);
+  dinerA.position.set(0, 0, -0.18);
+  const dinerB = makeSeatedPerson(seedB);
+  dinerB.position.set(0, 0, 0.18);
+  dinerB.rotation.y = Math.PI;
+  group.add(dinerA, dinerB);
+
+  return group;
+}
+
 export function LocationScoutDiorama() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [webglFallback, setWebglFallback] = useState(false);
@@ -293,6 +371,11 @@ export function LocationScoutDiorama() {
     const storefront = buildStorefrontGroup("minimarket");
     worldGroup.add(storefront);
 
+    // Two customers eating at a little table beside our store
+    const diningSet = makeDiningSet(7, 4);
+    diningSet.position.set(1.22, 0, 0.3);
+    worldGroup.add(diningSet);
+
     // Rising coins ("uang bertambah")
     const goldMat = new THREE.MeshStandardMaterial({
       color: 0xf5c451,
@@ -427,14 +510,13 @@ export function LocationScoutDiorama() {
       });
     }
 
-    // Strolling along the avenue sidewalks
-    addWalker(1, -1.05, 2.0, 0, 0.82, 0, 0.5, 0, 8);
-    addWalker(3, 1.05, 2.15, 0, 0.72, 0, 0.42, 1.7, 7);
-    // Wandering across the plaza in gentle loops
-    addWalker(5, -0.2, 0.35, 0.5, 0.28, 0.35, 0.5, 0.6, 6);
-    addWalker(0, 0.4, 1.3, 0.6, 0.4, 0.45, 0.32, 2.4, 6.5);
-    // Crossing the avenue
-    addWalker(6, 0, 1.85, 0.75, 0.15, 0.4, 0.7, 3.1, 7.5);
+    // Strolling along the avenue sidewalks (kept off the roadway)
+    addWalker(1, -1.0, 2.0, 0, 0.82, 0, 0.5, 0, 8);
+    addWalker(3, 1.0, 2.1, 0, 0.72, 0, 0.42, 1.7, 7);
+    // Circling the storefront plaza (never stepping onto the roadway)
+    addWalker(5, -1.02, 0.0, 0.06, 0.5, 0.4, 0.5, 0.6, 6);
+    addWalker(0, 0.0, -0.92, 0.55, 0.06, 0.35, 0.5, 2.4, 6.5);
+    addWalker(6, -0.95, 0.45, 0.05, 0.2, 0.4, 0.6, 3.1, 6);
 
     // Idle customers near the storefront
     const idleFigures: Array<{ person: Person; phase: number }> = [];
