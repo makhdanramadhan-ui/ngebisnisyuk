@@ -241,6 +241,24 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
           <span>{isRegister ? "Daftar dengan Google" : "Masuk dengan Google"}</span>
         </a>
 
+        <p className="mt-3 text-center text-[11px] leading-relaxed text-[#C3C3CC]/75">
+          Dengan melanjutkan, Anda menyetujui{" "}
+          <Link
+            href="/ketentuan"
+            className="text-[#9CB4E8] underline-offset-2 hover:text-white hover:underline"
+          >
+            Syarat &amp; Ketentuan
+          </Link>{" "}
+          serta{" "}
+          <Link
+            href="/privasi"
+            className="text-[#9CB4E8] underline-offset-2 hover:text-white hover:underline"
+          >
+            Kebijakan Privasi
+          </Link>
+          .
+        </p>
+
         <div className="mt-6 border-t border-white/10 pt-5 text-center text-xs text-[#C3C3CC]">
           {isRegister ? (
             <p>
