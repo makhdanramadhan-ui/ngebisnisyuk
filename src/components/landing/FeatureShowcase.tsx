@@ -1,0 +1,349 @@
+"use client";
+
+import {
+  ArrowRight,
+  BarChart3,
+  Calculator,
+  ClipboardCheck,
+  FileText,
+  MapPin,
+  Pause,
+  Play,
+  Sparkles,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { cn } from "@/lib/client/format";
+import styles from "./FeatureShowcase.module.css";
+
+type Feature = {
+  id: "map" | "score" | "bep" | "ai" | "report";
+  icon: LucideIcon;
+  title: string;
+  desc: string;
+};
+
+const FEATURES: Feature[] = [
+  {
+    id: "map",
+    icon: MapPin,
+    title: "Pemetaan Potensi Lokasi",
+    desc: "Pahami lingkungan sekitar calon tempat usaha Anda—mulai dari pusat keramaian, sumber pelanggan, hingga usaha sejenis di radius 0,5–2 km.",
+  },
+  {
+    id: "score",
+    icon: BarChart3,
+    title: "Skor Peluang & Rekomendasi Usaha",
+    desc: "Dapatkan skor objektif 0–100 dan rekomendasi jenis usaha paling cocok berdasarkan kampus, sekolah, kantor, permukiman, faskes, dan transportasi.",
+  },
+  {
+    id: "bep",
+    icon: Calculator,
+    title: "Simulasi Modal & Balik Modal (BEP)",
+    desc: "Rencanakan modal awal, harga jual, biaya bulanan, dan estimasi waktu balik modal dari target penjualan harian Anda sendiri.",
+  },
+  {
+    id: "ai",
+    icon: Sparkles,
+    title: "AI Business Advisor + Checklist Izin",
+    desc: "Dapatkan strategi membangun bisnis yang merujuk langsung pada data hitungan Anda, lengkap dengan daftar izin resmi OSS-RBA dan Halal.",
+  },
+  {
+    id: "report",
+    icon: FileText,
+    title: "Laporan Rencana Bisnis & Ekspor PDF",
+    desc: "Simpan seluruh rencana bisnis di akun Anda, bagikan ke rekan atau investor, dan unduh dokumen PDF ringkas siap cetak.",
+  },
+];
+
+const POIS = [
+  { top: "24%", left: "30%", color: "#9cb4e8" },
+  { top: "32%", left: "72%", color: "#77c599" },
+  { top: "62%", left: "20%", color: "#fc9b6f" },
+  { top: "70%", left: "64%", color: "#fc92b4" },
+  { top: "46%", left: "86%", color: "#77becf" },
+  { top: "78%", left: "42%", color: "#c8b6f0" },
+];
+
+const BAR_HEIGHTS = [42, 66, 54, 88, 38, 72, 58, 80];
+
+const BEP_FIELDS = [
+  { label: "Modal awal", value: "Rp 25.000.000" },
+  { label: "Harga jual", value: "Rp 12.000" },
+  { label: "Penjualan/hari", value: "60 porsi" },
+];
+
+const PERMIT_CHECKS = ["NIB (OSS-RBA)", "Sertifikat Halal", "Sertifikat PIRT"];
+
+const STEPS = [
+  "Pilih jenis usaha & titik lokasi di peta",
+  "Tinjau skor, grafik & simulasi BEP",
+  "Tanya AI Advisor & unduh laporan PDF",
+];
+
+function VisualMap() {
+  return (
+    <div className={styles.map}>
+      <div className={styles.mapGrid} />
+      <div className={styles.ring} />
+      <div className={cn(styles.ring, styles.ring2)} />
+      <div className={cn(styles.ring, styles.ring3)} />
+      <div className={styles.pin} />
+      {POIS.map((poi, i) => (
+        <span
+          key={i}
+          className={styles.poi}
+          style={{
+            top: poi.top,
+            left: poi.left,
+            background: poi.color,
+            boxShadow: `0 0 8px ${poi.color}`,
+            animationDelay: `${i * 0.35}s`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function VisualScore() {
+  return (
+    <div className={styles.scoreWrap}>
+      <div className={styles.scoreLeft}>
+        <div className={styles.donut}>
+          <svg viewBox="0 0 80 80" className="h-full w-full">
+            <circle cx="40" cy="40" r="30" className={styles.donutTrack} />
+            <circle cx="40" cy="40" r="30" className={styles.donutValue} />
+          </svg>
+          <div className={styles.scoreCenter}>
+            <span className={cn(styles.scoreNum, "tabular-nums")}>82</span>
+          </div>
+        </div>
+        <span className={styles.scoreBadge}>Berpeluang</span>
+      </div>
+      <div className={styles.barsWrap}>
+        {BAR_HEIGHTS.map((h, i) => (
+          <span
+            key={i}
+            className={styles.bar}
+            style={{ height: `${h}%`, animationDelay: `${i * 0.12}s` }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function VisualBep() {
+  return (
+    <div className={styles.bepWrap}>
+      <div className={styles.formCol}>
+        {BEP_FIELDS.map((field, i) => (
+          <div key={field.label} className={styles.field}>
+            <div className={styles.fieldLabel}>{field.label}</div>
+            <div className={styles.fieldValue}>{field.value}</div>
+            <span className={styles.fieldBar} style={{ animationDelay: `${i * 0.25}s` }} />
+          </div>
+        ))}
+      </div>
+      <div className={styles.chartWrap}>
+        <span className={styles.bepChip}>BEP bulan ke-7</span>
+        <svg viewBox="0 0 160 100" preserveAspectRatio="none" className="h-full w-full">
+          <polyline
+            points="6,84 34,72 60,58 88,44 118,30 150,16"
+            className={styles.chartLine}
+          />
+          <circle cx="150" cy="16" r="3.5" className={styles.marker} />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+function VisualAi() {
+  return (
+    <div className={styles.aiWrap}>
+      <div className={cn(styles.bubble, styles.bubbleOut)}>Lokasi ini dekat kampus, potensi ramai.</div>
+      <div className={styles.typing}>
+        <span className={styles.dot} />
+        <span className={styles.dot} />
+        <span className={styles.dot} />
+      </div>
+      <div className={cn(styles.bubble, styles.bubbleIn)}>
+        Buka di jam makan siang dan tawarkan paket hemat.
+      </div>
+      <div className={styles.checks}>
+        {PERMIT_CHECKS.map((permit) => (
+          <div key={permit} className={styles.checkRow}>
+            <span className={styles.checkMark}>
+              <svg viewBox="0 0 12 12" className="h-2.5 w-2.5" fill="none">
+                <path
+                  d="M2.5 6.5 5 9l4.5-5"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+            <span>{permit}</span>
+          </div>
+        ))}
+      </div>
+      <div className={styles.progressTrack}>
+        <div className={styles.progressFill} />
+      </div>
+    </div>
+  );
+}
+
+function VisualReport() {
+  return (
+    <div className={styles.reportWrap}>
+      <div className={styles.doc}>
+        <div className={styles.docHead} />
+        <div className={styles.section}>
+          <span className={styles.docLine} style={{ width: "90%" }} />
+          <span className={styles.docLine} style={{ width: "74%" }} />
+        </div>
+        <div className={styles.section}>
+          <span className={styles.docLine} style={{ width: "82%" }} />
+          <span className={styles.docLine} style={{ width: "60%" }} />
+        </div>
+        <div className={styles.section}>
+          <span className={styles.docLine} style={{ width: "88%" }} />
+          <span className={styles.docLine} style={{ width: "52%" }} />
+        </div>
+      </div>
+      <div className={styles.reportRight}>
+        <div className={styles.pdfBtn}>
+          <span className={styles.pdfFill} />
+          <span className={styles.pdfLabel}>Unduh PDF</span>
+        </div>
+        <span className={styles.fileChip}>rencana-bisnis.pdf</span>
+      </div>
+    </div>
+  );
+}
+
+function VisualSteps() {
+  return (
+    <div className={styles.steps}>
+      {STEPS.map((step, i) => (
+        <div key={step} className={styles.step}>
+          <span className={styles.stepNum}>{i + 1}</span>
+          <span>{step}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const VISUALS: Record<Feature["id"], () => ReactNode> = {
+  map: VisualMap,
+  score: VisualScore,
+  bep: VisualBep,
+  ai: VisualAi,
+  report: VisualReport,
+};
+
+function FeatureCard({
+  icon: Icon,
+  title,
+  desc,
+  active,
+  children,
+  footer,
+}: {
+  icon: LucideIcon;
+  title: string;
+  desc: string;
+  active: boolean;
+  children: ReactNode;
+  footer?: ReactNode;
+}) {
+  const [userPaused, setUserPaused] = useState(false);
+  const paused = userPaused || !active;
+
+  return (
+    <article className="mercury-card overflow-hidden rounded-2xl p-3">
+      <div className={cn(styles.stage, paused && styles.paused)}>
+        <div className={styles.canvas} aria-hidden="true">
+          {children}
+        </div>
+        <button
+          type="button"
+          onClick={() => setUserPaused((value) => !value)}
+          className={styles.pauseBtn}
+          aria-label={userPaused ? "Putar animasi" : "Jeda animasi"}
+        >
+          {userPaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+        </button>
+      </div>
+      <div className="px-2 pb-1 pt-4">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#5266EB]/20 text-[#9CB4E8]">
+            <Icon className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <h3 className="text-base font-medium text-[#F4F5F9]">{title}</h3>
+        </div>
+        <p className="mt-2 text-sm leading-relaxed text-[#C3C3CC]">{desc}</p>
+        {footer}
+      </div>
+    </article>
+  );
+}
+
+export function FeatureShowcase({ isAuthenticated }: { isAuthenticated: boolean }) {
+  const gridRef = useRef<HTMLDivElement | null>(null);
+  const [active, setActive] = useState(true);
+
+  useEffect(() => {
+    const el = gridRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => setActive(Boolean(entries[0]?.isIntersecting)),
+      { threshold: 0.05 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={gridRef} className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-2">
+      {FEATURES.map((feature) => {
+        const Visual = VISUALS[feature.id];
+        return (
+          <FeatureCard
+            key={feature.id}
+            icon={feature.icon}
+            title={feature.title}
+            desc={feature.desc}
+            active={active}
+          >
+            <Visual />
+          </FeatureCard>
+        );
+      })}
+
+      <FeatureCard
+        icon={ClipboardCheck}
+        title="Alur Cepat 3 Langkah"
+        desc="Dari ide ke laporan siap pakai dalam tiga langkah singkat."
+        active={active}
+        footer={
+          <Link
+            href={isAuthenticated ? "/dashboard" : "/daftar"}
+            className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#9CB4E8] hover:text-white"
+          >
+            <span>{isAuthenticated ? "Lanjut ke Dashboard" : "Coba Sekarang"}</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        }
+      >
+        <VisualSteps />
+      </FeatureCard>
+    </div>
+  );
+}

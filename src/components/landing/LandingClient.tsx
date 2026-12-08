@@ -3,12 +3,10 @@
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
-  BarChart3,
   Calculator,
   CheckCircle2,
   ChevronDown,
   ClipboardCheck,
-  FileText,
   MapPin,
   Sparkles,
 } from "lucide-react";
@@ -17,6 +15,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { fetchCurrentSession } from "@/lib/auth/client";
 import { cn } from "@/lib/client/format";
+import { FeatureShowcase } from "./FeatureShowcase";
 
 const LocationScoutDiorama = dynamic(
   () => import("@/components/three/LocationScoutDiorama").then((mod) => mod.LocationScoutDiorama),
@@ -29,34 +28,6 @@ const LocationScoutDiorama = dynamic(
     ),
   },
 );
-
-const FEATURES = [
-  {
-    icon: MapPin,
-    title: "Pemetaan Potensi Lokasi",
-    desc: "Pahami lingkungan sekitar calon tempat usaha Anda—mulai dari pusat keramaian, sumber pelanggan, hingga usaha sejenis di radius 0,5–2 km.",
-  },
-  {
-    icon: BarChart3,
-    title: "Skor Peluang & Rekomendasi Usaha",
-    desc: "Dapatkan skor objektif 0–100 dan rekomendasi jenis usaha paling cocok berdasarkan kampus, sekolah, kantor, permukiman, faskes, dan transportasi.",
-  },
-  {
-    icon: Calculator,
-    title: "Simulasi Modal & Balik Modal (BEP)",
-    desc: "Rencanakan modal awal, harga jual, biaya bulanan, dan estimasi waktu balik modal dari target penjualan harian Anda sendiri.",
-  },
-  {
-    icon: Sparkles,
-    title: "AI Business Advisor + Checklist Izin",
-    desc: "Dapatkan strategi membangun bisnis yang merujuk langsung pada data hitungan Anda, lengkap dengan daftar izin resmi OSS-RBA dan Halal.",
-  },
-  {
-    icon: FileText,
-    title: "Laporan Rencana Bisnis & Ekspor PDF",
-    desc: "Simpan seluruh rencana bisnis di akun Anda, bagikan ke rekan atau investor, dan unduh dokumen PDF ringkas siap cetak.",
-  },
-] as const;
 
 const REPORT_FEATURE_GROUPS = [
   {
@@ -204,49 +175,7 @@ export function LandingClient() {
             </h2>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((feat, idx) => {
-              const Icon = feat.icon;
-              return (
-                <div
-                  key={feat.title}
-                  className="mercury-card mercury-card-hover flex flex-col justify-between rounded-2xl p-5 sm:p-6"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#5266EB]/20 text-[#9CB4E8]">
-                        <Icon className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                      <span className="font-mono text-xs text-[#C3C3CC]">0{idx + 1}</span>
-                    </div>
-                    <h3 className="mt-4 text-base font-medium text-[#F4F5F9]">{feat.title}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[#C3C3CC]">{feat.desc}</p>
-                  </div>
-                </div>
-              );
-            })}
-
-            <div className="flex flex-col justify-between rounded-2xl border border-[#9CB4E8]/25 bg-[#5266EB]/15 p-5 sm:p-6">
-              <div>
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#5266EB] text-white">
-                  <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <h3 className="mt-4 text-base font-medium text-[#F4F5F9]">Alur Cepat 3 Langkah</h3>
-                <ol className="mt-2 space-y-1.5 text-sm text-[#EDEDF3]">
-                  <li>1. Pilih jenis usaha & titik lokasi di peta</li>
-                  <li>2. Tinjau skor, grafik & simulasi BEP</li>
-                  <li>3. Tanya AI Advisor & unduh laporan PDF</li>
-                </ol>
-              </div>
-              <Link
-                href={isAuthenticated ? "/dashboard" : "/daftar"}
-                className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-[#9CB4E8] hover:text-white"
-              >
-                <span>{isAuthenticated ? "Lanjut ke Dashboard" : "Coba Sekarang"}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
+          <FeatureShowcase isAuthenticated={isAuthenticated} />
         </section>
 
         {/* Section 3: Isi Laporan — rincian fitur per tahap perencanaan */}
