@@ -94,19 +94,19 @@ const REPORT_FEATURE_GROUPS = [
 const FAQS = [
   {
     q: "Apa itu Ngebisnisyuk?",
-    a: "Ngebisnisyuk! adalah platform perencanaan bisnis berbasis lokasi untuk calon pelaku UMKM di Indonesia. Kami membantu Anda menilai peluang sebuah lokasi, menghitung modal dan balik modal, menyusun strategi dengan AI, hingga menyiapkan izin usaha—semua dalam satu laporan rencana bisnis. Prinsip kami sederhana: cek persaingan dan potensi lokasi sebelum membuka usaha.",
+    a: "Ngebisnisyuk! adalah platform perencanaan bisnis berbasis lokasi untuk calon pelaku UMKM di Indonesia. Kami membantu Anda menilai peluang sebuah lokasi, menghitung modal dan balik modal, menyusun strategi dengan AI, hingga menyiapkan izin usaha, semuanya dalam satu laporan rencana bisnis. Prinsip kami sederhana: cek persaingan dan potensi lokasi sebelum membuka usaha.",
   },
   {
     q: "Siapa saja yang dapat menggunakan produk ini?",
-    a: "Cocok untuk calon pelaku UMKM dan founder yang ingin membuka usaha baru, mahasiswa atau lulusan yang merintis bisnis pertama, pelaku usaha yang ingin pindah atau mengekspansi lokasi, serta siapa pun yang ingin mengambil keputusan buka usaha berbasis data—mulai dari kuliner, kafe, minimarket, laundry, fotokopi, apotek, barbershop, hingga bengkel motor.",
+    a: "Cocok untuk calon pelaku UMKM dan founder yang ingin membuka usaha baru, mahasiswa atau lulusan yang merintis bisnis pertama, pelaku usaha yang ingin pindah atau mengekspansi lokasi, serta siapa pun yang ingin mengambil keputusan buka usaha berbasis data.",
   },
   {
     q: "Bagaimana Ngebisnisyuk dapat membantu ide saya?",
-    a: "Angka dihitung dengan rumus yang jelas, dan AI hanya menjelaskan. Anda memilih jenis usaha dan titik lokasi, lalu sistem menghitung potensi permintaan dan persaingan di sekitarnya, memberi skor peluang, serta merekomendasikan usaha yang paling cocok. Simulasi BEP membantu Anda melihat modal, harga jual, dan perkiraan waktu balik modal, sementara AI Advisor dan checklist izin menyiapkan langkah berikutnya—sehingga ide bisnis Anda punya dasar yang terukur, bukan sekadar tebakan.",
+    a: "Angka dihitung dengan rumus yang jelas, dan AI hanya menjelaskan. Anda memilih jenis usaha dan titik lokasi, lalu sistem menghitung potensi permintaan dan persaingan di sekitarnya, memberi skor peluang, serta merekomendasikan usaha yang paling cocok. Simulasi BEP membantu Anda melihat modal, harga jual, dan perkiraan waktu balik modal, sementara AI Advisor dan checklist izin menyiapkan langkah berikutnya. Dengan begitu, ide bisnis Anda punya dasar yang terukur, bukan sekadar tebakan.",
   },
   {
     q: "Bagaimana saya memulai menggunakan Ngebisnisyuk?",
-    a: "Pertama, buat akun gratis lalu masuk ke dashboard. Pilih jenis usaha yang ingin dijalankan, tentukan lokasi lewat pencarian alamat atau peta dan pilih radius 0,5 / 1 / 2 km, kemudian klik “Analisis Lokasi”. Dalam hitungan detik Anda akan melihat skor peluang, peta kompetitor, simulasi BEP, AI Advisor, dan checklist izin yang bisa disimpan serta diunduh sebagai PDF.",
+    a: "Pertama, buat akun gratis lalu masuk ke dashboard.\n• Pilih jenis usaha yang ingin dijalankan.\n• Tentukan lokasi lewat pencarian alamat atau peta, lalu pilih radius 0,5 / 1 / 2 km.\n• Klik “Analisis Lokasi” dan tunggu beberapa detik.\n• Lihat skor peluang, peta kompetitor, simulasi BEP, AI Advisor, dan checklist izin.\n• Simpan serta unduh laporan rencana bisnis sebagai PDF.",
   },
 ] as const;
 
@@ -306,7 +306,7 @@ export function LandingClient() {
                   Pertanyaan Umum
                 </span>
                 <h2 className="mt-2 text-2xl font-medium text-[#F4F5F9] sm:text-3xl">
-                  Hal yang sering ditanyakan
+                  Frequently Asked Question
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-[#C3C3CC]">
                   Jawaban singkat seputar Ngebisnisyuk! dan cara memulainya.
@@ -345,7 +345,7 @@ export function LandingClient() {
                         )}
                       >
                         <div className="overflow-hidden">
-                          <p className="px-5 pb-5 text-sm leading-relaxed text-[#C3C3CC]">
+                          <p className="px-5 pb-5 text-sm leading-relaxed whitespace-pre-line text-[#C3C3CC]">
                             {faq.a}
                           </p>
                         </div>
