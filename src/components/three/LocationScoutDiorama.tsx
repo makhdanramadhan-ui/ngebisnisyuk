@@ -120,9 +120,9 @@ export function LocationScoutDiorama() {
 
     const scene = new THREE.Scene();
 
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-    camera.position.set(4.2, 3.4, 4.8);
-    camera.lookAt(0, 0.8, 0);
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+    camera.position.set(4.4, 3.9, 5.2);
+    camera.lookAt(0, 1.1, -0.2);
 
     // Night-city lighting: dim, cool moonlit base so lamps & windows glow
     const ambient = new THREE.AmbientLight(0x9aa6d6, 0.6);
@@ -145,13 +145,50 @@ export function LocationScoutDiorama() {
     ground.position.y = -0.09;
     worldGroup.add(ground);
 
-    // Crossing roads
+    // Starfield for the night sky
+    const starCount = 160;
+    const starPositions = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i += 1) {
+      starPositions[i * 3] = (Math.random() - 0.5) * 16;
+      starPositions[i * 3 + 1] = 2.6 + Math.random() * 5;
+      starPositions[i * 3 + 2] = -1.5 - Math.random() * 8;
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
+    const starMat = new THREE.PointsMaterial({
+      color: 0xe6ecff,
+      size: 0.07,
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false,
+      sizeAttenuation: true,
+    });
+    worldGroup.add(new THREE.Points(starGeo, starMat));
+
+    // Main avenue leading to the storefront, with sidewalks & lane markings
     const roadMat = new THREE.MeshStandardMaterial({ color: 0x2a2833, roughness: 0.9 });
-    const roadX = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.04, 0.9), roadMat);
-    roadX.position.set(0, 0.02, 0);
-    const roadZ = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.04, 6.6), roadMat);
-    roadZ.position.set(0, 0.02, 0);
-    worldGroup.add(roadX, roadZ);
+    const avenue = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.04, 2.5), roadMat);
+    avenue.position.set(0, 0.02, 2.0);
+    worldGroup.add(avenue);
+
+    const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x3a3a48, roughness: 0.9 });
+    for (const sx of [-0.98, 0.98]) {
+      const walk = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.07, 2.5), sidewalkMat);
+      walk.position.set(sx, 0.035, 2.0);
+      worldGroup.add(walk);
+    }
+
+    const laneMat = new THREE.MeshStandardMaterial({
+      color: 0xe8e8f0,
+      emissive: 0xb9bccd,
+      emissiveIntensity: 0.35,
+      roughness: 0.6,
+    });
+    for (let z = 1.15; z <= 3.0; z += 0.42) {
+      const dash = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.01, 0.22), laneMat);
+      dash.position.set(0, 0.045, z);
+      worldGroup.add(dash);
+    }
 
     // Center plaza + target highlight disc
     const plaza = new THREE.Mesh(
@@ -195,14 +232,20 @@ export function LocationScoutDiorama() {
       windowMat,
     ];
     const blockData: Array<[number, number, number, number]> = [
-      [1.5, 1.5, 0.7, 0.62],
-      [-1.55, 1.5, 0.8, 0.88],
-      [1.6, -1.5, 0.9, 0.66],
-      [-1.6, -1.55, 0.7, 0.78],
-      [2.35, 0.2, 0.56, 0.5],
-      [-2.35, 0.3, 0.6, 0.58],
-      [0.8, 2.4, 0.6, 0.5],
-      [-0.85, 2.45, 0.55, 0.46],
+      // Left-side buildings (tall)
+      [-1.95, 1.5, 0.72, 1.6],
+      [-2.5, 0.2, 0.62, 2.0],
+      [-2.0, -1.2, 0.72, 1.75],
+      // Skyline behind the store (tall, does not block it)
+      [-0.7, -2.3, 0.85, 2.2],
+      [0.6, -2.5, 0.72, 1.95],
+      [1.8, -2.2, 0.7, 1.7],
+      // Right-side buildings (tall)
+      [2.05, -0.9, 0.7, 1.85],
+      [2.6, 0.7, 0.6, 1.45],
+      // Far front corners kept short so they never hide the store
+      [2.7, 2.2, 0.55, 0.7],
+      [-2.7, 2.3, 0.55, 0.8],
     ];
     for (const [x, z, w, h] of blockData) {
       const block = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), blockMats);
@@ -220,23 +263,29 @@ export function LocationScoutDiorama() {
       "fotokopi",
       "bengkel",
     ];
-    const pinLayout: Array<[number, number]> = [
-      [0.7, 1.5],
-      [1.6, 2.1],
-      [2.5, 1.85],
-      [3.4, 2.35],
-      [4.3, 1.7],
-      [5.2, 2.2],
-      [5.9, 1.9],
+    const pinSpots: Array<[number, number]> = [
+      [-1.25, 1.45],
+      [1.25, 1.35],
+      [-1.3, -0.4],
+      [1.3, -0.55],
+      [-1.2, -1.5],
+      [1.2, -1.55],
+      [0.9, -1.9],
+      [-0.9, -1.95],
     ];
-    pinLayout.forEach(([angle, dist], i) => {
+    pinSpots.forEach(([px, pz], i) => {
       const cat = competitorCats[i % competitorCats.length];
       const color = new THREE.Color(CATEGORY_META[cat].color);
       const pin = new THREE.Mesh(
         new THREE.SphereGeometry(0.1, 12, 12),
-        new THREE.MeshStandardMaterial({ color, roughness: 0.4, emissive: color, emissiveIntensity: 0.15 }),
+        new THREE.MeshStandardMaterial({
+          color,
+          roughness: 0.4,
+          emissive: color,
+          emissiveIntensity: 0.4,
+        }),
       );
-      pin.position.set(Math.cos(angle) * dist, 0.2, Math.sin(angle) * dist);
+      pin.position.set(px, 0.18, pz);
       worldGroup.add(pin);
     });
 
@@ -298,6 +347,7 @@ export function LocationScoutDiorama() {
     function addCar(
       bodyColor: number,
       axis: "x" | "z",
+      lane: number,
       base: number,
       speed: number,
       phase: number,
@@ -336,76 +386,33 @@ export function LocationScoutDiorama() {
       group.add(body, cabin, headL, headR, tailL, tailR);
 
       if (axis === "x") {
-        group.position.set(base, 0, 0.2);
+        group.position.set(base, 0, lane);
       } else {
-        group.position.set(0.2, 0, base);
+        group.position.set(lane, 0, base);
       }
       worldGroup.add(group);
       cars.push({ group, axis, base, range: 0.7, speed, phase });
     }
-    addCar(0x8a93b8, "x", 1.9, 0.5, 0);
-    addCar(0xb87f6a, "z", -1.9, 0.42, 2.4);
+    addCar(0x8a93b8, "z", -0.45, 2.1, 0.5, 0);
+    addCar(0xb87f6a, "z", 0.45, 1.8, 0.42, 2.4);
 
-    // Radius rings (0.5 / 1 / 2 km)
-    const ringDefs: Array<{ radius: number; opacity: number }> = [
-      { radius: 1.1, opacity: 0.6 },
-      { radius: 1.75, opacity: 0.4 },
-      { radius: 2.4, opacity: 0.25 },
-    ];
-    const rings: Array<{ mesh: THREE.Mesh; base: number; phase: number }> = [];
-    ringDefs.forEach(({ radius, opacity }, i) => {
-      const ring = new THREE.Mesh(
-        new THREE.RingGeometry(radius - 0.035, radius, 64),
-        new THREE.MeshBasicMaterial({
-          color: 0x5266eb,
-          side: THREE.DoubleSide,
-          transparent: true,
-          opacity,
-        }),
-      );
-      ring.rotation.x = -Math.PI / 2;
-      ring.position.y = 0.05;
-      worldGroup.add(ring);
-      rings.push({ mesh: ring, base: radius, phase: i * 1.1 });
-    });
-
-    // Radar sweep wedge
-    const radar = new THREE.Mesh(
-      new THREE.CircleGeometry(2.4, 48, 0, Math.PI * 0.42),
-      new THREE.MeshBasicMaterial({
-        color: 0x5266eb,
-        transparent: true,
-        opacity: 0.1,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-      }),
-    );
-    radar.rotation.x = -Math.PI / 2;
-    radar.position.y = 0.045;
-    worldGroup.add(radar);
-
-    // Customers walking along the roads
+    // Pedestrians strolling along the avenue sidewalks
     const walkerA = makePerson(1);
-    walkerA.position.set(-0.6, 0, 0.5);
+    walkerA.position.set(-1.05, 0, 2.0);
     worldGroup.add(walkerA);
-    walkers.push({ obj: walkerA, axis: "x", base: -0.6, range: 1.5, speed: 0.5, phase: 0 });
+    walkers.push({ obj: walkerA, axis: "z", base: 2.0, range: 0.8, speed: 0.5, phase: 0 });
 
     const walkerB = makePerson(3);
-    walkerB.position.set(0.5, 0, 1.2);
+    walkerB.position.set(1.05, 0, 2.2);
     worldGroup.add(walkerB);
-    walkers.push({ obj: walkerB, axis: "z", base: 1.2, range: 1.6, speed: 0.42, phase: 1.7 });
-
-    const walkerC = makePerson(5);
-    walkerC.position.set(1.4, 0, -0.5);
-    worldGroup.add(walkerC);
-    walkers.push({ obj: walkerC, axis: "x", base: 1.4, range: 1.2, speed: 0.36, phase: 3.1 });
+    walkers.push({ obj: walkerB, axis: "z", base: 2.2, range: 0.7, speed: 0.42, phase: 1.7 });
 
     // Idle customers near the storefront
     const idleFigures: Array<{ obj: THREE.Object3D; phase: number }> = [];
     const idleLayout: Array<[number, number, number]> = [
-      [0.85, 0.7, 2],
-      [-0.75, 0.85, 4],
-      [0.2, 1.05, 6],
+      [0.85, 0.5, 2],
+      [-0.85, 0.5, 4],
+      [0.0, 0.6, 6],
     ];
     for (const [x, z, seed] of idleLayout) {
       const figure = makePerson(seed);
@@ -456,12 +463,10 @@ export function LocationScoutDiorama() {
         figure.obj.position.y = Math.sin(elapsed * 1.2 + figure.phase) * 0.01;
       }
 
-      for (const ring of rings) {
-        const pulse = 1 + Math.sin(elapsed * 1.4 + ring.phase) * 0.03;
-        ring.mesh.scale.set(pulse, pulse, 1);
-      }
-
-      radar.rotation.z = elapsed * 0.6;
+      // Night ambiance: twinkling stars, flickering windows & lamps
+      starMat.opacity = 0.6 + Math.sin(elapsed * 1.3) * 0.2;
+      windowMat.emissiveIntensity = 0.9 + Math.sin(elapsed * 0.8) * 0.12;
+      lampMat.emissiveIntensity = 1.55 + Math.sin(elapsed * 1.7) * 0.2;
 
       for (const car of cars) {
         const t = elapsed * car.speed + car.phase;
@@ -548,6 +553,8 @@ export function LocationScoutDiorama() {
       document.removeEventListener("visibilitychange", handleVisibility);
       window.removeEventListener("resize", handleResize);
       disposeObject3D(worldGroup);
+      starGeo.dispose();
+      starMat.dispose();
       windowTex.dispose();
       renderer?.dispose();
       if (container) container.innerHTML = "";
@@ -556,6 +563,13 @@ export function LocationScoutDiorama() {
 
   return (
     <div className="mercury-card relative overflow-hidden rounded-3xl bg-gradient-to-b from-[#232334] to-[#1A1A26] p-4">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-6 top-6 z-10 h-9 w-9 rounded-full shadow-[0_0_36px_10px_rgba(244,240,216,0.22)]"
+        style={{
+          background: "radial-gradient(circle at 34% 32%, #fdf8e3 0%, #ece5c6 55%, #d3cba9 100%)",
+        }}
+      />
       {webglFallback ? (
         <div className="flex h-[280px] flex-col items-center justify-center gap-3 text-center sm:h-[340px] lg:h-[420px]">
           <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#5266EB]/15 text-[#9CB4E8]">
