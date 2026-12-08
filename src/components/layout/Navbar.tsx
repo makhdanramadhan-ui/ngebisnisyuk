@@ -2,10 +2,10 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, History, LogOut, Plus, User } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type MouseEvent } from "react";
-import { MascotMark } from "@/components/brand/MascotMark";
 import { fetchCurrentSession, logoutUser } from "@/lib/auth/client";
 import { consumePendingSection, scrollToSection, setPendingSection } from "@/lib/client/scroll";
 
@@ -63,8 +63,15 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
           href={variant === "dashboard" || variant === "report" ? "/dashboard" : "/"}
           className="group flex items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9CB4E8]"
         >
-          <span className="flex shrink-0 items-center justify-center transition-transform duration-200 group-hover:scale-105">
-            <MascotMark className="h-9 w-9 drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]" />
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-[#1E1E2A] p-0.5 shadow-sm transition-transform duration-200 group-hover:scale-105">
+            <Image
+              src="/images/logo-ngebisnisyuk.png"
+              alt="Logo Ngebisnisyuk!"
+              width={36}
+              height={36}
+              priority
+              className="h-full w-full object-contain"
+            />
           </span>
           <div className="flex flex-col leading-none">
             <span className="text-[17px] font-medium tracking-tight text-[#F4F5F9]">
