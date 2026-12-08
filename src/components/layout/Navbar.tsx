@@ -156,7 +156,19 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
               </a>
               {user && (
                 <span className="hidden items-center gap-1.5 rounded-full border border-white/10 bg-[#272735] px-3 py-1.5 text-xs font-medium text-[#EDEDF3] md:inline-flex">
-                  <User className="h-3.5 w-3.5 text-[#9CB4E8]" aria-hidden="true" />
+                  {user.avatar_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={user.avatar_url}
+                      alt=""
+                      width={16}
+                      height={16}
+                      referrerPolicy="no-referrer"
+                      className="h-4 w-4 rounded-full object-cover"
+                    />
+                  ) : (
+                    <User className="h-3.5 w-3.5 text-[#9CB4E8]" aria-hidden="true" />
+                  )}
                   <span className="max-w-[140px] truncate">{user.name}</span>
                 </span>
               )}

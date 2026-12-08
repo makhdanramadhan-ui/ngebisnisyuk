@@ -5,6 +5,7 @@ export type AuthUser = {
   id: string;
   name: string;
   email: string;
+  avatar_url?: string | null;
 };
 
 export type UserReportSummary = {

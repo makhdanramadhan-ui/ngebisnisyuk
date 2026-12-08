@@ -42,6 +42,7 @@ Angka skor dihitung secara deterministik dari data OpenStreetMap (Overpass API) 
 
    Variabel wajib:
    - `SUPABASE_URL`: URL proyek Supabase
+   - `SUPABASE_PUBLISHABLE_KEY`: Publishable / anon key Supabase untuk autentikasi OAuth & sesi
    - `SUPABASE_SERVICE_ROLE_KEY`: Service role key Supabase (hanya di server)
    - `GROQ_API_KEY`: API key Groq
    - `GEMINI_API_KEY`: API key Gemini (cadangan)
