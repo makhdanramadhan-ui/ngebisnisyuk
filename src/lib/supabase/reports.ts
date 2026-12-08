@@ -15,6 +15,7 @@ export type StoredScoresPayload = ScoringResult & {
 
 export type ReportRow = {
   id: string;
+  user_id?: string | null;
   lat: number;
   lng: number;
   radius_km: number;
@@ -24,6 +25,52 @@ export type ReportRow = {
   ai_advice: AiAdvice | null;
   created_at: string;
 };
+
+export type UserReportSummaryRow = {
+  id: string;
+  address: string | null;
+  lat: number;
+  lng: number;
+  radius_km: number;
+  business_plan: BusinessPlanInput | null;
+  scores: { categories?: Array<{ score?: number | null }> } | null;
+  created_at: string;
+};
+
+export function toUserReportSummary(row: UserReportSummaryRow) {
+  const numericScores = (row.scores?.categories ?? [])
+    .map((c) => c.score)
+    .filter((s): s is number => typeof s === "number" && Number.isFinite(s));
+  const topScore = numericScores.length > 0 ? Math.max(...numericScores) : null;
+
+  return {
+    id: row.id,
+    address: row.address,
+    lat: row.lat,
+    lng: row.lng,
+    radiusKm: row.radius_km,
+    jenis: row.business_plan?.jenis ?? null,
+    topScore,
+    createdAt: row.created_at,
+  };
+}
+
+export async function listReportsForUser(userId: string) {
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from("reports")
+    .select("id, address, lat, lng, radius_km, business_plan, scores, created_at")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(50)
+    .returns<UserReportSummaryRow[]>();
+
+  if (error) {
+    throw new Error(`Failed to fetch user reports: ${error.message}`);
+  }
+
+  return (data ?? []).map(toUserReportSummary);
+}
 
 export type ManualCompetitorRow = {
   id: string;

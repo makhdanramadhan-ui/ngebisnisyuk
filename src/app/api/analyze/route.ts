@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { handleApiError } from "@/lib/api/http";
+import { getSessionUser } from "@/lib/auth/server";
 import { fetchOverpassPois, loadDemoSnapshot, OverpassError } from "@/lib/osm";
 import { isWithinIndonesia, loadCalibration, scoreLocation, type RawPoi } from "@/lib/scoring";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
@@ -105,8 +106,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       rawPois: pois,
     };
 
+    const { user } = await getSessionUser().catch(() => ({ user: null }));
+
     const { error: insertError } = await supabase.from("reports").insert({
       id: reportId,
+      user_id: user?.id ?? null,
       lat: input.lat,
       lng: input.lng,
       radius_km: input.radiusKm,
