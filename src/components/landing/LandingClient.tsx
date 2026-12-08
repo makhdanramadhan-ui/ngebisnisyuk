@@ -97,10 +97,6 @@ const FAQS = [
     a: "Ngebisnisyuk! adalah platform perencanaan bisnis berbasis lokasi untuk calon pelaku UMKM di Indonesia. Kami membantu Anda menilai peluang sebuah lokasi, menghitung modal dan balik modal, menyusun strategi dengan AI, hingga menyiapkan izin usaha—semua dalam satu laporan rencana bisnis. Prinsip kami sederhana: cek persaingan dan potensi lokasi sebelum membuka usaha.",
   },
   {
-    q: "Apa saja fitur yang dimiliki Ngebisnisyuk?",
-    a: "Ada lima pilar utama: (1) pemetaan potensi lokasi & kompetitor dalam radius 0,5–2 km, (2) skor peluang 0–100 untuk 8 jenis usaha, (3) simulasi modal & balik modal (BEP), (4) AI Business Advisor beserta checklist izin usaha, dan (5) laporan rencana bisnis yang bisa disimpan, dibagikan, dan diunduh sebagai PDF.",
-  },
-  {
     q: "Siapa saja yang dapat menggunakan produk ini?",
     a: "Cocok untuk calon pelaku UMKM dan founder yang ingin membuka usaha baru, mahasiswa atau lulusan yang merintis bisnis pertama, pelaku usaha yang ingin pindah atau mengekspansi lokasi, serta siapa pun yang ingin mengambil keputusan buka usaha berbasis data—mulai dari kuliner, kafe, minimarket, laundry, fotokopi, apotek, barbershop, hingga bengkel motor.",
   },
