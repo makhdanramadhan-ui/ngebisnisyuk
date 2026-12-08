@@ -20,6 +20,41 @@ type Walker = {
   phase: number;
 };
 
+type Car = {
+  group: THREE.Group;
+  axis: "x" | "z";
+  base: number;
+  range: number;
+  speed: number;
+  phase: number;
+};
+
+function makeWindowTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 64;
+  canvas.height = 96;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.fillStyle = "#181822";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const cols = 4;
+    const rows = 6;
+    const cw = canvas.width / cols;
+    const ch = canvas.height / rows;
+    const warm = ["#ffd27a", "#ffb45e", "#fff0b8", "#9cc0ff", "#ffe6a0", "#ff8a5c"];
+    for (let y = 0; y < rows; y += 1) {
+      for (let x = 0; x < cols; x += 1) {
+        const lit = Math.random() > 0.4;
+        ctx.fillStyle = lit ? warm[Math.floor(Math.random() * warm.length)] : "#242432";
+        ctx.fillRect(x * cw + 3, y * ch + 3, cw - 6, ch - 6);
+      }
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function makePerson(seed: number): THREE.Group {
   const group = new THREE.Group();
   const shirt = new THREE.MeshStandardMaterial({
@@ -89,10 +124,11 @@ export function LocationScoutDiorama() {
     camera.position.set(4.2, 3.4, 4.8);
     camera.lookAt(0, 0.8, 0);
 
-    const ambient = new THREE.AmbientLight(0xffffff, 0.9);
-    const keyLight = new THREE.DirectionalLight(0xf4f5f9, 1.2);
+    // Night-city lighting: dim, cool moonlit base so lamps & windows glow
+    const ambient = new THREE.AmbientLight(0x9aa6d6, 0.6);
+    const keyLight = new THREE.DirectionalLight(0xf4f5f9, 0.75);
     keyLight.position.set(5, 8, 4);
-    const fillLight = new THREE.DirectionalLight(0x9cb4e8, 0.5);
+    const fillLight = new THREE.DirectionalLight(0x5a6cae, 0.4);
     fillLight.position.set(-6, 4, -4);
     scene.add(ambient, keyLight, fillLight);
 
@@ -101,16 +137,16 @@ export function LocationScoutDiorama() {
 
     const walkers: Walker[] = [];
 
-    // Ground plate
+    // Ground plate (night asphalt)
     const ground = new THREE.Mesh(
       new THREE.CylinderGeometry(3.4, 3.4, 0.18, 56),
-      new THREE.MeshStandardMaterial({ color: 0x26232e, roughness: 0.95 }),
+      new THREE.MeshStandardMaterial({ color: 0x171720, roughness: 0.95 }),
     );
     ground.position.y = -0.09;
     worldGroup.add(ground);
 
     // Crossing roads
-    const roadMat = new THREE.MeshStandardMaterial({ color: 0x33303a, roughness: 0.9 });
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0x2a2833, roughness: 0.9 });
     const roadX = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.04, 0.9), roadMat);
     roadX.position.set(0, 0.02, 0);
     const roadZ = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.04, 6.6), roadMat);
@@ -120,7 +156,7 @@ export function LocationScoutDiorama() {
     // Center plaza + target highlight disc
     const plaza = new THREE.Mesh(
       new THREE.CircleGeometry(1.05, 40),
-      new THREE.MeshStandardMaterial({ color: 0x2c2b38, roughness: 0.9 }),
+      new THREE.MeshStandardMaterial({ color: 0x20202b, roughness: 0.9 }),
     );
     plaza.rotation.x = -Math.PI / 2;
     plaza.position.y = 0.03;
@@ -139,7 +175,25 @@ export function LocationScoutDiorama() {
     targetDisc.position.y = 0.035;
     worldGroup.add(targetDisc);
 
-    // Surrounding neighborhood blocks
+    // Surrounding neighborhood blocks — lit windows for a night-city skyline
+    const windowTex = makeWindowTexture();
+    const windowMat = new THREE.MeshStandardMaterial({
+      color: 0x54546e,
+      roughness: 0.85,
+      metalness: 0.02,
+      emissive: 0xffffff,
+      emissiveMap: windowTex,
+      emissiveIntensity: 0.95,
+    });
+    const roofMat = new THREE.MeshStandardMaterial({ color: 0x60607a, roughness: 0.9 });
+    const blockMats: THREE.Material[] = [
+      windowMat,
+      windowMat,
+      roofMat,
+      roofMat,
+      windowMat,
+      windowMat,
+    ];
     const blockData: Array<[number, number, number, number]> = [
       [1.5, 1.5, 0.7, 0.62],
       [-1.55, 1.5, 0.8, 0.88],
@@ -151,10 +205,7 @@ export function LocationScoutDiorama() {
       [-0.85, 2.45, 0.55, 0.46],
     ];
     for (const [x, z, w, h] of blockData) {
-      const block = new THREE.Mesh(
-        new THREE.BoxGeometry(w, h, w),
-        new THREE.MeshStandardMaterial({ color: 0x585874, roughness: 0.9, metalness: 0.02 }),
-      );
+      const block = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), blockMats);
       block.position.set(x, h / 2, z);
       worldGroup.add(block);
     }
@@ -193,7 +244,7 @@ export function LocationScoutDiorama() {
     const storefront = buildStorefrontGroup("minimarket");
     worldGroup.add(storefront);
 
-    // "Uang bertambah" — growing coin stack + rising coins
+    // Rising coins ("uang bertambah")
     const goldMat = new THREE.MeshStandardMaterial({
       color: 0xf5c451,
       emissive: 0x8a5a12,
@@ -202,19 +253,6 @@ export function LocationScoutDiorama() {
       metalness: 0.6,
     });
     const coinGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.03, 20);
-
-    const STACK_MAX = 8;
-    const coins: THREE.Mesh[] = [];
-    const coinStack = new THREE.Group();
-    for (let i = 0; i < STACK_MAX; i += 1) {
-      const coin = new THREE.Mesh(coinGeo, goldMat);
-      coin.position.y = 0.06 + i * 0.034;
-      coin.rotation.y = i * 0.5;
-      coinStack.add(coin);
-      coins.push(coin);
-    }
-    coinStack.position.set(1.15, 0, 0.3);
-    worldGroup.add(coinStack);
 
     const floatCoins: Array<{ mesh: THREE.Mesh; x: number; phase: number; speed: number }> = [];
     for (let i = 0; i < 6; i += 1) {
@@ -228,6 +266,85 @@ export function LocationScoutDiorama() {
       worldGroup.add(mesh);
       floatCoins.push({ mesh, x, phase: i * 1.1, speed: 0.55 + (i % 3) * 0.12 });
     }
+
+    // Street lamps along the sidewalks (glowing night lights)
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0x2a2a36, roughness: 0.8 });
+    const lampMat = new THREE.MeshStandardMaterial({
+      color: 0xffe6a0,
+      emissive: 0xffca6a,
+      emissiveIntensity: 1.7,
+      roughness: 0.4,
+    });
+    const lampPositions: Array<[number, number]> = [
+      [1.05, 0.72],
+      [-1.05, 0.72],
+      [1.05, -0.72],
+      [-1.05, -0.72],
+      [2.45, 0.72],
+      [-2.45, -0.72],
+      [0.72, 2.45],
+      [-0.72, -2.45],
+    ];
+    for (const [lx, lz] of lampPositions) {
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.72, 6), poleMat);
+      pole.position.set(lx, 0.36, lz);
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 10), lampMat);
+      bulb.position.set(lx, 0.74, lz);
+      worldGroup.add(pole, bulb);
+    }
+
+    // A couple of cars with headlights driving on the outer road segments
+    const cars: Car[] = [];
+    function addCar(
+      bodyColor: number,
+      axis: "x" | "z",
+      base: number,
+      speed: number,
+      phase: number,
+    ): void {
+      const group = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(0.34, 0.13, 0.2),
+        new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.5, metalness: 0.4 }),
+      );
+      body.position.y = 0.13;
+      const cabin = new THREE.Mesh(
+        new THREE.BoxGeometry(0.2, 0.1, 0.17),
+        new THREE.MeshStandardMaterial({ color: 0x1a1a24, roughness: 0.3, metalness: 0.5 }),
+      );
+      cabin.position.set(-0.02, 0.24, 0);
+      const headMat = new THREE.MeshStandardMaterial({
+        color: 0xfff2c4,
+        emissive: 0xfff0b8,
+        emissiveIntensity: 1.7,
+        roughness: 0.3,
+      });
+      const tailMat = new THREE.MeshStandardMaterial({
+        color: 0xff5a5a,
+        emissive: 0xff3b3b,
+        emissiveIntensity: 1.5,
+        roughness: 0.3,
+      });
+      const headL = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 8), headMat);
+      headL.position.set(0.17, 0.13, 0.06);
+      const headR = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 8), headMat);
+      headR.position.set(0.17, 0.13, -0.06);
+      const tailL = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), tailMat);
+      tailL.position.set(-0.17, 0.13, 0.06);
+      const tailR = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), tailMat);
+      tailR.position.set(-0.17, 0.13, -0.06);
+      group.add(body, cabin, headL, headR, tailL, tailR);
+
+      if (axis === "x") {
+        group.position.set(base, 0, 0.2);
+      } else {
+        group.position.set(0.2, 0, base);
+      }
+      worldGroup.add(group);
+      cars.push({ group, axis, base, range: 0.7, speed, phase });
+    }
+    addCar(0x8a93b8, "x", 1.9, 0.5, 0);
+    addCar(0xb87f6a, "z", -1.9, 0.42, 2.4);
 
     // Radius rings (0.5 / 1 / 2 km)
     const ringDefs: Array<{ radius: number; opacity: number }> = [
@@ -346,13 +463,20 @@ export function LocationScoutDiorama() {
 
       radar.rotation.z = elapsed * 0.6;
 
-      // Coins growing & rising (uang bertambah)
-      const growCycle = elapsed % 4.5;
-      const visibleCoins =
-        growCycle < 3.5 ? Math.floor((growCycle / 3.5) * STACK_MAX) : STACK_MAX;
-      coins.forEach((coin, i) => {
-        coin.visible = i < visibleCoins;
-      });
+      for (const car of cars) {
+        const t = elapsed * car.speed + car.phase;
+        const offset = Math.sin(t) * car.range;
+        const velocity = Math.cos(t);
+        if (car.axis === "x") {
+          car.group.position.x = car.base + offset;
+          car.group.rotation.y = velocity >= 0 ? 0 : Math.PI;
+        } else {
+          car.group.position.z = car.base + offset;
+          car.group.rotation.y = velocity >= 0 ? -Math.PI / 2 : Math.PI / 2;
+        }
+      }
+
+      // Rising coins (uang bertambah)
       for (const fc of floatCoins) {
         const life = ((elapsed * fc.speed + fc.phase) % 2.2) / 2.2;
         fc.mesh.position.y = 0.35 + life * 1.6;
@@ -424,6 +548,7 @@ export function LocationScoutDiorama() {
       document.removeEventListener("visibilitychange", handleVisibility);
       window.removeEventListener("resize", handleResize);
       disposeObject3D(worldGroup);
+      windowTex.dispose();
       renderer?.dispose();
       if (container) container.innerHTML = "";
     };
