@@ -63,14 +63,14 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
           href={variant === "dashboard" || variant === "report" ? "/dashboard" : "/"}
           className="group flex items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9CB4E8]"
         >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-[#1E1E2A] p-0.5 shadow-sm transition-transform duration-200 group-hover:scale-105">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full shadow-sm transition-transform duration-200 group-hover:scale-105">
             <Image
               src="/images/logo-ngebisnisyuk.png"
               alt="Logo Ngebisnisyuk!"
-              width={36}
-              height={36}
+              width={40}
+              height={40}
               priority
-              className="h-full w-full object-contain"
+              className="h-full w-full object-cover"
             />
           </span>
           <div className="flex flex-col leading-none">
