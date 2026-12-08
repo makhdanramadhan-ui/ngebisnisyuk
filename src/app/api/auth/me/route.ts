@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
 import { formatAuthUser, getSessionUser } from "@/lib/auth/server";
 
-export const dynamic = "force-dynamic";
-
 export async function GET(): Promise<NextResponse> {
   const { user, configured } = await getSessionUser();
   if (!configured) {

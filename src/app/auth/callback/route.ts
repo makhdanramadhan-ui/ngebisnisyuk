@@ -1,8 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createAuthCookieClient, readSupabaseAuthEnv, safeNextPath } from "@/lib/auth/server";
 
-export const dynamic = "force-dynamic";
-
 export async function GET(req: NextRequest): Promise<NextResponse> {
   const origin = req.nextUrl.origin;
   const code = req.nextUrl.searchParams.get("code");

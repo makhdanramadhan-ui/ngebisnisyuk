@@ -1,8 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSessionUser, isSameOriginRequest } from "@/lib/auth/server";
 
-export const dynamic = "force-dynamic";
-
 export async function POST(req: NextRequest): Promise<NextResponse> {
   if (!isSameOriginRequest(req)) {
     return NextResponse.json({ error: "Origin permintaan tidak diizinkan." }, { status: 403 });

@@ -8,8 +8,6 @@ import {
   readSupabaseAuthEnv,
 } from "@/lib/auth/server";
 
-export const dynamic = "force-dynamic";
-
 const RegisterBodySchema = z.object({
   name: z.string().trim().min(2, "Nama minimal 2 karakter").max(80, "Nama maksimal 80 karakter"),
   email: z.string().trim().email("Masukkan alamat email yang valid"),

@@ -1,8 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createAuthCookieClient, readSupabaseAuthEnv, safeNextPath } from "@/lib/auth/server";
 
-export const dynamic = "force-dynamic";
-
 function isProviderUnavailable(error: { message?: string; code?: string } | null): boolean {
   if (!error) return false;
   const code = (error.code ?? "").toLowerCase();

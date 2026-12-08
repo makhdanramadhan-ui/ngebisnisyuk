@@ -8,8 +8,6 @@ import {
   readSupabaseAuthEnv,
 } from "@/lib/auth/server";
 
-export const dynamic = "force-dynamic";
-
 const LoginBodySchema = z.object({
   email: z.string().trim().email("Masukkan alamat email yang valid"),
   password: z.string().min(8, "Kata sandi minimal 8 karakter").max(72),
