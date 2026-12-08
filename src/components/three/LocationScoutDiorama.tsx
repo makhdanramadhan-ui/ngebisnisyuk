@@ -3,8 +3,6 @@
 import { MapPin } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { CATEGORY_META } from "@/lib/client/constants";
-import type { BusinessCategory } from "@/lib/scoring/types";
 import { buildStorefrontGroup, disposeObject3D } from "./storefrontGeometry";
 
 const CLOTH_COLORS = [
@@ -13,11 +11,26 @@ const CLOTH_COLORS = [
 
 type Walker = {
   obj: THREE.Object3D;
-  axis: "x" | "z";
-  base: number;
-  range: number;
-  speed: number;
+  legL: THREE.Object3D;
+  legR: THREE.Object3D;
+  armL: THREE.Object3D;
+  armR: THREE.Object3D;
+  cx: number;
+  cz: number;
+  ax: number;
+  az: number;
+  sx: number;
+  sz: number;
   phase: number;
+  stride: number;
+};
+
+type Person = {
+  group: THREE.Group;
+  legL: THREE.Object3D;
+  legR: THREE.Object3D;
+  armL: THREE.Object3D;
+  armR: THREE.Object3D;
 };
 
 type Car = {
@@ -55,7 +68,7 @@ function makeWindowTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-function makePerson(seed: number): THREE.Group {
+function makePerson(seed: number): Person {
   const group = new THREE.Group();
   const shirt = new THREE.MeshStandardMaterial({
     color: CLOTH_COLORS[seed % CLOTH_COLORS.length],
@@ -66,7 +79,7 @@ function makePerson(seed: number): THREE.Group {
   const pantsMat = new THREE.MeshStandardMaterial({ color: 0x2b2b3a, roughness: 0.85 });
   const hairMat = new THREE.MeshStandardMaterial({ color: 0x2b2233, roughness: 0.9 });
 
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.3, 4, 10), shirt);
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.28, 4, 10), shirt);
   torso.position.y = 0.5;
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.095, 14, 12), skinMat);
   head.position.y = 0.74;
@@ -75,13 +88,36 @@ function makePerson(seed: number): THREE.Group {
     hairMat,
   );
   hair.position.y = 0.74;
-  const legGeo = new THREE.CapsuleGeometry(0.042, 0.24, 3, 6);
-  const legL = new THREE.Mesh(legGeo, pantsMat);
-  legL.position.set(-0.055, 0.2, 0);
-  const legR = new THREE.Mesh(legGeo, pantsMat);
-  legR.position.set(0.055, 0.2, 0);
-  group.add(torso, head, hair, legL, legR);
-  return group;
+
+  // Limbs are pivot groups so they can swing around the hip / shoulder
+  const legGeo = new THREE.CapsuleGeometry(0.045, 0.26, 3, 6);
+  const hipY = 0.34;
+  const legL = new THREE.Group();
+  legL.position.set(-0.06, hipY, 0);
+  const legLMesh = new THREE.Mesh(legGeo, pantsMat);
+  legLMesh.position.y = -0.13;
+  legL.add(legLMesh);
+  const legR = new THREE.Group();
+  legR.position.set(0.06, hipY, 0);
+  const legRMesh = new THREE.Mesh(legGeo, pantsMat);
+  legRMesh.position.y = -0.13;
+  legR.add(legRMesh);
+
+  const armGeo = new THREE.CapsuleGeometry(0.035, 0.24, 3, 6);
+  const shoulderY = 0.6;
+  const armL = new THREE.Group();
+  armL.position.set(-0.145, shoulderY, 0);
+  const armLMesh = new THREE.Mesh(armGeo, shirt);
+  armLMesh.position.y = -0.12;
+  armL.add(armLMesh);
+  const armR = new THREE.Group();
+  armR.position.set(0.145, shoulderY, 0);
+  const armRMesh = new THREE.Mesh(armGeo, shirt);
+  armRMesh.position.y = -0.12;
+  armR.add(armRMesh);
+
+  group.add(torso, head, hair, legL, legR, armL, armR);
+  return { group, legL, legR, armL, armR };
 }
 
 export function LocationScoutDiorama() {
@@ -253,42 +289,6 @@ export function LocationScoutDiorama() {
       worldGroup.add(block);
     }
 
-    // Competitor pins around the target (8-sector palette)
-    const competitorCats: BusinessCategory[] = [
-      "kuliner",
-      "kafe",
-      "laundry",
-      "apotek",
-      "barbershop",
-      "fotokopi",
-      "bengkel",
-    ];
-    const pinSpots: Array<[number, number]> = [
-      [-1.25, 1.45],
-      [1.25, 1.35],
-      [-1.3, -0.4],
-      [1.3, -0.55],
-      [-1.2, -1.5],
-      [1.2, -1.55],
-      [0.9, -1.9],
-      [-0.9, -1.95],
-    ];
-    pinSpots.forEach(([px, pz], i) => {
-      const cat = competitorCats[i % competitorCats.length];
-      const color = new THREE.Color(CATEGORY_META[cat].color);
-      const pin = new THREE.Mesh(
-        new THREE.SphereGeometry(0.1, 12, 12),
-        new THREE.MeshStandardMaterial({
-          color,
-          roughness: 0.4,
-          emissive: color,
-          emissiveIntensity: 0.4,
-        }),
-      );
-      pin.position.set(px, 0.18, pz);
-      worldGroup.add(pin);
-    });
-
     // Center target storefront (minimarket uses indigo accent = "your business")
     const storefront = buildStorefrontGroup("minimarket");
     worldGroup.add(storefront);
@@ -396,30 +396,59 @@ export function LocationScoutDiorama() {
     addCar(0x8a93b8, "z", -0.45, 2.1, 0.5, 0);
     addCar(0xb87f6a, "z", 0.45, 1.8, 0.42, 2.4);
 
-    // Pedestrians strolling along the avenue sidewalks
-    const walkerA = makePerson(1);
-    walkerA.position.set(-1.05, 0, 2.0);
-    worldGroup.add(walkerA);
-    walkers.push({ obj: walkerA, axis: "z", base: 2.0, range: 0.8, speed: 0.5, phase: 0 });
+    // Pedestrians with a walking gait, following varied organic paths
+    function addWalker(
+      seed: number,
+      cx: number,
+      cz: number,
+      ax: number,
+      az: number,
+      sx: number,
+      sz: number,
+      phase: number,
+      stride: number,
+    ): void {
+      const person = makePerson(seed);
+      worldGroup.add(person.group);
+      walkers.push({
+        obj: person.group,
+        legL: person.legL,
+        legR: person.legR,
+        armL: person.armL,
+        armR: person.armR,
+        cx,
+        cz,
+        ax,
+        az,
+        sx,
+        sz,
+        phase,
+        stride,
+      });
+    }
 
-    const walkerB = makePerson(3);
-    walkerB.position.set(1.05, 0, 2.2);
-    worldGroup.add(walkerB);
-    walkers.push({ obj: walkerB, axis: "z", base: 2.2, range: 0.7, speed: 0.42, phase: 1.7 });
+    // Strolling along the avenue sidewalks
+    addWalker(1, -1.05, 2.0, 0, 0.82, 0, 0.5, 0, 8);
+    addWalker(3, 1.05, 2.15, 0, 0.72, 0, 0.42, 1.7, 7);
+    // Wandering across the plaza in gentle loops
+    addWalker(5, -0.2, 0.35, 0.5, 0.28, 0.35, 0.5, 0.6, 6);
+    addWalker(0, 0.4, 1.3, 0.6, 0.4, 0.45, 0.32, 2.4, 6.5);
+    // Crossing the avenue
+    addWalker(6, 0, 1.85, 0.75, 0.15, 0.4, 0.7, 3.1, 7.5);
 
     // Idle customers near the storefront
-    const idleFigures: Array<{ obj: THREE.Object3D; phase: number }> = [];
+    const idleFigures: Array<{ person: Person; phase: number }> = [];
     const idleLayout: Array<[number, number, number]> = [
       [0.85, 0.5, 2],
       [-0.85, 0.5, 4],
       [0.0, 0.6, 6],
     ];
     for (const [x, z, seed] of idleLayout) {
-      const figure = makePerson(seed);
-      figure.position.set(x, 0, z);
-      figure.rotation.y = Math.atan2(-x, -z);
-      worldGroup.add(figure);
-      idleFigures.push({ obj: figure, phase: seed * 0.6 });
+      const person = makePerson(seed);
+      person.group.position.set(x, 0, z);
+      person.group.rotation.y = Math.atan2(-x, -z);
+      worldGroup.add(person.group);
+      idleFigures.push({ person, phase: seed * 0.6 });
     }
 
     const prefersReducedMotion =
@@ -447,20 +476,33 @@ export function LocationScoutDiorama() {
       elapsed += dt;
 
       for (const walker of walkers) {
-        const t = elapsed * walker.speed + walker.phase;
-        const offset = Math.sin(t) * walker.range;
-        const velocity = Math.cos(t);
-        if (walker.axis === "x") {
-          walker.obj.position.x = walker.base + offset;
-          walker.obj.rotation.y = velocity >= 0 ? Math.PI / 2 : -Math.PI / 2;
-        } else {
-          walker.obj.position.z = walker.base + offset;
-          walker.obj.rotation.y = velocity >= 0 ? 0 : Math.PI;
+        const tx = walker.sx * elapsed + walker.phase;
+        const tz = walker.sz * elapsed + walker.phase;
+        walker.obj.position.x = walker.cx + Math.sin(tx) * walker.ax;
+        walker.obj.position.z = walker.cz + Math.sin(tz) * walker.az;
+
+        const vx = Math.cos(tx) * walker.ax * walker.sx;
+        const vz = Math.cos(tz) * walker.az * walker.sz;
+        const speed = Math.hypot(vx, vz);
+        if (speed > 0.001) {
+          walker.obj.rotation.y = Math.atan2(vx, vz);
         }
+
+        const gait = elapsed * walker.stride + walker.phase;
+        const swing = Math.sin(gait) * Math.min(0.85, 0.25 + speed * 3);
+        walker.legL.rotation.x = swing;
+        walker.legR.rotation.x = -swing;
+        walker.armL.rotation.x = -swing * 0.8;
+        walker.armR.rotation.x = swing * 0.8;
+        walker.obj.position.y = Math.abs(Math.sin(gait)) * 0.02;
       }
 
       for (const figure of idleFigures) {
-        figure.obj.position.y = Math.sin(elapsed * 1.2 + figure.phase) * 0.01;
+        const bob = elapsed * 1.1 + figure.phase;
+        figure.person.group.position.y = Math.sin(bob) * 0.008;
+        figure.person.group.rotation.z = Math.sin(bob * 0.7) * 0.03;
+        figure.person.armL.rotation.x = Math.sin(bob * 0.9) * 0.08;
+        figure.person.armR.rotation.x = Math.sin(bob * 0.9 + 1) * 0.08;
       }
 
       // Night ambiance: twinkling stars, flickering windows & lamps
