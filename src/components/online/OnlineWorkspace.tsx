@@ -33,6 +33,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { PillTabs, type PillTab } from "@/components/ui/PillTabs";
 import type { AiAdvice } from "@/lib/ai/advisor";
 import { cn, formatNumber, formatRupiah } from "@/lib/client/format";
 import type {
@@ -58,6 +59,13 @@ type BenchmarksResponse = {
 };
 
 type OnlineTab = "pasar" | "bep" | "advisor" | "izin";
+
+const ONLINE_TABS: ReadonlyArray<PillTab<OnlineTab>> = [
+  { key: "pasar", label: "Pasar & Kompetitor", icon: BarChart3 },
+  { key: "bep", label: "Simulasi BEP Online", icon: Calculator },
+  { key: "advisor", label: "AI Business Advisor", icon: Sparkles },
+  { key: "izin", label: "Checklist Izin Online", icon: ClipboardCheck },
+];
 
 const ONLINE_HISTORY_KEY = "ngebisnisyuk:online-history:v1";
 
@@ -88,22 +96,22 @@ function saveOnlineHistory(item: OnlineAnalysisResult): OnlineAnalysisResult[] {
 function getOnlineScoreTone(score: number) {
   if (score >= 60) {
     return {
-      text: "text-[#77C599]",
-      bg: "bg-[#188554]/20",
-      border: "border-[#77C599]/30",
+      text: "text-success",
+      bg: "bg-success-strong/20",
+      border: "border-success/30",
     };
   }
   if (score >= 40) {
     return {
-      text: "text-[#FC9B6F]",
-      bg: "bg-[#C45000]/20",
-      border: "border-[#FC9B6F]/30",
+      text: "text-warning",
+      bg: "bg-warning-strong/20",
+      border: "border-warning/30",
     };
   }
   return {
-    text: "text-[#FC92B4]",
-    bg: "bg-[#D03275]/20",
-    border: "border-[#FC92B4]/30",
+    text: "text-danger",
+    bg: "bg-danger-strong/20",
+    border: "border-danger/30",
   };
 }
 
@@ -164,8 +172,7 @@ export function OnlineWorkspace() {
     const q = nicheSearch.trim().toLowerCase();
     if (!q) return niches;
     return niches.filter(
-      (n) =>
-        n.label.toLowerCase().includes(q) || n.contohProduk.toLowerCase().includes(q),
+      (n) => n.label.toLowerCase().includes(q) || n.contohProduk.toLowerCase().includes(q),
     );
   }, [niches, nicheSearch]);
 
@@ -289,12 +296,9 @@ export function OnlineWorkspace() {
     const biayaMarketplaceBulanan = Math.round((feePerUnit + adsPerUnit) * unitPerBulan);
     const labaBersihBulanan = Math.round(labaBersihPerUnit * unitPerBulan - fixed);
 
-    const unitImpasPerBulan =
-      labaBersihPerUnit > 0 ? Math.ceil(fixed / labaBersihPerUnit) : null;
+    const unitImpasPerBulan = labaBersihPerUnit > 0 ? Math.ceil(fixed / labaBersihPerUnit) : null;
     const bepBulan =
-      labaBersihBulanan > 0
-        ? Math.ceil((modal / labaBersihBulanan) * 10) / 10
-        : null;
+      labaBersihBulanan > 0 ? Math.ceil((modal / labaBersihBulanan) * 10) / 10 : null;
     const status: OnlineBepResult["status"] =
       labaBersihBulanan > 0 ? "untung" : labaBersihBulanan === 0 ? "impas" : "rugi";
 
@@ -386,14 +390,14 @@ export function OnlineWorkspace() {
       <form onSubmit={handleFormSubmit} className="mercury-card rounded-3xl p-5 sm:p-7">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <div>
-            <span className="text-xs font-medium uppercase tracking-[0.06em] text-[#9CB4E8]">
+            <span className="text-xs font-medium uppercase tracking-[0.06em] text-accent-soft">
               Langkah 2 · Usaha Online (Marketplace)
             </span>
-            <h2 className="mt-1 text-xl font-medium text-[#F4F5F9] sm:text-2xl">
+            <h2 className="mt-1 text-xl font-medium text-strong sm:text-2xl">
               Produk atau usaha online apa yang ingin Anda bangun?
             </h2>
           </div>
-          <span className="text-xs text-[#C3C3CC]">
+          <span className="text-xs text-muted">
             {niches.length} niche tren acuan + fallback SerpAPI
           </span>
         </div>
@@ -401,12 +405,12 @@ export function OnlineWorkspace() {
         {/* Niche Searchable Selector */}
         <div className="mt-5 space-y-3">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <label className="text-xs font-medium text-[#EDEDF3]">
+            <label className="text-xs font-medium text-body">
               Pilih Niche Acuan Tren (atau pilih &ldquo;Lainnya / Custom&rdquo;)
             </label>
             <div className="relative w-full sm:w-64">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#C3C3CC]"
+                className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted"
                 aria-hidden="true"
               />
               <input
@@ -415,7 +419,7 @@ export function OnlineWorkspace() {
                 onChange={(e) => setNicheSearch(e.target.value)}
                 placeholder="Cari dari 20 niche tren..."
                 aria-label="Cari niche online"
-                className="h-9 w-full rounded-full border border-white/12 bg-[#272735] pl-8 pr-3 text-xs text-[#F4F5F9] placeholder:text-[#C3C3CC]/60 focus-visible:outline-2 focus-visible:outline-[#9CB4E8]"
+                className="h-9 w-full rounded-full border border-line/12 bg-raised pl-8 pr-3 text-xs text-strong placeholder:text-muted/60 focus-visible:outline-2 focus-visible:outline-accent-soft"
               />
             </div>
           </div>
@@ -431,19 +435,19 @@ export function OnlineWorkspace() {
                   className={cn(
                     "flex flex-col items-start rounded-2xl border p-3 text-left transition-colors",
                     active
-                      ? "border-[#5266EB] bg-[#5266EB]/20 text-[#F4F5F9]"
-                      : "border-white/10 bg-[#272735] text-[#EDEDF3] hover:border-[#9CB4E8]/40",
+                      ? "border-accent bg-accent/20 text-strong"
+                      : "border-line/10 bg-raised text-body hover:border-accent-soft/40",
                   )}
                 >
                   <div className="flex w-full items-center justify-between gap-1">
-                    <span className="line-clamp-1 text-xs font-medium text-[#F4F5F9]">
+                    <span className="line-clamp-1 text-xs font-medium text-strong">
                       {niche.label}
                     </span>
-                    <span className="shrink-0 rounded-full bg-white/10 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#9CB4E8]">
+                    <span className="shrink-0 rounded-full bg-line/10 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-accent-soft">
                       Tren {niche.trendScore}
                     </span>
                   </div>
-                  <span className="mt-1 line-clamp-1 text-[11px] text-[#C3C3CC]">
+                  <span className="mt-1 line-clamp-1 text-[11px] text-muted">
                     {niche.contohProduk}
                   </span>
                 </button>
@@ -457,12 +461,14 @@ export function OnlineWorkspace() {
               className={cn(
                 "flex flex-col items-start rounded-2xl border p-3 text-left transition-colors",
                 selectedNicheId === "lainnya"
-                  ? "border-[#5266EB] bg-[#5266EB]/20 text-[#F4F5F9]"
-                  : "border-dashed border-white/20 bg-[#272735]/70 text-[#EDEDF3] hover:border-[#9CB4E8]/50",
+                  ? "border-accent bg-accent/20 text-strong"
+                  : "border-dashed border-line/20 bg-raised/70 text-body hover:border-accent-soft/50",
               )}
             >
-              <span className="text-xs font-medium text-[#9CB4E8]">+ Lainnya / Produk Custom</span>
-              <span className="mt-1 line-clamp-1 text-[11px] text-[#C3C3CC]">
+              <span className="text-xs font-medium text-accent-soft">
+                + Lainnya / Produk Custom
+              </span>
+              <span className="mt-1 line-clamp-1 text-[11px] text-muted">
                 Otomatis cari harga live via SerpAPI
               </span>
             </button>
@@ -472,7 +478,7 @@ export function OnlineWorkspace() {
         {/* Business Idea + Platform + Pricing Inputs */}
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <label htmlFor="online-idea" className="block text-xs font-medium text-[#EDEDF3]">
+            <label htmlFor="online-idea" className="block text-xs font-medium text-body">
               Jenis Usaha / Nama Produk yang Ingin Dibangun
             </label>
             <input
@@ -485,12 +491,12 @@ export function OnlineWorkspace() {
                   ? `Contoh: ${selectedNicheMeta.contohProduk.split(",")[0]}`
                   : "Contoh: Kandang Kucing Kayu Minimalis"
               }
-              className="mt-1 h-11 w-full rounded-xl border border-white/12 bg-[#272735] px-3.5 text-sm text-[#F4F5F9] placeholder:text-[#C3C3CC]/55 focus-visible:outline-2 focus-visible:outline-[#9CB4E8]"
+              className="mt-1 h-11 w-full rounded-xl border border-line/12 bg-raised px-3.5 text-sm text-strong placeholder:text-muted/55 focus-visible:outline-2 focus-visible:outline-accent-soft"
             />
           </div>
 
           <div className="lg:col-span-3">
-            <label className="block text-xs font-medium text-[#EDEDF3]">Target Marketplace</label>
+            <label className="block text-xs font-medium text-body">Target Marketplace</label>
             <div className="mt-1 grid grid-cols-3 gap-1.5">
               {(["shopee", "tokopedia", "keduanya"] as const).map((p) => (
                 <button
@@ -500,8 +506,8 @@ export function OnlineWorkspace() {
                   className={cn(
                     "h-11 rounded-xl border text-xs font-medium capitalize transition-colors",
                     platform === p
-                      ? "border-[#5266EB] bg-[#5266EB] text-white"
-                      : "border-white/12 bg-[#272735] text-[#C3C3CC] hover:text-white",
+                      ? "border-accent bg-accent text-white"
+                      : "border-line/12 bg-raised text-muted hover:text-strong",
                   )}
                 >
                   {p}
@@ -511,7 +517,7 @@ export function OnlineWorkspace() {
           </div>
 
           <div className="lg:col-span-2">
-            <label htmlFor="online-price" className="block text-xs font-medium text-[#EDEDF3]">
+            <label htmlFor="online-price" className="block text-xs font-medium text-body">
               Harga Jual (Rp)
             </label>
             <input
@@ -520,12 +526,12 @@ export function OnlineWorkspace() {
               min={100}
               value={plannedPrice}
               onChange={(e) => setPlannedPrice(e.target.value)}
-              className="mt-1 h-11 w-full rounded-xl border border-white/12 bg-[#272735] px-3 text-sm tabular-nums text-[#F4F5F9] focus-visible:outline-2 focus-visible:outline-[#9CB4E8]"
+              className="mt-1 h-11 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-strong focus-visible:outline-2 focus-visible:outline-accent-soft"
             />
           </div>
 
           <div className="lg:col-span-2">
-            <label htmlFor="online-hpp" className="block text-xs font-medium text-[#EDEDF3]">
+            <label htmlFor="online-hpp" className="block text-xs font-medium text-body">
               HPP / Modal Unit (Rp)
             </label>
             <input
@@ -534,12 +540,12 @@ export function OnlineWorkspace() {
               min={0}
               value={hppPerUnit}
               onChange={(e) => setHppPerUnit(e.target.value)}
-              className="mt-1 h-11 w-full rounded-xl border border-white/12 bg-[#272735] px-3 text-sm tabular-nums text-[#F4F5F9] focus-visible:outline-2 focus-visible:outline-[#9CB4E8]"
+              className="mt-1 h-11 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-strong focus-visible:outline-2 focus-visible:outline-accent-soft"
             />
           </div>
 
           <div className="lg:col-span-3">
-            <label htmlFor="online-packing" className="block text-xs font-medium text-[#EDEDF3]">
+            <label htmlFor="online-packing" className="block text-xs font-medium text-body">
               Biaya Packing / Unit (Rp)
             </label>
             <input
@@ -548,12 +554,12 @@ export function OnlineWorkspace() {
               min={0}
               value={packingCost}
               onChange={(e) => setPackingCost(e.target.value)}
-              className="mt-1 h-10 w-full rounded-xl border border-white/12 bg-[#272735] px-3 text-sm tabular-nums text-[#F4F5F9] focus-visible:outline-2 focus-visible:outline-[#9CB4E8]"
+              className="mt-1 h-10 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-strong focus-visible:outline-2 focus-visible:outline-accent-soft"
             />
           </div>
 
           <div className="lg:col-span-3">
-            <label htmlFor="online-ads" className="block text-xs font-medium text-[#EDEDF3]">
+            <label htmlFor="online-ads" className="block text-xs font-medium text-body">
               Estimasi Iklan Marketplace (%)
             </label>
             <input
@@ -564,18 +570,18 @@ export function OnlineWorkspace() {
               step="0.5"
               value={adsPct}
               onChange={(e) => setAdsPct(e.target.value)}
-              className="mt-1 h-10 w-full rounded-xl border border-white/12 bg-[#272735] px-3 text-sm tabular-nums text-[#F4F5F9] focus-visible:outline-2 focus-visible:outline-[#9CB4E8]"
+              className="mt-1 h-10 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-strong focus-visible:outline-2 focus-visible:outline-accent-soft"
             />
           </div>
 
           <div className="flex items-end lg:col-span-6">
-            <label className="flex h-10 w-full cursor-pointer items-center gap-2.5 rounded-xl border border-white/12 bg-[#272735]/80 px-3.5 text-xs text-[#EDEDF3]">
+            <label className="flex h-10 w-full cursor-pointer items-center gap-2.5 rounded-xl border border-line/12 bg-raised/80 px-3.5 text-xs text-body">
               <input
                 type="checkbox"
                 checked={useLiveSerpApi || selectedNicheId === "lainnya"}
                 disabled={selectedNicheId === "lainnya"}
                 onChange={(e) => setUseLiveSerpApi(e.target.checked)}
-                className="h-4 w-4 rounded accent-[#5266EB]"
+                className="h-4 w-4 rounded accent-accent"
               />
               <span>
                 {selectedNicheId === "lainnya"
@@ -589,7 +595,7 @@ export function OnlineWorkspace() {
         {analyzeError && (
           <div
             role="alert"
-            className="mt-4 flex items-start gap-2 rounded-xl border border-[#FC92B4]/30 bg-[#D03275]/20 p-3 text-xs text-[#FC92B4]"
+            className="mt-4 flex items-start gap-2 rounded-xl border border-danger/30 bg-danger-strong/20 p-3 text-xs text-danger"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{analyzeError}</span>
@@ -597,9 +603,9 @@ export function OnlineWorkspace() {
         )}
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-[#C3C3CC]">
+          <p className="text-xs text-muted">
             Acuan biaya admin marketplace:{" "}
-            <strong className="text-[#F4F5F9] tabular-nums">
+            <strong className="text-strong tabular-nums">
               Shopee {selectedNicheMeta?.feePct.shopee ?? 7.5}% · Tokopedia{" "}
               {selectedNicheMeta?.feePct.tokopedia ?? 6.5}%
             </strong>
@@ -632,7 +638,7 @@ export function OnlineWorkspace() {
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
             <div className="mercury-card rounded-2xl p-4 sm:p-5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs text-[#C3C3CC]">Skor Peluang Online</span>
+                <span className="text-xs text-muted">Skor Peluang Online</span>
                 <span
                   className={cn(
                     "rounded-full border px-2 py-0.5 text-[11px] font-medium",
@@ -644,44 +650,44 @@ export function OnlineWorkspace() {
                   {analysis.label}
                 </span>
               </div>
-              <p className="mt-2 text-3xl font-medium tabular-nums text-[#F4F5F9]">
+              <p className="mt-2 text-3xl font-medium tabular-nums text-strong">
                 {analysis.score}/100
               </p>
-              <p className="mt-1 truncate text-xs text-[#C3C3CC]">{analysis.businessIdea}</p>
+              <p className="mt-1 truncate text-xs text-muted">{analysis.businessIdea}</p>
             </div>
 
             <div className="mercury-card rounded-2xl p-4 sm:p-5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs text-[#C3C3CC]">Margin Bersih / Unit</span>
-                <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] tabular-nums text-[#9CB4E8]">
+                <span className="text-xs text-muted">Margin Bersih / Unit</span>
+                <span className="rounded-full bg-line/10 px-2 py-0.5 text-[11px] tabular-nums text-accent-soft">
                   {analysis.netMarginPct}%
                 </span>
               </div>
               <p
                 className={cn(
                   "mt-2 text-2xl font-medium tabular-nums sm:text-3xl",
-                  analysis.netMarginPerUnit > 0 ? "text-[#77C599]" : "text-[#FC92B4]",
+                  analysis.netMarginPerUnit > 0 ? "text-success" : "text-danger",
                 )}
               >
                 {formatRupiah(analysis.netMarginPerUnit)}
               </p>
-              <p className="mt-1 text-xs text-[#C3C3CC] tabular-nums">
-                Admin {analysis.marketplaceFeePct}% ({formatRupiah(analysis.marketplaceFeePerUnit)}) +
-                Iklan {analysis.adsPct}%
+              <p className="mt-1 text-xs text-muted tabular-nums">
+                Admin {analysis.marketplaceFeePct}% ({formatRupiah(analysis.marketplaceFeePerUnit)})
+                + Iklan {analysis.adsPct}%
               </p>
             </div>
 
             <div className="mercury-card rounded-2xl p-4 sm:p-5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs text-[#C3C3CC]">Posisi Harga vs Pasar</span>
-                <span className="rounded-full bg-[#5266EB]/20 px-2 py-0.5 text-[11px] capitalize text-[#9CB4E8]">
+                <span className="text-xs text-muted">Posisi Harga vs Pasar</span>
+                <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[11px] capitalize text-accent-soft">
                   {analysis.priceStats.position.replace("-", " ")}
                 </span>
               </div>
-              <p className="mt-2 text-2xl font-medium tabular-nums text-[#F4F5F9]">
+              <p className="mt-2 text-2xl font-medium tabular-nums text-strong">
                 {formatRupiah(analysis.priceStats.median)}
               </p>
-              <p className="mt-1 text-xs text-[#C3C3CC] tabular-nums">
+              <p className="mt-1 text-xs text-muted tabular-nums">
                 Median pasar ({formatRupiah(analysis.priceStats.min)} –{" "}
                 {formatRupiah(analysis.priceStats.max)})
               </p>
@@ -689,8 +695,8 @@ export function OnlineWorkspace() {
 
             <div className="mercury-inverted-card flex flex-col justify-between rounded-2xl p-4 sm:p-5">
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1 text-xs text-[#C3C3CC]">
-                  <Database className="h-3.5 w-3.5 text-[#9CB4E8]" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1 text-xs text-muted">
+                  <Database className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
                   <span>
                     {analysis.dataSource === "benchmark"
                       ? "Benchmark Tren"
@@ -699,592 +705,585 @@ export function OnlineWorkspace() {
                         : "Hybrid (Live + Manual)"}
                   </span>
                 </span>
-                <Sparkles className="h-4 w-4 text-[#9CB4E8]" aria-hidden="true" />
+                <Sparkles className="h-4 w-4 text-accent-soft" aria-hidden="true" />
               </div>
-              <p className="mt-2 text-sm font-medium text-[#F4F5F9]">
+              <p className="mt-2 text-sm font-medium text-strong">
                 {aiAdvice ? "Strategi AI sudah siap" : "Konsultasikan hasil ini ke AI"}
               </p>
               <button
                 type="button"
                 onClick={() => setActiveTab("advisor")}
-                className="mt-3 inline-flex h-8 w-fit items-center rounded-full bg-[#5266EB] px-3.5 text-xs font-medium text-white hover:bg-[#4354C8]"
+                className="mt-3 inline-flex h-8 w-fit items-center rounded-full bg-accent px-3.5 text-xs font-medium text-white hover:bg-accent-hover"
               >
                 Tanya AI Advisor
               </button>
             </div>
           </div>
 
-          {/* 4 Online Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
-            {(
-              [
-                { key: "pasar", label: "Pasar & Kompetitor", icon: BarChart3 },
-                { key: "bep", label: "Simulasi BEP Online", icon: Calculator },
-                { key: "advisor", label: "AI Business Advisor", icon: Sparkles },
-                { key: "izin", label: "Checklist Izin Online", icon: ClipboardCheck },
-              ] as const
-            ).map((tab) => {
-              const Icon = tab.icon;
-              const active = activeTab === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => setActiveTab(tab.key)}
-                  className={cn(
-                    "inline-flex h-10 shrink-0 items-center gap-2 rounded-4xl border px-4 text-xs font-medium transition-colors sm:text-sm",
-                    active
-                      ? "border-[#5266EB] bg-[#5266EB] text-white"
-                      : "border-white/12 bg-[#272735] text-[#EDEDF3] hover:bg-[#2F2F40]",
-                  )}
-                >
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
+          <PillTabs
+            tabs={ONLINE_TABS}
+            active={activeTab}
+            onChange={setActiveTab}
+            label="Bagian analisis usaha online"
+          />
 
-          {/* TAB 1: Market Price Chart + Competitors + Manual Add */}
-          {activeTab === "pasar" && (
-            <div className="space-y-5">
-              {/* Score Breakdown Pills */}
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {[
-                  { label: "Kesehatan Margin", val: analysis.breakdown.marginScore, weight: "35%" },
-                  { label: "Daya Saing Harga", val: analysis.breakdown.priceScore, weight: "25%" },
-                  { label: "Ruang Persaingan", val: analysis.breakdown.competitionScore, weight: "20%" },
-                  { label: "Indeks Tren Niche", val: analysis.breakdown.trendScore, weight: "20%" },
-                ].map((item) => (
-                  <div key={item.label} className="mercury-card rounded-2xl p-3.5">
-                    <div className="flex items-center justify-between text-[11px] text-[#C3C3CC]">
-                      <span>{item.label}</span>
-                      <span>Bobot {item.weight}</span>
+          <div key={activeTab} role="tabpanel" className="animate-panel">
+            {activeTab === "pasar" && (
+              <div className="space-y-5">
+                {/* Score Breakdown Pills */}
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {[
+                    {
+                      label: "Kesehatan Margin",
+                      val: analysis.breakdown.marginScore,
+                      weight: "35%",
+                    },
+                    {
+                      label: "Daya Saing Harga",
+                      val: analysis.breakdown.priceScore,
+                      weight: "25%",
+                    },
+                    {
+                      label: "Ruang Persaingan",
+                      val: analysis.breakdown.competitionScore,
+                      weight: "20%",
+                    },
+                    {
+                      label: "Indeks Tren Niche",
+                      val: analysis.breakdown.trendScore,
+                      weight: "20%",
+                    },
+                  ].map((item) => (
+                    <div key={item.label} className="mercury-card rounded-2xl p-3.5">
+                      <div className="flex items-center justify-between text-[11px] text-muted">
+                        <span>{item.label}</span>
+                        <span>Bobot {item.weight}</span>
+                      </div>
+                      <p className="mt-1.5 text-xl font-medium tabular-nums text-strong">
+                        {item.val}/100
+                      </p>
                     </div>
-                    <p className="mt-1.5 text-xl font-medium tabular-nums text-[#F4F5F9]">
-                      {item.val}/100
-                    </p>
+                  ))}
+                </div>
+
+                {/* Price Comparison Bar Chart */}
+                <div className="mercury-card rounded-3xl p-5 sm:p-6">
+                  <h3 className="text-base font-medium text-strong">
+                    Perbandingan Harga Anda vs Produk Kompetitor
+                  </h3>
+                  <p className="mt-0.5 text-xs text-muted">
+                    Batang indigo menunjukkan harga jual rencana Anda dibandingkan produk pasar.
+                  </p>
+
+                  <div className="mt-4 h-[280px] w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart
+                        data={priceChartData}
+                        layout="vertical"
+                        margin={{ top: 4, right: 20, left: 10, bottom: 4 }}
+                      >
+                        <CartesianGrid
+                          strokeDasharray="3 3"
+                          stroke="rgba(255,255,255,0.1)"
+                          horizontal={false}
+                        />
+                        <XAxis
+                          type="number"
+                          tick={{ fill: "var(--muted)", fontSize: 11 }}
+                          tickFormatter={(v) => `${Math.round(Number(v) / 1000)}rb`}
+                        />
+                        <YAxis
+                          type="category"
+                          dataKey="name"
+                          width={130}
+                          tick={{ fill: "var(--body)", fontSize: 11 }}
+                        />
+                        <Tooltip
+                          cursor={{ fill: "rgba(255,255,255,0.06)" }}
+                          contentStyle={{
+                            backgroundColor: "var(--surface)",
+                            color: "var(--strong)",
+                            borderRadius: 12,
+                            border: "1px solid rgba(255,255,255,0.14)",
+                            fontSize: 12,
+                          }}
+                          formatter={(value) => [formatRupiah(Number(value)), "Harga"]}
+                        />
+                        <Bar dataKey="price" radius={[0, 6, 6, 0]} barSize={18}>
+                          {priceChartData.map((entry, idx) => (
+                            <Cell key={idx} fill={entry.isUser ? "#5266EB" : "#77BECF"} />
+                          ))}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
                   </div>
-                ))}
-              </div>
+                </div>
 
-              {/* Price Comparison Bar Chart */}
-              <div className="mercury-card rounded-3xl p-5 sm:p-6">
-                <h3 className="text-base font-medium text-[#F4F5F9]">
-                  Perbandingan Harga Anda vs Produk Kompetitor
-                </h3>
-                <p className="mt-0.5 text-xs text-[#C3C3CC]">
-                  Batang indigo menunjukkan harga jual rencana Anda dibandingkan produk pasar.
-                </p>
+                {/* Competitor List + Manual Add Form */}
+                <div className="mercury-card rounded-3xl p-5 sm:p-6">
+                  <h3 className="text-base font-medium text-strong">
+                    Daftar Produk Kompetitor ({analysis.competitors.length})
+                  </h3>
+                  <p className="mt-0.5 text-xs text-muted">
+                    Tambahkan sampel produk dari Shopee/Tokopedia yang Anda amati agar skor dan
+                    median harga makin akurat.
+                  </p>
 
-                <div className="mt-4 h-[280px] w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={priceChartData}
-                      layout="vertical"
-                      margin={{ top: 4, right: 20, left: 10, bottom: 4 }}
+                  <form
+                    onSubmit={handleAddManualCompetitor}
+                    className="mt-4 grid grid-cols-1 gap-2.5 rounded-2xl border border-line/10 bg-raised/80 p-3.5 sm:grid-cols-12"
+                  >
+                    <input
+                      type="text"
+                      value={manualName}
+                      onChange={(e) => setManualName(e.target.value)}
+                      placeholder="Nama produk kompetitor"
+                      className="h-9 rounded-xl border border-line/12 bg-surface px-3 text-xs text-strong placeholder:text-muted/55 sm:col-span-4"
+                    />
+                    <input
+                      type="text"
+                      value={manualShop}
+                      onChange={(e) => setManualShop(e.target.value)}
+                      placeholder="Nama toko"
+                      className="h-9 rounded-xl border border-line/12 bg-surface px-3 text-xs text-strong placeholder:text-muted/55 sm:col-span-2"
+                    />
+                    <input
+                      type="number"
+                      value={manualPrice}
+                      onChange={(e) => setManualPrice(e.target.value)}
+                      placeholder="Harga (Rp)"
+                      className="h-9 rounded-xl border border-line/12 bg-surface px-3 text-xs tabular-nums text-strong placeholder:text-muted/55 sm:col-span-2"
+                    />
+                    <input
+                      type="number"
+                      value={manualSold}
+                      onChange={(e) => setManualSold(e.target.value)}
+                      placeholder="Terjual/bln"
+                      className="h-9 rounded-xl border border-line/12 bg-surface px-3 text-xs tabular-nums text-strong placeholder:text-muted/55 sm:col-span-1"
+                    />
+                    <select
+                      value={manualPlatform}
+                      onChange={(e) => setManualPlatform(e.target.value as "Shopee" | "Tokopedia")}
+                      className="h-9 rounded-xl border border-line/12 bg-surface px-2 text-xs text-strong sm:col-span-1"
                     >
-                      <CartesianGrid
-                        strokeDasharray="3 3"
-                        stroke="rgba(255,255,255,0.1)"
-                        horizontal={false}
-                      />
-                      <XAxis
-                        type="number"
-                        tick={{ fill: "#C3C3CC", fontSize: 11 }}
-                        tickFormatter={(v) => `${Math.round(Number(v) / 1000)}rb`}
-                      />
-                      <YAxis
-                        type="category"
-                        dataKey="name"
-                        width={130}
-                        tick={{ fill: "#EDEDF3", fontSize: 11 }}
-                      />
-                      <Tooltip
-                        cursor={{ fill: "rgba(255,255,255,0.06)" }}
-                        contentStyle={{
-                          backgroundColor: "#1E1E2A",
-                          color: "#F4F5F9",
-                          borderRadius: 12,
-                          border: "1px solid rgba(255,255,255,0.14)",
-                          fontSize: 12,
-                        }}
-                        formatter={(value) => [formatRupiah(Number(value)), "Harga"]}
-                      />
-                      <Bar dataKey="price" radius={[0, 6, 6, 0]} barSize={18}>
-                        {priceChartData.map((entry, idx) => (
-                          <Cell key={idx} fill={entry.isUser ? "#5266EB" : "#77BECF"} />
-                        ))}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
+                      <option value="Shopee">Shopee</option>
+                      <option value="Tokopedia">Tokopedia</option>
+                    </select>
+                    <button
+                      type="submit"
+                      className="mercury-btn-primary inline-flex h-9 items-center justify-center gap-1 rounded-xl px-3 text-xs font-medium sm:col-span-2"
+                    >
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Tambah</span>
+                    </button>
+                  </form>
+
+                  <ul className="mt-4 divide-y divide-line/10 rounded-2xl border border-line/10">
+                    {analysis.competitors.map((comp) => (
+                      <li
+                        key={comp.id}
+                        className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-medium text-strong">{comp.name}</span>
+                            <span className="rounded-full bg-line/10 px-2 py-0.5 text-[10px] text-accent-soft">
+                              {comp.platform}
+                            </span>
+                            {comp.isManual && (
+                              <span className="rounded-full bg-accent/25 px-2 py-0.5 text-[10px] text-accent-soft">
+                                Manual
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-0.5 text-muted">
+                            {comp.shopName}
+                            {comp.monthlySold != null
+                              ? ` · ${formatNumber(comp.monthlySold, 0)} terjual/ulasan`
+                              : ""}
+                            {comp.rating != null ? ` · ★ ${comp.rating}` : ""}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-3">
+                          <span className="font-mono text-sm font-medium tabular-nums text-strong">
+                            {formatRupiah(comp.price)}
+                          </span>
+                          {comp.link && (
+                            <a
+                              href={comp.link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-accent-soft hover:text-strong"
+                              aria-label={`Buka ${comp.name}`}
+                            >
+                              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                            </a>
+                          )}
+                          {comp.isManual && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteManualCompetitor(comp.id)}
+                              aria-label={`Hapus ${comp.name}`}
+                              className="rounded-lg p-1 text-muted hover:bg-danger-strong/20 hover:text-danger"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </div>
+            )}
 
-              {/* Competitor List + Manual Add Form */}
-              <div className="mercury-card rounded-3xl p-5 sm:p-6">
-                <h3 className="text-base font-medium text-[#F4F5F9]">
-                  Daftar Produk Kompetitor ({analysis.competitors.length})
-                </h3>
-                <p className="mt-0.5 text-xs text-[#C3C3CC]">
-                  Tambahkan sampel produk dari Shopee/Tokopedia yang Anda amati agar skor dan
-                  median harga makin akurat.
-                </p>
-
+            {/* TAB 2: Online Break-Even Simulator */}
+            {activeTab === "bep" && (
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <form
-                  onSubmit={handleAddManualCompetitor}
-                  className="mt-4 grid grid-cols-1 gap-2.5 rounded-2xl border border-white/10 bg-[#272735]/80 p-3.5 sm:grid-cols-12"
+                  onSubmit={handleCalculateBep}
+                  className="mercury-card rounded-3xl p-5 sm:p-6 lg:col-span-6"
                 >
-                  <input
-                    type="text"
-                    value={manualName}
-                    onChange={(e) => setManualName(e.target.value)}
-                    placeholder="Nama produk kompetitor"
-                    className="h-9 rounded-xl border border-white/12 bg-[#1E1E2A] px-3 text-xs text-[#F4F5F9] placeholder:text-[#C3C3CC]/55 sm:col-span-4"
-                  />
-                  <input
-                    type="text"
-                    value={manualShop}
-                    onChange={(e) => setManualShop(e.target.value)}
-                    placeholder="Nama toko"
-                    className="h-9 rounded-xl border border-white/12 bg-[#1E1E2A] px-3 text-xs text-[#F4F5F9] placeholder:text-[#C3C3CC]/55 sm:col-span-2"
-                  />
-                  <input
-                    type="number"
-                    value={manualPrice}
-                    onChange={(e) => setManualPrice(e.target.value)}
-                    placeholder="Harga (Rp)"
-                    className="h-9 rounded-xl border border-white/12 bg-[#1E1E2A] px-3 text-xs tabular-nums text-[#F4F5F9] placeholder:text-[#C3C3CC]/55 sm:col-span-2"
-                  />
-                  <input
-                    type="number"
-                    value={manualSold}
-                    onChange={(e) => setManualSold(e.target.value)}
-                    placeholder="Terjual/bln"
-                    className="h-9 rounded-xl border border-white/12 bg-[#1E1E2A] px-3 text-xs tabular-nums text-[#F4F5F9] placeholder:text-[#C3C3CC]/55 sm:col-span-1"
-                  />
-                  <select
-                    value={manualPlatform}
-                    onChange={(e) => setManualPlatform(e.target.value as "Shopee" | "Tokopedia")}
-                    className="h-9 rounded-xl border border-white/12 bg-[#1E1E2A] px-2 text-xs text-[#F4F5F9] sm:col-span-1"
-                  >
-                    <option value="Shopee">Shopee</option>
-                    <option value="Tokopedia">Tokopedia</option>
-                  </select>
+                  <h3 className="text-lg font-medium text-strong">
+                    Simulasi Balik Modal Toko Online
+                  </h3>
+                  <p className="mt-1 text-xs text-muted">
+                    Otomatis memotong biaya admin marketplace ({analysis.marketplaceFeePct}%), iklan
+                    ({analysis.adsPct}%), dan packing ({formatRupiah(analysis.packingCostPerUnit)}).
+                    Target penjualan harian wajib diisi sendiri.
+                  </p>
+
+                  <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                    <div>
+                      <label className="block text-xs font-medium text-body">
+                        Modal Awal (Stok, Foto, Branding) (Rp)
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        value={modalAwal}
+                        onChange={(e) => setModalAwal(e.target.value)}
+                        className="mt-1 h-10 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-strong"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-body">
+                        Biaya Tetap Bulanan (Internet, Admin) (Rp)
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        value={biayaTetap}
+                        onChange={(e) => setBiayaTetap(e.target.value)}
+                        className="mt-1 h-10 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-strong"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-body">
+                        Target Penjualan per Hari (Unit)
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        required
+                        placeholder="Contoh: 15"
+                        value={penjualanPerHari}
+                        onChange={(e) => setPenjualanPerHari(e.target.value)}
+                        className="mt-1 h-10 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-strong"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-body">
+                        Hari Operasional / Bulan
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={31}
+                        value={hariBuka}
+                        onChange={(e) => setHariBuka(e.target.value)}
+                        className="mt-1 h-10 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-strong"
+                      />
+                    </div>
+                  </div>
+
                   <button
                     type="submit"
-                    className="mercury-btn-primary inline-flex h-9 items-center justify-center gap-1 rounded-xl px-3 text-xs font-medium sm:col-span-2"
+                    className="mercury-btn-primary mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-4xl px-6 text-sm font-medium sm:w-auto"
                   >
-                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Tambah</span>
+                    <TrendingUp className="h-4 w-4" aria-hidden="true" />
+                    <span>Hitung BEP Online</span>
                   </button>
                 </form>
 
-                <ul className="mt-4 divide-y divide-white/10 rounded-2xl border border-white/10">
-                  {analysis.competitors.map((comp) => (
-                    <li
-                      key={comp.id}
-                      className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-medium text-[#F4F5F9]">{comp.name}</span>
-                          <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-[#9CB4E8]">
-                            {comp.platform}
-                          </span>
-                          {comp.isManual && (
-                            <span className="rounded-full bg-[#5266EB]/25 px-2 py-0.5 text-[10px] text-[#9CB4E8]">
-                              Manual
-                            </span>
+                <div className="mercury-card rounded-3xl p-5 sm:p-6 lg:col-span-6">
+                  {!bepResult ? (
+                    <div className="flex h-full flex-col items-center justify-center py-10 text-center text-xs text-muted">
+                      <Calculator className="h-8 w-8 text-accent-soft" aria-hidden="true" />
+                      <p className="mt-3 max-w-xs">
+                        Isi target penjualan harian Anda untuk melihat proyeksi omzet, potongan
+                        biaya marketplace, laba bersih, dan estimasi balik modal.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-base font-medium text-strong">Hasil Proyeksi Online</h4>
+                        <span
+                          className={cn(
+                            "rounded-full border px-3 py-0.5 text-xs font-medium uppercase",
+                            bepResult.status === "untung"
+                              ? "border-success/30 bg-success-strong/20 text-success"
+                              : bepResult.status === "impas"
+                                ? "border-warning/30 bg-warning-strong/20 text-warning"
+                                : "border-danger/30 bg-danger-strong/20 text-danger",
                           )}
-                        </div>
-                        <p className="mt-0.5 text-[#C3C3CC]">
-                          {comp.shopName}
-                          {comp.monthlySold != null
-                            ? ` · ${formatNumber(comp.monthlySold, 0)} terjual/ulasan`
-                            : ""}
-                          {comp.rating != null ? ` · ★ ${comp.rating}` : ""}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-3">
-                        <span className="font-mono text-sm font-medium tabular-nums text-[#F4F5F9]">
-                          {formatRupiah(comp.price)}
+                        >
+                          {bepResult.status}
                         </span>
-                        {comp.link && (
-                          <a
-                            href={comp.link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-[#9CB4E8] hover:text-white"
-                            aria-label={`Buka ${comp.name}`}
-                          >
-                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                          </a>
-                        )}
-                        {comp.isManual && (
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteManualCompetitor(comp.id)}
-                            aria-label={`Hapus ${comp.name}`}
-                            className="rounded-lg p-1 text-[#C3C3CC] hover:bg-[#D03275]/20 hover:text-[#FC92B4]"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          </button>
-                        )}
                       </div>
-                    </li>
-                  ))}
-                </ul>
+
+                      {bepResult.bepBulan === null && (
+                        <div className="flex items-start gap-2 rounded-2xl border border-warning/30 bg-warning-strong/20 p-3 text-xs text-warning">
+                          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span>
+                            Belum balik modal dengan asumsi saat ini. Naikkan harga jual, tekan HPP
+                            / iklan, atau tingkatkan target penjualan harian.
+                          </span>
+                        </div>
+                      )}
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="rounded-2xl bg-raised p-3.5">
+                          <p className="text-xs text-muted">Estimasi Balik Modal</p>
+                          <p className="mt-1 text-xl font-medium tabular-nums text-strong">
+                            {bepResult.bepBulan !== null ? `${bepResult.bepBulan} bulan` : "—"}
+                          </p>
+                        </div>
+                        <div className="rounded-2xl bg-raised p-3.5">
+                          <p className="text-xs text-muted">Laba Bersih / Bulan</p>
+                          <p
+                            className={cn(
+                              "mt-1 text-xl font-medium tabular-nums",
+                              bepResult.labaBersihBulanan > 0 ? "text-success" : "text-danger",
+                            )}
+                          >
+                            {formatRupiah(bepResult.labaBersihBulanan)}
+                          </p>
+                        </div>
+                        <div className="rounded-2xl bg-raised p-3.5">
+                          <p className="text-xs text-muted">Omzet Bulanan</p>
+                          <p className="mt-1 text-lg font-medium tabular-nums text-strong">
+                            {formatRupiah(bepResult.omzetBulanan)}
+                          </p>
+                        </div>
+                        <div className="rounded-2xl bg-raised p-3.5">
+                          <p className="text-xs text-muted">Potongan Admin + Iklan / Bln</p>
+                          <p className="mt-1 text-lg font-medium tabular-nums text-warning">
+                            {formatRupiah(bepResult.biayaMarketplaceBulanan)}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {/* TAB 2: Online Break-Even Simulator */}
-          {activeTab === "bep" && (
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <form
-                onSubmit={handleCalculateBep}
-                className="mercury-card rounded-3xl p-5 sm:p-6 lg:col-span-6"
-              >
-                <h3 className="text-lg font-medium text-[#F4F5F9]">
-                  Simulasi Balik Modal Toko Online
-                </h3>
-                <p className="mt-1 text-xs text-[#C3C3CC]">
-                  Otomatis memotong biaya admin marketplace ({analysis.marketplaceFeePct}%), iklan (
-                  {analysis.adsPct}%), dan packing ({formatRupiah(analysis.packingCostPerUnit)}).
-                  Target penjualan harian wajib diisi sendiri.
-                </p>
+            {/* TAB 3: AI Business Advisor */}
+            {activeTab === "advisor" && (
+              <div className="space-y-4">
+                <div className="mercury-inverted-card rounded-3xl p-5 sm:p-7">
+                  <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+                    <div className="max-w-2xl">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft/15 px-3 py-1 text-xs font-medium text-accent-soft">
+                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>AI Business Advisor · Mode Online</span>
+                      </span>
+                      <h3 className="mt-2.5 text-xl font-medium text-strong">
+                        Konsultasikan strategi toko online Anda berbasis data
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-muted sm:text-sm">
+                        AI membaca skor peluang online ({analysis.score}/100), margin bersih setelah
+                        potongan admin ({formatRupiah(analysis.netMarginPerUnit)}/unit), median
+                        harga pasar ({formatRupiah(analysis.priceStats.median)})
+                        {bepResult ? ", serta hasil simulasi BEP Online Anda" : ""}.
+                      </p>
+                    </div>
 
-                <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                  <div>
-                    <label className="block text-xs font-medium text-[#EDEDF3]">
-                      Modal Awal (Stok, Foto, Branding) (Rp)
-                    </label>
-                    <input
-                      type="number"
-                      min={1}
-                      value={modalAwal}
-                      onChange={(e) => setModalAwal(e.target.value)}
-                      className="mt-1 h-10 w-full rounded-xl border border-white/12 bg-[#272735] px-3 text-sm tabular-nums text-[#F4F5F9]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-medium text-[#EDEDF3]">
-                      Biaya Tetap Bulanan (Internet, Admin) (Rp)
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      value={biayaTetap}
-                      onChange={(e) => setBiayaTetap(e.target.value)}
-                      className="mt-1 h-10 w-full rounded-xl border border-white/12 bg-[#272735] px-3 text-sm tabular-nums text-[#F4F5F9]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-medium text-[#EDEDF3]">
-                      Target Penjualan per Hari (Unit)
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      required
-                      placeholder="Contoh: 15"
-                      value={penjualanPerHari}
-                      onChange={(e) => setPenjualanPerHari(e.target.value)}
-                      className="mt-1 h-10 w-full rounded-xl border border-white/12 bg-[#272735] px-3 text-sm tabular-nums text-[#F4F5F9]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-medium text-[#EDEDF3]">
-                      Hari Operasional / Bulan
-                    </label>
-                    <input
-                      type="number"
-                      min={1}
-                      max={31}
-                      value={hariBuka}
-                      onChange={(e) => setHariBuka(e.target.value)}
-                      className="mt-1 h-10 w-full rounded-xl border border-white/12 bg-[#272735] px-3 text-sm tabular-nums text-[#F4F5F9]"
-                    />
+                    <button
+                      type="button"
+                      onClick={handleAskOnlineAi}
+                      disabled={aiLoading}
+                      className="mercury-btn-primary inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-4xl px-6 text-sm font-medium disabled:opacity-65"
+                    >
+                      {aiLoading ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                          <span>Menyusun Strategi...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="h-4 w-4" aria-hidden="true" />
+                          <span>{aiAdvice ? "Perbarui Saran AI" : "Konsultasi AI Advisor"}</span>
+                        </>
+                      )}
+                    </button>
                   </div>
                 </div>
 
-                <button
-                  type="submit"
-                  className="mercury-btn-primary mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-4xl px-6 text-sm font-medium sm:w-auto"
-                >
-                  <TrendingUp className="h-4 w-4" aria-hidden="true" />
-                  <span>Hitung BEP Online</span>
-                </button>
-              </form>
-
-              <div className="mercury-card rounded-3xl p-5 sm:p-6 lg:col-span-6">
-                {!bepResult ? (
-                  <div className="flex h-full flex-col items-center justify-center py-10 text-center text-xs text-[#C3C3CC]">
-                    <Calculator className="h-8 w-8 text-[#9CB4E8]" aria-hidden="true" />
-                    <p className="mt-3 max-w-xs">
-                      Isi target penjualan harian Anda untuk melihat proyeksi omzet, potongan biaya
-                      marketplace, laba bersih, dan estimasi balik modal.
-                    </p>
+                {aiNotice && (
+                  <div className="flex items-start gap-2 rounded-2xl border border-warning/30 bg-warning-strong/20 p-4 text-xs text-warning">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{aiNotice}</span>
                   </div>
-                ) : (
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <h4 className="text-base font-medium text-[#F4F5F9]">Hasil Proyeksi Online</h4>
-                      <span
-                        className={cn(
-                          "rounded-full border px-3 py-0.5 text-xs font-medium uppercase",
-                          bepResult.status === "untung"
-                            ? "border-[#77C599]/30 bg-[#188554]/20 text-[#77C599]"
-                            : bepResult.status === "impas"
-                              ? "border-[#FC9B6F]/30 bg-[#C45000]/20 text-[#FC9B6F]"
-                              : "border-[#FC92B4]/30 bg-[#D03275]/20 text-[#FC92B4]",
-                        )}
-                      >
-                        {bepResult.status}
-                      </span>
+                )}
+
+                {aiAdvice && (
+                  <div className="mercury-card rounded-3xl p-5 sm:p-6">
+                    <div className="mb-4 flex items-center justify-between">
+                      <h4 className="text-base font-medium text-strong">
+                        Strategi Bisnis — {analysis.businessIdea}
+                      </h4>
+                      {aiProvider && (
+                        <span className="rounded-full bg-accent/20 px-2.5 py-0.5 text-[11px] font-medium uppercase text-accent-soft">
+                          {aiProvider}
+                        </span>
+                      )}
                     </div>
 
-                    {bepResult.bepBulan === null && (
-                      <div className="flex items-start gap-2 rounded-2xl border border-[#FC9B6F]/30 bg-[#C45000]/20 p-3 text-xs text-[#FC9B6F]">
-                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>
-                          Belum balik modal dengan asumsi saat ini. Naikkan harga jual, tekan HPP /
-                          iklan, atau tingkatkan target penjualan harian.
-                        </span>
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                      <div className="rounded-2xl border border-success/30 bg-success-strong/18 p-4">
+                        <div className="flex items-center gap-2 text-sm font-medium text-success">
+                          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                          <span>Kelebihan</span>
+                        </div>
+                        <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-body">
+                          {aiAdvice.kelebihan.map((item, idx) => (
+                            <li key={idx}>{item}</li>
+                          ))}
+                        </ul>
                       </div>
-                    )}
 
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="rounded-2xl bg-[#272735] p-3.5">
-                        <p className="text-xs text-[#C3C3CC]">Estimasi Balik Modal</p>
-                        <p className="mt-1 text-xl font-medium tabular-nums text-[#F4F5F9]">
-                          {bepResult.bepBulan !== null ? `${bepResult.bepBulan} bulan` : "—"}
-                        </p>
+                      <div className="rounded-2xl border border-warning/30 bg-warning-strong/18 p-4">
+                        <div className="flex items-center gap-2 text-sm font-medium text-warning">
+                          <ShieldAlert className="h-4 w-4" aria-hidden="true" />
+                          <span>Risiko</span>
+                        </div>
+                        <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-body">
+                          {aiAdvice.risiko.map((item, idx) => (
+                            <li key={idx}>{item}</li>
+                          ))}
+                        </ul>
                       </div>
-                      <div className="rounded-2xl bg-[#272735] p-3.5">
-                        <p className="text-xs text-[#C3C3CC]">Laba Bersih / Bulan</p>
-                        <p
-                          className={cn(
-                            "mt-1 text-xl font-medium tabular-nums",
-                            bepResult.labaBersihBulanan > 0 ? "text-[#77C599]" : "text-[#FC92B4]",
-                          )}
-                        >
-                          {formatRupiah(bepResult.labaBersihBulanan)}
-                        </p>
-                      </div>
-                      <div className="rounded-2xl bg-[#272735] p-3.5">
-                        <p className="text-xs text-[#C3C3CC]">Omzet Bulanan</p>
-                        <p className="mt-1 text-lg font-medium tabular-nums text-[#F4F5F9]">
-                          {formatRupiah(bepResult.omzetBulanan)}
-                        </p>
-                      </div>
-                      <div className="rounded-2xl bg-[#272735] p-3.5">
-                        <p className="text-xs text-[#C3C3CC]">Potongan Admin + Iklan / Bln</p>
-                        <p className="mt-1 text-lg font-medium tabular-nums text-[#FC9B6F]">
-                          {formatRupiah(bepResult.biayaMarketplaceBulanan)}
-                        </p>
+
+                      <div className="rounded-2xl border border-accent-soft/30 bg-accent/18 p-4">
+                        <div className="flex items-center gap-2 text-sm font-medium text-accent-soft">
+                          <Lightbulb className="h-4 w-4" aria-hidden="true" />
+                          <span>Strategi Diferensiasi</span>
+                        </div>
+                        <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-body">
+                          {aiAdvice.strategi.map((item, idx) => (
+                            <li key={idx}>{item}</li>
+                          ))}
+                        </ul>
                       </div>
                     </div>
                   </div>
                 )}
               </div>
-            </div>
-          )}
+            )}
 
-          {/* TAB 3: AI Business Advisor */}
-          {activeTab === "advisor" && (
-            <div className="space-y-4">
-              <div className="mercury-inverted-card rounded-3xl p-5 sm:p-7">
-                <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-                  <div className="max-w-2xl">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#9CB4E8]/15 px-3 py-1 text-xs font-medium text-[#9CB4E8]">
-                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>AI Business Advisor · Mode Online</span>
-                    </span>
-                    <h3 className="mt-2.5 text-xl font-medium text-[#F4F5F9]">
-                      Konsultasikan strategi toko online Anda berbasis data
-                    </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-[#C3C3CC] sm:text-sm">
-                      AI membaca skor peluang online ({analysis.score}/100), margin bersih setelah
-                      potongan admin ({formatRupiah(analysis.netMarginPerUnit)}/unit), median harga
-                      pasar ({formatRupiah(analysis.priceStats.median)})
-                      {bepResult ? ", serta hasil simulasi BEP Online Anda" : ""}.
-                    </p>
-                  </div>
+            {/* TAB 4: Online Permit Checklist */}
+            {activeTab === "izin" && (
+              <div className="mercury-card rounded-3xl p-5 sm:p-6">
+                <h3 className="text-lg font-medium text-strong">
+                  Checklist Izin & Persiapan Toko Online — {analysis.nicheLabel}
+                </h3>
+                <p className="mt-0.5 text-xs text-muted">
+                  Diverifikasi pada {analysis.diverifikasiPada}. Centang poin yang sudah Anda
+                  siapkan.
+                </p>
 
-                  <button
-                    type="button"
-                    onClick={handleAskOnlineAi}
-                    disabled={aiLoading}
-                    className="mercury-btn-primary inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-4xl px-6 text-sm font-medium disabled:opacity-65"
-                  >
-                    {aiLoading ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                        <span>Menyusun Strategi...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles className="h-4 w-4" aria-hidden="true" />
-                        <span>{aiAdvice ? "Perbarui Saran AI" : "Konsultasi AI Advisor"}</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {aiNotice && (
-                <div className="flex items-start gap-2 rounded-2xl border border-[#FC9B6F]/30 bg-[#C45000]/20 p-4 text-xs text-[#FC9B6F]">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{aiNotice}</span>
-                </div>
-              )}
-
-              {aiAdvice && (
-                <div className="mercury-card rounded-3xl p-5 sm:p-6">
-                  <div className="mb-4 flex items-center justify-between">
-                    <h4 className="text-base font-medium text-[#F4F5F9]">
-                      Strategi Bisnis — {analysis.businessIdea}
-                    </h4>
-                    {aiProvider && (
-                      <span className="rounded-full bg-[#5266EB]/20 px-2.5 py-0.5 text-[11px] font-medium uppercase text-[#9CB4E8]">
-                        {aiProvider}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                    <div className="rounded-2xl border border-[#77C599]/30 bg-[#188554]/18 p-4">
-                      <div className="flex items-center gap-2 text-sm font-medium text-[#77C599]">
-                        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                        <span>Kelebihan</span>
-                      </div>
-                      <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-[#EDEDF3]">
-                        {aiAdvice.kelebihan.map((item, idx) => (
-                          <li key={idx}>{item}</li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="rounded-2xl border border-[#FC9B6F]/30 bg-[#C45000]/18 p-4">
-                      <div className="flex items-center gap-2 text-sm font-medium text-[#FC9B6F]">
-                        <ShieldAlert className="h-4 w-4" aria-hidden="true" />
-                        <span>Risiko</span>
-                      </div>
-                      <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-[#EDEDF3]">
-                        {aiAdvice.risiko.map((item, idx) => (
-                          <li key={idx}>{item}</li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="rounded-2xl border border-[#9CB4E8]/30 bg-[#5266EB]/18 p-4">
-                      <div className="flex items-center gap-2 text-sm font-medium text-[#9CB4E8]">
-                        <Lightbulb className="h-4 w-4" aria-hidden="true" />
-                        <span>Strategi Diferensiasi</span>
-                      </div>
-                      <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-[#EDEDF3]">
-                        {aiAdvice.strategi.map((item, idx) => (
-                          <li key={idx}>{item}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* TAB 4: Online Permit Checklist */}
-          {activeTab === "izin" && (
-            <div className="mercury-card rounded-3xl p-5 sm:p-6">
-              <h3 className="text-lg font-medium text-[#F4F5F9]">
-                Checklist Izin & Persiapan Toko Online — {analysis.nicheLabel}
-              </h3>
-              <p className="mt-0.5 text-xs text-[#C3C3CC]">
-                Diverifikasi pada {analysis.diverifikasiPada}. Centang poin yang sudah Anda
-                siapkan.
-              </p>
-
-              <div className="mt-4 space-y-3">
-                {analysis.permits.map((item) => {
-                  const key = `${analysis.nicheId}:${item.nama}`;
-                  const checked = Boolean(checkedPermits[key]);
-                  return (
-                    <div
-                      key={key}
-                      className={cn(
-                        "rounded-2xl border p-4 transition-colors",
-                        checked
-                          ? "border-[#77C599]/35 bg-[#188554]/15"
-                          : "border-white/10 bg-[#272735]",
-                      )}
-                    >
-                      <div className="flex items-start gap-3">
-                        <input
-                          id={key}
-                          type="checkbox"
-                          checked={checked}
-                          onChange={(e) =>
-                            setCheckedPermits((prev) => ({ ...prev, [key]: e.target.checked }))
-                          }
-                          className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded accent-[#5266EB]"
-                        />
-                        <div className="flex-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <label
-                              htmlFor={key}
-                              className={cn(
-                                "cursor-pointer text-sm font-medium",
-                                checked ? "text-[#C3C3CC] line-through" : "text-[#F4F5F9]",
-                              )}
-                            >
-                              {item.nama}
-                            </label>
-                            <span
-                              className={cn(
-                                "rounded-full px-2 py-0.5 text-[10px] font-medium",
-                                item.wajib
-                                  ? "bg-[#D03275]/20 text-[#FC92B4]"
-                                  : "bg-white/10 text-[#C3C3CC]",
-                              )}
-                            >
-                              {item.wajib ? "Wajib" : "Opsional"}
-                            </span>
-                          </div>
-                          <p className="mt-1 text-xs text-[#C3C3CC]">{item.keterangan}</p>
-                          <div className="mt-2 flex flex-wrap items-center gap-4 text-[11px] text-[#C3C3CC]">
-                            <span>Instansi: {item.instansi}</span>
-                            <a
-                              href={item.sumber}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 font-medium text-[#9CB4E8] hover:text-white"
-                            >
-                              <span>Sumber resmi</span>
-                              <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                            </a>
+                <div className="mt-4 space-y-3">
+                  {analysis.permits.map((item) => {
+                    const key = `${analysis.nicheId}:${item.nama}`;
+                    const checked = Boolean(checkedPermits[key]);
+                    return (
+                      <div
+                        key={key}
+                        className={cn(
+                          "rounded-2xl border p-4 transition-colors",
+                          checked
+                            ? "border-success/35 bg-success-strong/15"
+                            : "border-line/10 bg-raised",
+                        )}
+                      >
+                        <div className="flex items-start gap-3">
+                          <input
+                            id={key}
+                            type="checkbox"
+                            checked={checked}
+                            onChange={(e) =>
+                              setCheckedPermits((prev) => ({ ...prev, [key]: e.target.checked }))
+                            }
+                            className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded accent-accent"
+                          />
+                          <div className="flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <label
+                                htmlFor={key}
+                                className={cn(
+                                  "cursor-pointer text-sm font-medium",
+                                  checked ? "text-muted line-through" : "text-strong",
+                                )}
+                              >
+                                {item.nama}
+                              </label>
+                              <span
+                                className={cn(
+                                  "rounded-full px-2 py-0.5 text-[10px] font-medium",
+                                  item.wajib
+                                    ? "bg-danger-strong/20 text-danger"
+                                    : "bg-line/10 text-muted",
+                                )}
+                              >
+                                {item.wajib ? "Wajib" : "Opsional"}
+                              </span>
+                            </div>
+                            <p className="mt-1 text-xs text-muted">{item.keterangan}</p>
+                            <div className="mt-2 flex flex-wrap items-center gap-4 text-[11px] text-muted">
+                              <span>Instansi: {item.instansi}</span>
+                              <a
+                                href={item.sumber}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 font-medium text-accent-soft hover:text-strong"
+                              >
+                                <span>Sumber resmi</span>
+                                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                              </a>
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       )}
 
       {/* Local Online History */}
       {history.length > 0 && (
         <section className="pt-4">
-          <h3 className="text-base font-medium text-[#F4F5F9]">Riwayat Analisis Online</h3>
+          <h3 className="text-base font-medium text-strong">Riwayat Analisis Online</h3>
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {history.map((item) => {
               const tone = getOnlineScoreTone(item.score);
@@ -1299,8 +1298,8 @@ export function OnlineWorkspace() {
                   className="mercury-card mercury-card-hover flex flex-col items-start rounded-2xl p-4 text-left"
                 >
                   <div className="flex w-full items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs text-[#C3C3CC]">
-                      <ShoppingBag className="h-3.5 w-3.5 text-[#9CB4E8]" aria-hidden="true" />
+                    <span className="inline-flex items-center gap-1.5 text-xs text-muted">
+                      <ShoppingBag className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
                       <span>{item.nicheLabel}</span>
                     </span>
                     <span
@@ -1314,10 +1313,10 @@ export function OnlineWorkspace() {
                       Skor {item.score}
                     </span>
                   </div>
-                  <p className="mt-2 line-clamp-1 text-sm font-medium text-[#F4F5F9]">
+                  <p className="mt-2 line-clamp-1 text-sm font-medium text-strong">
                     {item.businessIdea}
                   </p>
-                  <p className="mt-1 text-xs text-[#C3C3CC] tabular-nums">
+                  <p className="mt-1 text-xs text-muted tabular-nums">
                     Harga {formatRupiah(item.plannedPrice)} · Margin{" "}
                     {formatRupiah(item.netMarginPerUnit)}/unit
                   </p>
@@ -1340,10 +1339,10 @@ export function ModeSwitcherCards({
 }) {
   return (
     <div className="mercury-card rounded-3xl p-5 sm:p-7">
-      <span className="text-xs font-medium uppercase tracking-[0.06em] text-[#9CB4E8]">
+      <span className="text-xs font-medium uppercase tracking-[0.06em] text-accent-soft">
         Langkah 1 · Model Usaha
       </span>
-      <h2 className="mt-1 text-xl font-medium text-[#F4F5F9] sm:text-2xl">
+      <h2 className="mt-1 text-xl font-medium text-strong sm:text-2xl">
         Usaha seperti apa yang ingin Anda bangun?
       </h2>
 
@@ -1355,16 +1354,16 @@ export function ModeSwitcherCards({
           className={cn(
             "mercury-card-hover flex items-start gap-4 rounded-2xl border p-4 text-left transition-colors sm:p-5",
             mode === "offline"
-              ? "border-[#5266EB] bg-[#5266EB]/20"
-              : "border-white/10 bg-[#272735] hover:border-[#9CB4E8]/40",
+              ? "border-accent bg-accent/20"
+              : "border-line/10 bg-raised hover:border-accent-soft/40",
           )}
         >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#5266EB]/25 text-[#9CB4E8]">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent/25 text-accent-soft">
             <Store className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-base font-medium text-[#F4F5F9]">Usaha Offline (Lokasi Fisik)</p>
-            <p className="mt-1 text-xs leading-relaxed text-[#C3C3CC]">
+            <p className="text-base font-medium text-strong">Usaha Offline (Lokasi Fisik)</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted">
               Buka ruko, kafe, warung, laundry, atau kios fisik—analisis peta lokasi, kepadatan
               sekitar, dan sumber pelanggan di radius 0,5–2 km.
             </p>
@@ -1378,18 +1377,16 @@ export function ModeSwitcherCards({
           className={cn(
             "mercury-card-hover flex items-start gap-4 rounded-2xl border p-4 text-left transition-colors sm:p-5",
             mode === "online"
-              ? "border-[#5266EB] bg-[#5266EB]/20"
-              : "border-white/10 bg-[#272735] hover:border-[#9CB4E8]/40",
+              ? "border-accent bg-accent/20"
+              : "border-line/10 bg-raised hover:border-accent-soft/40",
           )}
         >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#5266EB]/25 text-[#9CB4E8]">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent/25 text-accent-soft">
             <ShoppingBag className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-base font-medium text-[#F4F5F9]">
-              Usaha Online (Shopee / Tokopedia)
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-[#C3C3CC]">
+            <p className="text-base font-medium text-strong">Usaha Online (Shopee / Tokopedia)</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted">
               Jualan produk di marketplace—cek 20 niche tren + harga pasar, hitung potongan admin &
               iklan, BEP online, serta strategi AI Advisor.
             </p>

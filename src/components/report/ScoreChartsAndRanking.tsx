@@ -99,11 +99,11 @@ export function ScoreChartsAndRanking({
       <section className="mercury-card rounded-3xl p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.06em] text-[#9CB4E8]">
+            <div className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.06em] text-accent-soft">
               <Award className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Rekomendasi Peluang Usaha</span>
             </div>
-            <h3 className="mt-1 text-lg font-[480] text-[#F4F5F9] sm:text-xl">
+            <h3 className="mt-1 text-lg font-[480] text-strong sm:text-xl">
               4 Kategori Paling Menjanjikan di Titik Ini
             </h3>
           </div>
@@ -111,9 +111,9 @@ export function ScoreChartsAndRanking({
           <button
             type="button"
             onClick={() => setShowFormulaModal(true)}
-            className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3.5 text-xs font-medium text-[#EDEDF3]"
+            className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3.5 text-xs font-medium text-body"
           >
-            <HelpCircle className="h-3.5 w-3.5 text-[#9CB4E8]" aria-hidden="true" />
+            <HelpCircle className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
             <span>Bagaimana Skor Dihitung?</span>
           </button>
         </div>
@@ -128,12 +128,12 @@ export function ScoreChartsAndRanking({
                 key={cat.category}
                 className={cn(
                   "flex flex-col justify-between rounded-2xl border p-4 transition-colors",
-                  isTarget ? "border-[#5266EB] bg-[#5266EB]/18" : "border-white/10 bg-[#272735]",
+                  isTarget ? "border-accent bg-accent/18" : "border-line/10 bg-raised",
                 )}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-[#C3C3CC]">#{idx + 1}</span>
+                    <span className="text-xs font-medium text-muted">#{idx + 1}</span>
                     <span
                       className={cn(
                         "rounded-full border px-2 py-0.5 text-[11px] font-medium tabular-nums",
@@ -153,19 +153,17 @@ export function ScoreChartsAndRanking({
                     >
                       <CategoryIcon category={cat.category} className="h-4 w-4" />
                     </span>
-                    <h4 className="text-sm font-medium text-[#F4F5F9]">{cat.name}</h4>
+                    <h4 className="text-sm font-medium text-strong">{cat.name}</h4>
                   </div>
 
-                  <p className="mt-2.5 text-xs leading-relaxed text-[#C3C3CC]">
-                    {getTopReasons(cat)}
-                  </p>
+                  <p className="mt-2.5 text-xs leading-relaxed text-muted">{getTopReasons(cat)}</p>
                 </div>
 
                 {onSelectCategory && !isTarget && (
                   <button
                     type="button"
                     onClick={() => onSelectCategory(cat.category)}
-                    className="mt-3 text-left text-xs font-medium text-[#9CB4E8] hover:text-white"
+                    className="mt-3 text-left text-xs font-medium text-accent-soft hover:text-strong"
                   >
                     Jadikan kategori fokus →
                   </button>
@@ -179,8 +177,8 @@ export function ScoreChartsAndRanking({
       {/* Recharts Horizontal Bar Charts */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="mercury-card rounded-3xl p-5 sm:p-6">
-          <h3 className="text-base font-medium text-[#F4F5F9]">Kepadatan Kompetitor per km²</h3>
-          <p className="mt-0.5 text-xs text-[#C3C3CC]">
+          <h3 className="text-base font-medium text-strong">Kepadatan Kompetitor per km²</h3>
+          <p className="mt-0.5 text-xs text-muted">
             Jumlah kompetitor dibagi luas lingkaran radius ({scores.radiusKm} km),{" "}
             {CHART_CATEGORY_LIMIT} kategori terbanyak
           </p>
@@ -199,15 +197,15 @@ export function ScoreChartsAndRanking({
                 />
                 <XAxis
                   type="number"
-                  tick={{ fill: "#C3C3CC", fontSize: 12 }}
-                  axisLine={{ stroke: "#DDDDE5" }}
+                  tick={{ fill: "var(--muted)", fontSize: 12 }}
+                  axisLine={{ stroke: "var(--raised-hover)" }}
                   tickLine={false}
                 />
                 <YAxis
                   type="category"
                   dataKey="name"
                   width={104}
-                  tick={{ fill: "#EDEDF3", fontSize: 12 }}
+                  tick={{ fill: "var(--body)", fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
                 />
@@ -215,8 +213,8 @@ export function ScoreChartsAndRanking({
                   cursor={{ fill: "rgba(255,255,255,0.06)" }}
                   contentStyle={{
                     borderRadius: 12,
-                    backgroundColor: "#1E1E2A",
-                    color: "#F4F5F9",
+                    backgroundColor: "var(--surface)",
+                    color: "var(--strong)",
                     border: "1px solid rgba(255,255,255,0.14)",
                     boxShadow: "0 10px 16px rgba(28,28,35,.04), 0 0 3px rgba(28,28,35,.09)",
                     fontSize: 12,
@@ -234,8 +232,8 @@ export function ScoreChartsAndRanking({
         </div>
 
         <div className="mercury-card rounded-3xl p-5 sm:p-6">
-          <h3 className="text-base font-medium text-[#F4F5F9]">Porsi Kategori Kompetitor (%)</h3>
-          <p className="mt-0.5 text-xs text-[#C3C3CC]">
+          <h3 className="text-base font-medium text-strong">Porsi Kategori Kompetitor (%)</h3>
+          <p className="mt-0.5 text-xs text-muted">
             Persentase tiap kategori terhadap total {scores.totalBusinesses} bisnis terdeteksi
           </p>
 
@@ -253,8 +251,8 @@ export function ScoreChartsAndRanking({
                 />
                 <XAxis
                   type="number"
-                  tick={{ fill: "#C3C3CC", fontSize: 12 }}
-                  axisLine={{ stroke: "#DDDDE5" }}
+                  tick={{ fill: "var(--muted)", fontSize: 12 }}
+                  axisLine={{ stroke: "var(--raised-hover)" }}
                   tickLine={false}
                   unit="%"
                 />
@@ -262,7 +260,7 @@ export function ScoreChartsAndRanking({
                   type="category"
                   dataKey="name"
                   width={104}
-                  tick={{ fill: "#EDEDF3", fontSize: 12 }}
+                  tick={{ fill: "var(--body)", fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
                 />
@@ -270,8 +268,8 @@ export function ScoreChartsAndRanking({
                   cursor={{ fill: "rgba(255,255,255,0.06)" }}
                   contentStyle={{
                     borderRadius: 12,
-                    backgroundColor: "#1E1E2A",
-                    color: "#F4F5F9",
+                    backgroundColor: "var(--surface)",
+                    color: "var(--strong)",
                     border: "1px solid rgba(255,255,255,0.14)",
                     boxShadow: "0 10px 16px rgba(28,28,35,.04), 0 0 3px rgba(28,28,35,.09)",
                     fontSize: 12,
@@ -287,8 +285,8 @@ export function ScoreChartsAndRanking({
             </ResponsiveContainer>
           </div>
 
-          <p className="mt-2 flex items-start gap-1.5 text-[11px] text-[#C3C3CC]">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#007F95]" aria-hidden="true" />
+          <p className="mt-2 flex items-start gap-1.5 text-[11px] text-muted">
+            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-info" aria-hidden="true" />
             <span>
               Catatan: Satu lokasi OpenStreetMap dapat memiliki lebih dari satu tag usaha (mis. kafe
               sekaligus restoran), sehingga jumlah persentase ({formatNumber(totalSharePct, 0)}%)
@@ -301,10 +299,10 @@ export function ScoreChartsAndRanking({
       <section className="mercury-card rounded-3xl p-5 sm:p-6">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <div>
-            <h3 className="text-lg font-[480] text-[#F4F5F9]">
+            <h3 className="text-lg font-[480] text-strong">
               Rincian Skor & Faktor Permintaan ({sortedCategories.length} Kategori)
             </h3>
-            <p className="mt-0.5 text-xs text-[#C3C3CC]">
+            <p className="mt-0.5 text-xs text-muted">
               Klik salah satu kategori untuk melihat kontribusi 6 sumber permintaan (Kampus,
               Sekolah, Kantor, Permukiman, Faskes, Transportasi).
             </p>
@@ -323,14 +321,14 @@ export function ScoreChartsAndRanking({
                 key={cat.category}
                 className={cn(
                   "overflow-hidden rounded-2xl border transition-colors",
-                  isTarget ? "border-[#5266EB]/60 bg-[#5266EB]/14" : "border-white/10 bg-[#272735]",
+                  isTarget ? "border-accent/60 bg-accent/14" : "border-line/10 bg-raised",
                 )}
               >
                 <button
                   type="button"
                   onClick={() => setExpandedCat(isOpen ? null : cat.category)}
                   aria-expanded={isOpen}
-                  className="flex w-full flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-[#272735]/60"
+                  className="flex w-full flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-raised/60"
                 >
                   <div className="flex items-center gap-3">
                     <span
@@ -341,14 +339,14 @@ export function ScoreChartsAndRanking({
                     </span>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-[#F4F5F9]">{cat.name}</span>
+                        <span className="text-sm font-medium text-strong">{cat.name}</span>
                         {isTarget && (
-                          <span className="rounded-full bg-[#5266EB] px-2 py-0.5 text-[10px] font-medium text-white">
+                          <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-medium text-white">
                             Fokus Anda
                           </span>
                         )}
                       </div>
-                      <p className="mt-0.5 text-xs text-[#C3C3CC] tabular-nums">
+                      <p className="mt-0.5 text-xs text-muted tabular-nums">
                         {cat.competitorCount} kompetitor
                         {cat.manualCompetitorCount > 0
                           ? ` (${cat.manualCompetitorCount} manual)`
@@ -360,9 +358,9 @@ export function ScoreChartsAndRanking({
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <div className="hidden text-right text-xs text-[#C3C3CC] tabular-nums sm:block">
+                    <div className="hidden text-right text-xs text-muted tabular-nums sm:block">
                       <span>D: {formatNumber(cat.demand, 2)}</span>
-                      <span className="mx-1.5 text-[#C3C3CC]">|</span>
+                      <span className="mx-1.5 text-muted">|</span>
                       <span>S: {formatNumber(cat.supply, 2)}</span>
                     </div>
 
@@ -378,30 +376,30 @@ export function ScoreChartsAndRanking({
                     </span>
 
                     {isOpen ? (
-                      <ChevronUp className="h-4 w-4 text-[#C3C3CC]" aria-hidden="true" />
+                      <ChevronUp className="h-4 w-4 text-muted" aria-hidden="true" />
                     ) : (
-                      <ChevronDown className="h-4 w-4 text-[#C3C3CC]" aria-hidden="true" />
+                      <ChevronDown className="h-4 w-4 text-muted" aria-hidden="true" />
                     )}
                   </div>
                 </button>
 
                 {isOpen && (
-                  <div className="border-t border-white/10 bg-[#272735] px-4 py-4">
-                    <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-[#C3C3CC] tabular-nums">
+                  <div className="border-t border-line/10 bg-raised px-4 py-4">
+                    <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted tabular-nums">
                       <span>
-                        Permintaan (<strong className="text-[#F4F5F9]">D</strong>):{" "}
+                        Permintaan (<strong className="text-strong">D</strong>):{" "}
                         {formatNumber(cat.demand, 2)}
                       </span>
                       <span>
-                        Persaingan (<strong className="text-[#F4F5F9]">S</strong>):{" "}
+                        Persaingan (<strong className="text-strong">S</strong>):{" "}
                         {formatNumber(cat.supply, 2)}
                       </span>
                       <span>
-                        Rasio (<strong className="text-[#F4F5F9]">R = D/(S+1)</strong>):{" "}
+                        Rasio (<strong className="text-strong">R = D/(S+1)</strong>):{" "}
                         {formatNumber(cat.ratio, 2)}
                       </span>
                       <span>
-                        Kalibrasi (<strong className="text-[#F4F5F9]">K</strong>):{" "}
+                        Kalibrasi (<strong className="text-strong">K</strong>):{" "}
                         {cat.calibrationK !== null
                           ? formatNumber(cat.calibrationK, 2)
                           : "Belum ada"}
@@ -412,15 +410,15 @@ export function ScoreChartsAndRanking({
                       {cat.factors.map((factor) => (
                         <div
                           key={factor.source}
-                          className="flex items-center justify-between rounded-xl border border-white/10 bg-[#272735] px-3 py-2 text-xs"
+                          className="flex items-center justify-between rounded-xl border border-line/10 bg-raised px-3 py-2 text-xs"
                         >
                           <div>
-                            <p className="font-medium text-[#F4F5F9]">{factor.label}</p>
-                            <p className="text-[11px] text-[#C3C3CC] tabular-nums">
+                            <p className="font-medium text-strong">{factor.label}</p>
+                            <p className="text-[11px] text-muted tabular-nums">
                               {factor.count} titik · bobot {factor.weight}
                             </p>
                           </div>
-                          <span className="font-mono text-xs font-medium text-[#9CB4E8] tabular-nums">
+                          <span className="font-mono text-xs font-medium text-accent-soft tabular-nums">
                             +{formatNumber(factor.contribution, 2)}
                           </span>
                         </div>
@@ -438,7 +436,7 @@ export function ScoreChartsAndRanking({
             type="button"
             onClick={() => setShowAllCategories((prev) => !prev)}
             aria-expanded={showAllCategories}
-            className="mercury-btn-frosted mt-4 inline-flex h-9 items-center rounded-4xl px-4 text-xs font-medium text-[#EDEDF3]"
+            className="mercury-btn-frosted mt-4 inline-flex h-9 items-center rounded-4xl px-4 text-xs font-medium text-body"
           >
             {showAllCategories
               ? "Tampilkan lebih sedikit"
@@ -450,7 +448,7 @@ export function ScoreChartsAndRanking({
       {/* Formula Transparency Modal */}
       {showFormulaModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E1E2A]/45 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-surface/45 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="formula-title"
@@ -458,10 +456,10 @@ export function ScoreChartsAndRanking({
           <div className="mercury-card w-full max-w-[480px] rounded-3xl p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 id="formula-title" className="text-lg font-medium text-[#F4F5F9]">
+                <h3 id="formula-title" className="text-lg font-medium text-strong">
                   Bagaimana Skor Dihitung?
                 </h3>
-                <p className="mt-0.5 text-xs text-[#C3C3CC]">
+                <p className="mt-0.5 text-xs text-muted">
                   Prinsip Ngebisnisyuk!: angka dihitung oleh rumus deterministik, AI hanya
                   menjelaskan.
                 </p>
@@ -470,14 +468,14 @@ export function ScoreChartsAndRanking({
                 type="button"
                 onClick={() => setShowFormulaModal(false)}
                 aria-label="Tutup"
-                className="rounded-full p-1.5 text-[#C3C3CC] hover:bg-[#272735]/12"
+                className="rounded-full p-1.5 text-muted hover:bg-raised/12"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="mt-4 space-y-3 text-xs leading-relaxed text-[#EDEDF3]">
-              <div className="rounded-xl bg-[#272735] p-3 font-mono text-[11px]">
+            <div className="mt-4 space-y-3 text-xs leading-relaxed text-body">
+              <div className="rounded-xl bg-raised p-3 font-mono text-[11px]">
                 <p>f(d) = max(0, 1 − d / r)</p>
                 <p className="mt-1">D_c = Σ w(c, g) × f(d_i)</p>
                 <p className="mt-1">S_c = Σ f(d_j)</p>
@@ -485,21 +483,21 @@ export function ScoreChartsAndRanking({
                 <p className="mt-1">Skor_c = round(100 × R_c / (R_c + K_c))</p>
               </div>
 
-              <ul className="list-disc space-y-1.5 pl-4 text-[#C3C3CC]">
+              <ul className="list-disc space-y-1.5 pl-4 text-muted">
                 <li>
-                  <strong className="text-[#F4F5F9]">Faktor jarak f(d):</strong> Titik yang lebih
-                  dekat dengan lokasi Anda punya bobot lebih besar dibanding yang di tepi radius.
+                  <strong className="text-strong">Faktor jarak f(d):</strong> Titik yang lebih dekat
+                  dengan lokasi Anda punya bobot lebih besar dibanding yang di tepi radius.
                 </li>
                 <li>
-                  <strong className="text-[#F4F5F9]">Permintaan (D):</strong> Dihitung dari 6 sumber
+                  <strong className="text-strong">Permintaan (D):</strong> Dihitung dari 6 sumber
                   (Kampus, Sekolah, Kantor, Permukiman per 100 bangunan, Faskes, Transportasi).
                 </li>
                 <li>
-                  <strong className="text-[#F4F5F9]">Persaingan (S):</strong> Gabungan kompetitor
+                  <strong className="text-strong">Persaingan (S):</strong> Gabungan kompetitor
                   sejenis dari OpenStreetMap dan kompetitor manual yang Anda tambahkan.
                 </li>
                 <li>
-                  <strong className="text-[#F4F5F9]">Interpretasi skor:</strong> 60–100 Berpeluang,
+                  <strong className="text-strong">Interpretasi skor:</strong> 60–100 Berpeluang,
                   40–59 Sedang, 0–39 Jenuh / berisiko.
                 </li>
               </ul>

@@ -11,12 +11,17 @@ import {
 const CAFE = { type: "node", id: 7, lat: -6.59, lon: 106.8, tags: { amenity: "cafe" } };
 
 function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
 }
 
 function hangUntilAborted(init?: RequestInit): Promise<Response> {
   return new Promise((_, reject) => {
-    init?.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")));
+    init?.signal?.addEventListener("abort", () =>
+      reject(new DOMException("aborted", "AbortError")),
+    );
   });
 }
 
@@ -44,7 +49,9 @@ describe("fetchOverpassPois mirror fallback", () => {
     const signals: AbortSignal[] = [];
     const fetchMock = vi.fn((_url: string, init?: RequestInit) => {
       signals.push(init!.signal!);
-      return signals.length === 1 ? hangUntilAborted(init) : Promise.resolve(jsonResponse({ elements: [CAFE] }));
+      return signals.length === 1
+        ? hangUntilAborted(init)
+        : Promise.resolve(jsonResponse({ elements: [CAFE] }));
     });
     vi.stubGlobal("fetch", fetchMock);
 
@@ -60,7 +67,9 @@ describe("fetchOverpassPois mirror fallback", () => {
   it("treats an Overpass runtime error remark as a failed mirror", async () => {
     const fetchMock = vi
       .fn()
-      .mockResolvedValueOnce(jsonResponse({ elements: [], remark: "runtime error: Query timed out" }))
+      .mockResolvedValueOnce(
+        jsonResponse({ elements: [], remark: "runtime error: Query timed out" }),
+      )
       .mockResolvedValueOnce(jsonResponse({ elements: [CAFE] }));
     vi.stubGlobal("fetch", fetchMock);
 

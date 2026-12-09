@@ -10,7 +10,7 @@ export default function RegisterPage() {
       <Suspense
         fallback={
           <main className="flex flex-1 items-center justify-center">
-            <Loader2 className="h-6 w-6 animate-spin text-[#5266EB]" aria-hidden="true" />
+            <Loader2 className="h-6 w-6 animate-spin text-accent" aria-hidden="true" />
           </main>
         }
       >

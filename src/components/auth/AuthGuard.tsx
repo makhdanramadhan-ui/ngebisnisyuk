@@ -31,8 +31,8 @@ export function AuthGuard({ children }: AuthGuardProps) {
 
   if (isLoading) {
     return (
-      <main className="mx-auto flex min-h-[60vh] max-w-[1360px] flex-col items-center justify-center gap-3 px-4 text-sm text-[#C3C3CC]">
-        <Loader2 className="h-6 w-6 animate-spin text-[#9CB4E8]" aria-hidden="true" />
+      <main className="mx-auto flex min-h-[60vh] max-w-[1360px] flex-col items-center justify-center gap-3 px-4 text-sm text-muted">
+        <Loader2 className="h-6 w-6 animate-spin text-accent-soft" aria-hidden="true" />
         <span>Memeriksa sesi login...</span>
       </main>
     );
@@ -42,13 +42,11 @@ export function AuthGuard({ children }: AuthGuardProps) {
     return (
       <main className="mx-auto flex min-h-[60vh] max-w-[520px] flex-col items-center justify-center px-4 text-center">
         <div className="mercury-card w-full rounded-3xl p-8">
-          <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[#5266EB]/20 text-[#9CB4E8]">
+          <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-accent/20 text-accent-soft">
             <Lock className="h-5 w-5" aria-hidden="true" />
           </span>
-          <h1 className="mt-4 text-lg font-medium text-[#F4F5F9]">Sesi login diperlukan</h1>
-          <p className="mt-1.5 text-sm text-[#C3C3CC]">
-            Mengarahkan Anda ke halaman masuk...
-          </p>
+          <h1 className="mt-4 text-lg font-medium text-strong">Sesi login diperlukan</h1>
+          <p className="mt-1.5 text-sm text-muted">Mengarahkan Anda ke halaman masuk...</p>
           <div className="mt-5">
             <Link
               href={`/masuk?next=${encodeURIComponent(pathname || "/dashboard")}`}
@@ -65,7 +63,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
   return (
     <>
       {data?.status === "unavailable" && (
-        <div className="no-print border-b border-[#FC9B6F]/25 bg-[#C45000]/15 px-4 py-2.5 text-center text-xs text-[#FC9B6F]">
+        <div className="no-print border-b border-warning/25 bg-warning-strong/15 px-4 py-2.5 text-center text-xs text-warning">
           <span className="inline-flex items-center gap-1.5">
             <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>

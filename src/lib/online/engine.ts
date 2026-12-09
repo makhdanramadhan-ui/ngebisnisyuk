@@ -147,7 +147,9 @@ export function scoreOnlineBusiness(params: {
   // Deterministic weighted score (0-100)
   const rawScore =
     marginScore * 0.35 + priceScore * 0.25 + competitionScore * 0.2 + trendScore * 0.2;
-  const score = Math.round(clamp(netMarginPerUnit <= 0 ? Math.min(rawScore, 28) : rawScore, 0, 100));
+  const score = Math.round(
+    clamp(netMarginPerUnit <= 0 ? Math.min(rawScore, 28) : rawScore, 0, 100),
+  );
 
   const label: OnlineScoreLabel =
     score >= 60 ? "Berpeluang" : score >= 40 ? "Sedang" : "Ketat / Berisiko";

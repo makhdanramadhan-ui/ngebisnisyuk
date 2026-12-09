@@ -38,7 +38,7 @@ export function CategoryPicker({ selected, onSelect }: CategoryPickerProps) {
             Cari jenis usaha
           </label>
           <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#C3C3CC]"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
             aria-hidden="true"
           />
           <input
@@ -48,21 +48,21 @@ export function CategoryPicker({ selected, onSelect }: CategoryPickerProps) {
             onChange={(event) => setQuery(event.target.value)}
             placeholder={`Cari dari ${BUSINESS_CATEGORIES.length} jenis usaha (mis. kopi, laundry, kos)`}
             autoComplete="off"
-            className="h-11 w-full rounded-2xl border border-white/12 bg-[#272735] pl-10 pr-10 text-sm text-[#F4F5F9] placeholder:text-[#9898A6] focus-visible:border-[#5266EB] focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
+            className="h-11 w-full rounded-2xl border border-line/12 bg-raised pl-10 pr-10 text-sm text-strong placeholder:text-faint focus-visible:border-accent focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
           {isSearching && (
             <button
               type="button"
               onClick={() => setQuery("")}
               aria-label="Hapus pencarian"
-              className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#C3C3CC] hover:bg-white/10 hover:text-white"
+              className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:bg-line/10 hover:text-strong"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           )}
         </div>
 
-        <p className="text-xs text-[#C3C3CC]">
+        <p className="text-xs text-muted">
           Dipilih:{" "}
           <span className="font-medium" style={{ color: selectedMeta.color }}>
             {selectedMeta.label}
@@ -83,10 +83,10 @@ export function CategoryPicker({ selected, onSelect }: CategoryPickerProps) {
               aria-pressed={sector === option.id}
               onClick={() => setSector(option.id)}
               className={cn(
-                "h-8 shrink-0 rounded-full border px-3.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5266EB]",
+                "h-8 shrink-0 rounded-full border px-3.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
                 sector === option.id
-                  ? "border-[#5266EB] bg-[#5266EB]/20 text-[#F4F5F9]"
-                  : "border-white/12 bg-[#272735] text-[#C3C3CC] hover:border-[#5266EB]/50 hover:text-[#F4F5F9]",
+                  ? "border-accent bg-accent/20 text-strong"
+                  : "border-line/12 bg-raised text-muted hover:border-accent/50 hover:text-strong",
               )}
             >
               {option.label}
@@ -96,7 +96,7 @@ export function CategoryPicker({ selected, onSelect }: CategoryPickerProps) {
       )}
 
       {visibleCategories.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-white/15 px-4 py-8 text-center text-sm text-[#C3C3CC]">
+        <p className="rounded-2xl border border-dashed border-line/15 px-4 py-8 text-center text-sm text-muted">
           Belum ada jenis usaha yang cocok dengan &ldquo;{query.trim()}&rdquo;. Coba kata lain,
           misalnya &ldquo;makanan&rdquo;, &ldquo;toko&rdquo;, atau &ldquo;servis&rdquo;.
         </p>
@@ -112,23 +112,23 @@ export function CategoryPicker({ selected, onSelect }: CategoryPickerProps) {
                 onClick={() => onSelect(category)}
                 aria-pressed={isSelected}
                 className={cn(
-                  "mercury-card-hover flex items-center gap-3 rounded-2xl border p-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5266EB]",
+                  "group mercury-card-hover flex items-center gap-3 rounded-2xl border p-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
                   isSelected
-                    ? "border-[#5266EB] bg-[#5266EB]/20"
-                    : "border-white/12 bg-[#272735] hover:border-[#5266EB]/50",
+                    ? "border-accent bg-accent/20"
+                    : "border-line/12 bg-raised hover:border-accent/50",
                 )}
               >
                 <span
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 ease-out motion-safe:group-hover:scale-110"
                   style={{ backgroundColor: meta.softBg, color: meta.color }}
                 >
                   <CategoryIcon category={category} className="h-4 w-4" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-medium text-[#F4F5F9]">
+                  <span className="block truncate text-sm font-medium text-strong">
                     {meta.label}
                   </span>
-                  <span className="block truncate text-xs text-[#C3C3CC]">{meta.hint}</span>
+                  <span className="block truncate text-xs text-muted">{meta.hint}</span>
                 </span>
               </button>
             );

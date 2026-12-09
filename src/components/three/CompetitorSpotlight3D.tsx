@@ -179,7 +179,7 @@ export function CompetitorSpotlight3D({
           </span>
           <span
             className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
-              competitor.isManual ? "bg-[#1E1E2A] text-white" : "bg-[#EDEDF3] text-[#535461]"
+              competitor.isManual ? "bg-accent text-white" : "bg-raised text-muted"
             }`}
           >
             {competitor.isManual ? "Kompetitor Manual" : "Data OSM"}
@@ -190,14 +190,14 @@ export function CompetitorSpotlight3D({
           type="button"
           onClick={onClose}
           aria-label="Tutup spotlight kompetitor"
-          className="rounded-full p-1 text-[#C3C3CC] hover:bg-white/10"
+          className="rounded-full p-1 text-muted hover:bg-line/10"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
       <div className="mt-3 grid grid-cols-1 items-center gap-4 sm:grid-cols-12">
-        <div className="rounded-2xl bg-[#272735] sm:col-span-5">
+        <div className="rounded-2xl bg-raised sm:col-span-5">
           {webglFallback ? (
             <div className="flex h-[140px] items-center justify-center">
               <span
@@ -213,23 +213,23 @@ export function CompetitorSpotlight3D({
         </div>
 
         <div className="space-y-2 sm:col-span-7">
-          <h4 className="text-base font-medium text-[#F4F5F9]">
+          <h4 className="text-base font-medium text-strong">
             {competitor.name || `${meta.label} tanpa nama`}
           </h4>
-          <p className="font-mono text-xs text-[#C3C3CC] tabular-nums">
+          <p className="font-mono text-xs text-muted tabular-nums">
             {competitor.lat.toFixed(5)}, {competitor.lng.toFixed(5)}
           </p>
 
           <div className="grid grid-cols-2 gap-2 pt-1">
-            <div className="rounded-xl bg-[#272735] px-3 py-2">
-              <p className="text-[11px] text-[#C3C3CC]">Jarak Haversine</p>
-              <p className="text-sm font-medium tabular-nums text-[#F4F5F9]">
+            <div className="rounded-xl bg-raised px-3 py-2">
+              <p className="text-[11px] text-muted">Jarak Haversine</p>
+              <p className="text-sm font-medium tabular-nums text-strong">
                 {formatNumber(competitor.distanceKm, 2)} km
               </p>
             </div>
-            <div className="rounded-xl bg-[#272735] px-3 py-2">
-              <p className="text-[11px] text-[#C3C3CC]">Bobot Persaingan f(d)</p>
-              <p className="text-sm font-medium tabular-nums text-[#9CB4E8]">
+            <div className="rounded-xl bg-raised px-3 py-2">
+              <p className="text-[11px] text-muted">Bobot Persaingan f(d)</p>
+              <p className="text-sm font-medium tabular-nums text-accent-soft">
                 {formatNumber(distanceFactor, 2)}
               </p>
             </div>

@@ -23,7 +23,7 @@ const LocationScoutDiorama = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="mercury-card flex h-[280px] w-full items-center justify-center rounded-3xl border border-white/10 bg-[#1E1E2A] text-sm text-[#C3C3CC] sm:h-[340px] lg:h-[420px]">
+      <div className="mercury-card flex h-[280px] w-full items-center justify-center rounded-3xl border border-line/10 bg-surface text-sm text-muted sm:h-[340px] lg:h-[420px]">
         Menyiapkan peta lokasi 3D...
       </div>
     ),
@@ -95,9 +95,9 @@ export function LandingClient() {
   const isAuthenticated = session?.status === "authenticated";
 
   return (
-    <main className="w-full bg-[#171721] text-[#EDEDF3]">
+    <main className="w-full bg-canvas text-body">
       {/* Full-Bleed Mercury Atmospheric Blurred Hero */}
-      <section className="relative flex min-h-[calc(100vh-72px)] w-full flex-col justify-between overflow-hidden bg-[#171721] px-4 pb-8 pt-12 text-white sm:px-6 lg:px-8">
+      <section className="relative flex min-h-[calc(100vh-72px)] w-full flex-col justify-between overflow-hidden bg-canvas px-4 pb-8 pt-12 text-strong sm:px-6 lg:px-8">
         {/* Background Editorial Image with Soft Blur */}
         <div
           aria-hidden="true"
@@ -109,7 +109,7 @@ export function LandingClient() {
         {/* Layered Mercury Twilight Scrim fading smoothly into #171721 below */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#171721]/65 via-[#1E1E2A]/45 to-[#171721]"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-canvas/65 via-surface/45 to-canvas"
         />
         <div
           aria-hidden="true"
@@ -118,16 +118,16 @@ export function LandingClient() {
 
         {/* Centered Editorial Hero Copy & Dual Pill CTAs */}
         <div className="relative z-10 mx-auto my-auto flex max-w-3xl flex-col items-center py-10 text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-medium tracking-wide text-[#F4F5F9] backdrop-blur-[20px]">
-            <Sparkles className="h-3.5 w-3.5 text-[#9CB4E8]" aria-hidden="true" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-line/15 bg-line/10 px-4 py-1.5 text-xs font-medium tracking-wide text-strong backdrop-blur-[20px]">
+            <Sparkles className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
             <span>Siap Membantu Bisnis Impianmu</span>
           </div>
 
-          <h1 className="mt-6 text-[clamp(36px,5.2vw,68px)] font-medium leading-[1.08] tracking-[-0.02em] text-[#F4F5F9]">
-            Bangun bisnis Anda <span className="text-[#9CB4E8]">dengan langkah pasti.</span>
+          <h1 className="mt-6 text-[clamp(36px,5.2vw,68px)] font-medium leading-[1.08] tracking-[-0.02em] text-strong">
+            Bangun bisnis Anda <span className="text-accent-soft">dengan langkah pasti.</span>
           </h1>
 
-          <p className="mt-5 max-w-xl text-base leading-[1.6] text-[#EDEDF3]/85 sm:text-lg">
+          <p className="mt-5 max-w-xl text-base leading-[1.6] text-body/85 sm:text-lg">
             Mulai dari memilih lokasi potensial, menghitung modal dan balik modal, menyusun strategi
             AI, hingga menyiapkan izin usaha—semua dalam satu rencana bisnis berbasis data.
           </p>
@@ -137,7 +137,7 @@ export function LandingClient() {
             {isAuthenticated ? (
               <Link
                 href="/dashboard"
-                className="mercury-btn-primary inline-flex h-12 w-full items-center justify-center gap-2 rounded-4xl px-7 text-sm font-medium shadow-lg shadow-[#5266EB]/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9CB4E8] sm:w-auto"
+                className="mercury-btn-primary inline-flex h-12 w-full items-center justify-center gap-2 rounded-4xl px-7 text-sm font-medium shadow-lg shadow-accent/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:w-auto"
               >
                 <span>Buka Dashboard</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -146,14 +146,14 @@ export function LandingClient() {
               <>
                 <Link
                   href="/daftar"
-                  className="mercury-btn-primary inline-flex h-12 w-full items-center justify-center gap-2 rounded-4xl px-7 text-sm font-medium shadow-lg shadow-[#5266EB]/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9CB4E8] sm:w-auto"
+                  className="mercury-btn-primary inline-flex h-12 w-full items-center justify-center gap-2 rounded-4xl px-7 text-sm font-medium shadow-lg shadow-accent/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:w-auto"
                 >
                   <span>Buat Akun Gratis</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/masuk"
-                  className="mercury-btn-frosted inline-flex h-12 w-full items-center justify-center rounded-4xl px-7 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9CB4E8] sm:w-auto"
+                  className="mercury-btn-frosted inline-flex h-12 w-full items-center justify-center rounded-4xl px-7 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:w-auto"
                 >
                   Masuk
                 </Link>
@@ -168,10 +168,10 @@ export function LandingClient() {
         {/* Section 1: 5 Core Features Grid */}
         <section id="fitur" className="scroll-mt-24 py-14 lg:py-20">
           <div className="max-w-2xl">
-            <span className="text-xs font-medium uppercase tracking-[0.06em] text-[#9CB4E8]">
+            <span className="text-xs font-medium uppercase tracking-[0.06em] text-accent-soft">
               5 Pilar Membangun Bisnis
             </span>
-            <h2 className="mt-2 text-2xl font-medium text-[#F4F5F9] sm:text-3xl">
+            <h2 className="mt-2 text-2xl font-medium text-strong sm:text-3xl">
               Semua yang Anda butuhkan untuk menyiapkan bisnis dari nol
             </h2>
           </div>
@@ -183,13 +183,13 @@ export function LandingClient() {
         <section id="isi-laporan" className="scroll-mt-24 pt-4">
           <div className="mercury-inverted-card rounded-3xl p-6 sm:p-10">
             <div className="max-w-2xl">
-              <span className="text-xs font-medium uppercase tracking-[0.06em] text-[#9CB4E8]">
+              <span className="text-xs font-medium uppercase tracking-[0.06em] text-accent-soft">
                 Isi Laporan Rencana Bisnis
               </span>
-              <h2 className="mt-2 text-2xl font-medium text-[#F4F5F9] sm:text-3xl">
+              <h2 className="mt-2 text-2xl font-medium text-strong sm:text-3xl">
                 Semua yang Anda dapat dalam satu laporan
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#C3C3CC]">
+              <p className="mt-2 text-sm leading-relaxed text-muted">
                 Setiap analisis menghasilkan laporan lengkap—dari kondisi lokasi, hitungan modal,
                 sampai strategi dan izin usaha—yang bisa Anda simpan, bagikan, dan unduh kapan saja.
               </p>
@@ -201,19 +201,19 @@ export function LandingClient() {
                 return (
                   <div
                     key={group.title}
-                    className="rounded-2xl border border-white/10 bg-[#272735]/70 p-5"
+                    className="rounded-2xl border border-line/10 bg-raised/70 p-5"
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#5266EB]/20 text-[#9CB4E8]">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent/20 text-accent-soft">
                         <Icon className="h-4 w-4" aria-hidden="true" />
                       </span>
-                      <h3 className="text-sm font-medium text-[#F4F5F9]">{group.title}</h3>
+                      <h3 className="text-sm font-medium text-strong">{group.title}</h3>
                     </div>
-                    <ul className="mt-4 space-y-2.5 text-sm text-[#EDEDF3]">
+                    <ul className="mt-4 space-y-2.5 text-sm text-body">
                       {group.items.map((item) => (
                         <li key={item} className="flex items-start gap-2">
                           <CheckCircle2
-                            className="mt-0.5 h-4 w-4 shrink-0 text-[#77C599]"
+                            className="mt-0.5 h-4 w-4 shrink-0 text-success"
                             aria-hidden="true"
                           />
                           <span className="leading-relaxed">{item}</span>
@@ -228,17 +228,17 @@ export function LandingClient() {
         </section>
 
         {/* Section 4: FAQ */}
-        <section id="faq" className="scroll-mt-24 mt-16 border-t border-white/10 pt-14 lg:pt-20">
+        <section id="faq" className="scroll-mt-24 mt-16 border-t border-line/10 pt-14 lg:pt-20">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-7">
               <div className="max-w-2xl">
-                <span className="text-xs font-medium uppercase tracking-[0.06em] text-[#9CB4E8]">
+                <span className="text-xs font-medium uppercase tracking-[0.06em] text-accent-soft">
                   Pertanyaan Umum
                 </span>
-                <h2 className="mt-2 text-2xl font-medium text-[#F4F5F9] sm:text-3xl">
+                <h2 className="mt-2 text-2xl font-medium text-strong sm:text-3xl">
                   Frequently Asked Question
                 </h2>
-                <p className="mt-2 text-sm leading-relaxed text-[#C3C3CC]">
+                <p className="mt-2 text-sm leading-relaxed text-muted">
                   Jawaban singkat seputar Ngebisnisyuk! dan cara memulainya.
                 </p>
               </div>
@@ -253,14 +253,14 @@ export function LandingClient() {
                         onClick={() => setOpenFaq(open ? null : idx)}
                         aria-expanded={open}
                         aria-controls={`faq-panel-${idx}`}
-                        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#9CB4E8]"
+                        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-line/5 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent-soft"
                       >
-                        <span className="text-sm font-medium text-[#F4F5F9] sm:text-base">
+                        <span className="text-sm font-medium text-strong sm:text-base">
                           {faq.q}
                         </span>
                         <ChevronDown
                           className={cn(
-                            "h-5 w-5 shrink-0 text-[#9CB4E8] transition-transform duration-300",
+                            "h-5 w-5 shrink-0 text-accent-soft transition-transform duration-300",
                             open && "rotate-180",
                           )}
                           aria-hidden="true"
@@ -270,12 +270,12 @@ export function LandingClient() {
                         id={`faq-panel-${idx}`}
                         role="region"
                         className={cn(
-                          "grid transition-all duration-300 ease-out",
+                          "grid transition-[grid-template-rows] duration-300 ease-out-soft",
                           open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
                         )}
                       >
                         <div className="overflow-hidden">
-                          <p className="px-5 pb-5 text-sm leading-relaxed whitespace-pre-line text-[#C3C3CC]">
+                          <p className="px-5 pb-5 text-sm leading-relaxed whitespace-pre-line text-muted">
                             {faq.a}
                           </p>
                         </div>
@@ -296,10 +296,10 @@ export function LandingClient() {
 
         {/* Bottom CTA */}
         <section className="mt-16 text-center">
-          <h2 className="text-2xl font-medium text-[#F4F5F9] sm:text-3xl">
+          <h2 className="text-2xl font-medium text-strong sm:text-3xl">
             Siap mulai membangun bisnis impianmu?
           </h2>
-          <p className="mx-auto mt-2 max-w-lg text-sm text-[#C3C3CC]">
+          <p className="mx-auto mt-2 max-w-lg text-sm text-muted">
             Buat akun dalam hitungan detik untuk merencanakan lokasi, modal, strategi, dan legalitas
             bisnis Anda dalam satu laporan terpadu.
           </p>

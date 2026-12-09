@@ -42,7 +42,9 @@ export function computeBreakEven(rawInput: BreakEvenInput): BreakEvenResult {
   const labaBersihBulanan = labaKotorPerUnit * unitPerBulan - input.biayaBulanan;
 
   const bepBulan =
-    labaBersihBulanan > 0 ? ceilWithPrecision((input.modalAwal / labaBersihBulanan) * 10) / 10 : null;
+    labaBersihBulanan > 0
+      ? ceilWithPrecision((input.modalAwal / labaBersihBulanan) * 10) / 10
+      : null;
 
   const unitImpasPerBulan =
     labaKotorPerUnit > 0 ? ceilWithPrecision(input.biayaBulanan / labaKotorPerUnit) : null;

@@ -4,12 +4,7 @@ type MascotMarkProps = {
 
 export function MascotMark({ className }: MascotMarkProps) {
   return (
-    <svg
-      viewBox="0 0 160 160"
-      className={className}
-      role="img"
-      aria-label="Maskot Ngebisnisyuk!"
-    >
+    <svg viewBox="0 0 160 160" className={className} role="img" aria-label="Maskot Ngebisnisyuk!">
       <defs>
         <linearGradient id="mascot-bg" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#ffffff" />
@@ -66,10 +61,26 @@ export function MascotMark({ className }: MascotMarkProps) {
 
       <g clipPath="url(#mascot-mark-clip)">
         <rect width="160" height="160" fill="url(#mascot-bg)" />
-        <ellipse cx="80" cy="156" rx="50" ry="9" fill="#0a0a10" opacity="0.2" filter="url(#mascot-soft)" />
+        <ellipse
+          cx="80"
+          cy="156"
+          rx="50"
+          ry="9"
+          fill="#0a0a10"
+          opacity="0.2"
+          filter="url(#mascot-soft)"
+        />
 
         <path d="M70 74 h20 v34 h-20 z" fill="url(#mascot-face)" />
-        <ellipse cx="80" cy="90" rx="15" ry="6" fill="#0a0a10" opacity="0.16" filter="url(#mascot-soft2)" />
+        <ellipse
+          cx="80"
+          cy="90"
+          rx="15"
+          ry="6"
+          fill="#0a0a10"
+          opacity="0.16"
+          filter="url(#mascot-soft2)"
+        />
 
         <path d="M67 88 L80 150 L93 88 L93 84 L67 84 Z" fill="url(#mascot-shirt)" />
         <path d="M75 90 h10 l3 15 -8 25 -8 -25 z" fill="url(#mascot-tie)" />
@@ -106,7 +117,15 @@ export function MascotMark({ className }: MascotMarkProps) {
           strokeLinecap="round"
         />
 
-        <ellipse cx="80" cy="142" rx="44" ry="8" fill="#0a0a10" opacity="0.26" filter="url(#mascot-soft)" />
+        <ellipse
+          cx="80"
+          cy="142"
+          rx="44"
+          ry="8"
+          fill="#0a0a10"
+          opacity="0.26"
+          filter="url(#mascot-soft)"
+        />
 
         <g transform="rotate(-4 78 126)">
           <rect x="26" y="116" width="104" height="20" rx="10" fill="url(#mascot-sleeve)" />
@@ -162,7 +181,15 @@ export function MascotMark({ className }: MascotMarkProps) {
           strokeWidth="3"
           strokeLinecap="round"
         />
-        <ellipse cx="69" cy="32" rx="5.5" ry="3.2" fill="#ffffff" opacity="0.18" transform="rotate(-18 69 32)" />
+        <ellipse
+          cx="69"
+          cy="32"
+          rx="5.5"
+          ry="3.2"
+          fill="#ffffff"
+          opacity="0.18"
+          transform="rotate(-18 69 32)"
+        />
       </g>
 
       <rect

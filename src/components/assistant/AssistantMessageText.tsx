@@ -3,7 +3,7 @@ import { Fragment, type ReactNode } from "react";
 function renderInline(text: string): ReactNode[] {
   return text.split(/(\*\*[^*]+\*\*)/g).map((part, index) =>
     part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
-      <strong key={index} className="font-semibold text-[#F4F5F9]">
+      <strong key={index} className="font-semibold text-strong">
         {part.slice(2, -2)}
       </strong>
     ) : (

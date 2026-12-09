@@ -108,14 +108,14 @@ export function AiAdvisorPanel({
       <div className="mercury-inverted-card rounded-3xl p-5 sm:p-7">
         <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#9CB4E8]/15 px-3 py-1 text-xs font-medium text-[#9CB4E8]">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft/15 px-3 py-1 text-xs font-medium text-accent-soft">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               <span>AI Business Advisor</span>
             </div>
-            <h3 className="mt-3 text-xl font-[480] text-[#F4F5F9] sm:text-2xl">
+            <h3 className="mt-3 text-xl font-[480] text-strong sm:text-2xl">
               Ubah angka skor & simulasi menjadi strategi konkret
             </h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-[#C3C3CC]">
+            <p className="mt-1.5 text-sm leading-relaxed text-muted">
               AI hanya membaca JSON hasil hitungan lokasi dan simulasi BEP Anda untuk menyusun
               kelebihan, risiko, dan strategi diferensiasi tanpa mengarang angka baru.
             </p>
@@ -125,7 +125,7 @@ export function AiAdvisorPanel({
             type="button"
             onClick={handleAskAi}
             disabled={loading}
-            className="mercury-btn-primary inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-4xl px-6 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9CB4E8] sm:w-auto disabled:opacity-65"
+            className="mercury-btn-primary inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-4xl px-6 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:w-auto disabled:opacity-65"
           >
             {loading ? (
               <>
@@ -142,9 +142,9 @@ export function AiAdvisorPanel({
         </div>
 
         {/* Optional Plan Refinements */}
-        <div className="mt-5 grid grid-cols-1 gap-3 border-t border-white/10 pt-5 sm:grid-cols-3">
+        <div className="mt-5 grid grid-cols-1 gap-3 border-t border-line/10 pt-5 sm:grid-cols-3">
           <div>
-            <label htmlFor="ai-modal" className="block text-xs text-[#C3C3CC]">
+            <label htmlFor="ai-modal" className="block text-xs text-muted">
               Modal Awal (Opsional, Rp)
             </label>
             <input
@@ -154,12 +154,12 @@ export function AiAdvisorPanel({
               value={modalText}
               onChange={(e) => setModalText(e.target.value)}
               placeholder="Contoh: 15000000"
-              className="mt-1 h-10 w-full rounded-xl border border-white/15 bg-[#272735] px-3 text-sm tabular-nums text-[#F4F5F9] placeholder:text-[#C3C3CC]/50 focus-visible:outline-2 focus-visible:outline-[#9CB4E8]"
+              className="mt-1 h-10 w-full rounded-xl border border-line/15 bg-raised px-3 text-sm tabular-nums text-strong placeholder:text-muted/50 focus-visible:outline-2 focus-visible:outline-accent-soft"
             />
           </div>
 
           <div>
-            <label htmlFor="ai-target" className="block text-xs text-[#C3C3CC]">
+            <label htmlFor="ai-target" className="block text-xs text-muted">
               Target Pembeli (Opsional)
             </label>
             <input
@@ -168,20 +168,20 @@ export function AiAdvisorPanel({
               value={targetMarket}
               onChange={(e) => setTargetMarket(e.target.value)}
               placeholder="Contoh: Mahasiswa & pekerja"
-              className="mt-1 h-10 w-full rounded-xl border border-white/15 bg-[#272735] px-3 text-sm text-[#F4F5F9] placeholder:text-[#C3C3CC]/50 focus-visible:outline-2 focus-visible:outline-[#9CB4E8]"
+              className="mt-1 h-10 w-full rounded-xl border border-line/15 bg-raised px-3 text-sm text-strong placeholder:text-muted/50 focus-visible:outline-2 focus-visible:outline-accent-soft"
             />
           </div>
 
           <div className="flex items-end">
-            <label className="flex h-10 w-full cursor-pointer items-center gap-2.5 rounded-xl border border-white/15 bg-[#272735] px-3 text-xs text-[#EDEDF3]">
+            <label className="flex h-10 w-full cursor-pointer items-center gap-2.5 rounded-xl border border-line/15 bg-raised px-3 text-xs text-body">
               <input
                 type="checkbox"
                 checked={includeSimulasi && Boolean(simulationInput)}
                 disabled={!simulationInput}
                 onChange={(e) => setIncludeSimulasi(e.target.checked)}
-                className="h-4 w-4 rounded accent-[#5266EB]"
+                className="h-4 w-4 rounded accent-accent"
               />
-              <span className={!simulationInput ? "text-[#C3C3CC]/60" : ""}>
+              <span className={!simulationInput ? "text-muted/60" : ""}>
                 {simulationInput
                   ? "Sertakan hasil simulasi BEP"
                   : "Hitung BEP dulu untuk ikutkan simulasi"}
@@ -195,7 +195,7 @@ export function AiAdvisorPanel({
       {notice && (
         <div
           role="status"
-          className="flex items-start gap-2.5 rounded-2xl border border-[#FC9B6F]/30 bg-[#C45000]/20 p-4 text-xs text-[#FC9B6F]"
+          className="flex items-start gap-2.5 rounded-2xl border border-warning/30 bg-warning-strong/20 p-4 text-xs text-warning"
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{notice}</span>
@@ -206,17 +206,17 @@ export function AiAdvisorPanel({
       {advice && (
         <div className="mercury-card rounded-3xl p-5 sm:p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h4 className="text-base font-medium text-[#F4F5F9]">
+            <h4 className="text-base font-medium text-strong">
               Rekomendasi Strategi — {CATEGORY_META[targetCategory].label}
             </h4>
             <div className="flex items-center gap-2 text-[11px]">
               {provider && (
-                <span className="rounded-full bg-[#5266EB]/20 px-2.5 py-0.5 font-medium uppercase text-[#9CB4E8]">
+                <span className="rounded-full bg-accent/20 px-2.5 py-0.5 font-medium uppercase text-accent-soft">
                   {provider}
                 </span>
               )}
               {cached && (
-                <span className="rounded-full bg-[#272735]/10 px-2.5 py-0.5 text-[#C3C3CC]">
+                <span className="rounded-full bg-raised/10 px-2.5 py-0.5 text-muted">
                   Tersimpan (cached)
                 </span>
               )}
@@ -224,36 +224,36 @@ export function AiAdvisorPanel({
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="rounded-2xl border border-[#77C599]/30 bg-[#188554]/18 p-4">
-              <div className="flex items-center gap-2 text-sm font-medium text-[#77C599]">
+            <div className="rounded-2xl border border-success/30 bg-success-strong/18 p-4">
+              <div className="flex items-center gap-2 text-sm font-medium text-success">
                 <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Kelebihan Lokasi</span>
               </div>
-              <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-[#EDEDF3]">
+              <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-body">
                 {advice.kelebihan.map((item, idx) => (
                   <li key={idx}>{item}</li>
                 ))}
               </ul>
             </div>
 
-            <div className="rounded-2xl border border-[#FC9B6F]/30 bg-[#C45000]/18 p-4">
-              <div className="flex items-center gap-2 text-sm font-medium text-[#FC9B6F]">
+            <div className="rounded-2xl border border-warning/30 bg-warning-strong/18 p-4">
+              <div className="flex items-center gap-2 text-sm font-medium text-warning">
                 <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Risiko & Tantangan</span>
               </div>
-              <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-[#EDEDF3]">
+              <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-body">
                 {advice.risiko.map((item, idx) => (
                   <li key={idx}>{item}</li>
                 ))}
               </ul>
             </div>
 
-            <div className="rounded-2xl border border-[#5266EB33] bg-[#5266EB]/18 p-4">
-              <div className="flex items-center gap-2 text-sm font-medium text-[#9CB4E8]">
+            <div className="rounded-2xl border border-accent/20 bg-accent/18 p-4">
+              <div className="flex items-center gap-2 text-sm font-medium text-accent-soft">
                 <Lightbulb className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Strategi Diferensiasi</span>
               </div>
-              <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-[#EDEDF3]">
+              <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-body">
                 {advice.strategi.map((item, idx) => (
                   <li key={idx}>{item}</li>
                 ))}

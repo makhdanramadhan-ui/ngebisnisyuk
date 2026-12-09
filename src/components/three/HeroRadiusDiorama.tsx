@@ -242,13 +242,13 @@ export function HeroRadiusDiorama({ category, radiusKm }: HeroRadiusDioramaProps
   }, [category, radiusKm]);
 
   return (
-    <div className="mercury-card relative overflow-hidden rounded-3xl bg-gradient-to-b from-[#232334] to-[#1A1A26] p-4">
+    <div className="mercury-card relative overflow-hidden rounded-3xl bg-gradient-to-b from-surface-2 to-surface p-4">
       <div className="flex items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-[#272735]/90 px-3 py-1 text-xs font-medium text-[#F4F5F9]">
+        <div className="inline-flex items-center gap-2 rounded-full border border-line/12 bg-raised/90 px-3 py-1 text-xs font-medium text-strong">
           <span className="h-2 w-2 rounded-full" style={{ backgroundColor: meta.color }} />
           <span>{meta.label}</span>
         </div>
-        <span className="rounded-full bg-[#5266EB]/20 px-2.5 py-1 font-mono text-[11px] font-medium tabular-nums text-[#9CB4E8]">
+        <span className="rounded-full bg-accent/20 px-2.5 py-1 font-mono text-[11px] font-medium tabular-nums text-accent-soft">
           Radius {radiusKm} km
         </span>
       </div>
@@ -261,7 +261,7 @@ export function HeroRadiusDiorama({ category, radiusKm }: HeroRadiusDioramaProps
           >
             <CategoryIcon category={category} className="h-8 w-8" />
           </span>
-          <p className="text-xs text-[#C3C3CC]">
+          <p className="text-xs text-muted">
             Pratinjau zona {meta.label} · radius {radiusKm} km
           </p>
         </div>

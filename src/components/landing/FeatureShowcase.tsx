@@ -150,10 +150,7 @@ function VisualBep() {
       <div className={styles.chartWrap}>
         <span className={styles.bepChip}>BEP bulan ke-7</span>
         <svg viewBox="0 0 160 100" preserveAspectRatio="none" className="h-full w-full">
-          <polyline
-            points="6,84 34,72 60,58 88,44 118,30 150,16"
-            className={styles.chartLine}
-          />
+          <polyline points="6,84 34,72 60,58 88,44 118,30 150,16" className={styles.chartLine} />
           <circle cx="150" cy="16" r="3.5" className={styles.marker} />
         </svg>
       </div>
@@ -164,7 +161,9 @@ function VisualBep() {
 function VisualAi() {
   return (
     <div className={styles.aiWrap}>
-      <div className={cn(styles.bubble, styles.bubbleOut)}>Lokasi ini dekat kampus, potensi ramai.</div>
+      <div className={cn(styles.bubble, styles.bubbleOut)}>
+        Lokasi ini dekat kampus, potensi ramai.
+      </div>
       <div className={styles.typing}>
         <span className={styles.dot} />
         <span className={styles.dot} />
@@ -283,12 +282,12 @@ function FeatureCard({
       </div>
       <div className="px-1.5 pb-1 pt-3">
         <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#5266EB]/20 text-[#9CB4E8]">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/20 text-accent-soft">
             <Icon className="h-3.5 w-3.5" aria-hidden="true" />
           </span>
-          <h3 className="text-sm font-medium text-[#F4F5F9]">{title}</h3>
+          <h3 className="text-sm font-medium text-strong">{title}</h3>
         </div>
-        <p className="mt-1.5 text-xs leading-relaxed text-[#C3C3CC]">{desc}</p>
+        <p className="mt-1.5 text-xs leading-relaxed text-muted">{desc}</p>
         {footer}
       </div>
     </article>
@@ -335,7 +334,7 @@ export function FeatureShowcase({ isAuthenticated }: { isAuthenticated: boolean 
         footer={
           <Link
             href={isAuthenticated ? "/dashboard" : "/daftar"}
-            className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-[#9CB4E8] hover:text-white"
+            className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-accent-soft hover:text-strong"
           >
             <span>{isAuthenticated ? "Lanjut ke Dashboard" : "Coba Sekarang"}</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />

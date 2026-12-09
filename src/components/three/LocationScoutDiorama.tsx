@@ -685,7 +685,7 @@ export function LocationScoutDiorama() {
   }, []);
 
   return (
-    <div className="mercury-card relative overflow-hidden rounded-3xl bg-gradient-to-b from-[#232334] to-[#1A1A26] p-4">
+    <div className="mercury-card relative overflow-hidden rounded-3xl bg-gradient-to-b from-surface-2 to-surface p-4">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute left-6 top-6 z-10 h-9 w-9 rounded-full shadow-[0_0_36px_10px_rgba(244,240,216,0.22)]"
@@ -695,10 +695,12 @@ export function LocationScoutDiorama() {
       />
       {webglFallback ? (
         <div className="flex h-[280px] flex-col items-center justify-center gap-3 text-center sm:h-[340px] lg:h-[420px]">
-          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#5266EB]/15 text-[#9CB4E8]">
+          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-accent/15 text-accent-soft">
             <MapPin className="h-8 w-8" aria-hidden="true" />
           </span>
-          <p className="text-xs text-[#C3C3CC]">Ilustrasi peta potensi & kompetitor di sekitar lokasi</p>
+          <p className="text-xs text-muted">
+            Ilustrasi peta potensi & kompetitor di sekitar lokasi
+          </p>
         </div>
       ) : (
         <div

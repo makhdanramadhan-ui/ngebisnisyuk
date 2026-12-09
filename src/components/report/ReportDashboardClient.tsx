@@ -21,6 +21,7 @@ import type { AiAdvice } from "@/lib/ai/advisor";
 import { ApiClientError, fetchReport, type ManualCompetitorItem } from "@/lib/client/api";
 import { BUSINESS_CATEGORIES, CATEGORY_META } from "@/lib/client/constants";
 import { CategoryOptions } from "@/components/ui/CategoryOptions";
+import { PillTabs } from "@/components/ui/PillTabs";
 import {
   cn,
   formatDateId,
@@ -50,7 +51,7 @@ const CompetitorMap = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-[380px] w-full items-center justify-center rounded-2xl border border-white/12 bg-[#272735] text-sm text-[#C3C3CC] sm:h-[460px]">
+      <div className="flex h-[380px] w-full items-center justify-center rounded-2xl border border-line/12 bg-raised text-sm text-muted sm:h-[460px]">
         Memuat peta persaingan...
       </div>
     ),
@@ -213,8 +214,8 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
 
   if (isLoading) {
     return (
-      <main className="mx-auto flex min-h-[60vh] max-w-[1360px] flex-col items-center justify-center gap-3 px-4 text-sm text-[#C3C3CC]">
-        <Loader2 className="h-6 w-6 animate-spin text-[#9CB4E8]" aria-hidden="true" />
+      <main className="mx-auto flex min-h-[60vh] max-w-[1360px] flex-col items-center justify-center gap-3 px-4 text-sm text-muted">
+        <Loader2 className="h-6 w-6 animate-spin text-accent-soft" aria-hidden="true" />
         <span>Memuat laporan analisis lokasi...</span>
       </main>
     );
@@ -225,10 +226,10 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
     return (
       <main className="mx-auto max-w-[680px] px-4 py-16 text-center">
         <div className="mercury-card rounded-3xl p-8">
-          <h1 className="text-xl font-medium text-[#F4F5F9]">
+          <h1 className="text-xl font-medium text-strong">
             {is404 ? "Laporan tidak ditemukan" : "Gagal memuat laporan"}
           </h1>
-          <p className="mt-2 text-sm text-[#C3C3CC]">
+          <p className="mt-2 text-sm text-muted">
             {is404
               ? `Laporan dengan ID "${reportId}" tidak tersedia di database.`
               : error instanceof Error
@@ -253,10 +254,10 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
   const targetTone = getScoreTone(targetCategoryData?.score ?? null, targetCategoryData?.label);
   const confidenceTone =
     scores.confidence.level === "Tinggi"
-      ? "bg-[#188554]/20 text-[#77C599] border-[#188554]/25"
+      ? "bg-success-strong/20 text-success border-success-strong/25"
       : scores.confidence.level === "Sedang"
-        ? "bg-[#C45000]/20 text-[#FC9B6F] border-[#C45000]/25"
-        : "bg-[#D03275]/20 text-[#FC92B4] border-[#D03275]/25";
+        ? "bg-warning-strong/20 text-warning border-warning-strong/25"
+        : "bg-danger-strong/20 text-danger border-danger-strong/25";
 
   const tabs: Array<{ key: TabKey; label: string; icon: typeof MapIcon }> = [
     { key: "peta", label: "Peta & Kompetitor", icon: MapIcon },
@@ -270,7 +271,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
       {/* Header & Quick Actions */}
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#C3C3CC]">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
             <span className="font-mono">ID: {report.id}</span>
             <span>·</span>
             <span className="tabular-nums">Radius {report.radiusKm} km</span>
@@ -279,7 +280,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
             {extras.dataSource && (
               <>
                 <span>·</span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#007F9514] px-2 py-0.5 font-medium text-[#007F95]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-info/8 px-2 py-0.5 font-medium text-info">
                   <Database className="h-3 w-3" aria-hidden="true" />
                   <span>
                     {extras.dataSource === "snapshot" && extras.snapshotName
@@ -291,8 +292,8 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
             )}
           </div>
 
-          <h1 className="mt-1.5 flex items-start gap-2 text-2xl font-[480] leading-snug text-[#F4F5F9] sm:text-[30px]">
-            <MapPin className="mt-1.5 h-5 w-5 shrink-0 text-[#9CB4E8]" aria-hidden="true" />
+          <h1 className="mt-1.5 flex items-start gap-2 text-2xl font-[480] leading-snug text-strong sm:text-[30px]">
+            <MapPin className="mt-1.5 h-5 w-5 shrink-0 text-accent-soft" aria-hidden="true" />
             <span className="break-words">{displayAddress}</span>
           </h1>
         </div>
@@ -302,7 +303,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
             aria-label="Ganti kategori usaha fokus"
             value={targetCategory}
             onChange={(e) => setCategoryOverride(e.target.value as BusinessCategory)}
-            className="h-9 rounded-full border border-white/12 bg-[#272735] px-3.5 text-xs font-medium text-[#EDEDF3] focus-visible:outline-2 focus-visible:outline-[#5266EB]"
+            className="h-9 rounded-full border border-line/12 bg-raised px-3.5 text-xs font-medium text-body focus-visible:outline-2 focus-visible:outline-accent"
           >
             <CategoryOptions labelPrefix="Fokus: " />
           </select>
@@ -310,16 +311,16 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
           <button
             type="button"
             onClick={handleCopyLink}
-            className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3.5 text-xs font-medium text-[#EDEDF3]"
+            className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3.5 text-xs font-medium text-body"
           >
             {copiedLink ? (
               <>
-                <Check className="h-3.5 w-3.5 text-[#77C599]" aria-hidden="true" />
+                <Check className="h-3.5 w-3.5 text-success" aria-hidden="true" />
                 <span>Tersalin</span>
               </>
             ) : (
               <>
-                <Copy className="h-3.5 w-3.5 text-[#C3C3CC]" aria-hidden="true" />
+                <Copy className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
                 <span>Salin Link</span>
               </>
             )}
@@ -346,7 +347,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
       {scores.confidence.level === "Rendah" && (
         <div
           role="status"
-          className="mt-5 flex flex-col justify-between gap-3 rounded-2xl border border-[#FC9B6F]/30 bg-[#C45000]/20 p-4 text-xs text-[#FC9B6F] sm:flex-row sm:items-center"
+          className="mt-5 flex flex-col justify-between gap-3 rounded-2xl border border-warning/30 bg-warning-strong/20 p-4 text-xs text-warning sm:flex-row sm:items-center"
         >
           <div className="flex items-start gap-2.5">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -355,7 +356,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
                 Kelengkapan data OpenStreetMap di titik ini masih rendah ({scores.totalBusinesses}{" "}
                 bisnis tercatat).
               </p>
-              <p className="mt-0.5 text-[#EDEDF3]/80">
+              <p className="mt-0.5 text-body/80">
                 Tambahkan warung/kios lokal di sekitar lokasi lewat fitur{" "}
                 <strong>Tambah Kompetitor Manual</strong> agar skor lebih akurat.
               </p>
@@ -364,7 +365,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
           <button
             type="button"
             onClick={() => setActiveTab("peta")}
-            className="shrink-0 rounded-full bg-[#C45000] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#a64400]"
+            className="shrink-0 rounded-full bg-warning-strong px-3.5 py-1.5 text-xs font-medium text-white hover:bg-warning-strong"
           >
             Tambah Manual
           </button>
@@ -376,7 +377,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
         {/* Card 1: Target Category Score */}
         <div className="mercury-card rounded-2xl p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-[#C3C3CC]">
+            <span className="text-xs font-medium text-muted">
               Skor {CATEGORY_META[targetCategory].shortLabel}
             </span>
             <span
@@ -390,12 +391,12 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
               {targetTone.badgeText}
             </span>
           </div>
-          <p className="mt-2 text-3xl font-[480] tabular-nums text-[#F4F5F9]">
+          <p className="mt-2 text-3xl font-[480] tabular-nums text-strong">
             {targetCategoryData?.score !== null && targetCategoryData?.score !== undefined
               ? `${targetCategoryData.score}/100`
               : "—"}
           </p>
-          <p className="mt-1 text-xs text-[#C3C3CC] tabular-nums">
+          <p className="mt-1 text-xs text-muted tabular-nums">
             {targetCategoryData?.competitorCount ?? 0} kompetitor ·{" "}
             {formatNumber(targetCategoryData?.densityPerKm2 ?? 0, 2)}/km²
           </p>
@@ -404,7 +405,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
         {/* Card 2: Data Confidence */}
         <div className="mercury-card rounded-2xl p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-[#C3C3CC]">Kelengkapan Data</span>
+            <span className="text-xs font-medium text-muted">Kelengkapan Data</span>
             <span
               className={cn(
                 "rounded-full border px-2 py-0.5 text-[11px] font-medium",
@@ -414,10 +415,10 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
               {scores.confidence.level}
             </span>
           </div>
-          <p className="mt-2 text-3xl font-[480] tabular-nums text-[#F4F5F9]">
+          <p className="mt-2 text-3xl font-[480] tabular-nums text-strong">
             {scores.totalBusinesses}
           </p>
-          <p className="mt-1 text-xs text-[#C3C3CC] tabular-nums">
+          <p className="mt-1 text-xs text-muted tabular-nums">
             Bisnis terdeteksi ({manualCompetitors.length} manual ·{" "}
             {formatNumber(scores.confidence.scaledCount, 1)}/km²)
           </p>
@@ -426,23 +427,23 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
         {/* Card 3: BEP Summary */}
         <div className="mercury-card rounded-2xl p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-[#C3C3CC]">Simulasi Balik Modal</span>
+            <span className="text-xs font-medium text-muted">Simulasi Balik Modal</span>
             <button
               type="button"
               onClick={() => setActiveTab("simulasi")}
-              className="text-[11px] font-medium text-[#9CB4E8] hover:text-white"
+              className="text-[11px] font-medium text-accent-soft hover:text-strong"
             >
               {extras.simulationResult ? "Ubah →" : "Hitung →"}
             </button>
           </div>
-          <p className="mt-2 text-3xl font-[480] tabular-nums text-[#F4F5F9]">
+          <p className="mt-2 text-3xl font-[480] tabular-nums text-strong">
             {extras.simulationResult
               ? extras.simulationResult.bepBulan !== null
                 ? `${formatNumber(extras.simulationResult.bepBulan, 1)} bln`
                 : "Belum BEP"
               : "Belum dihitung"}
           </p>
-          <p className="mt-1 text-xs text-[#C3C3CC] tabular-nums">
+          <p className="mt-1 text-xs text-muted tabular-nums">
             {extras.simulationResult
               ? `Laba/bln: ${formatRupiah(extras.simulationResult.labaBersihBulanan)}`
               : "Isi modal & target jual harian"}
@@ -452,70 +453,47 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
         {/* Card 4: AI Advisor Quick CTA */}
         <div className="mercury-inverted-card flex flex-col justify-between rounded-2xl p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-[#C3C3CC]">AI Business Advisor</span>
-            <Sparkles className="h-4 w-4 text-[#9CB4E8]" aria-hidden="true" />
+            <span className="text-xs font-medium text-muted">AI Business Advisor</span>
+            <Sparkles className="h-4 w-4 text-accent-soft" aria-hidden="true" />
           </div>
-          <p className="mt-2 text-sm font-medium text-[#F4F5F9]">
+          <p className="mt-2 text-sm font-medium text-strong">
             {activeAdvice ? "Strategi AI sudah siap dibaca" : "Dapatkan strategi & cek izin usaha"}
           </p>
           <button
             type="button"
             onClick={() => setActiveTab("advisor")}
-            className="mt-3 inline-flex h-8 w-fit items-center gap-1.5 rounded-full bg-[#5266EB] px-3.5 text-xs font-medium text-white transition-colors hover:bg-[#4354C8]"
+            className="mt-3 inline-flex h-8 w-fit items-center gap-1.5 rounded-full bg-accent px-3.5 text-xs font-medium text-white transition-colors hover:bg-accent-hover"
           >
             <span>{activeAdvice ? "Lihat Saran AI" : "Tanya AI Advisor"}</span>
           </button>
         </div>
       </section>
 
-      {/* Tab Navigation (Opsi A) */}
-      <div
-        role="tablist"
-        aria-label="Bagian laporan analisis"
-        className="no-print mt-7 flex items-center gap-2 overflow-x-auto pb-1"
-      >
-        {tabs.map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeTab === tab.key;
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => setActiveTab(tab.key)}
-              className={cn(
-                "inline-flex h-10 shrink-0 items-center gap-2 rounded-4xl border px-4 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5266EB] sm:text-sm",
-                isActive
-                  ? "border-[#5266EB] bg-[#5266EB] text-white"
-                  : "border-white/12 bg-[#272735] text-[#EDEDF3] hover:bg-[#272735]",
-              )}
-            >
-              <Icon className="h-4 w-4" aria-hidden="true" />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
+      <PillTabs
+        tabs={tabs}
+        active={activeTab}
+        onChange={setActiveTab}
+        label="Bagian laporan analisis"
+        className="mt-7"
+      />
 
-      {/* Tab Panels */}
-      <div className="mt-5">
+      <div key={activeTab} role="tabpanel" className="animate-panel mt-5">
         {activeTab === "peta" && (
           <div className="space-y-5">
             {/* Category Filter Chips + Legend */}
             <div className="mercury-card rounded-2xl p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-xs font-medium text-[#F4F5F9]">
-                  <Layers className="h-3.5 w-3.5 text-[#9CB4E8]" aria-hidden="true" />
+                <div className="flex items-center gap-1.5 text-xs font-medium text-strong">
+                  <Layers className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
                   <span>Filter Kategori & Layer Peta</span>
                 </div>
-                <div className="flex items-center gap-2 text-[11px] text-[#C3C3CC]">
+                <div className="flex items-center gap-2 text-[11px] text-muted">
                   <span className="inline-flex items-center gap-1">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#5266EB] ring-2 ring-white" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-white" />
                     OSM
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#5266EB] ring-2 ring-[#1E1E2A]" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-surface" />
                     Manual
                   </span>
                 </div>
@@ -537,8 +515,8 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
                         className={cn(
                           "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
                           active
-                            ? "border-[#272735]/20 bg-[#272735] text-[#F4F5F9] shadow-2xs"
-                            : "border-white/10 bg-[#272735] text-[#C3C3CC] opacity-60",
+                            ? "border-raised/20 bg-raised text-strong shadow-2xs"
+                            : "border-line/10 bg-raised text-muted opacity-60",
                         )}
                       >
                         <span
@@ -546,7 +524,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
                           style={{ backgroundColor: meta.color }}
                         />
                         <span>{meta.shortLabel}</span>
-                        <span className="tabular-nums text-[#C3C3CC]">({count})</span>
+                        <span className="tabular-nums text-muted">({count})</span>
                       </button>
                     );
                   })}
@@ -558,8 +536,8 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
                   className={cn(
                     "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
                     showDemandPoints
-                      ? "border-[#5266EB]/40 bg-[#5266EB]/20 text-[#9CB4E8]"
-                      : "border-white/10 bg-[#272735] text-[#C3C3CC]",
+                      ? "border-accent/40 bg-accent/20 text-accent-soft"
+                      : "border-line/10 bg-raised text-muted",
                   )}
                 >
                   <span>Sumber Permintaan ({scores.demandPoints.length})</span>

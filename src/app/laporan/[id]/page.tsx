@@ -20,8 +20,8 @@ export default function ReportPage({ params }: { params: Promise<{ id: string }>
       <div className="flex-1">
         <Suspense
           fallback={
-            <main className="mx-auto flex min-h-[60vh] max-w-[1360px] flex-col items-center justify-center gap-3 px-4 text-sm text-[#535461]">
-              <Loader2 className="h-6 w-6 animate-spin text-[#5266EB]" aria-hidden="true" />
+            <main className="mx-auto flex min-h-[60vh] max-w-[1360px] flex-col items-center justify-center gap-3 px-4 text-sm text-faint">
+              <Loader2 className="h-6 w-6 animate-spin text-accent" aria-hidden="true" />
               <span>Memuat halaman laporan...</span>
             </main>
           }

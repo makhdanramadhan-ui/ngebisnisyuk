@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { IBM_Plex_Mono, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import { AssistantWidget } from "@/components/assistant/AssistantWidget";
 import { QueryProvider } from "@/components/providers/QueryProvider";
+import { THEME_INIT_SCRIPT } from "@/lib/client/theme";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -37,9 +38,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="id"
+      data-theme="dark"
+      suppressHydrationWarning
       className={`${plusJakartaSans.variable} ${newsreader.variable} ${ibmPlexMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#171721] text-[#EDEDF3] font-sans selection:bg-[#5266EB]/30 selection:text-[#F4F5F9]">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-full bg-canvas text-body font-sans selection:bg-accent/30 selection:text-strong">
         <QueryProvider>
           {children}
           <Suspense fallback={null}>

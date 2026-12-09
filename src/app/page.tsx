@@ -4,7 +4,7 @@ import { Navbar } from "@/components/layout/Navbar";
 
 export default function LandingPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#171721] text-[#EDEDF3]">
+    <div className="flex min-h-screen flex-col bg-canvas text-body">
       <Navbar variant="landing" />
       <div className="flex-1">
         <LandingClient />

@@ -77,22 +77,22 @@ export function BreakEvenSimulator({
     ? result.status === "untung"
       ? {
           label: "Untung",
-          bg: "bg-[#188554]/20",
-          text: "text-[#77C599]",
-          border: "border-[#188554]/25",
+          bg: "bg-success-strong/20",
+          text: "text-success",
+          border: "border-success-strong/25",
         }
       : result.status === "impas"
         ? {
             label: "Impas",
-            bg: "bg-[#C45000]/20",
-            text: "text-[#FC9B6F]",
-            border: "border-[#C45000]/25",
+            bg: "bg-warning-strong/20",
+            text: "text-warning",
+            border: "border-warning-strong/25",
           }
         : {
             label: "Rugi",
-            bg: "bg-[#D03275]/20",
-            text: "text-[#FC92B4]",
-            border: "border-[#D03275]/25",
+            bg: "bg-danger-strong/20",
+            text: "text-danger",
+            border: "border-danger-strong/25",
           }
     : null;
 
@@ -100,21 +100,21 @@ export function BreakEvenSimulator({
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
       {/* Input Form */}
       <form onSubmit={onSubmit} className="mercury-card rounded-3xl p-5 sm:p-6 lg:col-span-6">
-        <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.06em] text-[#9CB4E8]">
+        <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.06em] text-accent-soft">
           <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Simulasi Keuangan Deterministik</span>
         </div>
-        <h3 className="mt-1 text-lg font-[480] text-[#F4F5F9] sm:text-xl">
+        <h3 className="mt-1 text-lg font-[480] text-strong sm:text-xl">
           Simulasi Modal & Balik Modal (BEP)
         </h3>
-        <p className="mt-1 text-xs text-[#C3C3CC]">
+        <p className="mt-1 text-xs text-muted">
           Seluruh angka penjualan harian diisi langsung oleh Anda — sistem tidak pernah mengarang
           estimasi omzet.
         </p>
 
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="modalAwal" className="block text-xs font-medium text-[#EDEDF3]">
+            <label htmlFor="modalAwal" className="block text-xs font-medium text-body">
               Modal Awal (Rp)
             </label>
             <input
@@ -123,15 +123,15 @@ export function BreakEvenSimulator({
               min={1}
               placeholder="15000000"
               {...register("modalAwal", { valueAsNumber: true })}
-              className="mt-1 h-11 w-full rounded-xl border border-white/12 bg-[#272735] px-3 text-sm tabular-nums text-[#EDEDF3] focus-visible:outline-2 focus-visible:outline-[#5266EB]"
+              className="mt-1 h-11 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-body focus-visible:outline-2 focus-visible:outline-accent"
             />
             {errors.modalAwal && (
-              <p className="mt-1 text-xs text-[#FC92B4]">{errors.modalAwal.message}</p>
+              <p className="mt-1 text-xs text-danger">{errors.modalAwal.message}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="biayaBulanan" className="block text-xs font-medium text-[#EDEDF3]">
+            <label htmlFor="biayaBulanan" className="block text-xs font-medium text-body">
               Biaya Tetap Bulanan (Rp)
             </label>
             <input
@@ -140,16 +140,16 @@ export function BreakEvenSimulator({
               min={0}
               placeholder="3000000"
               {...register("biayaBulanan", { valueAsNumber: true })}
-              className="mt-1 h-11 w-full rounded-xl border border-white/12 bg-[#272735] px-3 text-sm tabular-nums text-[#EDEDF3] focus-visible:outline-2 focus-visible:outline-[#5266EB]"
+              className="mt-1 h-11 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-body focus-visible:outline-2 focus-visible:outline-accent"
             />
-            <p className="mt-0.5 text-[11px] text-[#C3C3CC]">Sewa, listrik, gaji, internet</p>
+            <p className="mt-0.5 text-[11px] text-muted">Sewa, listrik, gaji, internet</p>
             {errors.biayaBulanan && (
-              <p className="mt-1 text-xs text-[#FC92B4]">{errors.biayaBulanan.message}</p>
+              <p className="mt-1 text-xs text-danger">{errors.biayaBulanan.message}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="hargaJual" className="block text-xs font-medium text-[#EDEDF3]">
+            <label htmlFor="hargaJual" className="block text-xs font-medium text-body">
               Harga Jual per Unit (Rp)
             </label>
             <input
@@ -158,15 +158,15 @@ export function BreakEvenSimulator({
               min={1}
               placeholder="20000"
               {...register("hargaJual", { valueAsNumber: true })}
-              className="mt-1 h-11 w-full rounded-xl border border-white/12 bg-[#272735] px-3 text-sm tabular-nums text-[#EDEDF3] focus-visible:outline-2 focus-visible:outline-[#5266EB]"
+              className="mt-1 h-11 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-body focus-visible:outline-2 focus-visible:outline-accent"
             />
             {errors.hargaJual && (
-              <p className="mt-1 text-xs text-[#FC92B4]">{errors.hargaJual.message}</p>
+              <p className="mt-1 text-xs text-danger">{errors.hargaJual.message}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="hppPerUnit" className="block text-xs font-medium text-[#EDEDF3]">
+            <label htmlFor="hppPerUnit" className="block text-xs font-medium text-body">
               HPP / Biaya Bahan per Unit (Rp)
             </label>
             <input
@@ -175,15 +175,15 @@ export function BreakEvenSimulator({
               min={0}
               placeholder="8000"
               {...register("hppPerUnit", { valueAsNumber: true })}
-              className="mt-1 h-11 w-full rounded-xl border border-white/12 bg-[#272735] px-3 text-sm tabular-nums text-[#EDEDF3] focus-visible:outline-2 focus-visible:outline-[#5266EB]"
+              className="mt-1 h-11 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-body focus-visible:outline-2 focus-visible:outline-accent"
             />
             {errors.hppPerUnit && (
-              <p className="mt-1 text-xs text-[#FC92B4]">{errors.hppPerUnit.message}</p>
+              <p className="mt-1 text-xs text-danger">{errors.hppPerUnit.message}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="penjualanPerHari" className="block text-xs font-medium text-[#EDEDF3]">
+            <label htmlFor="penjualanPerHari" className="block text-xs font-medium text-body">
               Target Penjualan per Hari (Unit)
             </label>
             <input
@@ -192,16 +192,16 @@ export function BreakEvenSimulator({
               min={0}
               placeholder="25"
               {...register("penjualanPerHari", { valueAsNumber: true })}
-              className="mt-1 h-11 w-full rounded-xl border border-white/12 bg-[#272735] px-3 text-sm tabular-nums text-[#EDEDF3] focus-visible:outline-2 focus-visible:outline-[#5266EB]"
+              className="mt-1 h-11 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-body focus-visible:outline-2 focus-visible:outline-accent"
             />
-            <p className="mt-0.5 text-[11px] text-[#C3C3CC]">Asumsi pribadi Anda (unit/hari)</p>
+            <p className="mt-0.5 text-[11px] text-muted">Asumsi pribadi Anda (unit/hari)</p>
             {errors.penjualanPerHari && (
-              <p className="mt-1 text-xs text-[#FC92B4]">{errors.penjualanPerHari.message}</p>
+              <p className="mt-1 text-xs text-danger">{errors.penjualanPerHari.message}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="hariBukaPerBulan" className="block text-xs font-medium text-[#EDEDF3]">
+            <label htmlFor="hariBukaPerBulan" className="block text-xs font-medium text-body">
               Hari Buka per Bulan
             </label>
             <input
@@ -210,11 +210,11 @@ export function BreakEvenSimulator({
               min={1}
               max={31}
               {...register("hariBukaPerBulan", { valueAsNumber: true })}
-              className="mt-1 h-11 w-full rounded-xl border border-white/12 bg-[#272735] px-3 text-sm tabular-nums text-[#EDEDF3] focus-visible:outline-2 focus-visible:outline-[#5266EB]"
+              className="mt-1 h-11 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-body focus-visible:outline-2 focus-visible:outline-accent"
             />
-            <p className="mt-0.5 text-[11px] text-[#C3C3CC]">Default 26 hari (1–31)</p>
+            <p className="mt-0.5 text-[11px] text-muted">Default 26 hari (1–31)</p>
             {errors.hariBukaPerBulan && (
-              <p className="mt-1 text-xs text-[#FC92B4]">{errors.hariBukaPerBulan.message}</p>
+              <p className="mt-1 text-xs text-danger">{errors.hariBukaPerBulan.message}</p>
             )}
           </div>
         </div>
@@ -222,7 +222,7 @@ export function BreakEvenSimulator({
         {apiError && (
           <div
             role="alert"
-            className="mt-4 flex items-start gap-2 rounded-xl border border-[#FC92B4]/30 bg-[#D03275]/20 p-3 text-xs text-[#FC92B4]"
+            className="mt-4 flex items-start gap-2 rounded-xl border border-danger/30 bg-danger-strong/20 p-3 text-xs text-danger"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{apiError}</span>
@@ -254,11 +254,11 @@ export function BreakEvenSimulator({
       <div className="mercury-card flex flex-col justify-between rounded-3xl p-5 sm:p-6 lg:col-span-6">
         {!result ? (
           <div className="flex h-full flex-col items-center justify-center py-10 text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#5266EB]/20 text-[#9CB4E8]">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/20 text-accent-soft">
               <Calculator className="h-6 w-6" aria-hidden="true" />
             </span>
-            <h4 className="mt-4 text-base font-medium text-[#F4F5F9]">Belum ada hasil simulasi</h4>
-            <p className="mt-1 max-w-sm text-xs leading-relaxed text-[#C3C3CC]">
+            <h4 className="mt-4 text-base font-medium text-strong">Belum ada hasil simulasi</h4>
+            <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted">
               Isi modal awal, harga jual, HPP, biaya bulanan, dan target penjualan harian Anda di
               samping untuk melihat omzet, laba bersih, titik impas, dan estimasi balik modal.
             </p>
@@ -267,10 +267,10 @@ export function BreakEvenSimulator({
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p className="text-xs font-medium uppercase tracking-[0.05em] text-[#C3C3CC]">
+                <p className="text-xs font-medium uppercase tracking-[0.05em] text-muted">
                   Hasil Proyeksi Bulanan
                 </p>
-                <h4 className="mt-0.5 text-lg font-[480] text-[#F4F5F9]">Ringkasan Kelayakan</h4>
+                <h4 className="mt-0.5 text-lg font-[480] text-strong">Ringkasan Kelayakan</h4>
               </div>
 
               {statusConfig && (
@@ -289,7 +289,7 @@ export function BreakEvenSimulator({
 
             {/* Warnings for null unitImpas / null bepBulan */}
             {result.unitImpasPerBulan === null && (
-              <div className="flex items-start gap-2.5 rounded-2xl border border-[#FC92B4]/30 bg-[#D03275]/20 p-3.5 text-xs text-[#FC92B4]">
+              <div className="flex items-start gap-2.5 rounded-2xl border border-danger/30 bg-danger-strong/20 p-3.5 text-xs text-danger">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <div>
                   <p className="font-medium">Margin kotor per unit ≤ Rp 0</p>
@@ -302,7 +302,7 @@ export function BreakEvenSimulator({
             )}
 
             {result.bepBulan === null && result.unitImpasPerBulan !== null && (
-              <div className="flex items-start gap-2.5 rounded-2xl border border-[#FC9B6F]/30 bg-[#C45000]/20 p-3.5 text-xs text-[#FC9B6F]">
+              <div className="flex items-start gap-2.5 rounded-2xl border border-warning/30 bg-warning-strong/20 p-3.5 text-xs text-warning">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <div>
                   <p className="font-medium">Belum balik modal dengan asumsi saat ini</p>
@@ -319,61 +319,61 @@ export function BreakEvenSimulator({
 
             {/* Key Metrics Grid */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="rounded-2xl border border-white/10 bg-[#272735] p-4">
-                <p className="text-xs text-[#C3C3CC]">Estimasi Balik Modal (BEP)</p>
-                <p className="mt-1 text-2xl font-[480] tabular-nums text-[#F4F5F9]">
+              <div className="rounded-2xl border border-line/10 bg-raised p-4">
+                <p className="text-xs text-muted">Estimasi Balik Modal (BEP)</p>
+                <p className="mt-1 text-2xl font-[480] tabular-nums text-strong">
                   {result.bepBulan !== null ? `${formatNumber(result.bepBulan, 1)} bulan` : "—"}
                 </p>
-                <p className="mt-0.5 text-[11px] text-[#C3C3CC]">
+                <p className="mt-0.5 text-[11px] text-muted">
                   {result.bepBulan !== null
                     ? "Dari modal awal ÷ laba bersih bulanan"
                     : "Perlu laba bersih positif"}
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-[#272735] p-4">
-                <p className="text-xs text-[#C3C3CC]">Laba Bersih Bulanan</p>
+              <div className="rounded-2xl border border-line/10 bg-raised p-4">
+                <p className="text-xs text-muted">Laba Bersih Bulanan</p>
                 <p
                   className={cn(
                     "mt-1 text-2xl font-[480] tabular-nums",
                     result.labaBersihBulanan > 0
-                      ? "text-[#77C599]"
+                      ? "text-success"
                       : result.labaBersihBulanan === 0
-                        ? "text-[#FC9B6F]"
-                        : "text-[#FC92B4]",
+                        ? "text-warning"
+                        : "text-danger",
                   )}
                 >
                   {formatRupiah(result.labaBersihBulanan)}
                 </p>
-                <p className="mt-0.5 text-[11px] text-[#C3C3CC] tabular-nums">
+                <p className="mt-0.5 text-[11px] text-muted tabular-nums">
                   Laba kotor/unit: {formatRupiah(result.labaKotorPerUnit)}
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-[#272735] p-4">
-                <p className="text-xs text-[#C3C3CC]">Omzet Bulanan</p>
-                <p className="mt-1 text-xl font-[480] tabular-nums text-[#F4F5F9]">
+              <div className="rounded-2xl border border-line/10 bg-raised p-4">
+                <p className="text-xs text-muted">Omzet Bulanan</p>
+                <p className="mt-1 text-xl font-[480] tabular-nums text-strong">
                   {formatRupiah(result.omzetBulanan)}
                 </p>
-                <p className="mt-0.5 text-[11px] text-[#C3C3CC] tabular-nums">
+                <p className="mt-0.5 text-[11px] text-muted tabular-nums">
                   Total {formatNumber(result.unitPerBulan, 0)} unit / bulan
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-[#272735] p-4">
-                <p className="text-xs text-[#C3C3CC]">Titik Impas (Unit / Bulan)</p>
-                <p className="mt-1 text-xl font-[480] tabular-nums text-[#F4F5F9]">
+              <div className="rounded-2xl border border-line/10 bg-raised p-4">
+                <p className="text-xs text-muted">Titik Impas (Unit / Bulan)</p>
+                <p className="mt-1 text-xl font-[480] tabular-nums text-strong">
                   {result.unitImpasPerBulan !== null
                     ? `${formatNumber(result.unitImpasPerBulan, 0)} unit`
                     : "Tidak tercapai"}
                 </p>
-                <p className="mt-0.5 text-[11px] text-[#C3C3CC]">
+                <p className="mt-0.5 text-[11px] text-muted">
                   Minimal penjualan untuk menutup biaya tetap
                 </p>
               </div>
             </div>
 
-            <p className="rounded-xl bg-[#5266EB]/18 px-3.5 py-2.5 text-xs text-[#EDEDF3]">
+            <p className="rounded-xl bg-accent/18 px-3.5 py-2.5 text-xs text-body">
               Tip: Hasil simulasi ini otomatis dapat disertakan saat Anda menekan{" "}
               <strong>Tanya AI Advisor</strong> agar strategi yang diberikan selaras dengan hitungan
               modal Anda.

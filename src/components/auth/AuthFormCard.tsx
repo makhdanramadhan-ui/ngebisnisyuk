@@ -17,11 +17,7 @@ const LoginSchema = z.object({
 });
 
 const RegisterSchema = LoginSchema.extend({
-  name: z
-    .string()
-    .trim()
-    .min(2, "Nama minimal 2 karakter")
-    .max(80, "Nama maksimal 80 karakter"),
+  name: z.string().trim().min(2, "Nama minimal 2 karakter").max(80, "Nama maksimal 80 karakter"),
 });
 
 type LoginFormValues = z.infer<typeof LoginSchema>;
@@ -100,13 +96,13 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
     <main className="mx-auto flex w-full max-w-[1360px] flex-1 items-center justify-center px-4 py-12 sm:px-6">
       <div className="mercury-card w-full max-w-[420px] rounded-3xl p-6 sm:p-8">
         <div className="text-center">
-          <span className="inline-block rounded-full bg-[#5266EB]/20 px-3 py-1 text-xs font-medium text-[#9CB4E8]">
+          <span className="inline-block rounded-full bg-accent/20 px-3 py-1 text-xs font-medium text-accent-soft">
             {isRegister ? "Siap Membantu Bisnis Impianmu" : "Selamat Datang Kembali"}
           </span>
-          <h1 className="mt-3 text-2xl font-medium text-[#F4F5F9]">
+          <h1 className="mt-3 text-2xl font-medium text-strong">
             {isRegister ? "Buat akun Ngebisnisyuk!" : "Masuk ke Ngebisnisyuk!"}
           </h1>
-          <p className="mt-1.5 text-sm text-[#C3C3CC]">
+          <p className="mt-1.5 text-sm text-muted">
             {isRegister
               ? "Mulai rancang bisnis Anda—simpan rencana lokasi, simulasi BEP, dan laporan PDF."
               : "Lanjutkan perencanaan bisnis dan buka laporan Anda."}
@@ -116,7 +112,7 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
         <form onSubmit={onSubmit} className="mt-6 space-y-4" noValidate>
           {isRegister && (
             <div>
-              <label htmlFor="auth-name" className="block text-xs font-medium text-[#EDEDF3]">
+              <label htmlFor="auth-name" className="block text-xs font-medium text-body">
                 Nama Lengkap
               </label>
               <input
@@ -125,16 +121,14 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
                 autoComplete="name"
                 placeholder="Contoh: Budi Santoso"
                 {...register("name")}
-                className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#272735] px-3.5 text-sm text-[#F4F5F9] placeholder:text-[#C3C3CC]/50 focus-visible:outline-2 focus-visible:outline-[#9CB4E8]"
+                className="mt-1 h-11 w-full rounded-xl border border-line/15 bg-raised px-3.5 text-sm text-strong placeholder:text-muted/50 focus-visible:outline-2 focus-visible:outline-accent-soft"
               />
-              {errors.name && (
-                <p className="mt-1 text-xs text-[#FC92B4]">{errors.name.message}</p>
-              )}
+              {errors.name && <p className="mt-1 text-xs text-danger">{errors.name.message}</p>}
             </div>
           )}
 
           <div>
-            <label htmlFor="auth-email" className="block text-xs font-medium text-[#EDEDF3]">
+            <label htmlFor="auth-email" className="block text-xs font-medium text-body">
               Email
             </label>
             <input
@@ -143,15 +137,13 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
               autoComplete="email"
               placeholder="nama@email.com"
               {...register("email")}
-              className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#272735] px-3.5 text-sm text-[#F4F5F9] placeholder:text-[#C3C3CC]/50 focus-visible:outline-2 focus-visible:outline-[#9CB4E8]"
+              className="mt-1 h-11 w-full rounded-xl border border-line/15 bg-raised px-3.5 text-sm text-strong placeholder:text-muted/50 focus-visible:outline-2 focus-visible:outline-accent-soft"
             />
-            {errors.email && (
-              <p className="mt-1 text-xs text-[#FC92B4]">{errors.email.message}</p>
-            )}
+            {errors.email && <p className="mt-1 text-xs text-danger">{errors.email.message}</p>}
           </div>
 
           <div>
-            <label htmlFor="auth-password" className="block text-xs font-medium text-[#EDEDF3]">
+            <label htmlFor="auth-password" className="block text-xs font-medium text-body">
               Kata Sandi
             </label>
             <div className="relative mt-1">
@@ -161,13 +153,13 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
                 autoComplete={isRegister ? "new-password" : "current-password"}
                 placeholder="Minimal 8 karakter"
                 {...register("password")}
-                className="h-11 w-full rounded-xl border border-white/15 bg-[#272735] pl-3.5 pr-11 text-sm text-[#F4F5F9] placeholder:text-[#C3C3CC]/50 focus-visible:outline-2 focus-visible:outline-[#9CB4E8]"
+                className="h-11 w-full rounded-xl border border-line/15 bg-raised pl-3.5 pr-11 text-sm text-strong placeholder:text-muted/50 focus-visible:outline-2 focus-visible:outline-accent-soft"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
-                className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[#C3C3CC] hover:bg-white/10"
+                className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted hover:bg-line/10"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -177,14 +169,14 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
               </button>
             </div>
             {errors.password && (
-              <p className="mt-1 text-xs text-[#FC92B4]">{errors.password.message}</p>
+              <p className="mt-1 text-xs text-danger">{errors.password.message}</p>
             )}
           </div>
 
           {serverError && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-xl border border-[#FC92B4]/30 bg-[#D03275]/15 p-3 text-xs text-[#FC92B4]"
+              className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger-strong/15 p-3 text-xs text-danger"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{serverError}</span>
@@ -194,7 +186,7 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
           <button
             type="submit"
             disabled={submitting}
-            className="mercury-btn-primary mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-4xl px-5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9CB4E8] disabled:opacity-65"
+            className="mercury-btn-primary mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-4xl px-5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft disabled:opacity-65"
           >
             {submitting ? (
               <>
@@ -210,15 +202,15 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
           </button>
         </form>
 
-        <div className="my-5 flex items-center gap-3 text-xs text-[#C3C3CC]/70" role="separator">
-          <span className="h-px flex-1 bg-white/10" />
+        <div className="my-5 flex items-center gap-3 text-xs text-muted/70" role="separator">
+          <span className="h-px flex-1 bg-line/10" />
           <span>atau</span>
-          <span className="h-px flex-1 bg-white/10" />
+          <span className="h-px flex-1 bg-line/10" />
         </div>
 
         <a
           href={`/api/auth/google?next=${encodeURIComponent(nextPath)}`}
-          className="mercury-btn-frosted inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-4xl px-5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9CB4E8]"
+          className="mercury-btn-frosted inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-4xl px-5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft"
         >
           <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
             <path
@@ -241,31 +233,31 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
           <span>{isRegister ? "Daftar dengan Google" : "Masuk dengan Google"}</span>
         </a>
 
-        <p className="mt-3 text-center text-[11px] leading-relaxed text-[#C3C3CC]/75">
+        <p className="mt-3 text-center text-[11px] leading-relaxed text-muted/75">
           Dengan melanjutkan, Anda menyetujui{" "}
           <Link
             href="/ketentuan"
-            className="text-[#9CB4E8] underline-offset-2 hover:text-white hover:underline"
+            className="text-accent-soft underline-offset-2 hover:text-strong hover:underline"
           >
             Syarat &amp; Ketentuan
           </Link>{" "}
           serta{" "}
           <Link
             href="/privasi"
-            className="text-[#9CB4E8] underline-offset-2 hover:text-white hover:underline"
+            className="text-accent-soft underline-offset-2 hover:text-strong hover:underline"
           >
             Kebijakan Privasi
           </Link>
           .
         </p>
 
-        <div className="mt-6 border-t border-white/10 pt-5 text-center text-xs text-[#C3C3CC]">
+        <div className="mt-6 border-t border-line/10 pt-5 text-center text-xs text-muted">
           {isRegister ? (
             <p>
               Sudah punya akun?{" "}
               <Link
                 href={`/masuk${nextQuerySuffix}`}
-                className="font-medium text-[#9CB4E8] hover:text-white"
+                className="font-medium text-accent-soft hover:text-strong"
               >
                 Masuk di sini
               </Link>
@@ -275,7 +267,7 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
               Belum punya akun?{" "}
               <Link
                 href={`/daftar${nextQuerySuffix}`}
-                className="font-medium text-[#9CB4E8] hover:text-white"
+                className="font-medium text-accent-soft hover:text-strong"
               >
                 Buat akun gratis
               </Link>

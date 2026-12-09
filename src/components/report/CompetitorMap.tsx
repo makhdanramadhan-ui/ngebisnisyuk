@@ -4,6 +4,7 @@ import "leaflet/dist/leaflet.css";
 import { Circle, CircleMarker, MapContainer, Popup, TileLayer, useMapEvents } from "react-leaflet";
 import { CATEGORY_META, DEMAND_META } from "@/lib/client/constants";
 import { formatNumber } from "@/lib/client/format";
+import { useRemountKey } from "@/lib/client/useRemountKey";
 import type { BusinessCategory, ScoringResult } from "@/lib/scoring/types";
 
 export type SelectedCompetitor = ScoringResult["competitors"][number];
@@ -51,14 +52,16 @@ export function CompetitorMap({
 }: CompetitorMapProps) {
   const zoom = radiusKm <= 0.5 ? 15 : radiusKm <= 1 ? 14 : 13;
   const visibleCompetitors = competitors.filter((c) => activeCategories.has(c.category));
+  const remountKey = useRemountKey();
 
   return (
     <div
       className={`relative h-[380px] w-full overflow-hidden rounded-2xl border sm:h-[460px] ${
-        pickMode ? "border-[#5266EB] ring-2 ring-[#5266EB]/25" : "border-white/12"
+        pickMode ? "border-accent ring-2 ring-accent/25" : "border-line/12"
       }`}
     >
       <MapContainer
+        key={remountKey}
         center={[center.lat, center.lng]}
         zoom={zoom}
         scrollWheelZoom
@@ -96,11 +99,11 @@ export function CompetitorMap({
         >
           <Popup>
             <div className="text-xs">
-              <p className="font-semibold text-[#F4F5F9]">Titik Lokasi Target</p>
-              <p className="mt-0.5 font-mono text-[11px] text-[#C3C3CC]">
+              <p className="font-semibold text-strong">Titik Lokasi Target</p>
+              <p className="mt-0.5 font-mono text-[11px] text-muted">
                 {center.lat.toFixed(5)}, {center.lng.toFixed(5)}
               </p>
-              <p className="mt-0.5 text-[#C3C3CC]">Radius analisis: {radiusKm} km</p>
+              <p className="mt-0.5 text-muted">Radius analisis: {radiusKm} km</p>
             </div>
           </Popup>
         </CircleMarker>
@@ -129,10 +132,10 @@ export function CompetitorMap({
                     >
                       Sumber Permintaan · {meta.label}
                     </span>
-                    <p className="mt-1 font-medium text-[#F4F5F9]">
+                    <p className="mt-1 font-medium text-strong">
                       {dp.name || `${meta.label} (OSM)`}
                     </p>
-                    <p className="mt-0.5 text-[#C3C3CC] tabular-nums">
+                    <p className="mt-0.5 text-muted tabular-nums">
                       Jarak: {formatNumber(dp.distanceKm, 2)} km
                     </p>
                   </div>
@@ -179,16 +182,16 @@ export function CompetitorMap({
                     </span>
                     <span
                       className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
-                        comp.isManual ? "bg-[#1E1E2A] text-white" : "bg-[#272735]/10 text-[#C3C3CC]"
+                        comp.isManual ? "bg-accent text-white" : "bg-raised text-muted"
                       }`}
                     >
                       {comp.isManual ? "Manual" : "OSM"}
                     </span>
                   </div>
-                  <p className="mt-1.5 font-semibold text-[#F4F5F9]">
+                  <p className="mt-1.5 font-semibold text-strong">
                     {comp.name || `${meta.label} tanpa nama`}
                   </p>
-                  <p className="mt-0.5 text-[#C3C3CC] tabular-nums">
+                  <p className="mt-0.5 text-muted tabular-nums">
                     Jarak: {formatNumber(comp.distanceKm, 2)} km dari titik target
                   </p>
                 </div>
@@ -214,7 +217,7 @@ export function CompetitorMap({
       </MapContainer>
 
       {pickMode && (
-        <div className="pointer-events-none absolute left-3 top-3 z-[400] rounded-full bg-[#1E1E2A] px-3.5 py-1.5 text-xs font-medium text-white shadow-md">
+        <div className="pointer-events-none absolute left-3 top-3 z-[400] rounded-full bg-surface px-3.5 py-1.5 text-xs font-medium text-strong shadow-md">
           Mode Pilih Titik Aktif — Klik peta untuk mengisi koordinat kompetitor
         </div>
       )}

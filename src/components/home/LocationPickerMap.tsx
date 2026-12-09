@@ -3,6 +3,7 @@
 import "leaflet/dist/leaflet.css";
 import { useEffect } from "react";
 import { Circle, CircleMarker, MapContainer, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { useRemountKey } from "@/lib/client/useRemountKey";
 
 type LocationPickerMapProps = {
   lat: number;
@@ -32,9 +33,17 @@ function ClickHandler({ onSelectPoint }: { onSelectPoint: (lat: number, lng: num
 }
 
 export function LocationPickerMap({ lat, lng, radiusKm, onSelectPoint }: LocationPickerMapProps) {
+  const remountKey = useRemountKey();
+
   return (
-    <div className="relative h-[320px] w-full overflow-hidden rounded-2xl border border-[#70739338] sm:h-[380px]">
-      <MapContainer center={[lat, lng]} zoom={14} scrollWheelZoom className="h-full w-full">
+    <div className="relative h-[320px] w-full overflow-hidden rounded-2xl border border-line/15 sm:h-[380px]">
+      <MapContainer
+        key={remountKey}
+        center={[lat, lng]}
+        zoom={14}
+        scrollWheelZoom
+        className="h-full w-full"
+      >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -64,7 +73,7 @@ export function LocationPickerMap({ lat, lng, radiusKm, onSelectPoint }: Locatio
         />
       </MapContainer>
 
-      <div className="pointer-events-none absolute bottom-3 left-3 z-[400] rounded-full mercury-frosted px-3 py-1 text-xs text-[#F4F5F9]">
+      <div className="pointer-events-none absolute bottom-3 left-3 z-[400] rounded-full mercury-frosted px-3 py-1 text-xs text-strong">
         Klik titik mana saja di peta Indonesia untuk memindahkan pin
       </div>
     </div>
