@@ -1,0 +1,63 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { handleApiError } from "@/lib/api/http";
+import { generateOnlineBusinessAdvice } from "@/lib/online/advisor";
+import { computeOnlineBreakEven } from "@/lib/online/engine";
+import { OnlineBepInputSchema, type OnlineAnalysisResult } from "@/lib/online/types";
+
+const OnlineAdviceBodySchema = z.object({
+  analysis: z.object({
+    id: z.string(),
+    businessIdea: z.string().min(1),
+    nicheId: z.string(),
+    nicheLabel: z.string(),
+    platform: z.enum(["shopee", "tokopedia", "keduanya"]),
+    dataSource: z.enum(["serpapi", "hybrid", "benchmark"]),
+    diverifikasiPada: z.string(),
+    plannedPrice: z.number(),
+    hppPerUnit: z.number(),
+    packingCostPerUnit: z.number(),
+    adsPct: z.number(),
+    marketplaceFeePct: z.number(),
+    marketplaceFeePerUnit: z.number(),
+    adsCostPerUnit: z.number(),
+    netMarginPerUnit: z.number(),
+    netMarginPct: z.number(),
+    priceStats: z.object({
+      min: z.number(),
+      median: z.number(),
+      avg: z.number(),
+      max: z.number(),
+      position: z.enum(["di-bawah-pasar", "kompetitif", "premium"]),
+    }),
+    score: z.number(),
+    label: z.enum(["Berpeluang", "Sedang", "Ketat / Berisiko"]),
+    breakdown: z.object({
+      marginScore: z.number(),
+      priceScore: z.number(),
+      competitionScore: z.number(),
+      trendScore: z.number(),
+    }),
+    competitors: z.array(z.any()),
+    permits: z.array(z.any()),
+    createdAt: z.string(),
+  }),
+  bepInput: OnlineBepInputSchema.optional(),
+});
+
+export async function POST(request: Request) {
+  try {
+    const body: unknown = await request.json();
+    const parsed = OnlineAdviceBodySchema.parse(body);
+
+    const bepResult = parsed.bepInput ? computeOnlineBreakEven(parsed.bepInput) : null;
+    const result = await generateOnlineBusinessAdvice(
+      parsed.analysis as OnlineAnalysisResult,
+      bepResult,
+    );
+
+    return NextResponse.json(result, { status: 200 });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}

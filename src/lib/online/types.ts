@@ -1,0 +1,126 @@
+import { z } from "zod";
+
+export const ONLINE_PLATFORMS = ["shopee", "tokopedia", "keduanya"] as const;
+export type OnlinePlatform = (typeof ONLINE_PLATFORMS)[number];
+
+export const OnlineCompetitorSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().trim().min(1).max(160),
+  shopName: z.string().trim().min(1).max(100),
+  platform: z.string().trim().min(1).max(40),
+  price: z.number().finite().positive(),
+  monthlySold: z.number().finite().nonnegative().nullable().optional(),
+  rating: z.number().finite().min(0).max(5).nullable().optional(),
+  link: z.string().url().optional(),
+  isManual: z.boolean().default(false),
+});
+
+export type OnlineCompetitor = z.infer<typeof OnlineCompetitorSchema>;
+
+export const OnlineAnalyzeInputSchema = z.object({
+  businessIdea: z
+    .string()
+    .trim()
+    .min(2, "Tulis jenis usaha atau produk minimal 2 karakter")
+    .max(120, "Maksimal 120 karakter"),
+  nicheId: z.string().trim().min(1),
+  platform: z.enum(ONLINE_PLATFORMS).default("keduanya"),
+  plannedPrice: z.number().finite().positive("Harga jual harus lebih dari 0"),
+  hppPerUnit: z.number().finite().nonnegative("HPP tidak boleh negatif"),
+  packingCostPerUnit: z.number().finite().nonnegative().default(2500),
+  adsPct: z.number().finite().min(0).max(60).default(5),
+  useLiveSerpApi: z.boolean().default(false),
+  manualCompetitors: z.array(OnlineCompetitorSchema).max(20).optional(),
+});
+
+export type OnlineAnalyzeInput = z.input<typeof OnlineAnalyzeInputSchema>;
+
+export type OnlinePermitItem = {
+  nama: string;
+  instansi: string;
+  wajib: boolean;
+  keterangan: string;
+  sumber: string;
+};
+
+export type OnlineNicheBenchmark = {
+  id: string;
+  label: string;
+  contohProduk: string;
+  trendScore: number;
+  feePct: { shopee: number; tokopedia: number };
+  permits: OnlinePermitItem[];
+  sampleCompetitors: OnlineCompetitor[];
+};
+
+export type OnlineBenchmarksFile = {
+  diverifikasiPada: string;
+  sumberTarif: string;
+  niches: OnlineNicheBenchmark[];
+};
+
+export type OnlineScoreLabel = "Berpeluang" | "Sedang" | "Ketat / Berisiko";
+export type PricePosition = "di-bawah-pasar" | "kompetitif" | "premium";
+
+export type OnlineAnalysisResult = {
+  id: string;
+  businessIdea: string;
+  nicheId: string;
+  nicheLabel: string;
+  platform: OnlinePlatform;
+  dataSource: "serpapi" | "hybrid" | "benchmark";
+  diverifikasiPada: string;
+  plannedPrice: number;
+  hppPerUnit: number;
+  packingCostPerUnit: number;
+  adsPct: number;
+  marketplaceFeePct: number;
+  marketplaceFeePerUnit: number;
+  adsCostPerUnit: number;
+  netMarginPerUnit: number;
+  netMarginPct: number;
+  priceStats: {
+    min: number;
+    median: number;
+    avg: number;
+    max: number;
+    position: PricePosition;
+  };
+  score: number;
+  label: OnlineScoreLabel;
+  breakdown: {
+    marginScore: number;
+    priceScore: number;
+    competitionScore: number;
+    trendScore: number;
+  };
+  competitors: OnlineCompetitor[];
+  permits: OnlinePermitItem[];
+  createdAt: string;
+};
+
+export const OnlineBepInputSchema = z.object({
+  modalAwal: z.number().finite().positive("Modal awal harus lebih dari 0"),
+  hargaJual: z.number().finite().positive("Harga jual harus lebih dari 0"),
+  hppPerUnit: z.number().finite().nonnegative("HPP tidak boleh negatif"),
+  packingCostPerUnit: z.number().finite().nonnegative().default(0),
+  marketplaceFeePct: z.number().finite().min(0).max(50),
+  adsPct: z.number().finite().min(0).max(60).default(0),
+  biayaTetapBulanan: z.number().finite().nonnegative("Biaya bulanan tidak boleh negatif"),
+  penjualanPerHari: z.number().finite().nonnegative("Target penjualan tidak boleh negatif"),
+  hariBukaPerBulan: z.number().finite().int().min(1).max(31).default(30),
+});
+
+export type OnlineBepInput = z.input<typeof OnlineBepInputSchema>;
+
+export type OnlineBepResult = {
+  potonganPerUnit: number;
+  labaBersihPerUnit: number;
+  unitPerBulan: number;
+  omzetBulanan: number;
+  biayaMarketplaceBulanan: number;
+  labaBersihBulanan: number;
+  unitImpasPerBulan: number | null;
+  bepBulan: number | null;
+  status: "untung" | "impas" | "rugi";
+};

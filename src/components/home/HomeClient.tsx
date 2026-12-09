@@ -18,6 +18,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { ModeSwitcherCards, OnlineWorkspace } from "@/components/online/OnlineWorkspace";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { fetchUserReports } from "@/lib/auth/client";
 import {
@@ -75,6 +76,7 @@ type OptionalPlanForm = z.infer<typeof OptionalPlanSchema>;
 export function HomeClient() {
   const router = useRouter();
 
+  const [businessMode, setBusinessMode] = useState<"offline" | "online">("offline");
   const [selectedCategory, setSelectedCategory] = useState<BusinessCategory>("kafe");
   const [lat, setLat] = useState<number>(DEMO_PRESETS[0].lat);
   const [lng, setLng] = useState<number>(DEMO_PRESETS[0].lng);
@@ -314,17 +316,24 @@ export function HomeClient() {
 
       {/* Main Analysis Flow */}
       <section id="analisis" className="scroll-mt-24 space-y-6">
-        {/* Step 1: Business Type Selector */}
-        <div className="mercury-card rounded-3xl p-5 sm:p-7">
-          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-            <div>
-              <span className="text-xs font-medium uppercase tracking-[0.06em] text-[#9CB4E8]">
-                Langkah 1 dari 2
-              </span>
-              <h2 className="mt-1 text-xl font-[480] text-[#F4F5F9] sm:text-2xl">
-                Mau buka usaha apa?
-              </h2>
-            </div>
+        {/* Step 1: Offline vs Online Business Mode Switcher */}
+        <ModeSwitcherCards mode={businessMode} onChangeMode={setBusinessMode} />
+
+        {businessMode === "online" ? (
+          <OnlineWorkspace />
+        ) : (
+          <>
+            {/* Step 2 (Offline): Business Category Selector */}
+            <div className="mercury-card rounded-3xl p-5 sm:p-7">
+              <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+                <div>
+                  <span className="text-xs font-medium uppercase tracking-[0.06em] text-[#9CB4E8]">
+                    Langkah 2 dari 3 · Usaha Offline
+                  </span>
+                  <h2 className="mt-1 text-xl font-[480] text-[#F4F5F9] sm:text-2xl">
+                    Mau buka usaha offline apa?
+                  </h2>
+                </div>
             <p className="text-sm text-[#C3C3CC]">
               Kategori terpilih otomatis menyelaraskan skor, saran AI, dan checklist izin.
             </p>
@@ -368,7 +377,7 @@ export function HomeClient() {
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div>
               <span className="text-xs font-medium uppercase tracking-[0.06em] text-[#9CB4E8]">
-                Langkah 2 dari 2
+                Langkah 3 dari 3 · Usaha Offline
               </span>
               <h2 className="mt-1 text-xl font-[480] text-[#F4F5F9] sm:text-2xl">
                 Pilih lokasi target & radius analisis
@@ -592,9 +601,12 @@ export function HomeClient() {
             </form>
           </div>
         </div>
+          </>
+        )}
       </section>
 
-      {/* Local History & Direct Report Opener */}
+      {/* Local History & Direct Report Opener (Offline) */}
+      {businessMode === "offline" && (
       <section id="riwayat" className="mt-12 scroll-mt-24">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
@@ -692,6 +704,7 @@ export function HomeClient() {
           </div>
         )}
       </section>
+      )}
     </main>
   );
 }

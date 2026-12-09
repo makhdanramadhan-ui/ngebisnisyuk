@@ -1,0 +1,349 @@
+{
+  "diverifikasiPada": "2026-12-09",
+  "sumberTarif": "Tarif acuan biaya administrasi Seller Center Shopee & Tokopedia Indonesia (kategori reguler/non-Mall)",
+  "niches": [
+    {
+      "id": "fashion-muslim",
+      "label": "Fashion & Hijab",
+      "contohProduk": "Hijab Voal Premium, Gamis Rayon, Koko Minimalis",
+      "trendScore": 86,
+      "feePct": { "shopee": 7.5, "tokopedia": 6.5 },
+      "permits": [
+        { "nama": "Nomor Induk Berusaha (NIB)", "instansi": "Kementerian Investasi/BKPM (OSS-RBA)", "wajib": true, "keterangan": "Identitas resmi pelaku usaha perdagangan eceran melalui media elektronik (KBLI 47911/47912).", "sumber": "https://oss.go.id" },
+        { "nama": "Pendaftaran Merek (HKI)", "instansi": "DJKI Kemenkumham", "wajib": false, "keterangan": "Melindungi nama brand fashion Anda agar tidak ditiru seller lain di marketplace.", "sumber": "https://dgip.go.id" }
+      ],
+      "sampleCompetitors": [
+        { "id": "bm-fm-1", "name": "Hijab Voal Laser Cut Premium 115x115", "shopName": "Nayla Hijab Official", "platform": "Shopee", "price": 39000, "monthlySold": 1800, "rating": 4.9, "isManual": false },
+        { "id": "bm-fm-2", "name": "Pashmina Silk Crinkle Adem", "shopName": "Zara Modest Wear", "platform": "Tokopedia", "price": 45000, "monthlySold": 920, "rating": 4.8, "isManual": false },
+        { "id": "bm-fm-3", "name": "Hijab Segi Empat Paris Premium", "shopName": "Kana Scarf ID", "platform": "Shopee", "price": 29500, "monthlySold": 2400, "rating": 4.8, "isManual": false },
+        { "id": "bm-fm-4", "name": "Bergo Jersey Daily Sport", "shopName": "Amina Daily", "platform": "Shopee", "price": 24000, "monthlySold": 3100, "rating": 4.7, "isManual": false },
+        { "id": "bm-fm-5", "name": "Scarf Voal Motif Eksklusif Box", "shopName": "Sora Muslimah", "platform": "Tokopedia", "price": 69000, "monthlySold": 410, "rating": 4.9, "isManual": false }
+      ]
+    },
+    {
+      "id": "skincare-lokal",
+      "label": "Skincare & Kecantikan",
+      "contohProduk": "Sunscreen Gel, Facial Wash, Serum Niacinamide",
+      "trendScore": 89,
+      "feePct": { "shopee": 8.0, "tokopedia": 7.0 },
+      "permits": [
+        { "nama": "Nomor Induk Berusaha (NIB)", "instansi": "Kementerian Investasi/BKPM (OSS-RBA)", "wajib": true, "keterangan": "Dasar legalitas usaha perdagangan kosmetik online.", "sumber": "https://oss.go.id" },
+        { "nama": "Notifikasi Kosmetik BPOM", "instansi": "Badan POM RI", "wajib": true, "keterangan": "Wajib untuk seluruh produk skincare/kosmetik yang diedarkan secara legal di Indonesia.", "sumber": "https://notifkos.pom.go.id" },
+        { "nama": "Sertifikat Halal BPJPH", "instansi": "BPJPH Kementerian Agama", "wajib": false, "keterangan": "Meningkatkan kepercayaan pembeli kosmetik muslim.", "sumber": "https://ptsp.halal.go.id" }
+      ],
+      "sampleCompetitors": [
+        { "id": "bm-sk-1", "name": "Sunscreen Gel SPF 50 PA++++ 50ml", "shopName": "GlowLab ID", "platform": "Shopee", "price": 59000, "monthlySold": 3200, "rating": 4.9, "isManual": false },
+        { "id": "bm-sk-2", "name": "Barrier Moisturizer Ceramide 30g", "shopName": "SkinCalm Store", "platform": "Tokopedia", "price": 75000, "monthlySold": 1450, "rating": 4.8, "isManual": false },
+        { "id": "bm-sk-3", "name": "Gentle Low pH Facial Wash 100ml", "shopName": "PureDerm Lokal", "platform": "Shopee", "price": 42000, "monthlySold": 2100, "rating": 4.8, "isManual": false },
+        { "id": "bm-sk-4", "name": "Niacinamide 10% Brightening Serum", "shopName": "Lumina Beauty", "platform": "Tokopedia", "price": 68000, "monthlySold": 1100, "rating": 4.9, "isManual": false },
+        { "id": "bm-sk-5", "name": "Lip Serum Tint Natural Gloss", "shopName": "Velvet Bloom", "platform": "Shopee", "price": 49000, "monthlySold": 1700, "rating": 4.7, "isManual": false }
+      ]
+    },
+    {
+      "id": "makanan-kemasan",
+      "label": "Makanan & Snack Kemasan",
+      "contohProduk": "Basreng Daun Jeruk, Keripik Pisang, Sambal Botol",
+      "trendScore": 87,
+      "feePct": { "shopee": 6.5, "tokopedia": 5.5 },
+      "permits": [
+        { "nama": "Nomor Induk Berusaha (NIB)", "instansi": "Kementerian Investasi/BKPM (OSS-RBA)", "wajib": true, "keterangan": "Syarat awal pengajuan PIRT dan legalitas pangan olahan.", "sumber": "https://oss.go.id" },
+        { "nama": "SPP-IRT (Pangan Industri Rumah Tangga)", "instansi": "Dinas Kesehatan / OSS-RBA", "wajib": true, "keterangan": "Wajib untuk makanan kemasan UMKM dengan daya simpan > 7 hari.", "sumber": "https://sppirt.pom.go.id" },
+        { "nama": "Sertifikat Halal BPJPH", "instansi": "BPJPH Kementerian Agama", "wajib": true, "keterangan": "Wajib bagi produk makanan dan minuman yang beredar di Indonesia.", "sumber": "https://ptsp.halal.go.id" }
+      ],
+      "sampleCompetitors": [
+        { "id": "bm-mk-1", "name": "Basreng Pedas Daun Jeruk 250gr", "shopName": "Cemilan Sultan BDG", "platform": "Shopee", "price": 18500, "monthlySold": 4500, "rating": 4.8, "isManual": false },
+        { "id": "bm-mk-2", "name": "Sambal Cumi Asin Kemasan Botol 150gr", "shopName": "Dapur Bu Rini", "platform": "Tokopedia", "price": 32000, "monthlySold": 1200, "rating": 4.9, "isManual": false },
+        { "id": "bm-mk-3", "name": "Keripik Pisang Cokelat Lumer 200gr", "shopName": "Kriuk Lampung", "platform": "Shopee", "price": 24000, "monthlySold": 2300, "rating": 4.8, "isManual": false },
+        { "id": "bm-mk-4", "name": "Makaroni Bantet Pedas 500gr", "shopName": "Grosir Snack Jaya", "platform": "Shopee", "price": 21000, "monthlySold": 3800, "rating": 4.7, "isManual": false },
+        { "id": "bm-mk-5", "name": "Granola Honey Almond Panggang 300gr", "shopName": "SehatBite ID", "platform": "Tokopedia", "price": 48000, "monthlySold": 650, "rating": 4.9, "isManual": false }
+      ]
+    },
+    {
+      "id": "kopi-minuman",
+      "label": "Kopi Bubuk & Minuman Siap Seduh",
+      "contohProduk": "Kopi Arabika Roasted, Matcha Powder, Drip Bag",
+      "trendScore": 83,
+      "feePct": { "shopee": 6.5, "tokopedia": 5.5 },
+      "permits": [
+        { "nama": "Nomor Induk Berusaha (NIB)", "instansi": "Kementerian Investasi/BKPM (OSS-RBA)", "wajib": true, "keterangan": "Identitas resmi usaha perdagangan minuman kemasan online.", "sumber": "https://oss.go.id" },
+        { "nama": "SPP-IRT / BPOM MD", "instansi": "Dinas Kesehatan / BPOM", "wajib": true, "keterangan": "PIRT untuk kopi bubuk UMKM; BPOM MD jika minuman cair botol siap minum.", "sumber": "https://sppirt.pom.go.id" },
+        { "nama": "Sertifikat Halal BPJPH", "instansi": "BPJPH Kementerian Agama", "wajib": true, "keterangan": "Kewajiban sertifikasi halal untuk produk minuman olahan.", "sumber": "https://ptsp.halal.go.id" }
+      ],
+      "sampleCompetitors": [
+        { "id": "bm-kp-1", "name": "Biji Kopi Arabika Gayo Roast 200gr", "shopName": "Roastery Nusantara", "platform": "Tokopedia", "price": 65000, "monthlySold": 1150, "rating": 4.9, "isManual": false },
+        { "id": "bm-kp-2", "name": "House Blend Espresso 500gr", "shopName": "Kopi Seduh Harian", "platform": "Shopee", "price": 82000, "monthlySold": 1600, "rating": 4.9, "isManual": false },
+        { "id": "bm-kp-3", "name": "Matcha Ceremonial Pure Powder 100gr", "shopName": "Uji Tea House ID", "platform": "Tokopedia", "price": 78000, "monthlySold": 840, "rating": 4.8, "isManual": false },
+        { "id": "bm-kp-4", "name": "Kopi Drip Bag Single Origin Isi 10", "shopName": "Ruang Seduh", "platform": "Shopee", "price": 54000, "monthlySold": 720, "rating": 4.8, "isManual": false },
+        { "id": "bm-kp-5", "name": "Kopi Robusta Lampung Bubuk 250gr", "shopName": "Tani Kopi Asli", "platform": "Shopee", "price": 34000, "monthlySold": 2200, "rating": 4.8, "isManual": false }
+      ]
+    },
+    {
+      "id": "aksesoris-gadget",
+      "label": "Aksesoris HP & Gadget",
+      "contohProduk": "Casing MagSafe, Kabel Fast Charging, Stand Laptop",
+      "trendScore": 80,
+      "feePct": { "shopee": 7.5, "tokopedia": 6.5 },
+      "permits": [
+        { "nama": "Nomor Induk Berusaha (NIB)", "instansi": "Kementerian Investasi/BKPM (OSS-RBA)", "wajib": true, "keterangan": "Legalitas resmi toko aksesoris elektronik di marketplace.", "sumber": "https://oss.go.id" },
+        { "nama": "Kepatuhan SNI / Postel (Produk Elektronik Aktif)", "instansi": "BSN / Komdigi", "wajib": false, "keterangan": "Diperlukan bila menjual charger/powerbank/perangkat Bluetooth merek sendiri.", "sumber": "https://bsn.go.id" }
+      ],
+      "sampleCompetitors": [
+        { "id": "bm-ag-1", "name": "Case MagSafe Matte Transparan", "shopName": "CaseLab Jakarta", "platform": "Shopee", "price": 35000, "monthlySold": 2900, "rating": 4.8, "isManual": false },
+        { "id": "bm-ag-2", "name": "Kabel Type-C Fast Charging 60W Braided", "shopName": "VoltTech Official", "platform": "Tokopedia", "price": 49000, "monthlySold": 1750, "rating": 4.9, "isManual": false },
+        { "id": "bm-ag-3", "name": "Laptop Stand Aluminium Lipat", "shopName": "DeskSetup ID", "platform": "Tokopedia", "price": 85000, "monthlySold": 980, "rating": 4.9, "isManual": false },
+        { "id": "bm-ag-4", "name": "Tempered Glass Privacy Anti Spy", "shopName": "ShieldGuard Store", "platform": "Shopee", "price": 19500, "monthlySold": 4100, "rating": 4.7, "isManual": false }
+      ]
+    },
+    {
+      "id": "perlengkapan-rumah",
+      "label": "Perlengkapan Rumah & Estetik",
+      "contohProduk": "Tumbler Stainless, Organizer Meja, Lampu LED",
+      "trendScore": 82,
+      "feePct": { "shopee": 7.5, "tokopedia": 6.5 },
+      "permits": [
+        { "nama": "Nomor Induk Berusaha (NIB)", "instansi": "Kementerian Investasi/BKPM (OSS-RBA)", "wajib": true, "keterangan": "Legalitas usaha perdagangan perlengkapan rumah tangga online.", "sumber": "https://oss.go.id" },
+        { "nama": "Pendaftaran Merek (HKI)", "instansi": "DJKI Kemenkumham", "wajib": false, "keterangan": "Disarankan bila membangun brand home-living sendiri.", "sumber": "https://dgip.go.id" }
+      ],
+      "sampleCompetitors": [
+        { "id": "bm-pr-1", "name": "Tumbler Stainless Vacuum 600ml", "shopName": "Kova Living", "platform": "Shopee", "price": 79000, "monthlySold": 2600, "rating": 4.9, "isManual": false },
+        { "id": "bm-pr-2", "name": "Kotak Organizer Estetik Lipat", "shopName": "RapiHome ID", "platform": "Tokopedia", "price": 45000, "monthlySold": 1400, "rating": 4.8, "isManual": false },
+        { "id": "bm-pr-3", "name": "Lampu Meja Minimalis Warm LED", "shopName": "RuangNyaman", "platform": "Shopee", "price": 68000, "monthlySold": 1100, "rating": 4.8, "isManual": false },
+        { "id": "bm-pr-4", "name": "Reed Diffuser Aromaterapi 100ml", "shopName": "Scentora Lokal", "platform": "Tokopedia", "price": 92000, "monthlySold": 790, "rating": 4.9, "isManual": false }
+      ]
+    },
+    {
+      "id": "tas-sepatu",
+      "label": "Tas & Sepatu Lokal",
+      "contohProduk": "Tote Bag Kanvas, Sling Bag Unisex, Sneakers Lokal",
+      "trendScore": 81,
+      "feePct": { "shopee": 7.5, "tokopedia": 6.5 },
+      "permits": [
+        { "nama": "Nomor Induk Berusaha (NIB)", "instansi": "Kementerian Investasi/BKPM (OSS-RBA)", "wajib": true, "keterangan": "Identitas berusaha resmi untuk produsen maupun reseller tas/sepatu.", "sumber": "https://oss.go.id" },
+        { "nama": "Pendaftaran Merek (HKI)", "instansi": "DJKI Kemenkumham", "wajib": false, "keterangan": "Melindungi merek lokal Anda di Shopee Mall / Tokopedia Official Store.", "sumber": "https://dgip.go.id" }
+      ],
+      "sampleCompetitors": [
+        { "id": "bm-ts-1", "name": "Tote Bag Kanvas Tebal Resleting", "shopName": "BawaLokal BDG", "platform": "Shopee", "price": 65000, "monthlySold": 1950, "rating": 4.9, "isManual": false },
+        { "id": "bm-ts-2", "name": "Sling Bag Waterproof Unisex", "shopName": "UrbanCarry ID", "platform": "Tokopedia", "price": 115000, "monthlySold": 1250, "rating": 4.9, "isManual": false },
+        { "id": "bm-ts-3", "name": "Sneakers Kanvas Vulc Lokal", "shopName": "Langkah Baru", "platform": "Shopee", "price": 189000, "monthlySold": 980, "rating": 4.8, "isManual": false },
+        { "id": "bm-ts-4", "name": "Backpack Laptop 15 Inch Minimalis", "shopName": "Karya Tas Indo", "platform": "Tokopedia", "price": 159000, "monthlySold": 740, "rating": 4.8, "isManual": false }
+      ]
+    },
+    {
+      "id": "kerajinan-hampers",
+      "label": "Kerajinan, Gift & Hampers",
+      "contohProduk": "Hampers Wisuda, Lilin Aromaterapi, Mug Custom",
+      "trendScore": 78,
+      "feePct": { "shopee": 7.0, "tokopedia": 6.0 },
+      "permits": [
+        { "nama": "Nomor Induk Berusaha (NIB)", "instansi": "Kementerian Investasi/BKPM (OSS-RBA)", "wajib": true, "keterangan": "Legalitas usaha kerajinan dan paket hadiah online.", "sumber": "https://oss.go.id" },
+        { "nama": "Pendaftaran Merek / Hak Cipta Desain", "instansi": "DJKI Kemenkumham", "wajib": false, "keterangan": "Melindungi desain ilustrasi/produk custom khas toko Anda.", "sumber": "https://dgip.go.id" }
+      ],
+      "sampleCompetitors": [
+        { "id": "bm-kh-1", "name": "Hampers Gift Box Wisuda / Ulang Tahun", "shopName": "Kadoin Aja ID", "platform": "Shopee", "price": 75000, "monthlySold": 1350, "rating": 4.9, "isManual": false },
+        { "id": "bm-kh-2", "name": "Scented Soy Candle 100gr Box", "shopName": "Lilin Tenang", "platform": "Tokopedia", "price": 58000, "monthlySold": 820, "rating": 4.9, "isManual": false },
+        { "id": "bm-kh-3", "name": "Mug Keramik Custom Nama + Box", "shopName": "CetakKado Studio", "platform": "Shopee", "price": 45000, "monthlySold": 1650, "rating": 4.8, "isManual": false },
+        { "id": "bm-kh-4", "name": "Buket Bunga Kering Mini Estetik", "shopName": "FloraCraft", "platform": "Shopee", "price": 52000, "monthlySold": 910, "rating": 4.8, "isManual": false }
+      ]
+    },
+    {
+      "id": "parfum-lokal",
+      "label": "Parfum & Wewangian Lokal",
+      "contohProduk": "Eau de Parfum 30ml, Body Mist, Linen Spray",
+      "trendScore": 90,
+      "feePct": { "shopee": 8.0, "tokopedia": 7.0 },
+      "permits": [
+        { "nama": "Nomor Induk Berusaha (NIB)", "instansi": "Kementerian Investasi/BKPM (OSS-RBA)", "wajib": true, "keterangan": "Legalitas usaha kosmetik/parfum online.", "sumber": "https://oss.go.id" },
+        { "nama": "Notifikasi BPOM Kosmetik", "instansi": "Badan POM RI", "wajib": true, "keterangan": "Wajib untuk parfum/body mist yang diaplikasikan ke kulit.", "sumber": "https://notifkos.pom.go.id" }
+      ],
+      "sampleCompetitors": [
+        { "id": "bm-pf-1", "name": "Eau de Parfum Unisex Woody 35ml", "shopName": "Aroma Senja ID", "platform": "Shopee", "price": 89000, "monthlySold": 2400, "rating": 4.9, "isManual": false },
+        { "id": "bm-pf-2", "name": "Discovery Set Parfum Lokal 5x5ml", "shopName": "ScentCraft Studio", "platform": "Tokopedia", "price": 65000, "monthlySold": 1500, "rating": 4.9, "isManual": false },
+        { "id": "bm-pf-3", "name": "Linen & Room Spray Lavender 250ml", "shopName": "KamarTenang", "platform": "Shopee", "price": 45000, "monthlySold": 1100, "rating": 4.8, "isManual": false },
+        { "id": "bm-pf-4", "name": "Extrait de Parfum Floral Fresh 50ml", "shopName": "Elixir Nusantara", "platform": "Tokopedia", "price": 135000, "monthlySold": 680, "rating": 4.9, "isManual": false }
+      ]
+    },
+    {
+      "id": "fashion-pria-kasual",
+      "label": "Fashion Pria & Streetwear",
+      "contohProduk": "Kaos Oversize Heavyweight, Celana Chino, Jaket Workwear",
+      "trendScore": 84,
+      "feePct": { "shopee": 7.5, "tokopedia": 6.5 },
+      "permits": [
+        { "nama": "Nomor Induk Berusaha (NIB)", "instansi": "Kementerian Investasi/BKPM (OSS-RBA)", "wajib": true, "keterangan": "Legalitas usaha perdagangan pakaian online.", "sumber": "https://oss.go.id" },
+        { "nama": "Pendaftaran Merek (HKI)", "instansi": "DJKI Kemenkumham", "wajib": false, "keterangan": "Melindungi identitas brand streetwear lokal Anda.", "sumber": "https://dgip.go.id" }
+      ],
+      "sampleCompetitors": [
+        { "id": "bm-fp-1", "name": "Kaos Oversize Cotton Combed 20s 240gsm", "shopName": "BasicForm BDG", "platform": "Shopee", "price": 79000, "monthlySold": 2800, "rating": 4.9, "isManual": false },
+        { "id": "bm-fp-2", "name": "Celana Chino Slim Stretch Premium", "shopName": "NordicMen ID", "platform": "Tokopedia", "price": 129000, "monthlySold": 1350, "rating": 4.8, "isManual": false },
+        { "id": "bm-fp-3", "name": "Kemeja Flanel Kotak Unisex", "shopName": "KainLokal Supply", "platform": "Shopee", "price": 98000, "monthlySold": 1600, "rating": 4.8, "isManual": false },
+        { "id": "bm-fp-4", "name": "Jaket Workwear Kanvas Boxy Fit", "shopName": "Atelier Street", "platform": "Tokopedia", "price": 215000, "monthlySold": 540, "rating": 4.9, "isManual": false }
+      ]
+    },
+    {
+      "id": "perlengkapan-bayi-anak",
+      "label": "Perlengkapan Bayi & Baju Anak",
+      "contohProduk": "Setelan Katun Anak, Bedong Bamboo, Tas Diaper",
+      "trendScore": 83,
+      "feePct": { "shopee": 7.5, "tokopedia": 6.5 },
+      "permits": [
+        { "nama": "Nomor Induk Berusaha (NIB)", "instansi": "Kementerian Investasi/BKPM (OSS-RBA)", "wajib": true, "keterangan": "Legalitas usaha perlengkapan bayi & anak.", "sumber": "https://oss.go.id" },
+        { "nama": "SNI Pakaian Bayi (Wajib untuk Produsen)", "instansi": "BSN / Kemenperin", "wajib": true, "keterangan": "Pakaian bayi usia 0–36 bulan wajib memenuhi standar SNI keamanan bahan.", "sumber": "https://bsn.go.id" }
+      ],
+      "sampleCompetitors": [
+        { "id": "bm-ba-1", "name": "Setelan Harian Anak Katun Combed", "shopName": "LittleKiddo ID", "platform": "Shopee", "price": 48000, "monthlySold": 3200, "rating": 4.9, "isManual": false },
+        { "id": "bm-ba-2", "name": "Bedong Bayi Katun Bamboo Lembut", "shopName": "BundaCare Store", "platform": "Tokopedia", "price": 62000, "monthlySold": 1150, "rating": 4.9, "isManual": false },
+        { "id": "bm-ba-3", "name": "Tas Diaper Multifungsi Waterproof", "shopName": "MommyPack", "platform": "Shopee", "price": 135000, "monthlySold": 780, "rating": 4.8, "isManual": false },
+        { "id": "bm-ba-4", "name": "Sepatu Prewalker Anti Slip Bayi", "shopName": "MiniSteps", "platform": "Shopee", "price": 39000, "monthlySold": 1900, "rating": 4.8, "isManual": false }
+      ]
+    },
+    {
+      "id": "herbal-kesehatan",
+      "label": "Madu, Herbal & Kesehatan Alami",
+      "contohProduk": "Madu Hutan Murni, Teh Rempah, Minyak Telon/Herbal",
+      "trendScore": 82,
+      "feePct": { "shopee": 6.5, "tokopedia": 5.5 },
+      "permits": [
+        { "nama": "Nomor Induk Berusaha (NIB)", "instansi": "Kementerian Investasi/BKPM (OSS-RBA)", "wajib": true, "keterangan": "Legalitas usaha produk kesehatan/herbal.", "sumber": "https://oss.go.id" },
+        { "nama": "Izin Edar BPOM TR / SPP-IRT", "instansi": "Badan POM RI / Dinkes", "wajib": true, "keterangan": "Wajib izin BPOM TR untuk jamu/herbal berklaim khasiat, atau PIRT untuk madu/teh murni.", "sumber": "https://cekbpom.pom.go.id" },
+        { "nama": "Sertifikat Halal BPJPH", "instansi": "BPJPH Kementerian Agama", "wajib": true, "keterangan": "Kewajiban halal untuk produk konsumsi & herbal.", "sumber": "https://ptsp.halal.go.id" }
+      ],
+      "sampleCompetitors": [
+        { "id": "bm-hk-1", "name": "Madu Hutan Liar Murni 500gr", "shopName": "Lebah Nusantara", "platform": "Tokopedia", "price": 85000, "monthlySold": 1850, "rating": 4.9, "isManual": false },
+        { "id": "bm-hk-2", "name": "Wedang Uwuh & Teh Rempah Isi 15", "shopName": "HerbaJogja", "platform": "Shopee", "price": 35000, "monthlySold": 2200, "rating": 4.9, "isManual": false },
+        { "id": "bm-hk-3", "name": "Jahe Merah Instan Gula Aren 250gr", "shopName": "Rempah Sehat ID", "platform": "Shopee", "price": 42000, "monthlySold": 1400, "rating": 4.8, "isManual": false },
+        { "id": "bm-hk-4", "name": "Minyak Balur Herbal Alami 100ml", "shopName": "Akar Alami", "platform": "Tokopedia", "price": 98000, "monthlySold": 890, "rating": 4.9, "isManual": false }
+      ]
+    },
+    {
+      "id": "pet-shop-online",
+      "label": "Kebutuhan Hewan Peliharaan (Pet Shop)",
+      "contohProduk": "Pasir Kucing Tofu, Snack Kucing, Kalung & Mainan Pet",
+      "trendScore": 85,
+      "feePct": { "shopee": 7.0, "tokopedia": 6.0 },
+      "permits": [
+        { "nama": "Nomor Induk Berusaha (NIB)", "instansi": "Kementerian Investasi/BKPM (OSS-RBA)", "wajib": true, "keterangan": "Legalitas usaha perdagangan perlengkapan dan pakan hewan.", "sumber": "https://oss.go.id" }
+      ],
+      "sampleCompetitors": [
+        { "id": "bm-pt-1", "name": "Pasir Kucing Tofu Soya 7L Wangi Lavender", "shopName": "MeowMart ID", "platform": "Shopee", "price": 46000, "monthlySold": 3400, "rating": 4.9, "isManual": false },
+        { "id": "bm-pt-2", "name": "Creamy Cat Treats Isi 20 Sachet", "shopName": "PawHouse Store", "platform": "Tokopedia", "price": 54000, "monthlySold": 1900, "rating": 4.9, "isManual": false },
+        { "id": "bm-pt-3", "name": "Sisir Grooming Kucing Self-Cleaning", "shopName": "PetCare Jakarta", "platform": "Shopee", "price": 29000, "monthlySold": 2100, "rating": 4.8, "isManual": false },
+        { "id": "bm-pt-4", "name": "Tempat Makan Anti Semut Double Bowl", "shopName": "HappyPaws ID", "platform": "Tokopedia", "price": 38000, "monthlySold": 1150, "rating": 4.8, "isManual": false }
+      ]
+    },
+    {
+      "id": "olahraga-fitness",
+      "label": "Alat Olahraga & Activewear",
+      "contohProduk": "Matras Yoga, Resistance Band, Jersey Lari Lokal",
+      "trendScore": 84,
+      "feePct": { "shopee": 7.5, "tokopedia": 6.5 },
+      "permits": [
+        { "nama": "Nomor Induk Berusaha (NIB)", "instansi": "Kementerian Investasi/BKPM (OSS-RBA)", "wajib": true, "keterangan": "Legalitas usaha peralatan olahraga dan pakaian activewear.", "sumber": "https://oss.go.id" }
+      ],
+      "sampleCompetitors": [
+        { "id": "bm-ol-1", "name": "Matras Yoga Anti Slip TPE 6mm + Tas", "shopName": "FitFlow ID", "platform": "Shopee", "price": 115000, "monthlySold": 1650, "rating": 4.9, "isManual": false },
+        { "id": "bm-ol-2", "name": "Jersey Lari Dry-Fit Ringan Lokal", "shopName": "PaceRun Official", "platform": "Tokopedia", "price": 125000, "monthlySold": 1200, "rating": 4.9, "isManual": false },
+        { "id": "bm-ol-3", "name": "Set Resistance Band Fabric 3 Level", "shopName": "HomeGym Indo", "platform": "Shopee", "price": 69000, "monthlySold": 1400, "rating": 4.8, "isManual": false },
+        { "id": "bm-ol-4", "name": "Botol Minum Olahraga 1 Liter BPA Free", "shopName": "HydraSport", "platform": "Shopee", "price": 52000, "monthlySold": 2300, "rating": 4.8, "isManual": false }
+      ]
+    },
+    {
+      "id": "aksesoris-motor-mobil",
+      "label": "Aksesoris Motor & Perawatan Kendaraan",
+      "contohProduk": "Pengkilap Body Motor, Phone Holder Motor, Sarung Tangan",
+      "trendScore": 81,
+      "feePct": { "shopee": 7.0, "tokopedia": 6.0 },
+      "permits": [
+        { "nama": "Nomor Induk Berusaha (NIB)", "instansi": "Kementerian Investasi/BKPM (OSS-RBA)", "wajib": true, "keterangan": "Legalitas usaha perdagangan aksesoris & perawatan kendaraan.", "sumber": "https://oss.go.id" }
+      ],
+      "sampleCompetitors": [
+        { "id": "bm-ot-1", "name": "Paket Coating & Pengkilap Body Motor 250ml", "shopName": "KilapGarage ID", "platform": "Shopee", "price": 49000, "monthlySold": 2900, "rating": 4.9, "isManual": false },
+        { "id": "bm-ot-2", "name": "Phone Holder Spion Motor Anti Getar", "shopName": "RiderGear Official", "platform": "Tokopedia", "price": 65000, "monthlySold": 1800, "rating": 4.8, "isManual": false },
+        { "id": "bm-ot-3", "name": "Jas Hujan PVC Tebal Anti Rembes", "shopName": "RainShield ID", "platform": "Shopee", "price": 95000, "monthlySold": 3600, "rating": 4.8, "isManual": false },
+        { "id": "bm-ot-4", "name": "Sarung Tangan Riding Touchscreen", "shopName": "MotoCraft", "platform": "Tokopedia", "price": 58000, "monthlySold": 920, "rating": 4.8, "isManual": false }
+      ]
+    },
+    {
+      "id": "alat-tulis-stationery",
+      "label": "Alat Tulis, Planner & Stationery Estetik",
+      "contohProduk": "Notebook Dotted, Sticky Notes, Sticker Pack, Pulpen Gel",
+      "trendScore": 77,
+      "feePct": { "shopee": 7.0, "tokopedia": 6.0 },
+      "permits": [
+        { "nama": "Nomor Induk Berusaha (NIB)", "instansi": "Kementerian Investasi/BKPM (OSS-RBA)", "wajib": true, "keterangan": "Legalitas usaha perdagangan alat tulis & percetakan online.", "sumber": "https://oss.go.id" }
+      ],
+      "sampleCompetitors": [
+        { "id": "bm-st-1", "name": "Daily Planner Hardcover A5 100gsm", "shopName": "KertasRapi Studio", "platform": "Shopee", "price": 68000, "monthlySold": 1100, "rating": 4.9, "isManual": false },
+        { "id": "bm-st-2", "name": "Set Pulpen Gel 0.5mm Estetik Isi 6", "shopName": "TintaLokal", "platform": "Tokopedia", "price": 28000, "monthlySold": 2400, "rating": 4.8, "isManual": false },
+        { "id": "bm-st-3", "name": "Sticker Pack Vinyl Waterproof Ilustrasi", "shopName": "DoodleKita", "platform": "Shopee", "price": 18000, "monthlySold": 1750, "rating": 4.9, "isManual": false },
+        { "id": "bm-st-4", "name": "Desk Mat Kulit Sintetis 80x40cm", "shopName": "MejaKerja ID", "platform": "Tokopedia", "price": 75000, "monthlySold": 980, "rating": 4.9, "isManual": false }
+      ]
+    },
+    {
+      "id": "peralatan-dapur-kopi",
+      "label": "Peralatan Dapur & Alat Seduh Kopi",
+      "contohProduk": "Timbangan Kopi Digital, French Press, Kotak Bekal",
+      "trendScore": 79,
+      "feePct": { "shopee": 7.5, "tokopedia": 6.5 },
+      "permits": [
+        { "nama": "Nomor Induk Berusaha (NIB)", "instansi": "Kementerian Investasi/BKPM (OSS-RBA)", "wajib": true, "keterangan": "Legalitas usaha perdagangan peralatan dapur online.", "sumber": "https://oss.go.id" }
+      ],
+      "sampleCompetitors": [
+        { "id": "bm-dp-1", "name": "Timbangan Kopi Digital Timer 3kg", "shopName": "BrewTools ID", "platform": "Tokopedia", "price": 95000, "monthlySold": 1250, "rating": 4.9, "isManual": false },
+        { "id": "bm-dp-2", "name": "French Press Kaca Borosilicate 600ml", "shopName": "AlatSeduh Store", "platform": "Shopee", "price": 78000, "monthlySold": 1500, "rating": 4.8, "isManual": false },
+        { "id": "bm-dp-3", "name": "Kotak Makan Bento Anti Tumpah + Sendok", "shopName": "BekalRapi", "platform": "Shopee", "price": 54000, "monthlySold": 2200, "rating": 4.8, "isManual": false },
+        { "id": "bm-dp-4", "name": "V60 Dripper Keramik + Paper Filter", "shopName": "ManualBrew ID", "platform": "Tokopedia", "price": 88000, "monthlySold": 690, "rating": 4.9, "isManual": false }
+      ]
+    },
+    {
+      "id": "tanaman-berkebun",
+      "label": "Tanaman Hias & Perlengkapan Berkebun",
+      "contohProduk": "Media Tanam Organik, Pot Terakota, Bibit Hidroponik",
+      "trendScore": 75,
+      "feePct": { "shopee": 6.5, "tokopedia": 5.5 },
+      "permits": [
+        { "nama": "Nomor Induk Berusaha (NIB)", "instansi": "Kementerian Investasi/BKPM (OSS-RBA)", "wajib": true, "keterangan": "Legalitas usaha penjualan tanaman hias & sarana berkebun.", "sumber": "https://oss.go.id" }
+      ],
+      "sampleCompetitors": [
+        { "id": "bm-tb-1", "name": "Starter Kit Hidroponik 9 Lubang Lengkap", "shopName": "KebunBalkon ID", "platform": "Tokopedia", "price": 75000, "monthlySold": 980, "rating": 4.9, "isManual": false },
+        { "id": "bm-tb-2", "name": "Pot Terakota Estetik + Tatakan 15cm", "shopName": "TanahLiat Craft", "platform": "Shopee", "price": 32000, "monthlySold": 1600, "rating": 4.8, "isManual": false },
+        { "id": "bm-tb-3", "name": "Pupuk Cair Organik Tanaman Hias 500ml", "shopName": "HijauSubur", "platform": "Shopee", "price": 29000, "monthlySold": 2100, "rating": 4.9, "isManual": false },
+        { "id": "bm-tb-4", "name": "Paket 10 Benih Sayuran Siap Tanam", "shopName": "BibitRumahan", "platform": "Tokopedia", "price": 22000, "monthlySold": 2700, "rating": 4.8, "isManual": false }
+      ]
+    },
+    {
+      "id": "produk-digital-template",
+      "label": "Produk Digital, E-Book & Template",
+      "contohProduk": "Template Notion UMKM, Preset Lightroom, E-Book Resep",
+      "trendScore": 86,
+      "feePct": { "shopee": 6.0, "tokopedia": 5.0 },
+      "permits": [
+        { "nama": "Nomor Induk Berusaha (NIB)", "instansi": "Kementerian Investasi/BKPM (OSS-RBA)", "wajib": true, "keterangan": "Legalitas usaha penerbitan/produk digital kreatif.", "sumber": "https://oss.go.id" },
+        { "nama": "Pencatatan Hak Cipta", "instansi": "DJKI Kemenkumham", "wajib": false, "keterangan": "Melindungi karya template/e-book digital Anda dari pembajakan.", "sumber": "https://e-hakcipta.dgip.go.id" }
+      ],
+      "sampleCompetitors": [
+        { "id": "bm-dg-1", "name": "Template Keuangan UMKM Excel & Google Sheets", "shopName": "KerjaCerdas ID", "platform": "Shopee", "price": 39000, "monthlySold": 1450, "rating": 4.9, "isManual": false },
+        { "id": "bm-dg-2", "name": "Bundling 500+ Template Konten Canva Bisnis", "shopName": "KreatorKit", "platform": "Tokopedia", "price": 49000, "monthlySold": 1100, "rating": 4.9, "isManual": false },
+        { "id": "bm-dg-3", "name": "Notion Life & Business OS Bahasa Indonesia", "shopName": "RapiDigital", "platform": "Shopee", "price": 55000, "monthlySold": 820, "rating": 4.9, "isManual": false },
+        { "id": "bm-dg-4", "name": "E-Book Panduan Foto Produk Pakai HP", "shopName": "VisualUMKM", "platform": "Shopee", "price": 29000, "monthlySold": 940, "rating": 4.8, "isManual": false }
+      ]
+    },
+    {
+      "id": "frozen-food-siap-saji",
+      "label": "Frozen Food & Lauk Siap Saji",
+      "contohProduk": "Dimsum Ayam Frozen, Pempek Vakum, Rendang Kemasan",
+      "trendScore": 85,
+      "feePct": { "shopee": 6.5, "tokopedia": 5.5 },
+      "permits": [
+        { "nama": "Nomor Induk Berusaha (NIB)", "instansi": "Kementerian Investasi/BKPM (OSS-RBA)", "wajib": true, "keterangan": "Dasar legalitas usaha pangan beku/siap saji.", "sumber": "https://oss.go.id" },
+        { "nama": "Izin Edar BPOM MD (Pangan Beku > 7 Hari)", "instansi": "Badan POM RI", "wajib": true, "keterangan": "Produk olahan daging/ikan beku umumnya memerlukan izin BPOM MD bila diedarkan luas.", "sumber": "https://ereg-rba.pom.go.id" },
+        { "nama": "Sertifikat Halal BPJPH", "instansi": "BPJPH Kementerian Agama", "wajib": true, "keterangan": "Wajib bagi seluruh produk pangan olahan hewani.", "sumber": "https://ptsp.halal.go.id" }
+      ],
+      "sampleCompetitors": [
+        { "id": "bm-fz-1", "name": "Dimsum Ayam Udang Premium Isi 20 + Saus", "shopName": "Dimsum DapurKita", "platform": "Shopee", "price": 55000, "monthlySold": 2300, "rating": 4.9, "isManual": false },
+        { "id": "bm-fz-2", "name": "Pempek Ikan Tenggiri Vakum Paket 15pcs", "shopName": "Pempek Asli Wong", "platform": "Tokopedia", "price": 68000, "monthlySold": 1400, "rating": 4.9, "isManual": false },
+        { "id": "bm-fz-3", "name": "Rendang Daging Sapi Kemasan Retort 250gr", "shopName": "Uni Minang Kitchen", "platform": "Tokopedia", "price": 79000, "monthlySold": 890, "rating": 4.9, "isManual": false },
+        { "id": "bm-fz-4", "name": "Cireng Bumbu Rujak Frozen Isi 20", "shopName": "SnackBeku BDG", "platform": "Shopee", "price": 24000, "monthlySold": 3100, "rating": 4.8, "isManual": false }
+      ]
+    }
+  ]
+}

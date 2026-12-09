@@ -1,0 +1,227 @@
+import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import {
+  OnlineAnalyzeInputSchema,
+  OnlineBepInputSchema,
+  type OnlineAnalysisResult,
+  type OnlineAnalyzeInput,
+  type OnlineBenchmarksFile,
+  type OnlineBepInput,
+  type OnlineBepResult,
+  type OnlineCompetitor,
+  type OnlineNicheBenchmark,
+  type OnlinePlatform,
+  type OnlineScoreLabel,
+  type PricePosition,
+} from "./types";
+
+let cachedBenchmarks: OnlineBenchmarksFile | null = null;
+
+export function loadOnlineBenchmarks(): OnlineBenchmarksFile {
+  if (cachedBenchmarks) return cachedBenchmarks;
+  const filePath = path.join(process.cwd(), "data", "online-benchmarks.json");
+  const raw = readFileSync(filePath, "utf8");
+  cachedBenchmarks = JSON.parse(raw) as OnlineBenchmarksFile;
+  return cachedBenchmarks;
+}
+
+const CUSTOM_NICHE_FALLBACK: OnlineNicheBenchmark = {
+  id: "lainnya",
+  label: "Lainnya / Produk Custom",
+  contohProduk: "Produk custom di luar 20 niche acuan",
+  trendScore: 72,
+  feePct: { shopee: 7.5, tokopedia: 6.5 },
+  permits: [
+    {
+      nama: "Nomor Induk Berusaha (NIB)",
+      instansi: "Kementerian Investasi/BKPM (OSS-RBA)",
+      wajib: true,
+      keterangan: "Identitas resmi usaha perdagangan eceran melalui media elektronik (KBLI 47911).",
+      sumber: "https://oss.go.id",
+    },
+    {
+      nama: "Pendaftaran Merek (HKI)",
+      instansi: "DJKI Kemenkumham",
+      wajib: false,
+      keterangan: "Disarankan untuk melindungi merek toko dan produk Anda di marketplace.",
+      sumber: "https://dgip.go.id",
+    },
+  ],
+  sampleCompetitors: [],
+};
+
+export function getOnlineNiche(nicheId: string): OnlineNicheBenchmark {
+  if (nicheId === "lainnya") {
+    return CUSTOM_NICHE_FALLBACK;
+  }
+  const data = loadOnlineBenchmarks();
+  return data.niches.find((n) => n.id === nicheId) ?? CUSTOM_NICHE_FALLBACK;
+}
+
+export function computeMarketplaceFeePct(
+  niche: OnlineNicheBenchmark,
+  platform: OnlinePlatform,
+): number {
+  if (platform === "shopee") return niche.feePct.shopee;
+  if (platform === "tokopedia") return niche.feePct.tokopedia;
+  return Number(((niche.feePct.shopee + niche.feePct.tokopedia) / 2).toFixed(2));
+}
+
+function median(values: number[]): number {
+  if (values.length === 0) return 0;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+}
+
+function clamp(val: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, val));
+}
+
+function ceilWithPrecision(value: number): number {
+  return Math.ceil(Number(value.toFixed(9)));
+}
+
+export function scoreOnlineBusiness(params: {
+  rawInput: OnlineAnalyzeInput;
+  niche: OnlineNicheBenchmark;
+  diverifikasiPada: string;
+  liveCompetitors: OnlineCompetitor[];
+}): OnlineAnalysisResult {
+  const input = OnlineAnalyzeInputSchema.parse(params.rawInput);
+  const manual = input.manualCompetitors ?? [];
+
+  const hasLive = params.liveCompetitors.length > 0;
+  const baseCompetitors = hasLive ? params.liveCompetitors : params.niche.sampleCompetitors;
+  const competitors: OnlineCompetitor[] = [...manual, ...baseCompetitors];
+
+  const dataSource: OnlineAnalysisResult["dataSource"] = hasLive
+    ? manual.length > 0
+      ? "hybrid"
+      : "serpapi"
+    : "benchmark";
+
+  const marketplaceFeePct = computeMarketplaceFeePct(params.niche, input.platform);
+  const marketplaceFeePerUnit = Math.round((input.plannedPrice * marketplaceFeePct) / 100);
+  const adsCostPerUnit = Math.round((input.plannedPrice * input.adsPct) / 100);
+  const netMarginPerUnit =
+    input.plannedPrice -
+    input.hppPerUnit -
+    input.packingCostPerUnit -
+    marketplaceFeePerUnit -
+    adsCostPerUnit;
+  const netMarginPct = Number(((netMarginPerUnit / input.plannedPrice) * 100).toFixed(1));
+
+  const prices = competitors.map((c) => c.price).filter((p) => p > 0);
+  const min = prices.length > 0 ? Math.min(...prices) : input.plannedPrice;
+  const max = prices.length > 0 ? Math.max(...prices) : input.plannedPrice;
+  const med = prices.length > 0 ? Math.round(median(prices)) : input.plannedPrice;
+  const avg =
+    prices.length > 0
+      ? Math.round(prices.reduce((acc, p) => acc + p, 0) / prices.length)
+      : input.plannedPrice;
+
+  const priceRatio = med > 0 ? input.plannedPrice / med : 1;
+  const position: PricePosition =
+    priceRatio < 0.85 ? "di-bawah-pasar" : priceRatio <= 1.18 ? "kompetitif" : "premium";
+
+  // 1. Margin health (0-100): >=35% net margin is strong (100), <=0% is 0
+  const marginScore = Math.round(clamp((netMarginPct / 35) * 100, 0, 100));
+
+  // 2. Price competitiveness vs market median (0-100): sweet spot 0.85x - 1.15x median
+  const deviation = Math.abs(priceRatio - 1);
+  const priceScore = Math.round(clamp(100 - Math.max(0, deviation - 0.1) * 130, 20, 100));
+
+  // 3. Competition intensity (0-100): fewer ultra-dominant high-volume competitors = higher room
+  const highVolumeCount = competitors.filter((c) => (c.monthlySold ?? 0) >= 2000).length;
+  const avgRating =
+    competitors.reduce((acc, c) => acc + (c.rating ?? 4.7), 0) / Math.max(competitors.length, 1);
+  const competitionPenalty =
+    highVolumeCount * 10 + Math.max(0, competitors.length - 5) * 2.5 + (avgRating >= 4.85 ? 8 : 0);
+  const competitionScore = Math.round(clamp(92 - competitionPenalty, 20, 95));
+
+  // 4. Niche demand trend score (from curated benchmark)
+  const trendScore = Math.round(clamp(params.niche.trendScore, 0, 100));
+
+  // Deterministic weighted score (0-100)
+  const rawScore =
+    marginScore * 0.35 + priceScore * 0.25 + competitionScore * 0.2 + trendScore * 0.2;
+  const score = Math.round(clamp(netMarginPerUnit <= 0 ? Math.min(rawScore, 28) : rawScore, 0, 100));
+
+  const label: OnlineScoreLabel =
+    score >= 60 ? "Berpeluang" : score >= 40 ? "Sedang" : "Ketat / Berisiko";
+
+  return {
+    id: randomUUID().slice(0, 12),
+    businessIdea: input.businessIdea,
+    nicheId: params.niche.id,
+    nicheLabel: params.niche.label,
+    platform: input.platform,
+    dataSource,
+    diverifikasiPada: params.diverifikasiPada,
+    plannedPrice: input.plannedPrice,
+    hppPerUnit: input.hppPerUnit,
+    packingCostPerUnit: input.packingCostPerUnit,
+    adsPct: input.adsPct,
+    marketplaceFeePct,
+    marketplaceFeePerUnit,
+    adsCostPerUnit,
+    netMarginPerUnit,
+    netMarginPct,
+    priceStats: {
+      min,
+      median: med,
+      avg,
+      max,
+      position,
+    },
+    score,
+    label,
+    breakdown: {
+      marginScore,
+      priceScore,
+      competitionScore,
+      trendScore,
+    },
+    competitors,
+    permits: params.niche.permits,
+    createdAt: new Date().toISOString(),
+  };
+}
+
+export function computeOnlineBreakEven(rawInput: OnlineBepInput): OnlineBepResult {
+  const input = OnlineBepInputSchema.parse(rawInput);
+
+  const feePerUnit = (input.hargaJual * input.marketplaceFeePct) / 100;
+  const adsPerUnit = (input.hargaJual * input.adsPct) / 100;
+  const potonganPerUnit = Math.round(feePerUnit + adsPerUnit + input.packingCostPerUnit);
+  const labaBersihPerUnit = Math.round(input.hargaJual - input.hppPerUnit - potonganPerUnit);
+
+  const unitPerBulan = input.penjualanPerHari * input.hariBukaPerBulan;
+  const omzetBulanan = Math.round(input.hargaJual * unitPerBulan);
+  const biayaMarketplaceBulanan = Math.round((feePerUnit + adsPerUnit) * unitPerBulan);
+  const labaBersihBulanan = Math.round(labaBersihPerUnit * unitPerBulan - input.biayaTetapBulanan);
+
+  const unitImpasPerBulan =
+    labaBersihPerUnit > 0 ? ceilWithPrecision(input.biayaTetapBulanan / labaBersihPerUnit) : null;
+  const bepBulan =
+    labaBersihBulanan > 0
+      ? ceilWithPrecision((input.modalAwal / labaBersihBulanan) * 10) / 10
+      : null;
+
+  const status: OnlineBepResult["status"] =
+    labaBersihBulanan > 0 ? "untung" : labaBersihBulanan === 0 ? "impas" : "rugi";
+
+  return {
+    potonganPerUnit,
+    labaBersihPerUnit,
+    unitPerBulan,
+    omzetBulanan,
+    biayaMarketplaceBulanan,
+    labaBersihBulanan,
+    unitImpasPerBulan,
+    bepBulan,
+    status,
+  };
+}
