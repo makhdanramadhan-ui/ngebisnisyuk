@@ -77,7 +77,7 @@ export function buildStorefrontGroup(category: BusinessCategory): THREE.Group {
   group.add(awning);
 
   // Category-specific rooftop accent silhouette
-  if (category === "kafe") {
+  if (category === "kafe" || category === "angkringan" || category === "minuman_kekinian") {
     const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.3, 14), accentMat);
     cup.position.set(0.32, 0.14 + bodyHeight + 0.25, 0);
     group.add(cup);
@@ -87,16 +87,16 @@ export function buildStorefrontGroup(category: BusinessCategory): THREE.Group {
     crossH.position.set(0, 0.14 + bodyHeight + 0.32, 0.25);
     crossV.position.set(0, 0.14 + bodyHeight + 0.32, 0.25);
     group.add(crossH, crossV);
-  } else if (category === "laundry") {
+  } else if (category === "laundry" || category === "cuci_kendaraan" || category === "depot_air") {
     const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.16, 16), accentMat);
     drum.rotation.x = Math.PI / 2;
     drum.position.set(0, 0.14 + bodyHeight + 0.28, 0.22);
     group.add(drum);
-  } else if (category === "barbershop") {
+  } else if (category === "barbershop" || category === "klinik_kecantikan") {
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.46, 12), accentMat);
     pole.position.set(0.56, 0.56, 0.62);
     group.add(pole);
-  } else if (category === "bengkel") {
+  } else if (category === "bengkel" || category === "bengkel_mobil") {
     const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.08, 0.52), accentMat);
     canopy.position.set(0, 0.96, 0.72);
     group.add(canopy);

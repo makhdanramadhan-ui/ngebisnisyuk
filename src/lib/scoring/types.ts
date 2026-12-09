@@ -1,10 +1,11 @@
+import type { BusinessCategory } from "./categories";
+
 export type LatLng = {
   lat: number;
   lng: number;
 };
 
-export type BusinessCategory =
-  "kuliner" | "kafe" | "minimarket" | "laundry" | "fotokopi" | "apotek" | "barbershop" | "bengkel";
+export type { BusinessCategory };
 
 export type DemandSource =
   "kampus" | "sekolah" | "kantor" | "permukiman" | "faskes" | "transportasi";

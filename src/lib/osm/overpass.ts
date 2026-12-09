@@ -1,4 +1,5 @@
-import type { RawPoi } from "@/lib/scoring";
+import { createHash } from "node:crypto";
+import { BUSINESS_OSM_TAGS, DEMAND_OSM_TAGS, type OsmTagRule, type RawPoi } from "@/lib/scoring";
 
 export const OVERPASS_ENDPOINTS = [
   "https://overpass-api.de/api/interpreter",
@@ -29,20 +30,40 @@ const PER_SERVER_TIMEOUT_MS = 30000;
 const HEDGE_DELAY_MS = 4000;
 const USER_AGENT = "Ngebisnisyuk/1.0 (https://github.com/makhdanramadhan-ui/ngebisnisyuk)";
 
-export function buildOverpassQuery(lat: number, lng: number, radiusKm: number): string {
-  const radiusMeters = Math.round(radiusKm * 1000);
-  const around = `(around:${radiusMeters},${lat},${lng})`;
+function buildTagSelectors(rules: readonly OsmTagRule[]): string[] {
+  const valuesByKey = new Map<string, Set<string> | "*">();
 
-  return `[out:json][timeout:25];
-(
-  nwr["amenity"~"^(restaurant|fast_food|food_court|cafe|pharmacy|university|college|school|townhall|hospital|clinic|bus_station)$"]${around};
-  nwr["shop"~"^(convenience|supermarket|laundry|dry_cleaning|copyshop|stationery|chemist|hairdresser|beauty|motorcycle_repair|motorcycle)$"]${around};
-  nwr["office"]${around};
-  nwr["building"~"^(house|residential|apartment|dormitory)$"]${around};
-  nwr["railway"="station"]${around};
-  nwr["public_transport"="station"]${around};
-);
-out center;`;
+  for (const rule of rules) {
+    const existing = valuesByKey.get(rule.key);
+    if (rule.values === "*" || existing === "*") {
+      valuesByKey.set(rule.key, "*");
+      continue;
+    }
+    const values = existing ?? new Set<string>();
+    rule.values.forEach((value) => values.add(value));
+    valuesByKey.set(rule.key, values);
+  }
+
+  return [...valuesByKey].map(([key, values]) =>
+    values === "*" ? `["${key}"]` : `["${key}"~"^(${[...values].sort().join("|")})$"]`,
+  );
+}
+
+const TAG_SELECTORS = buildTagSelectors([
+  ...Object.values(BUSINESS_OSM_TAGS).flat(),
+  ...Object.values(DEMAND_OSM_TAGS).flat(),
+]);
+
+export const OVERPASS_QUERY_VERSION = createHash("sha1")
+  .update(TAG_SELECTORS.join("\n"))
+  .digest("hex")
+  .slice(0, 8);
+
+export function buildOverpassQuery(lat: number, lng: number, radiusKm: number): string {
+  const around = `(around:${Math.round(radiusKm * 1000)},${lat},${lng})`;
+  const statements = TAG_SELECTORS.map((selector) => `  nwr${selector}${around};`).join("\n");
+
+  return `[out:json][timeout:25];\n(\n${statements}\n);\nout center;`;
 }
 
 export function parseOverpassElements(elements: OverpassElement[]): RawPoi[] {
@@ -114,7 +135,11 @@ export type OverpassResult = {
   endpoint: string;
 };
 
-export function fetchOverpassPois(lat: number, lng: number, radiusKm: number): Promise<OverpassResult> {
+export function fetchOverpassPois(
+  lat: number,
+  lng: number,
+  radiusKm: number,
+): Promise<OverpassResult> {
   const body = `data=${encodeURIComponent(buildOverpassQuery(lat, lng, radiusKm))}`;
   const cancel = new AbortController();
   const errors: string[] = [];

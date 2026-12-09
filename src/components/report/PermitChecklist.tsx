@@ -3,7 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { ClipboardCheck, ExternalLink, Loader2 } from "lucide-react";
 import { fetchPermits } from "@/lib/client/api";
-import { BUSINESS_CATEGORIES, CATEGORY_META } from "@/lib/client/constants";
+import { CATEGORY_META } from "@/lib/client/constants";
+import { CategoryOptions } from "@/components/ui/CategoryOptions";
 import type { BusinessCategory } from "@/lib/scoring/types";
 
 type PermitChecklistProps = {
@@ -50,11 +51,7 @@ export function PermitChecklist({
             onChange={(e) => onChangeCategory(e.target.value as BusinessCategory)}
             className="h-9 rounded-xl border border-white/12 bg-[#272735] px-3 text-xs font-medium text-[#EDEDF3] focus-visible:outline-2 focus-visible:outline-[#5266EB]"
           >
-            {BUSINESS_CATEGORIES.map((cat) => (
-              <option key={cat} value={cat}>
-                {CATEGORY_META[cat].label}
-              </option>
-            ))}
+            <CategoryOptions />
           </select>
 
           {items.length > 0 && (

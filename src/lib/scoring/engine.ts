@@ -63,19 +63,9 @@ export function scoreLocation(input: ScoringInput): ScoringResult {
     transportasi: { count: 0, factorSum: 0 },
   };
 
-  const supplyAccum: Record<
-    BusinessCategory,
-    { factorSum: number; count: number; manualCount: number }
-  > = {
-    kuliner: { factorSum: 0, count: 0, manualCount: 0 },
-    kafe: { factorSum: 0, count: 0, manualCount: 0 },
-    minimarket: { factorSum: 0, count: 0, manualCount: 0 },
-    laundry: { factorSum: 0, count: 0, manualCount: 0 },
-    fotokopi: { factorSum: 0, count: 0, manualCount: 0 },
-    apotek: { factorSum: 0, count: 0, manualCount: 0 },
-    barbershop: { factorSum: 0, count: 0, manualCount: 0 },
-    bengkel: { factorSum: 0, count: 0, manualCount: 0 },
-  };
+  const supplyAccum = Object.fromEntries(
+    BUSINESS_CATEGORIES.map((category) => [category, { factorSum: 0, count: 0, manualCount: 0 }]),
+  ) as Record<BusinessCategory, { factorSum: number; count: number; manualCount: number }>;
 
   const competitors: ScoringResult["competitors"] = [];
   const demandPoints: ScoringResult["demandPoints"] = [];

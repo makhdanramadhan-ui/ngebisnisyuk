@@ -163,7 +163,9 @@ function ReportPdfDocument({ data }: { data: ReportPdfData }) {
           </View>
         </View>
 
-        <Text style={styles.sectionTitle}>1. Ringkasan Skor & Kepadatan 8 Kategori Usaha</Text>
+        <Text style={styles.sectionTitle}>
+          1. Ringkasan Skor & Kepadatan {sorted.length} Kategori Usaha
+        </Text>
         <View style={styles.tableHeader}>
           <Text style={styles.colName}>Kategori</Text>
           <Text style={styles.colScore}>Skor</Text>

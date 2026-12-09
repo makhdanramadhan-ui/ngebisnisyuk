@@ -20,6 +20,7 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import type { AiAdvice } from "@/lib/ai/advisor";
 import { ApiClientError, fetchReport, type ManualCompetitorItem } from "@/lib/client/api";
 import { BUSINESS_CATEGORIES, CATEGORY_META } from "@/lib/client/constants";
+import { CategoryOptions } from "@/components/ui/CategoryOptions";
 import {
   cn,
   formatDateId,
@@ -303,11 +304,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
             onChange={(e) => setCategoryOverride(e.target.value as BusinessCategory)}
             className="h-9 rounded-full border border-white/12 bg-[#272735] px-3.5 text-xs font-medium text-[#EDEDF3] focus-visible:outline-2 focus-visible:outline-[#5266EB]"
           >
-            {BUSINESS_CATEGORIES.map((cat) => (
-              <option key={cat} value={cat}>
-                Fokus: {CATEGORY_META[cat].label}
-              </option>
-            ))}
+            <CategoryOptions labelPrefix="Fokus: " />
           </select>
 
           <button
@@ -525,33 +522,34 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
               </div>
 
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                {BUSINESS_CATEGORIES.map((cat) => {
-                  const meta = CATEGORY_META[cat];
-                  const active = activeCategories.has(cat);
-                  const count =
-                    scores.categories.find((c) => c.category === cat)?.competitorCount ?? 0;
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => toggleCategoryFilter(cat)}
-                      aria-pressed={active}
-                      className={cn(
-                        "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
-                        active
-                          ? "border-[#272735]/20 bg-[#272735] text-[#F4F5F9] shadow-2xs"
-                          : "border-white/10 bg-[#272735] text-[#C3C3CC] opacity-60",
-                      )}
-                    >
-                      <span
-                        className="h-2.5 w-2.5 rounded-full"
-                        style={{ backgroundColor: meta.color }}
-                      />
-                      <span>{meta.shortLabel}</span>
-                      <span className="tabular-nums text-[#C3C3CC]">({count})</span>
-                    </button>
-                  );
-                })}
+                {scores.categories
+                  .filter((c) => c.competitorCount > 0 || c.category === targetCategory)
+                  .sort((a, b) => b.competitorCount - a.competitorCount)
+                  .map(({ category: cat, competitorCount: count }) => {
+                    const meta = CATEGORY_META[cat];
+                    const active = activeCategories.has(cat);
+                    return (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => toggleCategoryFilter(cat)}
+                        aria-pressed={active}
+                        className={cn(
+                          "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
+                          active
+                            ? "border-[#272735]/20 bg-[#272735] text-[#F4F5F9] shadow-2xs"
+                            : "border-white/10 bg-[#272735] text-[#C3C3CC] opacity-60",
+                        )}
+                      >
+                        <span
+                          className="h-2.5 w-2.5 rounded-full"
+                          style={{ backgroundColor: meta.color }}
+                        />
+                        <span>{meta.shortLabel}</span>
+                        <span className="tabular-nums text-[#C3C3CC]">({count})</span>
+                      </button>
+                    );
+                  })}
 
                 <button
                   type="button"

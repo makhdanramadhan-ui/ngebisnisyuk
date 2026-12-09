@@ -12,20 +12,12 @@ import {
   type ManualCompetitorItem,
 } from "@/lib/client/api";
 import { BUSINESS_CATEGORIES, CATEGORY_META } from "@/lib/client/constants";
+import { CategoryOptions } from "@/components/ui/CategoryOptions";
 import type { BusinessCategory, ScoringResult } from "@/lib/scoring/types";
 
 const AddCompetitorSchema = z.object({
   name: z.string().trim().min(2, "Nama usaha minimal 2 karakter").max(100, "Maksimal 100 karakter"),
-  category: z.enum([
-    "kuliner",
-    "kafe",
-    "minimarket",
-    "laundry",
-    "fotokopi",
-    "apotek",
-    "barbershop",
-    "bengkel",
-  ]),
+  category: z.enum(BUSINESS_CATEGORIES as [BusinessCategory, ...BusinessCategory[]]),
   lat: z
     .number()
     .finite()
@@ -209,11 +201,7 @@ export function ManualCompetitorPanel({
                 {...register("category")}
                 className="mt-1 h-10 w-full rounded-xl border border-white/12 bg-[#272735] px-3 text-sm text-[#EDEDF3] focus-visible:outline-2 focus-visible:outline-[#5266EB]"
               >
-                {BUSINESS_CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {CATEGORY_META[cat].label}
-                  </option>
-                ))}
+                <CategoryOptions />
               </select>
             </div>
 

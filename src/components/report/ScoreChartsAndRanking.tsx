@@ -23,6 +23,9 @@ type ScoreChartsAndRankingProps = {
   onSelectCategory?: (category: BusinessCategory) => void;
 };
 
+const COLLAPSED_RANKING_SIZE = 8;
+const CHART_CATEGORY_LIMIT = 10;
+
 export function ScoreChartsAndRanking({
   scores,
   targetCategory,
@@ -30,6 +33,7 @@ export function ScoreChartsAndRanking({
 }: ScoreChartsAndRankingProps) {
   const [expandedCat, setExpandedCat] = useState<BusinessCategory | null>(targetCategory);
   const [showFormulaModal, setShowFormulaModal] = useState(false);
+  const [showAllCategories, setShowAllCategories] = useState(false);
 
   const sortedCategories = useMemo(() => {
     return [...scores.categories].sort((a, b) => {
@@ -44,17 +48,31 @@ export function ScoreChartsAndRanking({
 
   const topRecommendations = useMemo(() => sortedCategories.slice(0, 4), [sortedCategories]);
 
+  const visibleCategories = useMemo(
+    () =>
+      showAllCategories
+        ? sortedCategories
+        : sortedCategories.filter(
+            (c, index) => index < COLLAPSED_RANKING_SIZE || c.category === targetCategory,
+          ),
+    [showAllCategories, sortedCategories, targetCategory],
+  );
+
   const chartData = useMemo(
     () =>
-      scores.categories.map((c) => ({
-        category: c.category,
-        name: CATEGORY_META[c.category].shortLabel,
-        fullName: c.name,
-        densityPerKm2: Number(c.densityPerKm2.toFixed(2)),
-        sharePct: Number(c.sharePct.toFixed(1)),
-        competitorCount: c.competitorCount,
-        color: CATEGORY_META[c.category].color,
-      })),
+      scores.categories
+        .filter((c) => c.competitorCount > 0)
+        .sort((a, b) => b.competitorCount - a.competitorCount)
+        .slice(0, CHART_CATEGORY_LIMIT)
+        .map((c) => ({
+          category: c.category,
+          name: CATEGORY_META[c.category].shortLabel,
+          fullName: c.name,
+          densityPerKm2: Number(c.densityPerKm2.toFixed(2)),
+          sharePct: Number(c.sharePct.toFixed(1)),
+          competitorCount: c.competitorCount,
+          color: CATEGORY_META[c.category].color,
+        })),
     [scores.categories],
   );
 
@@ -163,7 +181,8 @@ export function ScoreChartsAndRanking({
         <div className="mercury-card rounded-3xl p-5 sm:p-6">
           <h3 className="text-base font-medium text-[#F4F5F9]">Kepadatan Kompetitor per km²</h3>
           <p className="mt-0.5 text-xs text-[#C3C3CC]">
-            Jumlah kompetitor dibagi luas lingkaran radius ({scores.radiusKm} km)
+            Jumlah kompetitor dibagi luas lingkaran radius ({scores.radiusKm} km),{" "}
+            {CHART_CATEGORY_LIMIT} kategori terbanyak
           </p>
 
           <div className="mt-4 h-[290px] w-full">
@@ -173,7 +192,11 @@ export function ScoreChartsAndRanking({
                 layout="vertical"
                 margin={{ top: 4, right: 20, left: 10, bottom: 4 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.12)" horizontal={false} />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="rgba(255,255,255,0.12)"
+                  horizontal={false}
+                />
                 <XAxis
                   type="number"
                   tick={{ fill: "#C3C3CC", fontSize: 12 }}
@@ -183,7 +206,7 @@ export function ScoreChartsAndRanking({
                 <YAxis
                   type="category"
                   dataKey="name"
-                  width={84}
+                  width={104}
                   tick={{ fill: "#EDEDF3", fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
@@ -192,7 +215,9 @@ export function ScoreChartsAndRanking({
                   cursor={{ fill: "rgba(255,255,255,0.06)" }}
                   contentStyle={{
                     borderRadius: 12,
-                    backgroundColor: "#1E1E2A", color: "#F4F5F9", border: "1px solid rgba(255,255,255,0.14)",
+                    backgroundColor: "#1E1E2A",
+                    color: "#F4F5F9",
+                    border: "1px solid rgba(255,255,255,0.14)",
                     boxShadow: "0 10px 16px rgba(28,28,35,.04), 0 0 3px rgba(28,28,35,.09)",
                     fontSize: 12,
                   }}
@@ -221,7 +246,11 @@ export function ScoreChartsAndRanking({
                 layout="vertical"
                 margin={{ top: 4, right: 20, left: 10, bottom: 4 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.12)" horizontal={false} />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="rgba(255,255,255,0.12)"
+                  horizontal={false}
+                />
                 <XAxis
                   type="number"
                   tick={{ fill: "#C3C3CC", fontSize: 12 }}
@@ -232,7 +261,7 @@ export function ScoreChartsAndRanking({
                 <YAxis
                   type="category"
                   dataKey="name"
-                  width={84}
+                  width={104}
                   tick={{ fill: "#EDEDF3", fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
@@ -241,7 +270,9 @@ export function ScoreChartsAndRanking({
                   cursor={{ fill: "rgba(255,255,255,0.06)" }}
                   contentStyle={{
                     borderRadius: 12,
-                    backgroundColor: "#1E1E2A", color: "#F4F5F9", border: "1px solid rgba(255,255,255,0.14)",
+                    backgroundColor: "#1E1E2A",
+                    color: "#F4F5F9",
+                    border: "1px solid rgba(255,255,255,0.14)",
                     boxShadow: "0 10px 16px rgba(28,28,35,.04), 0 0 3px rgba(28,28,35,.09)",
                     fontSize: 12,
                   }}
@@ -267,12 +298,11 @@ export function ScoreChartsAndRanking({
         </div>
       </section>
 
-      {/* Full 8-Category Ranking & Factor Breakdown */}
       <section className="mercury-card rounded-3xl p-5 sm:p-6">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <div>
             <h3 className="text-lg font-[480] text-[#F4F5F9]">
-              Rincian Skor & Faktor Permintaan (8 Kategori)
+              Rincian Skor & Faktor Permintaan ({sortedCategories.length} Kategori)
             </h3>
             <p className="mt-0.5 text-xs text-[#C3C3CC]">
               Klik salah satu kategori untuk melihat kontribusi 6 sumber permintaan (Kampus,
@@ -282,7 +312,7 @@ export function ScoreChartsAndRanking({
         </div>
 
         <div className="mt-4 space-y-2.5">
-          {sortedCategories.map((cat) => {
+          {visibleCategories.map((cat) => {
             const meta = CATEGORY_META[cat.category];
             const tone = getScoreTone(cat.score, cat.label);
             const isOpen = expandedCat === cat.category;
@@ -402,6 +432,19 @@ export function ScoreChartsAndRanking({
             );
           })}
         </div>
+
+        {sortedCategories.length > COLLAPSED_RANKING_SIZE && (
+          <button
+            type="button"
+            onClick={() => setShowAllCategories((prev) => !prev)}
+            aria-expanded={showAllCategories}
+            className="mercury-btn-frosted mt-4 inline-flex h-9 items-center rounded-4xl px-4 text-xs font-medium text-[#EDEDF3]"
+          >
+            {showAllCategories
+              ? "Tampilkan lebih sedikit"
+              : `Tampilkan semua ${sortedCategories.length} kategori`}
+          </button>
+        )}
       </section>
 
       {/* Formula Transparency Modal */}

@@ -2,6 +2,7 @@ import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { BUSINESS_CATEGORIES, CATEGORY_LABELS } from "@/lib/scoring/constants";
 import type { BusinessCategory, ScoreLabel } from "@/lib/scoring/types";
+import { searchCategories } from "./categorySearch";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -40,24 +41,10 @@ export function formatDateId(isoString: string): string {
 export function resolveCanonicalCategory(jenis?: string | null): BusinessCategory | null {
   if (!jenis) return null;
   const normalized = jenis.trim().toLowerCase();
-  if ((BUSINESS_CATEGORIES as readonly string[]).includes(normalized)) {
-    return normalized as BusinessCategory;
-  }
-  for (const cat of BUSINESS_CATEGORIES) {
-    if (CATEGORY_LABELS[cat].toLowerCase() === normalized) {
-      return cat;
-    }
-    if (normalized.includes(cat)) {
-      return cat;
-    }
-  }
-  if (normalized.includes("kopi") || normalized.includes("cafe")) return "kafe";
-  if (normalized.includes("makan") || normalized.includes("warung")) return "kuliner";
-  if (normalized.includes("kelontong") || normalized.includes("sembako")) return "minimarket";
-  if (normalized.includes("atk") || normalized.includes("cetak")) return "fotokopi";
-  if (normalized.includes("salon") || normalized.includes("pangkas")) return "barbershop";
-  if (normalized.includes("motor") || normalized.includes("servis")) return "bengkel";
-  return null;
+  const exact = BUSINESS_CATEGORIES.find(
+    (category) => category === normalized || CATEGORY_LABELS[category].toLowerCase() === normalized,
+  );
+  return exact ?? searchCategories(jenis)[0] ?? null;
 }
 
 export function getScoreTone(score: number | null, label?: ScoreLabel | null) {

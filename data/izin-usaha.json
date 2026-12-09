@@ -190,5 +190,405 @@
       "sumber": "https://oss.go.id",
       "diverifikasiPada": "2026-12-06"
     }
+  ],
+  "angkringan": [
+    {
+      "nama": "Nomor Induk Berusaha (NIB)",
+      "instansi": "Kementerian Investasi/BKPM (OSS-RBA)",
+      "wajib": true,
+      "keterangan": "Legalitas usaha warung makanan dan minuman skala mikro melalui OSS-RBA.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    },
+    {
+      "nama": "Sertifikat Halal",
+      "instansi": "BPJPH Kementerian Agama",
+      "wajib": true,
+      "keterangan": "Produk makanan dan minuman wajib bersertifikat halal, tersedia jalur self-declare bagi UMK.",
+      "sumber": "https://halal.go.id",
+      "diverifikasiPada": "2026-12-09"
+    }
+  ],
+  "toko_roti": [
+    {
+      "nama": "Nomor Induk Berusaha (NIB)",
+      "instansi": "Kementerian Investasi/BKPM (OSS-RBA)",
+      "wajib": true,
+      "keterangan": "Legalitas usaha produksi dan penjualan roti atau kue melalui OSS-RBA.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    },
+    {
+      "nama": "Sertifikat Halal",
+      "instansi": "BPJPH Kementerian Agama",
+      "wajib": true,
+      "keterangan": "Produk makanan dan minuman wajib bersertifikat halal, tersedia jalur self-declare bagi UMK.",
+      "sumber": "https://halal.go.id",
+      "diverifikasiPada": "2026-12-09"
+    },
+    {
+      "nama": "SPP-IRT (PIRT)",
+      "instansi": "Badan POM / Dinas Kesehatan Kab/Kota",
+      "wajib": false,
+      "keterangan": "Diperlukan jika produk pangan olahan dijual dalam kemasan eceran berlabel.",
+      "sumber": "https://sppirt.pom.go.id",
+      "diverifikasiPada": "2026-12-09"
+    }
+  ],
+  "minuman_kekinian": [
+    {
+      "nama": "Nomor Induk Berusaha (NIB)",
+      "instansi": "Kementerian Investasi/BKPM (OSS-RBA)",
+      "wajib": true,
+      "keterangan": "Legalitas usaha penjualan minuman siap saji melalui OSS-RBA.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    },
+    {
+      "nama": "Sertifikat Halal",
+      "instansi": "BPJPH Kementerian Agama",
+      "wajib": true,
+      "keterangan": "Produk makanan dan minuman wajib bersertifikat halal, tersedia jalur self-declare bagi UMK.",
+      "sumber": "https://halal.go.id",
+      "diverifikasiPada": "2026-12-09"
+    },
+    {
+      "nama": "SPP-IRT (PIRT)",
+      "instansi": "Badan POM / Dinas Kesehatan Kab/Kota",
+      "wajib": false,
+      "keterangan": "Diperlukan jika produk pangan olahan dijual dalam kemasan eceran berlabel.",
+      "sumber": "https://sppirt.pom.go.id",
+      "diverifikasiPada": "2026-12-09"
+    }
+  ],
+  "katering": [
+    {
+      "nama": "Nomor Induk Berusaha (NIB)",
+      "instansi": "Kementerian Investasi/BKPM (OSS-RBA)",
+      "wajib": true,
+      "keterangan": "Legalitas usaha jasa boga melalui OSS-RBA.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    },
+    {
+      "nama": "Sertifikat Halal",
+      "instansi": "BPJPH Kementerian Agama",
+      "wajib": true,
+      "keterangan": "Produk makanan dan minuman wajib bersertifikat halal, tersedia jalur self-declare bagi UMK.",
+      "sumber": "https://halal.go.id",
+      "diverifikasiPada": "2026-12-09"
+    },
+    {
+      "nama": "Sertifikat Laik Higiene Sanitasi (SLHS) Jasa Boga",
+      "instansi": "Kementerian Kesehatan / Dinas Kesehatan Kab/Kota",
+      "wajib": true,
+      "keterangan": "Usaha jasa boga wajib memenuhi standar higiene sanitasi pangan yang dibuktikan dengan SLHS.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    }
+  ],
+  "depot_air": [
+    {
+      "nama": "Nomor Induk Berusaha (NIB)",
+      "instansi": "Kementerian Investasi/BKPM (OSS-RBA)",
+      "wajib": true,
+      "keterangan": "Legalitas usaha depot air minum isi ulang melalui OSS-RBA.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    },
+    {
+      "nama": "Sertifikat Laik Higiene Sanitasi Depot Air Minum",
+      "instansi": "Dinas Kesehatan Kab/Kota",
+      "wajib": true,
+      "keterangan": "Depot air minum wajib memenuhi persyaratan higiene sanitasi sesuai Permenkes No. 43 Tahun 2014.",
+      "sumber": "https://peraturan.go.id/id/permenkes-no-43-tahun-2014",
+      "diverifikasiPada": "2026-12-09"
+    },
+    {
+      "nama": "Uji Laboratorium Kualitas Air Berkala",
+      "instansi": "Laboratorium terakreditasi / Dinas Kesehatan",
+      "wajib": true,
+      "keterangan": "Air hasil olahan perlu diuji secara berkala sebagai bukti layak minum.",
+      "sumber": "https://peraturan.go.id/id/permenkes-no-43-tahun-2014",
+      "diverifikasiPada": "2026-12-09"
+    }
+  ],
+  "toko_buah_sayur": [
+    {
+      "nama": "Nomor Induk Berusaha (NIB)",
+      "instansi": "Kementerian Investasi/BKPM (OSS-RBA)",
+      "wajib": true,
+      "keterangan": "Legalitas usaha perdagangan eceran buah dan sayur melalui OSS-RBA.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    }
+  ],
+  "toko_pakaian": [
+    {
+      "nama": "Nomor Induk Berusaha (NIB)",
+      "instansi": "Kementerian Investasi/BKPM (OSS-RBA)",
+      "wajib": true,
+      "keterangan": "Legalitas usaha perdagangan eceran pakaian melalui OSS-RBA.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    }
+  ],
+  "konter_hp": [
+    {
+      "nama": "Nomor Induk Berusaha (NIB)",
+      "instansi": "Kementerian Investasi/BKPM (OSS-RBA)",
+      "wajib": true,
+      "keterangan": "Legalitas usaha penjualan ponsel, pulsa, dan aksesoris melalui OSS-RBA.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    }
+  ],
+  "toko_elektronik": [
+    {
+      "nama": "Nomor Induk Berusaha (NIB)",
+      "instansi": "Kementerian Investasi/BKPM (OSS-RBA)",
+      "wajib": true,
+      "keterangan": "Legalitas usaha penjualan atau servis barang elektronik melalui OSS-RBA.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    }
+  ],
+  "toko_bangunan": [
+    {
+      "nama": "Nomor Induk Berusaha (NIB)",
+      "instansi": "Kementerian Investasi/BKPM (OSS-RBA)",
+      "wajib": true,
+      "keterangan": "Legalitas usaha perdagangan bahan bangunan melalui OSS-RBA.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    },
+    {
+      "nama": "Persetujuan Bangunan Gedung (PBG)",
+      "instansi": "Pemerintah Kab/Kota (SIMBG)",
+      "wajib": false,
+      "keterangan": "Diperlukan saat membangun atau merenovasi bangunan tempat usaha.",
+      "sumber": "https://simbg.pu.go.id",
+      "diverifikasiPada": "2026-12-09"
+    }
+  ],
+  "toko_kosmetik": [
+    {
+      "nama": "Nomor Induk Berusaha (NIB)",
+      "instansi": "Kementerian Investasi/BKPM (OSS-RBA)",
+      "wajib": true,
+      "keterangan": "Legalitas usaha perdagangan eceran kosmetik melalui OSS-RBA.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    },
+    {
+      "nama": "Produk Ternotifikasi BPOM",
+      "instansi": "Badan POM",
+      "wajib": true,
+      "keterangan": "Pastikan setiap kosmetik yang dijual memiliki nomor notifikasi BPOM yang masih berlaku.",
+      "sumber": "https://cekbpom.pom.go.id",
+      "diverifikasiPada": "2026-12-09"
+    }
+  ],
+  "petshop": [
+    {
+      "nama": "Nomor Induk Berusaha (NIB)",
+      "instansi": "Kementerian Investasi/BKPM (OSS-RBA)",
+      "wajib": true,
+      "keterangan": "Legalitas usaha penjualan kebutuhan hewan peliharaan dan grooming melalui OSS-RBA.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    }
+  ],
+  "toko_bunga": [
+    {
+      "nama": "Nomor Induk Berusaha (NIB)",
+      "instansi": "Kementerian Investasi/BKPM (OSS-RBA)",
+      "wajib": true,
+      "keterangan": "Legalitas usaha penjualan bunga dan tanaman hias melalui OSS-RBA.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    }
+  ],
+  "toko_mainan": [
+    {
+      "nama": "Nomor Induk Berusaha (NIB)",
+      "instansi": "Kementerian Investasi/BKPM (OSS-RBA)",
+      "wajib": true,
+      "keterangan": "Legalitas usaha perdagangan eceran mainan anak melalui OSS-RBA.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    },
+    {
+      "nama": "Mainan Ber-SNI",
+      "instansi": "Kementerian Perindustrian",
+      "wajib": true,
+      "keterangan": "Mainan anak yang diperdagangkan wajib memenuhi SNI sesuai Permenperin No. 24/M-IND/PER/4/2013 beserta perubahannya.",
+      "sumber": "https://peraturan.go.id/id/permenperin-no-24-m-ind-per-4-2013-tahun-2013",
+      "diverifikasiPada": "2026-12-09"
+    }
+  ],
+  "optik": [
+    {
+      "nama": "Nomor Induk Berusaha (NIB)",
+      "instansi": "Kementerian Investasi/BKPM (OSS-RBA)",
+      "wajib": true,
+      "keterangan": "Legalitas usaha optikal melalui OSS-RBA.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    },
+    {
+      "nama": "Izin Penyelenggaraan Optikal",
+      "instansi": "Dinas Kesehatan Kab/Kota",
+      "wajib": true,
+      "keterangan": "Optik wajib berizin dan memiliki tenaga refraksionis optisien sesuai Permenkes No. 1 Tahun 2016.",
+      "sumber": "https://peraturan.bpk.go.id/Details/112976/permenkes-no-1-tahun-2016",
+      "diverifikasiPada": "2026-12-09"
+    }
+  ],
+  "jasa_jahit": [
+    {
+      "nama": "Nomor Induk Berusaha (NIB)",
+      "instansi": "Kementerian Investasi/BKPM (OSS-RBA)",
+      "wajib": true,
+      "keterangan": "Legalitas usaha jasa jahit dan permak pakaian melalui OSS-RBA.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    }
+  ],
+  "klinik_kecantikan": [
+    {
+      "nama": "Nomor Induk Berusaha (NIB)",
+      "instansi": "Kementerian Investasi/BKPM (OSS-RBA)",
+      "wajib": true,
+      "keterangan": "Legalitas usaha perawatan kecantikan atau spa melalui OSS-RBA.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    },
+    {
+      "nama": "Sertifikat Standar Usaha",
+      "instansi": "OSS-RBA / Dinas terkait",
+      "wajib": false,
+      "keterangan": "Usaha spa dan perawatan tubuh dapat memerlukan sertifikat standar sesuai KBLI; tindakan medis estetika wajib berizin klinik.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    }
+  ],
+  "gym": [
+    {
+      "nama": "Nomor Induk Berusaha (NIB)",
+      "instansi": "Kementerian Investasi/BKPM (OSS-RBA)",
+      "wajib": true,
+      "keterangan": "Legalitas usaha pusat kebugaran atau sarana olahraga melalui OSS-RBA.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    },
+    {
+      "nama": "Persetujuan Bangunan Gedung (PBG)",
+      "instansi": "Pemerintah Kab/Kota (SIMBG)",
+      "wajib": false,
+      "keterangan": "Diperlukan saat membangun atau merenovasi bangunan tempat usaha.",
+      "sumber": "https://simbg.pu.go.id",
+      "diverifikasiPada": "2026-12-09"
+    }
+  ],
+  "bengkel_mobil": [
+    {
+      "nama": "Nomor Induk Berusaha (NIB)",
+      "instansi": "Kementerian Investasi/BKPM (OSS-RBA)",
+      "wajib": true,
+      "keterangan": "Legalitas usaha perawatan dan perbaikan mobil melalui OSS-RBA.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    },
+    {
+      "nama": "SPPL (Surat Pernyataan Pengelolaan Lingkungan)",
+      "instansi": "Kementerian LHK / OSS-RBA",
+      "wajib": true,
+      "keterangan": "Pernyataan kesanggupan pengelolaan lingkungan termasuk penanganan oli bekas dan limbah bengkel.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    }
+  ],
+  "cuci_kendaraan": [
+    {
+      "nama": "Nomor Induk Berusaha (NIB)",
+      "instansi": "Kementerian Investasi/BKPM (OSS-RBA)",
+      "wajib": true,
+      "keterangan": "Legalitas usaha jasa pencucian kendaraan melalui OSS-RBA.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    },
+    {
+      "nama": "SPPL (Surat Pernyataan Pengelolaan Lingkungan)",
+      "instansi": "Kementerian LHK / OSS-RBA",
+      "wajib": true,
+      "keterangan": "Pernyataan kesanggupan pengelolaan limbah cair sabun dan oli dari proses pencucian.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    }
+  ],
+  "bimbel": [
+    {
+      "nama": "Nomor Induk Berusaha (NIB)",
+      "instansi": "Kementerian Investasi/BKPM (OSS-RBA)",
+      "wajib": true,
+      "keterangan": "Legalitas usaha bimbingan belajar atau kursus melalui OSS-RBA.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    },
+    {
+      "nama": "Izin Operasional Lembaga Kursus dan Pelatihan (LKP)",
+      "instansi": "Dinas Pendidikan Kab/Kota",
+      "wajib": true,
+      "keterangan": "Lembaga kursus dan bimbingan belajar memerlukan izin pendirian/operasional satuan pendidikan nonformal.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    }
+  ],
+  "penitipan_anak": [
+    {
+      "nama": "Nomor Induk Berusaha (NIB)",
+      "instansi": "Kementerian Investasi/BKPM (OSS-RBA)",
+      "wajib": true,
+      "keterangan": "Legalitas usaha penitipan anak melalui OSS-RBA.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    },
+    {
+      "nama": "Izin Operasional Satuan PAUD / TPA",
+      "instansi": "Dinas Pendidikan Kab/Kota",
+      "wajib": true,
+      "keterangan": "Penitipan anak dan PAUD memerlukan izin operasional satuan pendidikan anak usia dini.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    }
+  ],
+  "kos": [
+    {
+      "nama": "Nomor Induk Berusaha (NIB)",
+      "instansi": "Kementerian Investasi/BKPM (OSS-RBA)",
+      "wajib": true,
+      "keterangan": "Legalitas usaha penyediaan akomodasi atau rumah kos melalui OSS-RBA.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    },
+    {
+      "nama": "Persetujuan Bangunan Gedung (PBG)",
+      "instansi": "Pemerintah Kab/Kota (SIMBG)",
+      "wajib": false,
+      "keterangan": "Diperlukan saat membangun atau merenovasi bangunan tempat usaha.",
+      "sumber": "https://simbg.pu.go.id",
+      "diverifikasiPada": "2026-12-09"
+    }
+  ],
+  "warnet_rental": [
+    {
+      "nama": "Nomor Induk Berusaha (NIB)",
+      "instansi": "Kementerian Investasi/BKPM (OSS-RBA)",
+      "wajib": true,
+      "keterangan": "Legalitas usaha warnet, game center, atau rental konsol melalui OSS-RBA.",
+      "sumber": "https://oss.go.id",
+      "diverifikasiPada": "2026-12-09"
+    }
   ]
 }

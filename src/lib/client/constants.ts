@@ -1,7 +1,14 @@
-import { ALLOWED_RADII_KM, BUSINESS_CATEGORIES, CATEGORY_LABELS } from "@/lib/scoring/constants";
+import {
+  ALLOWED_RADII_KM,
+  BUSINESS_CATEGORIES,
+  CATEGORY_DEFINITIONS,
+  CATEGORY_LABELS,
+  CATEGORY_SECTORS,
+  type CategorySector,
+} from "@/lib/scoring/constants";
 import type { BusinessCategory, DemandSource } from "@/lib/scoring/types";
 
-export { ALLOWED_RADII_KM, BUSINESS_CATEGORIES, CATEGORY_LABELS };
+export { ALLOWED_RADII_KM, BUSINESS_CATEGORIES, CATEGORY_LABELS, CATEGORY_SECTORS };
 
 export type CategoryMeta = {
   id: BusinessCategory;
@@ -10,74 +17,27 @@ export type CategoryMeta = {
   color: string;
   softBg: string;
   hint: string;
+  sector: CategorySector;
+  keywords: readonly string[];
 };
 
-export const CATEGORY_META: Record<BusinessCategory, CategoryMeta> = {
-  kuliner: {
-    id: "kuliner",
-    label: "Kuliner",
-    shortLabel: "Kuliner",
-    color: "#D03275",
-    softBg: "#FDF2F7",
-    hint: "Warung makan, restoran, fast food",
-  },
-  kafe: {
-    id: "kafe",
-    label: "Kafe / Kopi",
-    shortLabel: "Kafe",
-    color: "#A38131",
-    softBg: "#FBF8F0",
-    hint: "Kedai kopi, coffee shop, minuman",
-  },
-  minimarket: {
-    id: "minimarket",
-    label: "Minimarket / Kelontong",
-    shortLabel: "Minimarket",
-    color: "#5266EB",
-    softBg: "#EEF0FD",
-    hint: "Toko sembako, kelontong, convenience",
-  },
-  laundry: {
-    id: "laundry",
-    label: "Laundry",
-    shortLabel: "Laundry",
-    color: "#007F95",
-    softBg: "#EDF8FA",
-    hint: "Laundry kiloan, cuci setrika, dry clean",
-  },
-  fotokopi: {
-    id: "fotokopi",
-    label: "Fotokopi / ATK",
-    shortLabel: "Fotokopi",
-    color: "#8971B8",
-    softBg: "#F5F2FA",
-    hint: "Percetakan, fotokopi, alat tulis",
-  },
-  apotek: {
-    id: "apotek",
-    label: "Apotek",
-    shortLabel: "Apotek",
-    color: "#188554",
-    softBg: "#ECFDF3",
-    hint: "Apotek, toko obat berizin",
-  },
-  barbershop: {
-    id: "barbershop",
-    label: "Barbershop / Salon",
-    shortLabel: "Barbershop",
-    color: "#C45000",
-    softBg: "#FFF6ED",
-    hint: "Pangkas rambut, barbershop, salon",
-  },
-  bengkel: {
-    id: "bengkel",
-    label: "Bengkel Motor",
-    shortLabel: "Bengkel",
-    color: "#535461",
-    softBg: "#F4F5F9",
-    hint: "Servis motor, suku cadang, tambal ban",
-  },
-};
+export const CATEGORY_META = Object.fromEntries(
+  CATEGORY_DEFINITIONS.map(
+    ({
+      id,
+      label,
+      shortLabel,
+      color,
+      softBg,
+      hint,
+      sector,
+      keywords,
+    }): [BusinessCategory, CategoryMeta] => [
+      id,
+      { id, label, shortLabel, color, softBg, hint, sector, keywords },
+    ],
+  ),
+) as Record<BusinessCategory, CategoryMeta>;
 
 export const DEMAND_META: Record<DemandSource, { label: string; color: string }> = {
   kampus: { label: "Kampus", color: "#5266EB" },

@@ -3,7 +3,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { handleApiError } from "@/lib/api/http";
 import { getSessionUser } from "@/lib/auth/server";
-import { fetchOverpassPois, loadDemoSnapshot, OverpassError } from "@/lib/osm";
+import {
+  fetchOverpassPois,
+  loadDemoSnapshot,
+  OVERPASS_QUERY_VERSION,
+  OverpassError,
+} from "@/lib/osm";
 import { isWithinIndonesia, loadCalibration, scoreLocation, type RawPoi } from "@/lib/scoring";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 import { stripRawPois, type StoredScoresPayload } from "@/lib/supabase/reports";
@@ -25,7 +30,7 @@ const AnalyzeBodySchema = z.object({
 const CACHE_TTL_DAYS = 7;
 
 function buildCacheKey(lat: number, lng: number, radiusKm: number): string {
-  return `${lat.toFixed(3)},${lng.toFixed(3)},${radiusKm}`;
+  return `${OVERPASS_QUERY_VERSION}:${lat.toFixed(3)},${lng.toFixed(3)},${radiusKm}`;
 }
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
