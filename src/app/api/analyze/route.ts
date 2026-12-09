@@ -49,11 +49,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       .from("overpass_cache")
       .select("payload, expires_at")
       .eq("key", cacheKey)
-      .gt("expires_at", nowIso)
       .maybeSingle<{ payload: RawPoi[]; expires_at: string }>();
+    const cachedPois = cached && Array.isArray(cached.payload) ? cached.payload : null;
+    const cacheIsFresh = cached !== null && cached.expires_at > nowIso;
 
-    if (cached && Array.isArray(cached.payload)) {
-      pois = cached.payload;
+    if (cachedPois && cacheIsFresh) {
+      pois = cachedPois;
       dataSource = "cache";
     } else {
       try {
@@ -76,8 +77,15 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
           throw err;
         }
 
-        const snapshot = loadDemoSnapshot(input.lat, input.lng, input.radiusKm);
-        if (!snapshot) {
+        const snapshot = cachedPois ? null : loadDemoSnapshot(input.lat, input.lng, input.radiusKm);
+        if (cachedPois) {
+          pois = cachedPois;
+          dataSource = "cache";
+        } else if (snapshot) {
+          pois = snapshot.pois;
+          dataSource = "snapshot";
+          snapshotName = snapshot.snapshotName;
+        } else {
           return NextResponse.json(
             {
               error: "Gagal mengambil data OpenStreetMap dan snapshot tidak tersedia",
@@ -86,10 +94,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             { status: 502 },
           );
         }
-
-        pois = snapshot.pois;
-        dataSource = "snapshot";
-        snapshotName = snapshot.snapshotName;
       }
     }
 
