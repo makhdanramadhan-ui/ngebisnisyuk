@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AssistantBodySchema, generateAssistantReply } from "./assistant";
+import { BUSINESS_CATEGORIES, scoreLocation } from "@/lib/scoring";
+import { AssistantBodySchema, buildReportContext, generateAssistantReply } from "./assistant";
 
 const mockGroqCreate = vi.fn();
 const mockGeminiGenerate = vi.fn();
@@ -86,5 +87,27 @@ describe("generateAssistantReply", () => {
     const result = await generateAssistantReply(question);
 
     expect(result.available).toBe(false);
+  });
+});
+
+describe("buildReportContext", () => {
+  it("lists every category ordered by competitor count", () => {
+    const point = { lat: -6.5978, lng: 106.8053 };
+    const laundries = [1, 2, 3].map((id) => ({
+      id: `node/${id}`,
+      name: null,
+      lat: point.lat + id * 0.0005,
+      lng: point.lng,
+      tags: { shop: "laundry" },
+    }));
+    const scores = scoreLocation({ point, radiusKm: 1, pois: laundries });
+
+    const context = JSON.parse(buildReportContext("Bogor", scores));
+
+    expect(context.kategori_urut_jumlah_kompetitor).toHaveLength(BUSINESS_CATEGORIES.length);
+    expect(context.kategori_urut_jumlah_kompetitor[0]).toMatchObject({
+      kategori: "Laundry",
+      jumlah_kompetitor: 3,
+    });
   });
 });

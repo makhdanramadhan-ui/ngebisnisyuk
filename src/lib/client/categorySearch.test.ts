@@ -9,6 +9,11 @@ describe("searchCategories", () => {
     const results = searchCategories("kopi");
     expect(results[0]).toBe("kafe");
     expect(results).toContain("angkringan");
+    expect(results).not.toContain("fotokopi");
+  });
+
+  it("matches partially typed words", () => {
+    expect(searchCategories("laun")).toEqual(["laundry"]);
   });
 
   it("matches multi-word queries regardless of case and accents", () => {

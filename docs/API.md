@@ -179,7 +179,7 @@ Semua endpoint berada di bawah `/api/...` dan berjalan di server (Next.js Route 
     "context": { "page": "Beranda", "reportId": "opsional" }
   }
   ```
-  Maksimal 12 pesan, tiap pesan maksimal 2000 karakter, dan pesan terakhir harus dari `user`. Jika `reportId` diisi, ringkasan laporan (lokasi, radius, 8 kategori teratas) dikirim sebagai konteks.
+  Maksimal 12 pesan, tiap pesan maksimal 2000 karakter, dan pesan terakhir harus dari `user`. Jika `reportId` diisi, ringkasan laporan (lokasi, radius, skor dan jumlah kompetitor semua kategori) dikirim sebagai konteks.
 - **Perilaku:** Groq lalu fallback ke Gemini. Kuota terpisah dari saran AI: default 30 pesan/jam per IP hash (`AI_ASSISTANT_RATE_LIMIT_PER_HOUR`), `429` jika melebihi, `503` jika semua provider gagal.
 - **Response `200`:** `{ "reply": "...", "provider": "groq" }`
 

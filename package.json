@@ -11,7 +11,8 @@
     "test": "vitest run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "snapshots": "node scripts/build-demo-snapshots.mjs"
+    "snapshots": "node scripts/run-ts.mjs scripts/demo-snapshots.ts",
+    "calibrate": "node scripts/run-ts.mjs scripts/calibrate.ts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",

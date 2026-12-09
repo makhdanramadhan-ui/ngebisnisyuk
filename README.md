@@ -16,7 +16,7 @@ Angka skor dihitung secara deterministik dari data OpenStreetMap (Overpass API) 
 
 ## Struktur Penting
 
-- `src/lib/scoring/` — Modul rumus skor murni (tanpa dependensi framework, siap dipanggil skrip kalibrasi `scripts/calibrate.ts`)
+- `src/lib/scoring/` — Modul rumus skor murni (tanpa dependensi framework, dipakai skrip kalibrasi `npm run calibrate` yang menulis `data/calibration.json`)
 - `src/lib/finance/breakEven.ts` — Modul kalkulasi simulasi balik modal (break-even)
 - `src/lib/osm/` — Klien Overpass (rotasi server), Nominatim (rate limit 1 req/detik), dan pembaca snapshot demo
 - `src/lib/ai/` — Klien Groq -> Gemini: saran AI (validasi skema Zod), asisten chat, dan rate limit bersama

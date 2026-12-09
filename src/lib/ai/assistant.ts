@@ -44,22 +44,24 @@ Aturan wajib:
 4. Tolak dengan sopan permintaan di luar topik bisnis, UMKM, atau penggunaan aplikasi ini.`;
 
 const MAX_REPLY_TOKENS = 700;
-const REPORT_CONTEXT_CATEGORIES = 8;
 
 export function buildReportContext(address: string | null, scores: ScoringResult): string {
-  const topCategories = scores.categories.slice(0, REPORT_CONTEXT_CATEGORIES).map((category) => ({
-    kategori: category.name,
-    skor: category.score,
-    jumlah_kompetitor: category.competitorCount,
-    permintaan: Number(category.demand.toFixed(2)),
-  }));
+  const categories = [...scores.categories]
+    .sort((a, b) => b.competitorCount - a.competitorCount)
+    .map((category) => ({
+      kategori: category.name,
+      skor: category.score,
+      label: category.label,
+      jumlah_kompetitor: category.competitorCount,
+      permintaan: Number(category.demand.toFixed(2)),
+    }));
 
   return JSON.stringify({
     lokasi: address ?? `${scores.point.lat.toFixed(4)}, ${scores.point.lng.toFixed(4)}`,
     radius_km: scores.radiusKm,
     keyakinan_data: scores.confidence.level,
     total_usaha_terdeteksi: scores.totalBusinesses,
-    kategori_teratas: topCategories,
+    kategori_urut_jumlah_kompetitor: categories,
   });
 }
 
