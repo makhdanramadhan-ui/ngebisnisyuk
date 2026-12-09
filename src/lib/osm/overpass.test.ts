@@ -123,7 +123,7 @@ describe("overpass helpers", () => {
   it("loads real Polindra snapshot for nearby coordinates", () => {
     const snapshot = loadDemoSnapshot(-6.4086, 108.282, 1);
     expect(snapshot).not.toBeNull();
-    expect(snapshot!.snapshotName).toBe("polindra-indramayu-1km");
+    expect(snapshot!.snapshotName).toBe("polindra-indramayu-3km");
     expect(snapshot!.pois.length).toBeGreaterThan(0);
   });
 });

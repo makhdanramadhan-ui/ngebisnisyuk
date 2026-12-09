@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "snapshots": "node scripts/build-demo-snapshots.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
@@ -43,6 +44,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "eslint-config-prettier": "^10.1.9",
+    "jiti": "^2.7.0",
     "prettier": "^3.10.2",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
