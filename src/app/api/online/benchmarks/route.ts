@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api/http";
 import { loadOnlineBenchmarks } from "@/lib/online/engine";
+import { isSerpApiConfigured } from "@/lib/online/serpapi";
 
 export async function GET() {
   try {
@@ -8,7 +9,7 @@ export async function GET() {
     return NextResponse.json({
       diverifikasiPada: data.diverifikasiPada,
       sumberTarif: data.sumberTarif,
-      serpApiEnabled: Boolean(process.env.SERPAPI_API_KEY?.trim()),
+      serpApiEnabled: isSerpApiConfigured(),
       niches: data.niches.map((n) => ({
         id: n.id,
         label: n.label,

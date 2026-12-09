@@ -8,6 +8,7 @@ type SerpShoppingItem = {
   rating?: number;
   reviews?: number;
   link?: string;
+  product_link?: string;
 };
 
 type CacheEntry = {
@@ -25,6 +26,10 @@ function detectPlatform(source?: string): string {
   if (lower.includes("blibli")) return "Blibli";
   if (lower.includes("lazada")) return "Lazada";
   return source?.trim() || "Marketplace ID";
+}
+
+export function isSerpApiConfigured(): boolean {
+  return Boolean(process.env.SERPAPI_API_KEY?.trim());
 }
 
 /**
@@ -49,11 +54,7 @@ export async function fetchSerpApiShopping(
   }
 
   const platformHint =
-    platform === "shopee"
-      ? " shopee"
-      : platform === "tokopedia"
-        ? " tokopedia"
-        : "";
+    platform === "shopee" ? " shopee" : platform === "tokopedia" ? " tokopedia" : "";
 
   const url = new URL("https://serpapi.com/search.json");
   url.searchParams.set("engine", "google_shopping");
@@ -90,7 +91,7 @@ export async function fetchSerpApiShopping(
         price: Math.round(item.extracted_price as number),
         monthlySold: typeof item.reviews === "number" ? item.reviews : null,
         rating: typeof item.rating === "number" ? Number(item.rating.toFixed(1)) : null,
-        link: item.link,
+        link: item.link ?? item.product_link,
         isManual: false,
       }));
 

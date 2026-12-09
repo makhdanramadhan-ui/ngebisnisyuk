@@ -244,3 +244,10 @@ Endpoint saran AI mode online (`POST /api/online/advice`) memakai kuota yang sam
 - **Header Wajib:** `Authorization: Bearer <CRON_SECRET>`
 - **Response `200`:** `{ "ok": true, "deletedExpiredCache": 0, "timestamp": "..." }`
 - **Response `401`:** `{ "error": "Unauthorized" }`
+
+## 9. Analisis Usaha Online
+
+- **Endpoint:** `POST /api/online/analyze`
+- **Sumber data:** benchmark niche di `data/online-benchmarks.json`. Harga live Google Shopping via SerpAPI dipakai jika niche `lainnya` atau `useLiveSerpApi: true`, `SERPAPI_API_KEY` terisi, dan kuota IP belum habis (default 5 kali/jam per IP hash, `SERPAPI_RATE_LIMIT_PER_HOUR`).
+- **Saat kuota habis atau SerpAPI gagal:** tidak error; analisis tetap jalan dengan benchmark (`dataSource: "benchmark"`).
+- **Status fitur:** `GET /api/online/benchmarks` mengembalikan `serpApiEnabled`.
