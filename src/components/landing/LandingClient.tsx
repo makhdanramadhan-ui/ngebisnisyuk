@@ -14,6 +14,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useState } from "react";
 import { fetchCurrentSession } from "@/lib/auth/client";
+import { BUSINESS_CATEGORIES } from "@/lib/client/constants";
 import { cn } from "@/lib/client/format";
 import { FeatureShowcase } from "./FeatureShowcase";
 
@@ -37,7 +38,7 @@ const REPORT_FEATURE_GROUPS = [
       "Peta interaktif usaha sejenis di radius 0,5 / 1 / 2 km dari data OpenStreetMap",
       "Tambah kompetitor yang belum tercatat di peta secara manual",
       "Faktor permintaan sekitar: kampus, sekolah, kantor, permukiman, faskes & transportasi",
-      "Skor peluang & peringkat 8 jenis usaha lengkap dengan grafik perbandingan",
+      `Skor peluang & peringkat ${BUSINESS_CATEGORIES.length} jenis usaha lengkap dengan grafik perbandingan`,
     ],
   },
   {

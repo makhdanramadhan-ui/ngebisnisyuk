@@ -152,7 +152,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                 className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3.5 text-sm font-medium"
               >
                 <History className="h-4 w-4 text-[#C3C3CC]" aria-hidden="true" />
-                <span className="hidden sm:inline">Riwayat</span>
+                <span className="sr-only sm:not-sr-only">Riwayat</span>
               </a>
               {user && (
                 <span className="hidden items-center gap-1.5 rounded-full border border-white/10 bg-[#272735] px-3 py-1.5 text-xs font-medium text-[#EDEDF3] md:inline-flex">
@@ -180,7 +180,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                   className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3.5 text-sm font-medium disabled:opacity-60"
                 >
                   <LogOut className="h-4 w-4 text-[#C3C3CC]" aria-hidden="true" />
-                  <span className="hidden sm:inline">Keluar</span>
+                  <span className="sr-only sm:not-sr-only">Keluar</span>
                 </button>
               )}
             </>
@@ -196,14 +196,14 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                 className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3.5 text-sm font-medium"
               >
                 <ArrowLeft className="h-4 w-4 text-[#C3C3CC]" aria-hidden="true" />
-                <span className="hidden sm:inline">Dashboard</span>
+                <span className="sr-only sm:not-sr-only">Dashboard</span>
               </Link>
               <Link
                 href="/dashboard"
-                className="mercury-btn-primary inline-flex h-9 items-center gap-1.5 rounded-4xl px-4 text-sm font-medium"
+                className="mercury-btn-primary inline-flex h-9 items-center gap-1.5 rounded-4xl px-3 text-sm font-medium sm:px-4"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>Rencana Baru</span>
+                <span className="sr-only sm:not-sr-only">Rencana Baru</span>
               </Link>
               {user && (
                 <button
