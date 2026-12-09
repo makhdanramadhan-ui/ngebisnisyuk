@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { IBM_Plex_Mono, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
+import { AssistantWidget } from "@/components/assistant/AssistantWidget";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import "./globals.css";
 
@@ -38,7 +40,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${plusJakartaSans.variable} ${newsreader.variable} ${ibmPlexMono.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-[#171721] text-[#EDEDF3] font-sans selection:bg-[#5266EB]/30 selection:text-[#F4F5F9]">
-        <QueryProvider>{children}</QueryProvider>
+        <QueryProvider>
+          {children}
+          <Suspense fallback={null}>
+            <AssistantWidget />
+          </Suspense>
+        </QueryProvider>
       </body>
     </html>
   );

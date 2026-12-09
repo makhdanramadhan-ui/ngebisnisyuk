@@ -164,3 +164,17 @@ export async function fetchPermits(
   const res = await fetch(`/api/permits?kategori=${encodeURIComponent(kategori)}`);
   return parseJsonResponse<{ kategori: BusinessCategory; items: PermitItem[] }>(res);
 }
+
+export type AssistantChatMessage = { role: "user" | "assistant"; content: string };
+
+export async function askAssistant(
+  messages: AssistantChatMessage[],
+  context: { page?: string; reportId?: string },
+): Promise<{ reply: string; provider: "groq" | "gemini" }> {
+  const res = await fetch("/api/assistant", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ messages, context }),
+  });
+  return parseJsonResponse<{ reply: string; provider: "groq" | "gemini" }>(res);
+}

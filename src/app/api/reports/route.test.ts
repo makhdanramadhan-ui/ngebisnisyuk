@@ -9,9 +9,8 @@ vi.mock("@/lib/auth/server", () => ({
 }));
 
 vi.mock("@/lib/supabase/reports", async () => {
-  const actual = await vi.importActual<typeof import("@/lib/supabase/reports")>(
-    "@/lib/supabase/reports",
-  );
+  const actual =
+    await vi.importActual<typeof import("@/lib/supabase/reports")>("@/lib/supabase/reports");
   return {
     ...actual,
     listReportsForUser: (userId: string) => mockListReportsForUser(userId),

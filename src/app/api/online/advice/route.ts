@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { consumeAiQuota } from "@/lib/ai/rateLimit";
 import { handleApiError } from "@/lib/api/http";
 import { generateOnlineBusinessAdvice } from "@/lib/online/advisor";
 import { computeOnlineBreakEven } from "@/lib/online/engine";
@@ -49,6 +50,11 @@ export async function POST(request: Request) {
   try {
     const body: unknown = await request.json();
     const parsed = OnlineAdviceBodySchema.parse(body);
+
+    const quotaExceeded = await consumeAiQuota(request);
+    if (quotaExceeded) {
+      return quotaExceeded;
+    }
 
     const bepResult = parsed.bepInput ? computeOnlineBreakEven(parsed.bepInput) : null;
     const result = await generateOnlineBusinessAdvice(
