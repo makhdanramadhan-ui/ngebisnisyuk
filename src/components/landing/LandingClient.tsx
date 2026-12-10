@@ -17,7 +17,6 @@ import { fetchCurrentSession } from "@/lib/auth/client";
 import { BUSINESS_CATEGORIES } from "@/lib/client/constants";
 import { cn } from "@/lib/client/format";
 import { FeatureShowcase } from "./FeatureShowcase";
-import { MercuryShowcase } from "./MercuryShowcase";
 
 const LocationScoutDiorama = dynamic(
   () => import("@/components/three/LocationScoutDiorama").then((mod) => mod.LocationScoutDiorama),
@@ -166,7 +165,6 @@ export function LandingClient() {
 
       {/* Seamless Dark Mercury Neutral Canvas (#171721 -> #1E1E2A -> #272735) */}
       <div className="mx-auto w-full max-w-[1360px] px-4 pb-20 sm:px-6 lg:px-8">
-        <MercuryShowcase isAuthenticated={isAuthenticated} />
         {/* Section 1: 5 Core Features Grid */}
         <section id="fitur" className="scroll-mt-24 py-14 lg:py-20">
           <div className="max-w-2xl">
