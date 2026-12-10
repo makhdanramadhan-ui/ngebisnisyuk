@@ -64,6 +64,28 @@ export function OnlinePlanner() {
     [niches, selectedNicheId],
   );
 
+  // Live deterministic net-margin preview so the user sees immediate financial feedback
+  const liveMarginPreview = useMemo(() => {
+    const price = Number(plannedPrice);
+    const hpp = Number(hppPerUnit);
+    const pack = Number(packingCost || "0");
+    const ads = Number(adsPct || "0");
+    if (!Number.isFinite(price) || price <= 0 || !Number.isFinite(hpp) || hpp < 0) {
+      return null;
+    }
+    const shopeeFee = selectedNicheMeta?.feePct.shopee ?? 7.5;
+    const tokpedFee = selectedNicheMeta?.feePct.tokopedia ?? 6.5;
+    const feePct =
+      platform === "shopee"
+        ? shopeeFee
+        : platform === "tokopedia"
+          ? tokpedFee
+          : (shopeeFee + tokpedFee) / 2;
+    const netUnit = Math.round(price - hpp - pack - (price * (feePct + ads)) / 100);
+    const netPct = Number(((netUnit / price) * 100).toFixed(1));
+    return { netUnit, netPct, feePct: Number(feePct.toFixed(1)) };
+  }, [plannedPrice, hppPerUnit, packingCost, adsPct, platform, selectedNicheMeta]);
+
   async function runAnalysis() {
     const idea = businessIdea.trim() || selectedNicheMeta?.label || "Usaha Online UMKM";
     const priceNum = Number(plannedPrice);
@@ -124,15 +146,10 @@ export function OnlinePlanner() {
   return (
     <form onSubmit={handleFormSubmit} className="mercury-card rounded-3xl p-5 sm:p-7">
       <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-        <div>
-          <span className="text-xs font-medium uppercase tracking-[0.06em] text-accent-soft">
-            Langkah 1 dari 2 · Usaha Online (Marketplace)
-          </span>
-          <h2 className="mt-1 text-xl font-medium text-strong sm:text-2xl">
-            Produk atau usaha online apa yang ingin Anda bangun?
-          </h2>
-        </div>
-        <span className="text-xs text-muted">
+        <h2 className="text-xl font-medium text-strong sm:text-2xl">
+          Produk atau usaha online apa yang ingin Anda bangun?
+        </h2>
+        <span className="rounded-full border border-line/10 bg-raised px-3 py-1 text-xs text-muted tabular-nums">
           {niches.length} niche tren acuan + fallback SerpAPI
         </span>
       </div>
@@ -237,10 +254,10 @@ export function OnlinePlanner() {
                 type="button"
                 onClick={() => setPlatform(p)}
                 className={cn(
-                  "h-11 rounded-xl border text-xs font-medium capitalize transition-colors",
+                  "h-11 rounded-xl border text-xs font-medium capitalize transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
                   platform === p
                     ? "border-accent bg-accent text-white"
-                    : "border-line/12 bg-raised text-muted hover:text-white",
+                    : "border-line/12 bg-raised text-muted hover:bg-raised-hover hover:text-strong",
                 )}
               >
                 {p}
@@ -335,17 +352,32 @@ export function OnlinePlanner() {
         </div>
       )}
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-muted">
-          Acuan biaya admin marketplace:{" "}
-          <strong className="text-strong tabular-nums">
-            Shopee {selectedNicheMeta?.feePct.shopee ?? 7.5}% · Tokopedia{" "}
-            {selectedNicheMeta?.feePct.tokopedia ?? 6.5}%
-          </strong>
-          {selectedNicheMeta ? (
-            <span className="ml-2 text-muted/80">· Harga acuan contoh {formatRupiah(45000)}</span>
-          ) : null}
-        </p>
+      <div className="mt-6 flex flex-col justify-between gap-4 border-t border-line/10 pt-5 sm:flex-row sm:items-center">
+        <div className="space-y-1 text-xs text-muted">
+          <p>
+            Biaya admin acuan:{" "}
+            <strong className="font-medium text-strong tabular-nums">
+              Shopee {selectedNicheMeta?.feePct.shopee ?? 7.5}% · Tokopedia{" "}
+              {selectedNicheMeta?.feePct.tokopedia ?? 6.5}%
+            </strong>
+          </p>
+          {liveMarginPreview && (
+            <p className="tabular-nums">
+              Estimasi margin bersih awal:{" "}
+              <strong
+                className={cn(
+                  "font-medium",
+                  liveMarginPreview.netUnit > 0 ? "text-success" : "text-danger",
+                )}
+              >
+                {formatRupiah(liveMarginPreview.netUnit)}/unit ({liveMarginPreview.netPct}%)
+              </strong>{" "}
+              <span className="text-faint">
+                (setelah admin {liveMarginPreview.feePct}%, iklan &amp; packing)
+              </span>
+            </p>
+          )}
+        </div>
 
         <button
           type="submit"

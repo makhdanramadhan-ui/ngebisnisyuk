@@ -223,15 +223,15 @@ export function OfflinePlanner() {
       {/* Step 1 (Offline): Business Category Selector */}
       <div className="mercury-card rounded-3xl p-5 sm:p-7">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-          <div>
-            <span className="text-xs font-medium uppercase tracking-[0.06em] text-accent-soft">
-              Langkah 1 dari 2 · Usaha Offline
+          <div className="flex items-center gap-3">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/20 font-mono text-xs font-medium text-accent-soft tabular-nums">
+              1
             </span>
-            <h2 className="mt-1 text-xl font-[480] text-strong sm:text-2xl">
+            <h2 className="text-xl font-[480] text-strong sm:text-2xl">
               Mau buka usaha offline apa?
             </h2>
           </div>
-          <p className="text-sm text-muted">
+          <p className="text-xs text-muted sm:text-sm">
             Kategori terpilih otomatis menyelaraskan skor, saran AI, dan checklist izin.
           </p>
         </div>
@@ -242,15 +242,15 @@ export function OfflinePlanner() {
       {/* Step 2 (Offline): Location, Radius & Optional Plan */}
       <div className="mercury-card rounded-3xl p-5 sm:p-7">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-          <div>
-            <span className="text-xs font-medium uppercase tracking-[0.06em] text-accent-soft">
-              Langkah 2 dari 2 · Usaha Offline
+          <div className="flex items-center gap-3">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/20 font-mono text-xs font-medium text-accent-soft tabular-nums">
+              2
             </span>
-            <h2 className="mt-1 text-xl font-[480] text-strong sm:text-2xl">
+            <h2 className="text-xl font-[480] text-strong sm:text-2xl">
               Pilih lokasi target &amp; radius analisis
             </h2>
           </div>
-          <span className="font-mono text-xs text-muted tabular-nums">
+          <span className="rounded-full border border-line/10 bg-raised px-3 py-1 font-mono text-xs text-muted tabular-nums">
             {lat.toFixed(4)}, {lng.toFixed(4)}
           </span>
         </div>
@@ -296,7 +296,7 @@ export function OfflinePlanner() {
                   <button
                     type="button"
                     onClick={() => handleSelectCandidate(item)}
-                    className="flex w-full items-start gap-2.5 px-4 py-3 text-left text-sm transition-colors hover:bg-raised"
+                    className="flex w-full items-start gap-2.5 px-4 py-3 text-left text-sm transition-colors hover:bg-raised-hover focus-visible:bg-raised-hover focus-visible:outline-none"
                   >
                     <MapPin
                       className="mt-0.5 h-4 w-4 shrink-0 text-accent-soft"
@@ -317,17 +317,27 @@ export function OfflinePlanner() {
           {/* Demo Presets & Geolocation */}
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <span className="text-xs font-medium text-muted">Coba cepat:</span>
-            {DEMO_PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => handleApplyPreset(preset.id)}
-                className="mercury-btn-frosted inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-body"
-              >
-                <MapPin className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
-                <span>{preset.city}</span>
-              </button>
-            ))}
+            {DEMO_PRESETS.map((preset) => {
+              const isPresetActive =
+                Math.abs(lat - preset.lat) < 0.0002 && Math.abs(lng - preset.lng) < 0.0002;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => handleApplyPreset(preset.id)}
+                  aria-pressed={isPresetActive}
+                  className={cn(
+                    "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
+                    isPresetActive
+                      ? "border-accent/60 bg-accent/20 text-strong"
+                      : "mercury-btn-frosted text-body",
+                  )}
+                >
+                  <MapPin className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
+                  <span>{preset.city}</span>
+                </button>
+              );
+            })}
             <button
               type="button"
               onClick={handleUseMyLocation}
@@ -377,10 +387,10 @@ export function OfflinePlanner() {
                         onClick={() => setRadiusKm(r)}
                         aria-pressed={active}
                         className={cn(
-                          "h-10 rounded-full border text-sm font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                          "h-10 rounded-full border text-sm font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
                           active
                             ? "border-accent bg-accent text-white"
-                            : "border-line/12 bg-raised text-body hover:bg-raised/12",
+                            : "border-line/12 bg-raised text-body hover:border-line/25 hover:bg-raised-hover",
                         )}
                       >
                         {r} km
