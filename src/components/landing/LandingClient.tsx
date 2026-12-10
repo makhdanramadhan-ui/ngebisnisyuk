@@ -16,7 +16,7 @@ import { BUSINESS_CATEGORIES } from "@/lib/client/constants";
 import { cn } from "@/lib/client/format";
 import { FeatureShowcase } from "./FeatureShowcase";
 import { HeroLaptopZoom } from "./HeroLaptopZoom";
-import { LocationScoutPhoto } from "./LocationScoutPhoto";
+import { WarungTransactionScene } from "./WarungTransactionScene";
 
 const REPORT_FEATURE_GROUPS = [
   {
@@ -211,7 +211,7 @@ export function LandingClient() {
 
             <div className="lg:col-span-5">
               <div className="lg:sticky lg:top-24">
-                <LocationScoutPhoto />
+                <WarungTransactionScene />
               </div>
             </div>
           </div>

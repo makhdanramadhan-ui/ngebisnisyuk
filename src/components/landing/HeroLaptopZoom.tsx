@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ChevronDown, Sparkles } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
@@ -21,6 +21,8 @@ const SCREEN_FADE_LENGTH = 0.3;
 const NAVBAR_HEIGHT = 72;
 
 const DEPTH_BLUR_MASK = `radial-gradient(ellipse 22% 30% at ${SCREEN_CENTER_PCT.x}% ${SCREEN_CENTER_PCT.y}%, transparent 35%, black 100%)`;
+const SKY_BLUR_MASK = "linear-gradient(180deg, black 0%, black 36%, transparent 56%)";
+const SCENE_TOP_BIAS = 0.2;
 
 type StageLayout = {
   stageWidth: number;
@@ -60,7 +62,7 @@ function layoutStage({ stage, scene, screen, screenContent }: StageParts): Stage
   const stageHeight = stage.clientHeight;
   const fit = Math.max(stageWidth / PHOTO.width, stageHeight / PHOTO.height);
   const sceneLeft = (stageWidth - PHOTO.width * fit) / 2;
-  const sceneTop = (stageHeight - PHOTO.height * fit) / 2;
+  const sceneTop = (stageHeight - PHOTO.height * fit) * SCENE_TOP_BIAS;
   const originX = (SCREEN.x + SCREEN.width / 2) * fit;
   const originY = (SCREEN.y + SCREEN.height / 2) * fit;
   const maxZoom = Math.max(stageWidth / (SCREEN.width * fit), stageHeight / (SCREEN.height * fit));
@@ -196,6 +198,19 @@ export function HeroLaptopZoom({ isAuthenticated }: HeroLaptopZoomProps) {
             className="select-none object-cover"
           />
           <div
+            className="absolute inset-0"
+            style={{ maskImage: SKY_BLUR_MASK, WebkitMaskImage: SKY_BLUR_MASK }}
+          >
+            <Image
+              src="/images/hero-rooftop-desk-blur.webp"
+              alt=""
+              fill
+              preload
+              sizes="50vw"
+              className="select-none object-cover"
+            />
+          </div>
+          <div
             ref={depthBlurRef}
             className="absolute inset-0 opacity-0"
             style={{ maskImage: DEPTH_BLUR_MASK, WebkitMaskImage: DEPTH_BLUR_MASK }}
@@ -213,7 +228,7 @@ export function HeroLaptopZoom({ isAuthenticated }: HeroLaptopZoomProps) {
         <div
           ref={scrimRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(18,16,34,0.62)_0%,rgba(18,16,34,0.28)_38%,rgba(18,16,34,0)_58%,rgba(18,16,34,0.35)_100%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_42%_at_50%_30%,rgba(18,16,34,0.5),rgba(18,16,34,0)_72%),linear-gradient(180deg,rgba(18,16,34,0.55)_0%,rgba(18,16,34,0.2)_40%,rgba(18,16,34,0)_58%,rgba(18,16,34,0.35)_100%)]"
         >
           <div className="absolute inset-x-0 bottom-6 flex flex-col items-center gap-1 text-xs font-medium tracking-wide text-white/75 motion-reduce:hidden">
             <span>Gulir untuk masuk</span>
@@ -233,26 +248,21 @@ export function HeroLaptopZoom({ isAuthenticated }: HeroLaptopZoomProps) {
 
         <div
           ref={copyRef}
-          className="relative z-10 mx-auto flex max-w-3xl flex-col items-center px-4 pt-[calc(72px+clamp(40px,9vh,96px))] text-center text-white sm:px-6"
+          className="relative z-10 mx-auto flex max-w-3xl flex-col items-center px-4 pt-[calc(72px+clamp(20px,5vh,64px))] text-center text-white sm:px-6"
         >
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-medium tracking-wide backdrop-blur-[20px]">
-            <Sparkles className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
-            <span>Siap Membantu Bisnis Impianmu</span>
-          </div>
-
           <h1
             id="hero-title"
-            className="mt-6 text-[clamp(34px,5vw,64px)] font-medium leading-[1.08] tracking-[-0.02em] [text-shadow:0_2px_24px_rgba(18,16,34,0.45)]"
+            className="text-[clamp(32px,4.4vw,56px)] font-medium leading-[1.1] tracking-[-0.02em] [text-shadow:0_2px_20px_rgba(18,16,34,0.5)]"
           >
-            Bangun bisnis Anda <span className="text-[#c9cfff]">dengan langkah pasti.</span>
+            Bangun bisnis Anda <span className="block text-[#d6dbff]">dengan langkah pasti.</span>
           </h1>
 
-          <p className="mt-5 max-w-xl text-base leading-[1.6] text-white/85 [text-shadow:0_1px_12px_rgba(18,16,34,0.5)] sm:text-lg">
-            Mulai dari memilih lokasi potensial, menghitung modal dan balik modal, menyusun strategi
-            AI, hingga menyiapkan izin usaha—semua dalam satu rencana bisnis berbasis data.
+          <p className="mt-4 max-w-2xl text-base leading-[1.55] text-white/90 [text-shadow:0_1px_10px_rgba(18,16,34,0.6)] sm:text-lg">
+            Pilih lokasi, hitung modal dan balik modal, susun strategi AI, sampai siapkan izin
+            usaha. Semua dalam satu rencana bisnis berbasis data.
           </p>
 
-          <div className="mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
+          <div className="mt-7 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
             {isAuthenticated ? (
               <Link
                 href="/dashboard"

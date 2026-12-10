@@ -340,26 +340,237 @@
   }
 }
 
-@keyframes scout-drift {
-  to {
-    transform: scale(1.07) translate3d(-1%, -1.5%, 0);
-  }
+.warung-sprite {
+  position: absolute;
+  opacity: 0;
+  will-change: opacity;
 }
 
-@keyframes scout-ring {
-  from {
-    opacity: 0.9;
-    transform: scale(0.45);
+.warung-cashier,
+.warung-walk {
+  position: absolute;
+  inset: 0;
+}
+
+.warung-cashier .warung-sprite {
+  left: 31.61%;
+  top: 35%;
+  width: 26.45%;
+}
+
+.warung-scene > div > .warung-sprite,
+.warung-walk .warung-sprite {
+  left: 5.35%;
+  top: 28.75%;
+  width: 37.53%;
+}
+
+.warung-mirror {
+  scale: -1 1;
+  transform-origin: 52.08% 50%;
+}
+
+.warung-cashier-wave,
+.warung-cust-bag {
+  opacity: 1;
+}
+
+.warung-glow {
+  position: absolute;
+  width: 46%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 196, 110, 0.34), rgba(255, 196, 110, 0) 65%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.warung-ping {
+  position: absolute;
+  left: 42.68%;
+  top: 34.61%;
+  width: 11%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 2px solid rgba(120, 230, 170, 0.9);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.warung-scene:not([data-active]) * {
+  animation-play-state: paused !important;
+}
+
+@keyframes warung-step {
+  0% {
+    opacity: 1;
+    translate: 0 -0.6%;
   }
-  to {
+  25% {
+    translate: 0 0;
+  }
+  50%,
+  100% {
     opacity: 0;
-    transform: scale(1.35);
   }
 }
 
-@keyframes scout-float {
+@keyframes warung-enter {
+  0% {
+    opacity: 1;
+    transform: translateX(-46%);
+  }
+  16.6% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  16.7%,
+  100% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+}
+
+@keyframes warung-exit {
+  0%,
+  56.6% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  56.7% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  76% {
+    opacity: 1;
+  }
+  78.3%,
+  100% {
+    opacity: 0;
+    transform: translateX(-56%);
+  }
+}
+
+@keyframes warung-cust-scan {
+  0%,
+  16.6% {
+    opacity: 0;
+  }
+  16.7%,
+  46.6% {
+    opacity: 1;
+  }
+  46.7%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes warung-cust-bag {
+  0%,
+  46.6% {
+    opacity: 0;
+  }
+  46.7%,
+  56.6% {
+    opacity: 1;
+  }
+  56.7%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes warung-cashier-idle {
+  0%,
+  36.6% {
+    opacity: 1;
+  }
+  36.7%,
+  61.6% {
+    opacity: 0;
+  }
+  61.7%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes warung-cashier-hand {
+  0%,
+  36.6% {
+    opacity: 0;
+  }
+  36.7%,
+  46.6% {
+    opacity: 1;
+  }
+  46.7%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes warung-cashier-wave {
+  0%,
+  46.6% {
+    opacity: 0;
+  }
+  46.7%,
+  61.6% {
+    opacity: 1;
+  }
+  61.7%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes warung-breathe {
   50% {
-    transform: translateY(-8px);
+    translate: 0 0.5%;
+  }
+}
+
+@keyframes warung-ping {
+  0%,
+  21.6% {
+    opacity: 0;
+    scale: 0.3;
+  }
+  21.7% {
+    opacity: 0.95;
+    scale: 0.3;
+  }
+  30%,
+  100% {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+
+@keyframes warung-toast {
+  0%,
+  25% {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+  27.5%,
+  60% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  63%,
+  100% {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+
+@keyframes warung-glow {
+  50% {
+    opacity: 0.55;
   }
 }
 
@@ -439,16 +650,52 @@
     animation-delay: 260ms;
   }
 
-  .animate-scout-drift {
-    animation: scout-drift 18s ease-in-out infinite alternate;
+  .warung-enter {
+    animation: warung-enter 12s linear infinite;
   }
 
-  .animate-scout-ring {
-    animation: scout-ring 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  .warung-exit {
+    animation: warung-exit 12s linear infinite;
   }
 
-  .animate-scout-float {
-    animation: scout-float 3.2s ease-in-out infinite;
+  .warung-step {
+    animation: warung-step 0.6s steps(1, end) infinite;
+  }
+
+  .warung-cust-scan {
+    animation: warung-cust-scan 12s steps(1, end) infinite;
+  }
+
+  .warung-cust-bag {
+    animation: warung-cust-bag 12s steps(1, end) infinite;
+  }
+
+  .warung-cashier {
+    animation: warung-breathe 3.2s ease-in-out infinite;
+  }
+
+  .warung-cashier-idle {
+    animation: warung-cashier-idle 12s steps(1, end) infinite;
+  }
+
+  .warung-cashier-hand {
+    animation: warung-cashier-hand 12s steps(1, end) infinite;
+  }
+
+  .warung-cashier-wave {
+    animation: warung-cashier-wave 12s steps(1, end) infinite;
+  }
+
+  .warung-ping {
+    animation: warung-ping 12s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  .warung-toast {
+    animation: warung-toast 12s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  .warung-glow {
+    animation: warung-glow 4s ease-in-out infinite;
   }
 
   ::view-transition-old(.page-swap) {
