@@ -9,7 +9,6 @@ import {
   ClipboardCheck,
   MapPin,
 } from "lucide-react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useState } from "react";
 import { fetchCurrentSession } from "@/lib/auth/client";
@@ -17,18 +16,7 @@ import { BUSINESS_CATEGORIES } from "@/lib/client/constants";
 import { cn } from "@/lib/client/format";
 import { FeatureShowcase } from "./FeatureShowcase";
 import { HeroLaptopZoom } from "./HeroLaptopZoom";
-
-const LocationScoutDiorama = dynamic(
-  () => import("@/components/three/LocationScoutDiorama").then((mod) => mod.LocationScoutDiorama),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="mercury-card flex h-[280px] w-full items-center justify-center rounded-3xl border border-line/10 bg-surface text-sm text-muted sm:h-[340px] lg:h-[420px]">
-        Menyiapkan peta lokasi 3D...
-      </div>
-    ),
-  },
-);
+import { LocationScoutPhoto } from "./LocationScoutPhoto";
 
 const REPORT_FEATURE_GROUPS = [
   {
@@ -223,7 +211,7 @@ export function LandingClient() {
 
             <div className="lg:col-span-5">
               <div className="lg:sticky lg:top-24">
-                <LocationScoutDiorama />
+                <LocationScoutPhoto />
               </div>
             </div>
           </div>

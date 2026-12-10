@@ -117,7 +117,7 @@ export function AssistantWidget() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Buka Asisten AI Ngebisnisyuk"
-        className="no-print fixed bottom-5 right-5 z-50 flex h-14 items-center gap-2 rounded-full bg-accent pl-4 pr-5 text-sm font-medium text-white shadow-[0_12px_32px_rgba(82,102,235,0.45)] transition-transform motion-safe:hover:scale-[1.03] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="no-print fixed bottom-5 right-5 z-50 flex h-14 items-center gap-2 rounded-full bg-accent pl-4 pr-5 text-sm font-medium text-white shadow-[0_12px_32px_rgba(82,102,235,0.45)] transition-transform [view-transition-name:assistant-widget] motion-safe:hover:scale-[1.03] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
         <MessageCircle className="h-5 w-5" aria-hidden="true" />
         <span className="hidden sm:inline">Tanya Asisten AI</span>
@@ -130,7 +130,7 @@ export function AssistantWidget() {
       role="dialog"
       aria-label="Asisten AI Ngebisnisyuk"
       onKeyDown={(event) => event.key === "Escape" && close()}
-      className="animate-pop-in no-print fixed inset-0 z-50 flex origin-bottom-right flex-col bg-surface sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[min(620px,calc(100vh-40px))] sm:w-[400px] sm:rounded-3xl sm:border sm:border-line/12 sm:shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
+      className="animate-pop-in no-print fixed inset-0 z-50 flex origin-bottom-right flex-col bg-surface [view-transition-name:assistant-widget] sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[min(620px,calc(100vh-40px))] sm:w-[400px] sm:rounded-3xl sm:border sm:border-line/12 sm:shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
     >
       <header className="flex items-center gap-3 border-b border-line/10 px-4 py-3">
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/20 text-accent-soft">

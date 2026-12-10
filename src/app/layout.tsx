@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import { IBM_Plex_Mono, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import { AssistantWidget } from "@/components/assistant/AssistantWidget";
 import { QueryProvider } from "@/components/providers/QueryProvider";
@@ -69,7 +69,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full bg-canvas text-body font-sans selection:bg-accent/30 selection:text-strong">
         <QueryProvider>
-          {children}
+          <ViewTransition default="none" update="page-swap">
+            {children}
+          </ViewTransition>
           <Suspense fallback={null}>
             <AssistantWidget />
           </Suspense>
