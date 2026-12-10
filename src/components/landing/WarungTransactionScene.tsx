@@ -69,7 +69,7 @@ export function WarungTransactionScene() {
       />
       <div aria-hidden="true">
         <span className="warung-glow left-[15.4%] top-[16.4%]" />
-        <span className="warung-glow left-[73.7%] top-[10.2%] [animation-delay:-2s]" />
+        <span className="warung-glow left-[73.7%] top-[10.2%]" />
 
         <div className="warung-cashier">
           <Sprite name="cashier-idle" size={CASHIER} className="warung-cashier-idle" />
@@ -88,25 +88,17 @@ export function WarungTransactionScene() {
 
         <div className="warung-walk warung-enter">
           <Sprite name="cust-walk-1" size={CUSTOMER} className="warung-step" />
-          <Sprite
-            name="cust-walk-2"
-            size={CUSTOMER}
-            className="warung-step [animation-delay:-0.3s]"
-          />
+          <Sprite name="cust-walk-2" size={CUSTOMER} className="warung-step" />
         </div>
         <Sprite name="cust-scan" size={CUSTOMER} className="warung-cust-scan" />
         <Sprite name="cust-bag" size={CUSTOMER} className="warung-cust-bag" />
         <div className="warung-walk warung-exit">
           <Sprite name="cust-walk-bag-1" size={CUSTOMER} className="warung-step warung-mirror" />
-          <Sprite
-            name="cust-walk-bag-2"
-            size={CUSTOMER}
-            className="warung-step warung-mirror [animation-delay:-0.3s]"
-          />
+          <Sprite name="cust-walk-bag-2" size={CUSTOMER} className="warung-step warung-mirror" />
         </div>
 
         <span className="warung-ping" />
-        <span className="warung-ping [animation-delay:0.35s]" />
+        <span className="warung-ping" />
       </div>
 
       <div
