@@ -61,7 +61,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
     <header className="no-print sticky top-0 z-40 h-[72px] w-full mercury-frosted border-x-0 border-t-0 text-strong">
       <div className="mx-auto flex h-full max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
-          href={variant === "dashboard" || variant === "report" ? "/dashboard" : "/"}
+          href="/"
           className="group flex items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft"
         >
           <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full shadow-sm transition-transform duration-200 group-hover:scale-105">
