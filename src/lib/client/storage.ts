@@ -100,6 +100,7 @@ export function getReportHistory(): ReportHistoryItem[] {
     );
     return cachedHistoryValue;
   } catch {
+    cachedHistoryValue = EMPTY_HISTORY;
     return EMPTY_HISTORY;
   }
 }

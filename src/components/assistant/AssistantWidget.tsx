@@ -18,6 +18,9 @@ const STARTER_QUESTIONS = [
 
 const PAGE_LABELS: Record<string, string> = {
   "/": "Beranda",
+  "/planning": "Pilihan mode perencanaan usaha",
+  "/planning/offline": "Perencanaan usaha offline berbasis peta",
+  "/planning/online": "Perencanaan usaha online berbasis marketplace",
   "/dashboard": "Dashboard perencanaan usaha",
   "/masuk": "Halaman masuk",
   "/daftar": "Halaman daftar",
@@ -47,8 +50,13 @@ export function AssistantWidget() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
 
-  const reportId = pathname.match(/^\/laporan\/([^/]+)/)?.[1];
-  const page = reportId ? "Laporan analisis lokasi" : (PAGE_LABELS[pathname] ?? pathname);
+  const isOnlineReport = pathname.startsWith("/laporan/online/");
+  const reportId = isOnlineReport ? undefined : pathname.match(/^\/laporan\/([^/]+)/)?.[1];
+  const page = isOnlineReport
+    ? "Laporan analisis usaha online"
+    : reportId
+      ? "Laporan analisis lokasi"
+      : (PAGE_LABELS[pathname] ?? pathname);
 
   useEffect(() => {
     try {

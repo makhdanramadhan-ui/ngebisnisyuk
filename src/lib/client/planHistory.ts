@@ -6,8 +6,8 @@ import { fetchUserReports } from "@/lib/auth/client";
 import { CATEGORY_META } from "@/lib/client/constants";
 import { resolveCanonicalCategory } from "@/lib/client/format";
 import { loadOnlineHistory, subscribeOnlineStorage } from "@/lib/client/onlineStorage";
-import { getReportHistory, subscribeStorage } from "@/lib/client/storage";
-import type { OnlinePlatform } from "@/lib/online/types";
+import { getReportHistory, subscribeStorage, type ReportHistoryItem } from "@/lib/client/storage";
+import type { OnlineAnalysisResult, OnlinePlatform } from "@/lib/online/types";
 
 export type PlanModel = "offline" | "online";
 
@@ -29,10 +29,29 @@ const PLATFORM_LABEL: Record<OnlinePlatform, string> = {
   keduanya: "Shopee & Tokopedia",
 };
 
-function getLocalPlansSnapshot(): PlanOption[] {
+let cachedOfflineHistoryRef: ReportHistoryItem[] | undefined;
+let cachedOnlineHistoryRef: OnlineAnalysisResult[] | undefined;
+let cachedLocalPlansSnapshot: PlanOption[] = EMPTY_PLANS;
+
+export function getLocalPlansSnapshot(): PlanOption[] {
+  const offlineHistory = getReportHistory();
+  const onlineHistory = loadOnlineHistory();
+
+  if (offlineHistory === cachedOfflineHistoryRef && onlineHistory === cachedOnlineHistoryRef) {
+    return cachedLocalPlansSnapshot;
+  }
+
+  cachedOfflineHistoryRef = offlineHistory;
+  cachedOnlineHistoryRef = onlineHistory;
+
+  if (offlineHistory.length === 0 && onlineHistory.length === 0) {
+    cachedLocalPlansSnapshot = EMPTY_PLANS;
+    return cachedLocalPlansSnapshot;
+  }
+
   const map = new Map<string, PlanOption>();
 
-  for (const item of getReportHistory()) {
+  for (const item of offlineHistory) {
     const meta = item.category ? CATEGORY_META[item.category] : null;
     map.set(`offline:${item.reportId}`, {
       key: `offline:${item.reportId}`,
@@ -45,7 +64,7 @@ function getLocalPlansSnapshot(): PlanOption[] {
     });
   }
 
-  for (const item of loadOnlineHistory()) {
+  for (const item of onlineHistory) {
     map.set(`online:${item.id}`, {
       key: `online:${item.id}`,
       model: "online",
@@ -57,9 +76,10 @@ function getLocalPlansSnapshot(): PlanOption[] {
     });
   }
 
-  return [...map.values()].sort(
+  cachedLocalPlansSnapshot = [...map.values()].sort(
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
   );
+  return cachedLocalPlansSnapshot;
 }
 
 function subscribeLocalPlans(listener: () => void): () => void {

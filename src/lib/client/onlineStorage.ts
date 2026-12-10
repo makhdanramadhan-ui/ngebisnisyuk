@@ -93,6 +93,7 @@ export function loadOnlineHistory(): OnlineAnalysisResult[] {
     );
     return cachedHistoryValue;
   } catch {
+    cachedHistoryValue = EMPTY_HISTORY;
     return EMPTY_HISTORY;
   }
 }
