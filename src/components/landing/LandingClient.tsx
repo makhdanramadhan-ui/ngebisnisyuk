@@ -17,7 +17,7 @@ import { fetchCurrentSession } from "@/lib/auth/client";
 import { BUSINESS_CATEGORIES } from "@/lib/client/constants";
 import { cn } from "@/lib/client/format";
 import { FeatureShowcase } from "./FeatureShowcase";
-import { HeroBusinessStage3D } from "./HeroBusinessStage3D";
+import { MercuryShowcase } from "./MercuryShowcase";
 
 const LocationScoutDiorama = dynamic(
   () => import("@/components/three/LocationScoutDiorama").then((mod) => mod.LocationScoutDiorama),
@@ -118,7 +118,7 @@ export function LandingClient() {
         />
 
         {/* Centered Editorial Hero Copy & Dual Pill CTAs */}
-        <div className="animate-stagger relative z-10 mx-auto flex max-w-3xl flex-col items-center pt-6 pb-4 text-center sm:pt-10">
+        <div className="animate-stagger relative z-10 mx-auto my-auto flex max-w-3xl flex-col items-center py-10 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-line/15 bg-line/10 px-4 py-1.5 text-xs font-medium tracking-wide text-strong backdrop-blur-[20px]">
             <Sparkles className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
             <span>Siap Membantu Bisnis Impianmu</span>
@@ -162,12 +162,11 @@ export function LandingClient() {
             )}
           </div>
         </div>
-
-        <HeroBusinessStage3D />
       </section>
 
       {/* Seamless Dark Mercury Neutral Canvas (#171721 -> #1E1E2A -> #272735) */}
       <div className="mx-auto w-full max-w-[1360px] px-4 pb-20 sm:px-6 lg:px-8">
+        <MercuryShowcase isAuthenticated={isAuthenticated} />
         {/* Section 1: 5 Core Features Grid */}
         <section id="fitur" className="scroll-mt-24 py-14 lg:py-20">
           <div className="max-w-2xl">
