@@ -1,28 +1,8 @@
 "use client";
 
-import {
-  ArrowRight,
-  Calculator,
-  Check,
-  ShieldCheck,
-  ShoppingBag,
-  Sparkles,
-  Store,
-} from "lucide-react";
+import { ArrowRight, ShoppingBag, Store } from "lucide-react";
 import Link from "next/link";
 import { usePlanOptions } from "@/lib/client/planHistory";
-
-const OFFLINE_POINTS = [
-  "Pilih 1 dari 8 kategori UMKM (kafe, laundry, apotek, dll.)",
-  "Tentukan titik peta & radius 0,5 / 1 / 2 km",
-  "Skor permintaan vs kompetitor OpenStreetMap",
-];
-
-const ONLINE_POINTS = [
-  "Pilih 20 niche Shopee / Tokopedia atau produk custom",
-  "Benchmark harga pasar & SerpAPI hybrid lookup",
-  "Hitung margin setelah admin, iklan, dan packing",
-];
 
 export function PlanningGateway() {
   const { hasPlans } = usePlanOptions();
@@ -43,10 +23,6 @@ export function PlanningGateway() {
         <h1 className="mt-3 text-2xl font-[480] tracking-[-0.015em] text-strong sm:text-4xl">
           Mau merencanakan usaha seperti apa?
         </h1>
-        <p className="mx-auto mt-2.5 max-w-xl text-sm leading-relaxed text-muted">
-          Pilih jalur yang paling sesuai. Setiap mode memakai skor deterministik, simulasi balik
-          modal, AI advisor, dan checklist izin yang sama-sama tersimpan ke dashboard.
-        </p>
 
         {hasPlans && (
           <div className="mt-5 flex justify-center">
@@ -67,90 +43,31 @@ export function PlanningGateway() {
         <Link
           href="/planning/offline"
           data-glow="indigo"
-          className="planning-glow-card group flex min-h-[320px] flex-col justify-between rounded-[28px] p-6 sm:p-8 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft"
+          className="planning-glow-card group flex min-h-[220px] flex-col items-center justify-center gap-4 rounded-[28px] p-8 text-center sm:min-h-[250px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft"
         >
-          <div className="relative z-10">
-            <span className="planning-glow-icon flex h-12 w-12 items-center justify-center rounded-2xl text-accent-soft transition-transform duration-300 group-hover:scale-105">
-              <Store className="h-5 w-5" aria-hidden="true" />
-            </span>
-
-            <h2 className="mt-6 text-2xl font-medium tracking-[-0.01em] text-strong">
-              Bisnis Offline
-            </h2>
-            <p className="mt-1 text-sm text-muted">Lokasi fisik &amp; radius peta</p>
-
-            <ul className="mt-5 space-y-2.5 text-xs leading-relaxed text-muted sm:text-[13px]">
-              {OFFLINE_POINTS.map((item) => (
-                <li key={item} className="flex items-start gap-2.5">
-                  <Check
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-soft"
-                    aria-hidden="true"
-                  />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <span className="relative z-10 mt-8 inline-flex items-center gap-1.5 text-sm font-medium text-strong transition-colors group-hover:text-accent-soft">
-            <span>Rancang Usaha Offline</span>
-            <ArrowRight
-              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-              aria-hidden="true"
-            />
+          <span className="planning-glow-icon relative z-10 flex h-14 w-14 items-center justify-center rounded-2xl text-accent-soft transition-transform duration-300 group-hover:scale-105">
+            <Store className="h-6 w-6" aria-hidden="true" />
           </span>
+
+          <h2 className="relative z-10 text-2xl font-medium tracking-[-0.015em] text-strong transition-colors group-hover:text-accent-soft sm:text-[26px]">
+            Bisnis Offline
+          </h2>
         </Link>
 
         {/* Card 2: Bisnis Online (Mercury Cool Teal-Blue Glow) */}
         <Link
           href="/planning/online"
           data-glow="teal"
-          className="planning-glow-card group flex min-h-[320px] flex-col justify-between rounded-[28px] p-6 sm:p-8 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-info"
+          className="planning-glow-card group flex min-h-[220px] flex-col items-center justify-center gap-4 rounded-[28px] p-8 text-center sm:min-h-[250px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-info"
         >
-          <div className="relative z-10">
-            <span className="planning-glow-icon flex h-12 w-12 items-center justify-center rounded-2xl text-info transition-transform duration-300 group-hover:scale-105">
-              <ShoppingBag className="h-5 w-5" aria-hidden="true" />
-            </span>
-
-            <h2 className="mt-6 text-2xl font-medium tracking-[-0.01em] text-strong">
-              Bisnis Online
-            </h2>
-            <p className="mt-1 text-sm text-muted">20 niche trending &amp; marketplace</p>
-
-            <ul className="mt-5 space-y-2.5 text-xs leading-relaxed text-muted sm:text-[13px]">
-              {ONLINE_POINTS.map((item) => (
-                <li key={item} className="flex items-start gap-2.5">
-                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-info" aria-hidden="true" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <span className="relative z-10 mt-8 inline-flex items-center gap-1.5 text-sm font-medium text-strong transition-colors group-hover:text-info">
-            <span>Rancang Usaha Online</span>
-            <ArrowRight
-              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-              aria-hidden="true"
-            />
+          <span className="planning-glow-icon relative z-10 flex h-14 w-14 items-center justify-center rounded-2xl text-info transition-transform duration-300 group-hover:scale-105">
+            <ShoppingBag className="h-6 w-6" aria-hidden="true" />
           </span>
-        </Link>
-      </div>
 
-      {/* Subtle Credibility Strip (inspired by reference bottom metadata bar) */}
-      <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-muted">
-        <span className="inline-flex items-center gap-1.5">
-          <Sparkles className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
-          <span>Skor Peluang Deterministik</span>
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <Calculator className="h-3.5 w-3.5 text-info" aria-hidden="true" />
-          <span>Simulasi Balik Modal (BEP)</span>
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <ShieldCheck className="h-3.5 w-3.5 text-success" aria-hidden="true" />
-          <span>AI Advisor &amp; Checklist Izin</span>
-        </span>
+          <h2 className="relative z-10 text-2xl font-medium tracking-[-0.015em] text-strong transition-colors group-hover:text-info sm:text-[26px]">
+            Bisnis Online
+          </h2>
+        </Link>
       </div>
     </main>
   );

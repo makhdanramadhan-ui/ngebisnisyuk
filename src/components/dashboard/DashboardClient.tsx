@@ -4,6 +4,7 @@ import { Check, Copy, Loader2, Sparkles, Store } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { AssistantWidget } from "@/components/assistant/AssistantWidget";
 import { OnlineReportView } from "@/components/online/OnlineReportView";
 import { ReportDashboardClient } from "@/components/report/ReportDashboardClient";
 import { formatDateId } from "@/lib/client/format";
@@ -176,6 +177,8 @@ export function DashboardClient() {
           </Link>
         </div>
       )}
+
+      <AssistantWidget reportId={activePlan.model === "offline" ? activePlan.id : undefined} />
     </main>
   );
 }

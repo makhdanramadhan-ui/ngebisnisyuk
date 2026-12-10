@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { Suspense, ViewTransition } from "react";
+import { ViewTransition } from "react";
 import { IBM_Plex_Mono, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
-import { AssistantWidget } from "@/components/assistant/AssistantWidget";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { THEME_INIT_SCRIPT } from "@/lib/client/theme";
 import "./globals.css";
@@ -72,9 +71,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ViewTransition default="none" update="page-swap">
             {children}
           </ViewTransition>
-          <Suspense fallback={null}>
-            <AssistantWidget />
-          </Suspense>
         </QueryProvider>
       </body>
     </html>

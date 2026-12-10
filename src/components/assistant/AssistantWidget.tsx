@@ -37,7 +37,11 @@ function readStoredMessages(): AssistantChatMessage[] {
   }
 }
 
-export function AssistantWidget() {
+type AssistantWidgetProps = {
+  reportId?: string;
+};
+
+export function AssistantWidget({ reportId: activeReportId }: AssistantWidgetProps = {}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<AssistantChatMessage[]>(() =>
@@ -51,10 +55,11 @@ export function AssistantWidget() {
   const launcherRef = useRef<HTMLButtonElement>(null);
 
   const isOnlineReport = pathname.startsWith("/laporan/online/");
-  const reportId = isOnlineReport ? undefined : pathname.match(/^\/laporan\/([^/]+)/)?.[1];
+  const reportId =
+    activeReportId ?? (isOnlineReport ? undefined : pathname.match(/^\/laporan\/([^/]+)/)?.[1]);
   const page = isOnlineReport
     ? "Laporan analisis usaha online"
-    : reportId
+    : reportId && pathname.startsWith("/laporan/")
       ? "Laporan analisis lokasi"
       : (PAGE_LABELS[pathname] ?? pathname);
 
