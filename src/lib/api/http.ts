@@ -16,6 +16,10 @@ export function handleApiError(error: unknown): NextResponse {
     );
   }
 
+  if (error instanceof SyntaxError) {
+    return NextResponse.json({ error: "Format JSON tidak valid" }, { status: 400 });
+  }
+
   if (error instanceof MissingSupabaseConfigError) {
     return NextResponse.json(
       {

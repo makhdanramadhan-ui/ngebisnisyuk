@@ -16,6 +16,7 @@ export type UserReportSummary = {
   radiusKm: number;
   jenis?: BusinessCategory | string | null;
   topScore: number | null;
+  confidenceLevel?: "Tinggi" | "Sedang" | "Rendah";
   createdAt: string;
 };
 
@@ -124,6 +125,18 @@ export async function fetchUserReports(): Promise<UserReportSummary[] | null> {
     return Array.isArray(data.reports) ? data.reports : null;
   } catch {
     return null;
+  }
+}
+
+export async function deleteUserReport(reportId: string): Promise<boolean> {
+  try {
+    const res = await fetch(`/api/reports/${encodeURIComponent(reportId)}`, {
+      method: "DELETE",
+      credentials: "same-origin",
+    });
+    return res.ok || res.status === 404;
+  } catch {
+    return false;
   }
 }
 

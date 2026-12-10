@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
   ArrowRight,
@@ -20,7 +20,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { CategoryPicker } from "@/components/home/CategoryPicker";
 import { ModeSwitcherCards, OnlineWorkspace } from "@/components/online/OnlineWorkspace";
-import { fetchUserReports } from "@/lib/auth/client";
+import { deleteUserReport, fetchUserReports, type UserReportSummary } from "@/lib/auth/client";
 import {
   analyzeLocation,
   ApiClientError,
@@ -70,6 +70,7 @@ type OptionalPlanForm = z.infer<typeof OptionalPlanSchema>;
 
 export function HomeClient() {
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const [businessMode, setBusinessMode] = useState<"offline" | "online">("offline");
   const [selectedCategory, setSelectedCategory] = useState<BusinessCategory>("kafe");
@@ -117,7 +118,7 @@ export function HomeClient() {
             radiusKm: r.radiusKm,
             category: resolveCanonicalCategory(r.jenis),
             topScore: r.topScore,
-            confidenceLevel: "Sedang",
+            confidenceLevel: r.confidenceLevel ?? "Sedang",
             createdAt: r.createdAt,
           });
         }
@@ -282,8 +283,13 @@ export function HomeClient() {
     }
   });
 
-  function handleDeleteHistory(reportId: string) {
+  async function handleDeleteHistory(reportId: string) {
     removeReportHistoryItem(reportId);
+    queryClient.setQueryData<UserReportSummary[] | null>(["reports", "history"], (prev) =>
+      prev ? prev.filter((item) => item.id !== reportId) : prev,
+    );
+    await deleteUserReport(reportId);
+    void queryClient.invalidateQueries({ queryKey: ["reports", "history"] });
   }
 
   function handleOpenById(e: FormEvent) {
@@ -396,7 +402,7 @@ export function HomeClient() {
                         <button
                           type="button"
                           onClick={() => handleSelectCandidate(item)}
-                          className="flex w-full items-start gap-2.5 px-4 py-3 text-left text-sm transition-colors hover:bg-raised"
+                          className="flex w-full items-start gap-2.5 px-4 py-3 text-left text-sm transition-colors hover:bg-raised-hover"
                         >
                           <MapPin
                             className="mt-0.5 h-4 w-4 shrink-0 text-accent-soft"
@@ -432,7 +438,7 @@ export function HomeClient() {
                     type="button"
                     onClick={handleUseMyLocation}
                     disabled={isLocating}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-full bg-accent/20 px-3 text-xs font-medium text-accent-soft transition-colors hover:bg-accent/16 disabled:opacity-60"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full bg-accent/20 px-3 text-xs font-medium text-accent-soft transition-colors hover:bg-accent/30 disabled:opacity-60"
                   >
                     {isLocating ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -485,7 +491,7 @@ export function HomeClient() {
                                 "h-10 rounded-full border text-sm font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
                                 active
                                   ? "border-accent bg-accent text-white"
-                                  : "border-line/12 bg-raised text-body hover:bg-raised/12",
+                                  : "border-line/12 bg-raised text-body hover:bg-raised-hover",
                               )}
                             >
                               {r} km

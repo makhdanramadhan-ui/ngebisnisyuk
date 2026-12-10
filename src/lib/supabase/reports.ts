@@ -33,7 +33,10 @@ export type UserReportSummaryRow = {
   lng: number;
   radius_km: number;
   business_plan: BusinessPlanInput | null;
-  scores: { categories?: Array<{ score?: number | null }> } | null;
+  scores: {
+    categories?: Array<{ score?: number | null }>;
+    confidence?: { level?: "Tinggi" | "Sedang" | "Rendah" };
+  } | null;
   created_at: string;
 };
 
@@ -51,6 +54,7 @@ export function toUserReportSummary(row: UserReportSummaryRow) {
     radiusKm: row.radius_km,
     jenis: row.business_plan?.jenis ?? null,
     topScore,
+    confidenceLevel: row.scores?.confidence?.level ?? "Sedang",
     createdAt: row.created_at,
   };
 }
@@ -70,6 +74,40 @@ export async function listReportsForUser(userId: string) {
   }
 
   return (data ?? []).map(toUserReportSummary);
+}
+
+export async function deleteReportForUser(
+  reportId: string,
+  userId: string,
+): Promise<"deleted" | "not_found" | "forbidden"> {
+  const supabase = getSupabaseAdmin();
+  const { data: existing, error: fetchError } = await supabase
+    .from("reports")
+    .select("id, user_id")
+    .eq("id", reportId)
+    .maybeSingle<{ id: string; user_id: string | null }>();
+
+  if (fetchError) {
+    throw new Error(`Failed to fetch report for deletion: ${fetchError.message}`);
+  }
+  if (!existing) {
+    return "not_found";
+  }
+  if (existing.user_id !== userId) {
+    return "forbidden";
+  }
+
+  const { error: deleteError } = await supabase
+    .from("reports")
+    .delete()
+    .eq("id", reportId)
+    .eq("user_id", userId);
+
+  if (deleteError) {
+    throw new Error(`Failed to delete report: ${deleteError.message}`);
+  }
+
+  return "deleted";
 }
 
 export type ManualCompetitorRow = {

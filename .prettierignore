@@ -1,0 +1,5 @@
+package-lock.json
+data/snapshots/
+data/online-benchmarks.json
+.next/
+node_modules/

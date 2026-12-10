@@ -169,7 +169,7 @@ export function ManualCompetitorPanel({
               className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors ${
                 pickMode
                   ? "bg-accent text-white"
-                  : "bg-accent/20 text-accent-soft hover:bg-accent/16"
+                  : "bg-accent/20 text-accent-soft hover:bg-accent/30"
               }`}
             >
               <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />

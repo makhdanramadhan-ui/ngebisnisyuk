@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
   BarChart3,
@@ -74,6 +74,7 @@ const ReportPdfDownloadButton = dynamic(
 type TabKey = "peta" | "skor" | "simulasi" | "advisor";
 
 export function ReportDashboardClient({ reportId }: { reportId: string }) {
+  const queryClient = useQueryClient();
   const { data, isLoading, error } = useQuery({
     queryKey: ["report", reportId],
     queryFn: () => fetchReport(reportId),
@@ -172,6 +173,9 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
     setScoresOverride(nextScores);
     setManualOverride(nextManualList);
     setSelectedCompetitor(null);
+    setAdviceOverride(null);
+    updateReportExtras(reportId, { simulationAdvice: undefined });
+    void queryClient.invalidateQueries({ queryKey: ["report", reportId] });
   }
 
   function handleSimulated(input: BreakEvenInput, result: BreakEvenResult) {
@@ -365,7 +369,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
           <button
             type="button"
             onClick={() => setActiveTab("peta")}
-            className="shrink-0 rounded-full bg-warning-strong px-3.5 py-1.5 text-xs font-medium text-white hover:bg-warning-strong"
+            className="shrink-0 rounded-full bg-warning-strong px-3.5 py-1.5 text-xs font-medium text-white transition-opacity hover:opacity-90"
           >
             Tambah Manual
           </button>
@@ -489,7 +493,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
                 </div>
                 <div className="flex items-center gap-2 text-[11px] text-muted">
                   <span className="inline-flex items-center gap-1">
-                    <span className="h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-white" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-strong/70" />
                     OSM
                   </span>
                   <span className="inline-flex items-center gap-1">
@@ -515,7 +519,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
                         className={cn(
                           "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
                           active
-                            ? "border-raised/20 bg-raised text-strong shadow-2xs"
+                            ? "border-line/20 bg-raised text-strong shadow-2xs"
                             : "border-line/10 bg-raised text-muted opacity-60",
                         )}
                       >
@@ -602,6 +606,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
         {activeTab === "advisor" && (
           <div className="space-y-6">
             <AiAdvisorPanel
+              key={`${report.id}-${scores.totalBusinesses}-${manualCompetitors.length}`}
               reportId={report.id}
               targetCategory={targetCategory}
               businessPlan={report.businessPlan}

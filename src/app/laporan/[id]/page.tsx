@@ -1,6 +1,7 @@
 import { Loader2 } from "lucide-react";
 import { Suspense } from "react";
 import { AuthGuard } from "@/components/auth/AuthGuard";
+import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { ReportDashboardClient } from "@/components/report/ReportDashboardClient";
 
@@ -29,6 +30,7 @@ export default function ReportPage({ params }: { params: Promise<{ id: string }>
           <ReportContent params={params} />
         </Suspense>
       </div>
+      <Footer />
     </div>
   );
 }

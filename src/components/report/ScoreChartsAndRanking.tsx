@@ -1,7 +1,7 @@
 "use client";
 
 import { Award, ChevronDown, ChevronUp, HelpCircle, Info, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -34,6 +34,15 @@ export function ScoreChartsAndRanking({
   const [expandedCat, setExpandedCat] = useState<BusinessCategory | null>(targetCategory);
   const [showFormulaModal, setShowFormulaModal] = useState(false);
   const [showAllCategories, setShowAllCategories] = useState(false);
+
+  useEffect(() => {
+    if (!showFormulaModal) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setShowFormulaModal(false);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showFormulaModal]);
 
   const sortedCategories = useMemo(() => {
     return [...scores.categories].sort((a, b) => {
@@ -183,52 +192,59 @@ export function ScoreChartsAndRanking({
             {CHART_CATEGORY_LIMIT} kategori terbanyak
           </p>
 
-          <div className="mt-4 h-[290px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={chartData}
-                layout="vertical"
-                margin={{ top: 4, right: 20, left: 10, bottom: 4 }}
-              >
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="rgba(255,255,255,0.12)"
-                  horizontal={false}
-                />
-                <XAxis
-                  type="number"
-                  tick={{ fill: "var(--muted)", fontSize: 12 }}
-                  axisLine={{ stroke: "var(--raised-hover)" }}
-                  tickLine={false}
-                />
-                <YAxis
-                  type="category"
-                  dataKey="name"
-                  width={104}
-                  tick={{ fill: "var(--body)", fontSize: 12 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  cursor={{ fill: "rgba(255,255,255,0.06)" }}
-                  contentStyle={{
-                    borderRadius: 12,
-                    backgroundColor: "var(--surface)",
-                    color: "var(--strong)",
-                    border: "1px solid rgba(255,255,255,0.14)",
-                    boxShadow: "0 10px 16px rgba(28,28,35,.04), 0 0 3px rgba(28,28,35,.09)",
-                    fontSize: 12,
-                  }}
-                  formatter={(value) => [`${formatNumber(Number(value), 2)} / km²`, "Kepadatan"]}
-                />
-                <Bar dataKey="densityPerKm2" radius={[0, 6, 6, 0]} barSize={18}>
-                  {chartData.map((entry) => (
-                    <Cell key={entry.category} fill={entry.color} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+          {chartData.length === 0 ? (
+            <div className="mt-4 flex h-[290px] items-center justify-center rounded-2xl border border-dashed border-line/12 bg-raised/60 px-4 text-center text-xs text-muted">
+              Belum ada kompetitor terdeteksi di radius ini. Tambahkan kompetitor manual di tab Peta
+              untuk melihat grafik kepadatan.
+            </div>
+          ) : (
+            <div className="mt-4 h-[290px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={chartData}
+                  layout="vertical"
+                  margin={{ top: 4, right: 20, left: 10, bottom: 4 }}
+                >
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="color-mix(in oklab, var(--line) 12%, transparent)"
+                    horizontal={false}
+                  />
+                  <XAxis
+                    type="number"
+                    tick={{ fill: "var(--muted)", fontSize: 12 }}
+                    axisLine={{ stroke: "var(--raised-hover)" }}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    type="category"
+                    dataKey="name"
+                    width={104}
+                    tick={{ fill: "var(--body)", fontSize: 12 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip
+                    cursor={{ fill: "color-mix(in oklab, var(--line) 6%, transparent)" }}
+                    contentStyle={{
+                      borderRadius: 12,
+                      backgroundColor: "var(--surface)",
+                      color: "var(--strong)",
+                      border: "1px solid color-mix(in oklab, var(--line) 14%, transparent)",
+                      boxShadow: "0 10px 16px rgba(28,28,35,.04), 0 0 3px rgba(28,28,35,.09)",
+                      fontSize: 12,
+                    }}
+                    formatter={(value) => [`${formatNumber(Number(value), 2)} / km²`, "Kepadatan"]}
+                  />
+                  <Bar dataKey="densityPerKm2" radius={[0, 6, 6, 0]} barSize={18}>
+                    {chartData.map((entry) => (
+                      <Cell key={entry.category} fill={entry.color} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
         </div>
 
         <div className="mercury-card rounded-3xl p-5 sm:p-6">
@@ -237,53 +253,59 @@ export function ScoreChartsAndRanking({
             Persentase tiap kategori terhadap total {scores.totalBusinesses} bisnis terdeteksi
           </p>
 
-          <div className="mt-4 h-[290px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={chartData}
-                layout="vertical"
-                margin={{ top: 4, right: 20, left: 10, bottom: 4 }}
-              >
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="rgba(255,255,255,0.12)"
-                  horizontal={false}
-                />
-                <XAxis
-                  type="number"
-                  tick={{ fill: "var(--muted)", fontSize: 12 }}
-                  axisLine={{ stroke: "var(--raised-hover)" }}
-                  tickLine={false}
-                  unit="%"
-                />
-                <YAxis
-                  type="category"
-                  dataKey="name"
-                  width={104}
-                  tick={{ fill: "var(--body)", fontSize: 12 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  cursor={{ fill: "rgba(255,255,255,0.06)" }}
-                  contentStyle={{
-                    borderRadius: 12,
-                    backgroundColor: "var(--surface)",
-                    color: "var(--strong)",
-                    border: "1px solid rgba(255,255,255,0.14)",
-                    boxShadow: "0 10px 16px rgba(28,28,35,.04), 0 0 3px rgba(28,28,35,.09)",
-                    fontSize: 12,
-                  }}
-                  formatter={(value) => [`${formatNumber(Number(value), 1)}%`, "Porsi"]}
-                />
-                <Bar dataKey="sharePct" radius={[0, 6, 6, 0]} barSize={18}>
-                  {chartData.map((entry) => (
-                    <Cell key={entry.category} fill={entry.color} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+          {chartData.length === 0 ? (
+            <div className="mt-4 flex h-[290px] items-center justify-center rounded-2xl border border-dashed border-line/12 bg-raised/60 px-4 text-center text-xs text-muted">
+              Belum ada porsi kompetitor untuk ditampilkan pada lokasi ini.
+            </div>
+          ) : (
+            <div className="mt-4 h-[290px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={chartData}
+                  layout="vertical"
+                  margin={{ top: 4, right: 20, left: 10, bottom: 4 }}
+                >
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="color-mix(in oklab, var(--line) 12%, transparent)"
+                    horizontal={false}
+                  />
+                  <XAxis
+                    type="number"
+                    tick={{ fill: "var(--muted)", fontSize: 12 }}
+                    axisLine={{ stroke: "var(--raised-hover)" }}
+                    tickLine={false}
+                    unit="%"
+                  />
+                  <YAxis
+                    type="category"
+                    dataKey="name"
+                    width={104}
+                    tick={{ fill: "var(--body)", fontSize: 12 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip
+                    cursor={{ fill: "color-mix(in oklab, var(--line) 6%, transparent)" }}
+                    contentStyle={{
+                      borderRadius: 12,
+                      backgroundColor: "var(--surface)",
+                      color: "var(--strong)",
+                      border: "1px solid color-mix(in oklab, var(--line) 14%, transparent)",
+                      boxShadow: "0 10px 16px rgba(28,28,35,.04), 0 0 3px rgba(28,28,35,.09)",
+                      fontSize: 12,
+                    }}
+                    formatter={(value) => [`${formatNumber(Number(value), 1)}%`, "Porsi"]}
+                  />
+                  <Bar dataKey="sharePct" radius={[0, 6, 6, 0]} barSize={18}>
+                    {chartData.map((entry) => (
+                      <Cell key={entry.category} fill={entry.color} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
 
           <p className="mt-2 flex items-start gap-1.5 text-[11px] text-muted">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-info" aria-hidden="true" />
@@ -452,6 +474,9 @@ export function ScoreChartsAndRanking({
           role="dialog"
           aria-modal="true"
           aria-labelledby="formula-title"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setShowFormulaModal(false);
+          }}
         >
           <div className="mercury-card w-full max-w-[480px] rounded-3xl p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
@@ -468,7 +493,7 @@ export function ScoreChartsAndRanking({
                 type="button"
                 onClick={() => setShowFormulaModal(false)}
                 aria-label="Tutup"
-                className="rounded-full p-1.5 text-muted hover:bg-raised/12"
+                className="rounded-full p-1.5 text-muted hover:bg-raised-hover"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>

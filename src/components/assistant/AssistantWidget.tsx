@@ -51,7 +51,11 @@ export function AssistantWidget() {
   const page = reportId ? "Laporan analisis lokasi" : (PAGE_LABELS[pathname] ?? pathname);
 
   useEffect(() => {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+    } catch {
+      // Ignore storage quota or private-mode errors
+    }
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, pending]);
 

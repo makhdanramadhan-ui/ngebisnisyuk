@@ -216,7 +216,7 @@ export function AiAdvisorPanel({
                 </span>
               )}
               {cached && (
-                <span className="rounded-full bg-raised/10 px-2.5 py-0.5 text-muted">
+                <span className="rounded-full bg-raised px-2.5 py-0.5 text-muted">
                   Tersimpan (cached)
                 </span>
               )}

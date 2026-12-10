@@ -22,7 +22,7 @@ import {
   Trash2,
   TrendingUp,
 } from "lucide-react";
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
 import {
   Bar,
   BarChart,
@@ -68,29 +68,116 @@ const ONLINE_TABS: ReadonlyArray<PillTab<OnlineTab>> = [
 ];
 
 const ONLINE_HISTORY_KEY = "ngebisnisyuk:online-history:v1";
+const ONLINE_PERMITS_KEY = "ngebisnisyuk:online-permits:v1";
+const EMPTY_ONLINE_HISTORY: OnlineAnalysisResult[] = [];
+const EMPTY_ONLINE_PERMITS: Record<string, boolean> = {};
 
-function loadOnlineHistory(): OnlineAnalysisResult[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(ONLINE_HISTORY_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as OnlineAnalysisResult[]) : [];
-  } catch {
-    return [];
+const onlineStoreListeners = new Set<() => void>();
+let cachedOnlineHistoryRaw: string | null | undefined = undefined;
+let cachedOnlineHistoryVal: OnlineAnalysisResult[] = EMPTY_ONLINE_HISTORY;
+let cachedOnlinePermitsRaw: string | null | undefined = undefined;
+let cachedOnlinePermitsVal: Record<string, boolean> = EMPTY_ONLINE_PERMITS;
+
+function emitOnlineStoreChange(): void {
+  for (const listener of onlineStoreListeners) {
+    listener();
   }
 }
 
-function saveOnlineHistory(item: OnlineAnalysisResult): OnlineAnalysisResult[] {
+function subscribeOnlineStore(listener: () => void): () => void {
+  onlineStoreListeners.add(listener);
+  if (typeof window !== "undefined") {
+    window.addEventListener("storage", listener);
+  }
+  return () => {
+    onlineStoreListeners.delete(listener);
+    if (typeof window !== "undefined") {
+      window.removeEventListener("storage", listener);
+    }
+  };
+}
+
+function getServerOnlineHistory(): OnlineAnalysisResult[] {
+  return EMPTY_ONLINE_HISTORY;
+}
+
+function getServerOnlinePermits(): Record<string, boolean> {
+  return EMPTY_ONLINE_PERMITS;
+}
+
+function loadOnlineHistory(): OnlineAnalysisResult[] {
+  if (typeof window === "undefined") return EMPTY_ONLINE_HISTORY;
+  try {
+    const raw = window.localStorage.getItem(ONLINE_HISTORY_KEY);
+    if (raw === cachedOnlineHistoryRaw) return cachedOnlineHistoryVal;
+    cachedOnlineHistoryRaw = raw;
+    if (!raw) {
+      cachedOnlineHistoryVal = EMPTY_ONLINE_HISTORY;
+      return cachedOnlineHistoryVal;
+    }
+    const parsed: unknown = JSON.parse(raw);
+    cachedOnlineHistoryVal = Array.isArray(parsed)
+      ? (parsed as OnlineAnalysisResult[])
+      : EMPTY_ONLINE_HISTORY;
+    return cachedOnlineHistoryVal;
+  } catch {
+    return EMPTY_ONLINE_HISTORY;
+  }
+}
+
+function saveOnlineHistory(item: OnlineAnalysisResult): void {
   const next = [item, ...loadOnlineHistory().filter((x) => x.id !== item.id)].slice(0, 10);
   if (typeof window !== "undefined") {
     try {
       window.localStorage.setItem(ONLINE_HISTORY_KEY, JSON.stringify(next));
+      emitOnlineStoreChange();
     } catch {
       // Ignore storage errors
     }
   }
-  return next;
+}
+
+function deleteOnlineHistory(id: string): void {
+  const next = loadOnlineHistory().filter((x) => x.id !== id);
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(ONLINE_HISTORY_KEY, JSON.stringify(next));
+      emitOnlineStoreChange();
+    } catch {
+      // Ignore storage errors
+    }
+  }
+}
+
+function loadOnlinePermits(): Record<string, boolean> {
+  if (typeof window === "undefined") return EMPTY_ONLINE_PERMITS;
+  try {
+    const raw = window.localStorage.getItem(ONLINE_PERMITS_KEY);
+    if (raw === cachedOnlinePermitsRaw) return cachedOnlinePermitsVal;
+    cachedOnlinePermitsRaw = raw;
+    if (!raw) {
+      cachedOnlinePermitsVal = EMPTY_ONLINE_PERMITS;
+      return cachedOnlinePermitsVal;
+    }
+    const parsed: unknown = JSON.parse(raw);
+    cachedOnlinePermitsVal =
+      typeof parsed === "object" && parsed !== null
+        ? (parsed as Record<string, boolean>)
+        : EMPTY_ONLINE_PERMITS;
+    return cachedOnlinePermitsVal;
+  } catch {
+    return EMPTY_ONLINE_PERMITS;
+  }
+}
+
+function saveOnlinePermits(map: Record<string, boolean>): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(ONLINE_PERMITS_KEY, JSON.stringify(map));
+    emitOnlineStoreChange();
+  } catch {
+    // Ignore storage errors
+  }
 }
 
 function getOnlineScoreTone(score: number) {
@@ -150,7 +237,11 @@ export function OnlineWorkspace() {
   const [analyzeError, setAnalyzeError] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<OnlineAnalysisResult | null>(null);
   const [activeTab, setActiveTab] = useState<OnlineTab>("pasar");
-  const [history, setHistory] = useState<OnlineAnalysisResult[]>(() => loadOnlineHistory());
+  const history = useSyncExternalStore(
+    subscribeOnlineStore,
+    loadOnlineHistory,
+    getServerOnlineHistory,
+  );
 
   // Online BEP State
   const [modalAwal, setModalAwal] = useState("5000000");
@@ -158,6 +249,7 @@ export function OnlineWorkspace() {
   const [penjualanPerHari, setPenjualanPerHari] = useState("");
   const [hariBuka, setHariBuka] = useState("30");
   const [bepResult, setBepResult] = useState<OnlineBepResult | null>(null);
+  const [bepError, setBepError] = useState<string | null>(null);
 
   // AI Advisor State
   const [aiLoading, setAiLoading] = useState(false);
@@ -166,7 +258,11 @@ export function OnlineWorkspace() {
   const [aiNotice, setAiNotice] = useState<string | null>(null);
 
   // Permit Checklist State
-  const [checkedPermits, setCheckedPermits] = useState<Record<string, boolean>>({});
+  const checkedPermits = useSyncExternalStore(
+    subscribeOnlineStore,
+    loadOnlinePermits,
+    getServerOnlinePermits,
+  );
 
   const filteredNiches = useMemo(() => {
     const q = nicheSearch.trim().toLowerCase();
@@ -224,7 +320,7 @@ export function OnlineWorkspace() {
       setAiAdvice(null);
       setAiNotice(null);
       setBepResult(null);
-      setHistory(saveOnlineHistory(json.analysis));
+      saveOnlineHistory(json.analysis);
     } catch (err) {
       setAnalyzeError(err instanceof Error ? err.message : "Terjadi kesalahan saat analisis.");
     } finally {
@@ -281,9 +377,15 @@ export function OnlineWorkspace() {
     const qtyDay = Number(penjualanPerHari);
     const days = Math.max(1, Math.min(31, Math.round(Number(hariBuka || "30"))));
 
-    if (!Number.isFinite(modal) || modal <= 0 || !Number.isFinite(qtyDay) || qtyDay < 0) {
+    if (!Number.isFinite(modal) || modal <= 0) {
+      setBepError("Masukkan modal awal lebih dari Rp 0.");
       return;
     }
+    if (!Number.isFinite(qtyDay) || qtyDay < 0 || penjualanPerHari.trim() === "") {
+      setBepError("Masukkan target penjualan per hari yang valid (≥ 0).");
+      return;
+    }
+    setBepError(null);
 
     const feePerUnit = (analysis.plannedPrice * analysis.marketplaceFeePct) / 100;
     const adsPerUnit = (analysis.plannedPrice * analysis.adsPct) / 100;
@@ -343,15 +445,24 @@ export function OnlineWorkspace() {
           ...(bepPayload ? { bepInput: bepPayload } : {}),
         }),
       });
-      const json = (await res.json()) as {
+      const json = (await res.json().catch(() => ({}))) as {
         available?: boolean;
         provider?: "groq" | "gemini" | null;
         advice?: AiAdvice | null;
+        error?: string;
       };
 
-      if (!json.available || !json.advice) {
+      if (res.status === 429) {
         setAiNotice(
-          "AI Advisor sedang tidak tersedia sementara. Seluruh skor peluang online, analisis harga, BEP, dan izin tetap dapat digunakan penuh.",
+          "Batas permintaan AI tercapai (maks. 10 permintaan/jam per IP). Coba lagi nanti — seluruh data skor, harga, BEP, dan izin tetap tersedia.",
+        );
+        return;
+      }
+
+      if (!res.ok || !json.available || !json.advice) {
+        setAiNotice(
+          json.error ||
+            "AI Advisor sedang tidak tersedia sementara. Seluruh skor peluang online, analisis harga, BEP, dan izin tetap dapat digunakan penuh.",
         );
         return;
       }
@@ -784,7 +895,7 @@ export function OnlineWorkspace() {
                       >
                         <CartesianGrid
                           strokeDasharray="3 3"
-                          stroke="rgba(255,255,255,0.1)"
+                          stroke="color-mix(in oklab, var(--line) 12%, transparent)"
                           horizontal={false}
                         />
                         <XAxis
@@ -799,12 +910,12 @@ export function OnlineWorkspace() {
                           tick={{ fill: "var(--body)", fontSize: 11 }}
                         />
                         <Tooltip
-                          cursor={{ fill: "rgba(255,255,255,0.06)" }}
+                          cursor={{ fill: "color-mix(in oklab, var(--line) 6%, transparent)" }}
                           contentStyle={{
                             backgroundColor: "var(--surface)",
                             color: "var(--strong)",
                             borderRadius: 12,
-                            border: "1px solid rgba(255,255,255,0.14)",
+                            border: "1px solid color-mix(in oklab, var(--line) 14%, transparent)",
                             fontSize: 12,
                           }}
                           formatter={(value) => [formatRupiah(Number(value)), "Harga"]}
@@ -1010,6 +1121,12 @@ export function OnlineWorkspace() {
                       />
                     </div>
                   </div>
+
+                  {bepError && (
+                    <p role="alert" className="mt-3 text-xs text-danger">
+                      {bepError}
+                    </p>
+                  )}
 
                   <button
                     type="submit"
@@ -1228,9 +1345,9 @@ export function OnlineWorkspace() {
                             id={key}
                             type="checkbox"
                             checked={checked}
-                            onChange={(e) =>
-                              setCheckedPermits((prev) => ({ ...prev, [key]: e.target.checked }))
-                            }
+                            onChange={(e) => {
+                              saveOnlinePermits({ ...checkedPermits, [key]: e.target.checked });
+                            }}
                             className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded accent-accent"
                           />
                           <div className="flex-1">
@@ -1288,39 +1405,79 @@ export function OnlineWorkspace() {
             {history.map((item) => {
               const tone = getOnlineScoreTone(item.score);
               return (
-                <button
+                <div
                   key={item.id}
-                  type="button"
-                  onClick={() => {
-                    setAnalysis(item);
-                    setActiveTab("pasar");
-                  }}
-                  className="mercury-card mercury-card-hover flex flex-col items-start rounded-2xl p-4 text-left"
+                  className="mercury-card mercury-card-hover flex flex-col justify-between rounded-2xl p-4"
                 >
-                  <div className="flex w-full items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs text-muted">
-                      <ShoppingBag className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
-                      <span>{item.nicheLabel}</span>
-                    </span>
-                    <span
-                      className={cn(
-                        "rounded-full border px-2 py-0.5 text-[11px] font-medium tabular-nums",
-                        tone.bg,
-                        tone.text,
-                        tone.border,
-                      )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAnalysis(item);
+                      setAiAdvice(null);
+                      setAiProvider(null);
+                      setAiNotice(null);
+                      setBepResult(null);
+                      setBepError(null);
+                      setActiveTab("pasar");
+                    }}
+                    className="flex w-full flex-col items-start text-left"
+                  >
+                    <div className="flex w-full items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs text-muted">
+                        <ShoppingBag className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
+                        <span>{item.nicheLabel}</span>
+                      </span>
+                      <span
+                        className={cn(
+                          "rounded-full border px-2 py-0.5 text-[11px] font-medium tabular-nums",
+                          tone.bg,
+                          tone.text,
+                          tone.border,
+                        )}
+                      >
+                        Skor {item.score}
+                      </span>
+                    </div>
+                    <p className="mt-2 line-clamp-1 text-sm font-medium text-strong">
+                      {item.businessIdea}
+                    </p>
+                    <p className="mt-1 text-xs text-muted tabular-nums">
+                      Harga {formatRupiah(item.plannedPrice)} · Margin{" "}
+                      {formatRupiah(item.netMarginPerUnit)}/unit
+                    </p>
+                  </button>
+                  <div className="mt-3 flex items-center justify-between border-t border-line/10 pt-2.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAnalysis(item);
+                        setAiAdvice(null);
+                        setAiProvider(null);
+                        setAiNotice(null);
+                        setBepResult(null);
+                        setBepError(null);
+                        setActiveTab("pasar");
+                      }}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-accent-soft hover:text-strong"
                     >
-                      Skor {item.score}
-                    </span>
+                      <span>Buka Analisis</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        deleteOnlineHistory(item.id);
+                        if (analysis?.id === item.id) {
+                          setAnalysis(null);
+                        }
+                      }}
+                      aria-label={`Hapus riwayat ${item.businessIdea}`}
+                      className="rounded-lg p-1.5 text-muted transition-colors hover:bg-danger-strong/20 hover:text-danger"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
                   </div>
-                  <p className="mt-2 line-clamp-1 text-sm font-medium text-strong">
-                    {item.businessIdea}
-                  </p>
-                  <p className="mt-1 text-xs text-muted tabular-nums">
-                    Harga {formatRupiah(item.plannedPrice)} · Margin{" "}
-                    {formatRupiah(item.netMarginPerUnit)}/unit
-                  </p>
-                </button>
+                </div>
               );
             })}
           </div>

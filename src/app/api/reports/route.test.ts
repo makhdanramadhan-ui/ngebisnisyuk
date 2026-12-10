@@ -1,8 +1,11 @@
+import { NextRequest } from "next/server";
 import { describe, expect, it, vi } from "vitest";
+import { handleApiError } from "@/lib/api/http";
 import { toUserReportSummary } from "@/lib/supabase/reports";
 
 const mockGetSessionUser = vi.fn();
 const mockListReportsForUser = vi.fn();
+const mockDeleteReportForUser = vi.fn();
 
 vi.mock("@/lib/auth/server", () => ({
   getSessionUser: () => mockGetSessionUser(),
@@ -14,6 +17,8 @@ vi.mock("@/lib/supabase/reports", async () => {
   return {
     ...actual,
     listReportsForUser: (userId: string) => mockListReportsForUser(userId),
+    deleteReportForUser: (reportId: string, userId: string) =>
+      mockDeleteReportForUser(reportId, userId),
   };
 });
 
@@ -46,7 +51,10 @@ describe("GET /api/reports", () => {
         lng: 106.8,
         radius_km: 1,
         business_plan: { jenis: "kuliner" },
-        scores: { categories: [{ score: 74 }, { score: 88 }, { score: null }] },
+        scores: {
+          categories: [{ score: 74 }, { score: 88 }, { score: null }],
+          confidence: { level: "Tinggi" },
+        },
         created_at: "2026-12-08T15:00:00.000Z",
       }),
     ];
@@ -65,9 +73,59 @@ describe("GET /api/reports", () => {
         radiusKm: 1,
         jenis: "kuliner",
         topScore: 88,
+        confidenceLevel: "Tinggi",
         createdAt: "2026-12-08T15:00:00.000Z",
       },
     ]);
     expect(mockListReportsForUser).toHaveBeenCalledWith("user-123");
+  });
+});
+
+describe("DELETE /api/reports/[id]", () => {
+  it("returns 401 when unauthenticated", async () => {
+    mockGetSessionUser.mockResolvedValueOnce({ user: null, supabase: null, configured: true });
+    const { DELETE } = await import("./[id]/route");
+    const res = await DELETE(new NextRequest("http://localhost/api/reports/rep-1"), {
+      params: Promise.resolve({ id: "rep-1" }),
+    });
+    expect(res.status).toBe(401);
+  });
+
+  it("returns 403 when deleting another user report", async () => {
+    mockGetSessionUser.mockResolvedValueOnce({
+      user: { id: "user-123" },
+      supabase: null,
+      configured: true,
+    });
+    mockDeleteReportForUser.mockResolvedValueOnce("forbidden");
+    const { DELETE } = await import("./[id]/route");
+    const res = await DELETE(new NextRequest("http://localhost/api/reports/rep-1"), {
+      params: Promise.resolve({ id: "rep-1" }),
+    });
+    expect(res.status).toBe(403);
+  });
+
+  it("returns 200 when owner deletes their report", async () => {
+    mockGetSessionUser.mockResolvedValueOnce({
+      user: { id: "user-123" },
+      supabase: null,
+      configured: true,
+    });
+    mockDeleteReportForUser.mockResolvedValueOnce("deleted");
+    const { DELETE } = await import("./[id]/route");
+    const res = await DELETE(new NextRequest("http://localhost/api/reports/rep-1"), {
+      params: Promise.resolve({ id: "rep-1" }),
+    });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ deletedId: "rep-1" });
+    expect(mockDeleteReportForUser).toHaveBeenCalledWith("rep-1", "user-123");
+  });
+});
+
+describe("handleApiError", () => {
+  it("returns 400 for malformed JSON SyntaxError", async () => {
+    const res = handleApiError(new SyntaxError("Unexpected token"));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "Format JSON tidak valid" });
   });
 });
