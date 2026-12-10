@@ -340,16 +340,44 @@
   }
 }
 
-.warung-sprite {
+.warung-scene {
+  --serve: 6s;
+  --queue-cycle: calc(var(--serve) * 5);
+  --delay: calc(var(--serve) * -0.5);
+  --warung-play: running;
+}
+
+.warung-scene:not([data-active]) {
+  --warung-play: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .warung-scene {
+    --warung-play: paused;
+  }
+}
+
+.warung-scene * {
+  animation-play-state: var(--warung-play);
+}
+
+.warung-sprite,
+.warung-frame {
   position: absolute;
   opacity: 0;
   will-change: opacity;
 }
 
 .warung-cashier,
-.warung-walk {
+.warung-queue,
+.warung-leave,
+.warung-walking {
   position: absolute;
   inset: 0;
+}
+
+.warung-cashier {
+  animation: warung-breathe 3.2s ease-in-out infinite;
 }
 
 .warung-cashier .warung-sprite {
@@ -358,21 +386,91 @@
   width: 26.45%;
 }
 
-.warung-scene > div > .warung-sprite,
-.warung-walk .warung-sprite {
-  left: 5.35%;
-  top: 28.75%;
-  width: 37.53%;
+.warung-cashier-idle {
+  animation: warung-cashier-idle var(--serve) steps(1, end) var(--delay) infinite;
 }
 
-.warung-mirror {
+.warung-cashier-hand {
+  animation: warung-cashier-hand var(--serve) steps(1, end) var(--delay) infinite;
+}
+
+.warung-cashier-wave {
+  animation: warung-cashier-wave var(--serve) steps(1, end) var(--delay) infinite;
+}
+
+.warung-queue,
+.warung-leave,
+.warung-toast {
+  --delay: calc(var(--i) * var(--serve) * -1 - var(--serve) * 0.5);
+}
+
+.warung-queue {
+  animation: warung-queue var(--queue-cycle) linear var(--delay) infinite;
+}
+
+.warung-leave {
+  transform-origin: 24.9% 77.34%;
+  animation: warung-leave var(--queue-cycle) linear var(--delay) infinite;
+}
+
+.warung-frame {
+  left: 6.75%;
+  top: 28.28%;
+  width: 37.79%;
+  aspect-ratio: 387 / 628;
+  background-image: var(--sprite);
+  background-repeat: no-repeat;
+  background-size: 700% 100%;
+}
+
+.warung-leave .warung-frame {
   scale: -1 1;
-  transform-origin: 52.08% 50%;
+  transform-origin: 48.03% 100%;
 }
 
-.warung-cashier-wave,
-.warung-cust-bag {
-  opacity: 1;
+.warung-frame[data-pose="walk-1"] {
+  background-position-x: 0%;
+}
+
+.warung-frame[data-pose="walk-2"] {
+  background-position-x: 16.667%;
+}
+
+.warung-frame[data-pose="idle"] {
+  background-position-x: 33.333%;
+  animation: warung-idle var(--queue-cycle) steps(1, end) var(--delay) infinite;
+}
+
+.warung-frame[data-pose="scan"] {
+  background-position-x: 50%;
+  animation: warung-scan var(--queue-cycle) steps(1, end) var(--delay) infinite;
+}
+
+.warung-frame[data-pose="bag"] {
+  background-position-x: 66.667%;
+  animation: warung-bag var(--queue-cycle) steps(1, end) var(--delay) infinite;
+}
+
+.warung-frame[data-pose="walk-bag-1"] {
+  background-position-x: 83.333%;
+}
+
+.warung-frame[data-pose="walk-bag-2"] {
+  background-position-x: 100%;
+}
+
+.warung-walking {
+  animation: warung-walking var(--queue-cycle) steps(1, end) var(--delay) infinite;
+}
+
+.warung-walking .warung-frame,
+.warung-leave .warung-frame {
+  animation: warung-step 0.6s steps(1, end) infinite;
+}
+
+.warung-walking .warung-frame + .warung-frame,
+.warung-leave .warung-frame + .warung-frame {
+  animation-delay: -0.3s;
 }
 
 .warung-glow {
@@ -384,22 +482,33 @@
   background: radial-gradient(circle, rgba(255, 196, 110, 0.34), rgba(255, 196, 110, 0) 65%);
   mix-blend-mode: screen;
   pointer-events: none;
+  animation: warung-glow 4s ease-in-out infinite;
+}
+
+.warung-glow + .warung-glow {
+  animation-delay: -2s;
 }
 
 .warung-ping {
   position: absolute;
-  left: 42.68%;
-  top: 34.61%;
-  width: 11%;
+  left: 56.9%;
+  top: 52%;
+  width: 9%;
   aspect-ratio: 1;
   translate: -50% -50%;
   border: 2px solid rgba(120, 230, 170, 0.9);
   border-radius: 50%;
   opacity: 0;
+  animation: warung-ping var(--serve) cubic-bezier(0.22, 1, 0.36, 1) var(--delay) infinite;
 }
 
-.warung-scene:not([data-active]) * {
-  animation-play-state: paused !important;
+.warung-ping + .warung-ping {
+  animation-delay: calc(var(--delay) + 0.35s);
+}
+
+.warung-toast {
+  opacity: 0;
+  animation: warung-toast var(--queue-cycle) cubic-bezier(0.22, 1, 0.36, 1) var(--delay) infinite;
 }
 
 @keyframes warung-step {
@@ -416,112 +525,174 @@
   }
 }
 
-@keyframes warung-enter {
+@keyframes warung-queue {
   0% {
     opacity: 1;
-    transform: translateX(-46%);
+    transform: translateX(-58.6%);
   }
-  16.6% {
+  5%,
+  20% {
+    transform: translateX(-43.95%);
+  }
+  25%,
+  40% {
+    transform: translateX(-29.3%);
+  }
+  45%,
+  60% {
+    transform: translateX(-14.65%);
+  }
+  65%,
+  79.9% {
     opacity: 1;
     transform: translateX(0);
   }
-  16.7%,
+  80%,
   100% {
     opacity: 0;
     transform: translateX(0);
   }
 }
 
-@keyframes warung-exit {
-  0%,
-  56.6% {
-    opacity: 0;
-    transform: translateX(0);
-  }
-  56.7% {
-    opacity: 1;
-    transform: translateX(0);
-  }
-  76% {
+@keyframes warung-walking {
+  0% {
     opacity: 1;
   }
-  78.3%,
-  100% {
-    opacity: 0;
-    transform: translateX(-56%);
-  }
-}
-
-@keyframes warung-cust-scan {
-  0%,
-  16.6% {
+  5% {
     opacity: 0;
   }
-  16.7%,
-  46.6% {
+  20% {
     opacity: 1;
   }
-  46.7%,
+  25% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  65%,
   100% {
     opacity: 0;
   }
 }
 
-@keyframes warung-cust-bag {
-  0%,
-  46.6% {
+@keyframes warung-idle {
+  0% {
     opacity: 0;
   }
-  46.7%,
-  56.6% {
+  5% {
     opacity: 1;
   }
-  56.7%,
+  20% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0;
+  }
+  71% {
+    opacity: 1;
+  }
+  74%,
   100% {
     opacity: 0;
+  }
+}
+
+@keyframes warung-scan {
+  0% {
+    opacity: 0;
+  }
+  65% {
+    opacity: 1;
+  }
+  71%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes warung-bag {
+  0% {
+    opacity: 0;
+  }
+  74% {
+    opacity: 1;
+  }
+  80%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes warung-leave {
+  0%,
+  79.9% {
+    opacity: 0;
+    transform: translate(0, 2.5%) scale(1.05);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(0, 2.5%) scale(1.05);
+  }
+  86% {
+    opacity: 1;
+  }
+  88%,
+  100% {
+    opacity: 0;
+    transform: translate(-64%, 2.5%) scale(1.05);
   }
 }
 
 @keyframes warung-cashier-idle {
-  0%,
-  36.6% {
+  0% {
     opacity: 1;
   }
-  36.7%,
-  61.6% {
+  55% {
     opacity: 0;
   }
-  61.7%,
+  90%,
   100% {
     opacity: 1;
   }
 }
 
 @keyframes warung-cashier-hand {
-  0%,
-  36.6% {
+  0% {
     opacity: 0;
   }
-  36.7%,
-  46.6% {
+  55% {
     opacity: 1;
   }
-  46.7%,
+  70%,
   100% {
     opacity: 0;
   }
 }
 
 @keyframes warung-cashier-wave {
-  0%,
-  46.6% {
+  0% {
     opacity: 0;
   }
-  46.7%,
-  61.6% {
+  70% {
     opacity: 1;
   }
-  61.7%,
+  90%,
   100% {
     opacity: 0;
   }
@@ -535,15 +706,15 @@
 
 @keyframes warung-ping {
   0%,
-  21.6% {
+  29.9% {
     opacity: 0;
     scale: 0.3;
   }
-  21.7% {
+  30% {
     opacity: 0.95;
     scale: 0.3;
   }
-  30%,
+  45%,
   100% {
     opacity: 0;
     scale: 1.7;
@@ -552,16 +723,16 @@
 
 @keyframes warung-toast {
   0%,
-  25% {
+  68% {
     opacity: 0;
     translate: 0 -8px;
   }
-  27.5%,
-  60% {
+  68.8%,
+  77% {
     opacity: 1;
     translate: 0 0;
   }
-  63%,
+  78%,
   100% {
     opacity: 0;
     translate: 0 -4px;
@@ -648,66 +819,6 @@
   }
   .animate-stagger > *:nth-child(n + 9) {
     animation-delay: 260ms;
-  }
-
-  .warung-enter {
-    animation: warung-enter 12s linear infinite;
-  }
-
-  .warung-exit {
-    animation: warung-exit 12s linear infinite;
-  }
-
-  .warung-step {
-    animation: warung-step 0.6s steps(1, end) infinite;
-  }
-
-  .warung-step + .warung-step {
-    animation-delay: -0.3s;
-  }
-
-  .warung-cust-scan {
-    animation: warung-cust-scan 12s steps(1, end) infinite;
-  }
-
-  .warung-cust-bag {
-    animation: warung-cust-bag 12s steps(1, end) infinite;
-  }
-
-  .warung-cashier {
-    animation: warung-breathe 3.2s ease-in-out infinite;
-  }
-
-  .warung-cashier-idle {
-    animation: warung-cashier-idle 12s steps(1, end) infinite;
-  }
-
-  .warung-cashier-hand {
-    animation: warung-cashier-hand 12s steps(1, end) infinite;
-  }
-
-  .warung-cashier-wave {
-    animation: warung-cashier-wave 12s steps(1, end) infinite;
-  }
-
-  .warung-ping {
-    animation: warung-ping 12s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-  }
-
-  .warung-ping + .warung-ping {
-    animation-delay: 0.35s;
-  }
-
-  .warung-toast {
-    animation: warung-toast 12s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-  }
-
-  .warung-glow {
-    animation: warung-glow 4s ease-in-out infinite;
-  }
-
-  .warung-glow + .warung-glow {
-    animation-delay: -2s;
   }
 
   ::view-transition-old(.page-swap) {
