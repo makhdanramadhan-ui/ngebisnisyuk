@@ -130,7 +130,7 @@ export function AssistantWidget() {
       role="dialog"
       aria-label="Asisten AI Ngebisnisyuk"
       onKeyDown={(event) => event.key === "Escape" && close()}
-      className="no-print fixed inset-0 z-50 flex flex-col bg-surface sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[min(620px,calc(100vh-40px))] sm:w-[400px] sm:rounded-3xl sm:border sm:border-line/12 sm:shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
+      className="animate-pop-in no-print fixed inset-0 z-50 flex origin-bottom-right flex-col bg-surface sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[min(620px,calc(100vh-40px))] sm:w-[400px] sm:rounded-3xl sm:border sm:border-line/12 sm:shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
     >
       <header className="flex items-center gap-3 border-b border-line/10 px-4 py-3">
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/20 text-accent-soft">
@@ -193,7 +193,7 @@ export function AssistantWidget() {
           <div
             key={index}
             className={cn(
-              "max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed",
+              "animate-msg-in max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed",
               message.role === "user"
                 ? "ml-auto whitespace-pre-wrap bg-accent text-white"
                 : "bg-raised text-body",

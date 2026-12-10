@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, ChevronDown, ChevronUp, HelpCircle, Info, X } from "lucide-react";
+import { Award, ChevronDown, HelpCircle, Info, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import {
   Bar,
@@ -397,57 +397,66 @@ export function ScoreChartsAndRanking({
                       {cat.score !== null ? `${cat.score} · ${tone.badgeText}` : tone.badgeText}
                     </span>
 
-                    {isOpen ? (
-                      <ChevronUp className="h-4 w-4 text-muted" aria-hidden="true" />
-                    ) : (
-                      <ChevronDown className="h-4 w-4 text-muted" aria-hidden="true" />
-                    )}
+                    <ChevronDown
+                      className={cn(
+                        "h-4 w-4 text-muted transition-transform duration-300 ease-out",
+                        isOpen && "rotate-180",
+                      )}
+                      aria-hidden="true"
+                    />
                   </div>
                 </button>
 
-                {isOpen && (
-                  <div className="border-t border-line/10 bg-raised px-4 py-4">
-                    <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted tabular-nums">
-                      <span>
-                        Permintaan (<strong className="text-strong">D</strong>):{" "}
-                        {formatNumber(cat.demand, 2)}
-                      </span>
-                      <span>
-                        Persaingan (<strong className="text-strong">S</strong>):{" "}
-                        {formatNumber(cat.supply, 2)}
-                      </span>
-                      <span>
-                        Rasio (<strong className="text-strong">R = D/(S+1)</strong>):{" "}
-                        {formatNumber(cat.ratio, 2)}
-                      </span>
-                      <span>
-                        Kalibrasi (<strong className="text-strong">K</strong>):{" "}
-                        {cat.calibrationK !== null
-                          ? formatNumber(cat.calibrationK, 2)
-                          : "Belum ada"}
-                      </span>
-                    </div>
+                <div
+                  className={cn(
+                    "grid transition-[grid-template-rows] duration-300 ease-out",
+                    isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+                  )}
+                >
+                  <div className="overflow-hidden">
+                    <div className="border-t border-line/10 bg-raised px-4 py-4">
+                      <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted tabular-nums">
+                        <span>
+                          Permintaan (<strong className="text-strong">D</strong>):{" "}
+                          {formatNumber(cat.demand, 2)}
+                        </span>
+                        <span>
+                          Persaingan (<strong className="text-strong">S</strong>):{" "}
+                          {formatNumber(cat.supply, 2)}
+                        </span>
+                        <span>
+                          Rasio (<strong className="text-strong">R = D/(S+1)</strong>):{" "}
+                          {formatNumber(cat.ratio, 2)}
+                        </span>
+                        <span>
+                          Kalibrasi (<strong className="text-strong">K</strong>):{" "}
+                          {cat.calibrationK !== null
+                            ? formatNumber(cat.calibrationK, 2)
+                            : "Belum ada"}
+                        </span>
+                      </div>
 
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                      {cat.factors.map((factor) => (
-                        <div
-                          key={factor.source}
-                          className="flex items-center justify-between rounded-xl border border-line/10 bg-raised px-3 py-2 text-xs"
-                        >
-                          <div>
-                            <p className="font-medium text-strong">{factor.label}</p>
-                            <p className="text-[11px] text-muted tabular-nums">
-                              {factor.count} titik · bobot {factor.weight}
-                            </p>
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                        {cat.factors.map((factor) => (
+                          <div
+                            key={factor.source}
+                            className="flex items-center justify-between rounded-xl border border-line/10 bg-raised px-3 py-2 text-xs"
+                          >
+                            <div>
+                              <p className="font-medium text-strong">{factor.label}</p>
+                              <p className="text-[11px] text-muted tabular-nums">
+                                {factor.count} titik · bobot {factor.weight}
+                              </p>
+                            </div>
+                            <span className="font-mono text-xs font-medium text-accent-soft tabular-nums">
+                              +{formatNumber(factor.contribution, 2)}
+                            </span>
                           </div>
-                          <span className="font-mono text-xs font-medium text-accent-soft tabular-nums">
-                            +{formatNumber(factor.contribution, 2)}
-                          </span>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
                     </div>
                   </div>
-                )}
+                </div>
               </div>
             );
           })}
@@ -470,7 +479,7 @@ export function ScoreChartsAndRanking({
       {/* Formula Transparency Modal */}
       {showFormulaModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-surface/45 p-4 backdrop-blur-xs"
+          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-surface/45 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="formula-title"
@@ -478,7 +487,7 @@ export function ScoreChartsAndRanking({
             if (event.target === event.currentTarget) setShowFormulaModal(false);
           }}
         >
-          <div className="mercury-card w-full max-w-[480px] rounded-3xl p-5 sm:p-6">
+          <div className="animate-pop-in mercury-card w-full max-w-[480px] rounded-3xl p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 id="formula-title" className="text-lg font-medium text-strong">

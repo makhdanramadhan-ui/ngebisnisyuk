@@ -321,11 +321,11 @@ export function HomeClient() {
         <ModeSwitcherCards mode={businessMode} onChangeMode={setBusinessMode} />
 
         {businessMode === "online" ? (
-          <div key="online" className="animate-panel">
+          <div key="online" className="animate-tab-next">
             <OnlineWorkspace />
           </div>
         ) : (
-          <div key="offline" className="animate-panel space-y-6">
+          <div key="offline" className="animate-tab-prev space-y-6">
             {/* Step 2 (Offline): Business Category Selector */}
             <div className="mercury-card rounded-3xl p-5 sm:p-7">
               <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
@@ -613,7 +613,7 @@ export function HomeClient() {
               atas untuk membuat laporan pertama Anda.
             </div>
           ) : (
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="animate-stagger mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {history.map((item) => {
                 const tone = getScoreTone(item.topScore);
                 const catMeta = item.category ? CATEGORY_META[item.category] : null;

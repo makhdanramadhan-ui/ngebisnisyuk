@@ -72,6 +72,7 @@ const ReportPdfDownloadButton = dynamic(
 );
 
 type TabKey = "peta" | "skor" | "simulasi" | "advisor";
+const TAB_ORDER: readonly TabKey[] = ["peta", "skor", "simulasi", "advisor"];
 
 export function ReportDashboardClient({ reportId }: { reportId: string }) {
   const queryClient = useQueryClient();
@@ -85,7 +86,14 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
   const [categoryOverride, setCategoryOverride] = useState<BusinessCategory | null>(null);
 
   const [activeTab, setActiveTab] = useState<TabKey>("peta");
+  const [tabDir, setTabDir] = useState<"next" | "prev">("next");
   const [copiedLink, setCopiedLink] = useState(false);
+
+  function handleTabChange(nextTab: TabKey) {
+    if (nextTab === activeTab) return;
+    setTabDir(TAB_ORDER.indexOf(nextTab) >= TAB_ORDER.indexOf(activeTab) ? "next" : "prev");
+    setActiveTab(nextTab);
+  }
 
   // Map filter & interaction states
   const [activeCategories, setActiveCategories] = useState<Set<BusinessCategory>>(
@@ -368,7 +376,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
           </div>
           <button
             type="button"
-            onClick={() => setActiveTab("peta")}
+            onClick={() => handleTabChange("peta")}
             className="shrink-0 rounded-full bg-warning-strong px-3.5 py-1.5 text-xs font-medium text-white transition-opacity hover:opacity-90"
           >
             Tambah Manual
@@ -377,7 +385,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
       )}
 
       {/* Top Summary Strip (Mekari Pattern: Summary Cards on Top) */}
-      <section className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="animate-stagger mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         {/* Card 1: Target Category Score */}
         <div className="mercury-card rounded-2xl p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
@@ -434,7 +442,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
             <span className="text-xs font-medium text-muted">Simulasi Balik Modal</span>
             <button
               type="button"
-              onClick={() => setActiveTab("simulasi")}
+              onClick={() => handleTabChange("simulasi")}
               className="text-[11px] font-medium text-accent-soft hover:text-strong"
             >
               {extras.simulationResult ? "Ubah →" : "Hitung →"}
@@ -465,7 +473,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
           </p>
           <button
             type="button"
-            onClick={() => setActiveTab("advisor")}
+            onClick={() => handleTabChange("advisor")}
             className="mt-3 inline-flex h-8 w-fit items-center gap-1.5 rounded-full bg-accent px-3.5 text-xs font-medium text-white transition-colors hover:bg-accent-hover"
           >
             <span>{activeAdvice ? "Lihat Saran AI" : "Tanya AI Advisor"}</span>
@@ -476,12 +484,16 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
       <PillTabs
         tabs={tabs}
         active={activeTab}
-        onChange={setActiveTab}
+        onChange={handleTabChange}
         label="Bagian laporan analisis"
         className="mt-7"
       />
 
-      <div key={activeTab} role="tabpanel" className="animate-panel mt-5">
+      <div
+        key={activeTab}
+        role="tabpanel"
+        className={cn("mt-5", tabDir === "next" ? "animate-tab-next" : "animate-tab-prev")}
+      >
         {activeTab === "peta" && (
           <div className="space-y-5">
             {/* Category Filter Chips + Legend */}

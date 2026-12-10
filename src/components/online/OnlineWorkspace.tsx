@@ -237,6 +237,15 @@ export function OnlineWorkspace() {
   const [analyzeError, setAnalyzeError] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<OnlineAnalysisResult | null>(null);
   const [activeTab, setActiveTab] = useState<OnlineTab>("pasar");
+  const [tabDir, setTabDir] = useState<"next" | "prev">("next");
+
+  function handleTabChange(nextTab: OnlineTab) {
+    if (nextTab === activeTab) return;
+    const prevIdx = ONLINE_TABS.findIndex((t) => t.key === activeTab);
+    const nextIdx = ONLINE_TABS.findIndex((t) => t.key === nextTab);
+    setTabDir(nextIdx >= prevIdx ? "next" : "prev");
+    setActiveTab(nextTab);
+  }
   const history = useSyncExternalStore(
     subscribeOnlineStore,
     loadOnlineHistory,
@@ -746,7 +755,7 @@ export function OnlineWorkspace() {
       {analysis && scoreTone && (
         <div className="space-y-5">
           {/* Summary Strip */}
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="animate-stagger grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
             <div className="mercury-card rounded-2xl p-4 sm:p-5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs text-muted">Skor Peluang Online</span>
@@ -823,7 +832,7 @@ export function OnlineWorkspace() {
               </p>
               <button
                 type="button"
-                onClick={() => setActiveTab("advisor")}
+                onClick={() => handleTabChange("advisor")}
                 className="mt-3 inline-flex h-8 w-fit items-center rounded-full bg-accent px-3.5 text-xs font-medium text-white hover:bg-accent-hover"
               >
                 Tanya AI Advisor
@@ -834,15 +843,19 @@ export function OnlineWorkspace() {
           <PillTabs
             tabs={ONLINE_TABS}
             active={activeTab}
-            onChange={setActiveTab}
+            onChange={handleTabChange}
             label="Bagian analisis usaha online"
           />
 
-          <div key={activeTab} role="tabpanel" className="animate-panel">
+          <div
+            key={activeTab}
+            role="tabpanel"
+            className={tabDir === "next" ? "animate-tab-next" : "animate-tab-prev"}
+          >
             {activeTab === "pasar" && (
               <div className="space-y-5">
                 {/* Score Breakdown Pills */}
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="animate-stagger grid grid-cols-2 gap-3 sm:grid-cols-4">
                   {[
                     {
                       label: "Kesehatan Margin",
@@ -1509,13 +1522,20 @@ export function ModeSwitcherCards({
           onClick={() => onChangeMode("offline")}
           aria-pressed={mode === "offline"}
           className={cn(
-            "mercury-card-hover flex items-start gap-4 rounded-2xl border p-4 text-left transition-colors sm:p-5",
+            "group mercury-card-hover flex items-start gap-4 rounded-2xl border p-4 text-left transition-[border-color,background-color,box-shadow,transform] duration-250 ease-out active:scale-[0.985] sm:p-5",
             mode === "offline"
-              ? "border-accent bg-accent/20"
+              ? "border-accent bg-accent/20 shadow-[0_8px_24px_color-mix(in_oklab,var(--accent)_18%,transparent)]"
               : "border-line/10 bg-raised hover:border-accent-soft/40",
           )}
         >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent/25 text-accent-soft">
+          <span
+            className={cn(
+              "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition-transform duration-300 ease-out motion-safe:group-hover:scale-110",
+              mode === "offline"
+                ? "bg-accent text-white shadow-sm"
+                : "bg-accent/25 text-accent-soft",
+            )}
+          >
             <Store className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
@@ -1532,13 +1552,20 @@ export function ModeSwitcherCards({
           onClick={() => onChangeMode("online")}
           aria-pressed={mode === "online"}
           className={cn(
-            "mercury-card-hover flex items-start gap-4 rounded-2xl border p-4 text-left transition-colors sm:p-5",
+            "group mercury-card-hover flex items-start gap-4 rounded-2xl border p-4 text-left transition-[border-color,background-color,box-shadow,transform] duration-250 ease-out active:scale-[0.985] sm:p-5",
             mode === "online"
-              ? "border-accent bg-accent/20"
+              ? "border-accent bg-accent/20 shadow-[0_8px_24px_color-mix(in_oklab,var(--accent)_18%,transparent)]"
               : "border-line/10 bg-raised hover:border-accent-soft/40",
           )}
         >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent/25 text-accent-soft">
+          <span
+            className={cn(
+              "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition-transform duration-300 ease-out motion-safe:group-hover:scale-110",
+              mode === "online"
+                ? "bg-accent text-white shadow-sm"
+                : "bg-accent/25 text-accent-soft",
+            )}
+          >
             <ShoppingBag className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>

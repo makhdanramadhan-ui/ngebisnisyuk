@@ -1,7 +1,7 @@
 "use client";
 
 import { Search, X } from "lucide-react";
-import { useId, useMemo, useState } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { searchCategories } from "@/lib/client/categorySearch";
 import { BUSINESS_CATEGORIES, CATEGORY_META, CATEGORY_SECTORS } from "@/lib/client/constants";
@@ -20,7 +20,37 @@ export function CategoryPicker({ selected, onSelect }: CategoryPickerProps) {
   const searchId = useId();
   const [query, setQuery] = useState("");
   const [sector, setSector] = useState<SectorFilter>(CATEGORY_META[selected].sector);
+  const [sectorDir, setSectorDir] = useState<"next" | "prev">("next");
+  const sectorBarRef = useRef<HTMLDivElement>(null);
+  const [sectorIndicator, setSectorIndicator] = useState<{ x: number; width: number } | null>(null);
   const isSearching = query.trim().length > 0;
+
+  const sectorOptions = useMemo(
+    () => [{ id: "semua" as const, label: "Semua" }, ...CATEGORY_SECTORS],
+    [],
+  );
+
+  useLayoutEffect(() => {
+    if (isSearching) return;
+    const bar = sectorBarRef.current;
+    if (!bar) return;
+    const measure = () => {
+      const btn = bar.querySelector<HTMLElement>(`[data-sector-id="${sector}"]`);
+      if (btn) setSectorIndicator({ x: btn.offsetLeft, width: btn.offsetWidth });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, [sector, isSearching]);
+
+  function handleSelectSector(next: SectorFilter) {
+    if (next === sector) return;
+    const prevIdx = sectorOptions.findIndex((o) => o.id === sector);
+    const nextIdx = sectorOptions.findIndex((o) => o.id === next);
+    setSectorDir(nextIdx >= prevIdx ? "next" : "prev");
+    setSector(next);
+  }
 
   const visibleCategories = useMemo(() => {
     if (isSearching) return searchCategories(query);
@@ -71,37 +101,55 @@ export function CategoryPicker({ selected, onSelect }: CategoryPickerProps) {
       </div>
 
       {!isSearching && (
-        <div
-          role="group"
-          aria-label="Sektor usaha"
-          className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]"
-        >
-          {[{ id: "semua" as const, label: "Semua" }, ...CATEGORY_SECTORS].map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              aria-pressed={sector === option.id}
-              onClick={() => setSector(option.id)}
-              className={cn(
-                "h-8 shrink-0 rounded-full border px-3.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-                sector === option.id
-                  ? "border-accent bg-accent/20 text-strong"
-                  : "border-line/12 bg-raised text-muted hover:border-accent/50 hover:text-strong",
-              )}
-            >
-              {option.label}
-            </button>
-          ))}
+        <div className="-mx-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+          <div
+            ref={sectorBarRef}
+            role="group"
+            aria-label="Sektor usaha"
+            className="relative inline-flex items-center gap-1 rounded-full border border-line/10 bg-raised/70 p-1"
+          >
+            {sectorIndicator && (
+              <span
+                aria-hidden="true"
+                className="tab-indicator pointer-events-none absolute left-0 top-1 bottom-1 rounded-full bg-accent shadow-[0_4px_14px_color-mix(in_oklab,var(--accent)_35%,transparent)]"
+                style={{ width: sectorIndicator.width, translate: `${sectorIndicator.x}px 0` }}
+              />
+            )}
+            {sectorOptions.map((option) => {
+              const active = sector === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  data-sector-id={option.id}
+                  aria-pressed={active}
+                  onClick={() => handleSelectSector(option.id)}
+                  className={cn(
+                    "relative h-8 shrink-0 rounded-full px-3.5 text-xs font-medium transition-[color,transform] duration-200 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                    active ? "text-white" : "text-muted hover:text-strong",
+                  )}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
 
       {visibleCategories.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-line/15 px-4 py-8 text-center text-sm text-muted">
+        <p className="animate-panel rounded-2xl border border-dashed border-line/15 px-4 py-8 text-center text-sm text-muted">
           Belum ada jenis usaha yang cocok dengan &ldquo;{query.trim()}&rdquo;. Coba kata lain,
           misalnya &ldquo;makanan&rdquo;, &ldquo;toko&rdquo;, atau &ldquo;servis&rdquo;.
         </p>
       ) : (
-        <div className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+        <div
+          key={isSearching ? `search:${query.trim()}` : `sector:${sector}`}
+          className={cn(
+            "animate-stagger grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4",
+            !isSearching && (sectorDir === "next" ? "animate-tab-next" : "animate-tab-prev"),
+          )}
+        >
           {visibleCategories.map((category) => {
             const meta = CATEGORY_META[category];
             const isSelected = selected === category;
