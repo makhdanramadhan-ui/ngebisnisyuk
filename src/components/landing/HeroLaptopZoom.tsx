@@ -18,6 +18,7 @@ const ZOOM_START = 0.04;
 const ZOOM_END = 0.8;
 const SCREEN_FADE_START = 0.22;
 const SCREEN_FADE_LENGTH = 0.3;
+const NAVBAR_HEIGHT = 72;
 
 const DEPTH_BLUR_MASK = `radial-gradient(ellipse 22% 30% at ${SCREEN_CENTER_PCT.x}% ${SCREEN_CENTER_PCT.y}%, transparent 35%, black 100%)`;
 
@@ -78,9 +79,9 @@ function layoutStage({ stage, scene, screen, screenContent }: StageParts): Stage
   setBox(
     screenContent,
     (screenWidth - stageWidth) / 2,
-    (screenHeight - stageHeight) / 2,
+    (screenHeight - stageHeight) / 2 + NAVBAR_HEIGHT,
     stageWidth,
-    stageHeight,
+    stageHeight - NAVBAR_HEIGHT,
   );
 
   const screenCenterX = sceneLeft + originX;
@@ -179,11 +180,11 @@ export function HeroLaptopZoom({ isAuthenticated }: HeroLaptopZoomProps) {
     <section
       ref={trackRef}
       aria-labelledby="hero-title"
-      className="relative h-[320svh] w-full motion-reduce:h-auto"
+      className="relative -mt-[72px] h-[320svh] w-full motion-reduce:h-auto"
     >
       <div
         ref={stageRef}
-        className="sticky top-[72px] h-[calc(100svh-72px)] min-h-[560px] w-full overflow-hidden bg-[#1b1830] motion-reduce:relative motion-reduce:top-0"
+        className="sticky top-0 h-svh min-h-[620px] w-full overflow-hidden bg-[#1b1830] motion-reduce:relative"
       >
         <div ref={sceneRef} aria-hidden="true" className="absolute will-change-transform">
           <Image
@@ -232,7 +233,7 @@ export function HeroLaptopZoom({ isAuthenticated }: HeroLaptopZoomProps) {
 
         <div
           ref={copyRef}
-          className="relative z-10 mx-auto flex max-w-3xl flex-col items-center px-4 pt-[clamp(40px,9vh,96px)] text-center text-white sm:px-6"
+          className="relative z-10 mx-auto flex max-w-3xl flex-col items-center px-4 pt-[calc(72px+clamp(40px,9vh,96px))] text-center text-white sm:px-6"
         >
           <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-medium tracking-wide backdrop-blur-[20px]">
             <Sparkles className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />

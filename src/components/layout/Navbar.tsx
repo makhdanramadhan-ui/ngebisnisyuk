@@ -28,10 +28,19 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [loggingOut, setLoggingOut] = useState(false);
+  const [overHero, setOverHero] = useState(variant === "landing");
 
   useEffect(() => {
     if (variant !== "landing" && variant !== "dashboard") return;
     return consumePendingSection();
+  }, [variant]);
+
+  useEffect(() => {
+    if (variant !== "landing") return;
+    const sync = () => setOverHero(window.scrollY < 24);
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    return () => window.removeEventListener("scroll", sync);
   }, [variant]);
 
   const { data: session } = useQuery({
@@ -59,7 +68,10 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
 
   return (
     <ViewTransition name="site-header">
-      <header className="no-print sticky top-0 z-40 h-[72px] w-full mercury-frosted border-x-0 border-t-0 text-strong">
+      <header
+        data-over-hero={overHero || undefined}
+        className="site-navbar no-print sticky top-0 z-40 h-[72px] w-full mercury-frosted border-x-0 border-t-0 text-strong"
+      >
         <div className="mx-auto flex h-full max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link
             href="/"

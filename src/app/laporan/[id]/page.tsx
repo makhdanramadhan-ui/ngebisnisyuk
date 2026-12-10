@@ -16,7 +16,7 @@ async function ReportContent({ params }: { params: Promise<{ id: string }> }) {
 
 export default function ReportPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="app-backdrop flex min-h-screen flex-col text-body">
       <Navbar variant="report" />
       <div className="flex-1">
         <Suspense
