@@ -8,7 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { loginUser, registerUser, sanitizeNextPath } from "@/lib/auth/client";
+import { loginUser, registerUser, resolvePostLoginPath, sanitizeNextPath } from "@/lib/auth/client";
 import { ApiClientError } from "@/lib/client/api";
 
 const LoginSchema = z.object({
@@ -81,7 +81,8 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
         status: "authenticated",
         user: response.user,
       });
-      router.push(nextPath);
+      const target = await resolvePostLoginPath(nextParam);
+      router.push(target);
     } catch (err) {
       if (err instanceof ApiClientError) {
         setServerError(err.message);
@@ -209,7 +210,9 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
         </div>
 
         <a
-          href={`/api/auth/google?next=${encodeURIComponent(nextPath)}`}
+          href={
+            nextParam ? `/api/auth/google?next=${encodeURIComponent(nextPath)}` : "/api/auth/google"
+          }
           className="mercury-btn-frosted inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-4xl px-5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft"
         >
           <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" focusable="false">

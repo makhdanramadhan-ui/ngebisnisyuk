@@ -202,7 +202,7 @@ export function CompetitorSpotlight3D({
             <div className="flex h-[140px] items-center justify-center">
               <span
                 className="flex h-12 w-12 items-center justify-center rounded-xl"
-                style={{ backgroundColor: meta.softBg, color: meta.color }}
+                style={{ backgroundColor: `${meta.color}26`, color: meta.color }}
               >
                 <CategoryIcon category={competitor.category} className="h-6 w-6" />
               </span>

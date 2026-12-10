@@ -158,7 +158,7 @@ export function ScoreChartsAndRanking({
                   <div className="mt-2.5 flex items-center gap-2">
                     <span
                       className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
-                      style={{ backgroundColor: meta.softBg, color: meta.color }}
+                      style={{ backgroundColor: `${meta.color}26`, color: meta.color }}
                     >
                       <CategoryIcon category={cat.category} className="h-4 w-4" />
                     </span>
@@ -355,7 +355,7 @@ export function ScoreChartsAndRanking({
                   <div className="flex items-center gap-3">
                     <span
                       className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-                      style={{ backgroundColor: meta.softBg, color: meta.color }}
+                      style={{ backgroundColor: `${meta.color}26`, color: meta.color }}
                     >
                       <CategoryIcon category={cat.category} className="h-4 w-4" />
                     </span>

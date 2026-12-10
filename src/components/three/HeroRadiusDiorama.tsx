@@ -329,7 +329,7 @@ export function HeroRadiusDiorama({
     <div className="flex h-[240px] flex-col items-center justify-center gap-3 text-center sm:h-[280px]">
       <span
         className="flex h-16 w-16 items-center justify-center rounded-2xl shadow-sm"
-        style={{ backgroundColor: meta.softBg, color: meta.color }}
+        style={{ backgroundColor: `${meta.color}26`, color: meta.color }}
       >
         <CategoryIcon category={category} className="h-8 w-8" />
       </span>

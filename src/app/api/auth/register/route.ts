@@ -29,7 +29,9 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     }
 
     const supabase = await createAuthCookieClient(env);
-    const emailRedirectTo = new URL("/auth/callback", req.nextUrl.origin).toString();
+    const callbackUrl = new URL("/auth/callback", req.nextUrl.origin);
+    callbackUrl.searchParams.set("next", "/auth/resolve");
+    const emailRedirectTo = callbackUrl.toString();
     const { data, error } = await supabase.auth.signUp({
       email,
       password,

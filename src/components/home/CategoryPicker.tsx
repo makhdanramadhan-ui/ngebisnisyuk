@@ -168,7 +168,7 @@ export function CategoryPicker({ selected, onSelect }: CategoryPickerProps) {
               >
                 <span
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 ease-out motion-safe:group-hover:scale-110"
-                  style={{ backgroundColor: meta.softBg, color: meta.color }}
+                  style={{ backgroundColor: `${meta.color}26`, color: meta.color }}
                 >
                   <CategoryIcon category={category} className="h-4 w-4" />
                 </span>

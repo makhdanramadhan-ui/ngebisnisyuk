@@ -4,7 +4,7 @@ import { createAuthCookieClient, readSupabaseAuthEnv, safeNextPath } from "@/lib
 export async function GET(req: NextRequest): Promise<NextResponse> {
   const origin = req.nextUrl.origin;
   const code = req.nextUrl.searchParams.get("code");
-  const next = safeNextPath(req.nextUrl.searchParams.get("next"), "/dashboard");
+  const next = safeNextPath(req.nextUrl.searchParams.get("next"), "/auth/resolve");
 
   if (!code) {
     return NextResponse.redirect(new URL("/masuk?error=oauth", origin), 302);

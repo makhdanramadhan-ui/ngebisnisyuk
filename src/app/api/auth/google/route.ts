@@ -24,7 +24,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     );
   }
 
-  const next = safeNextPath(req.nextUrl.searchParams.get("next"), "/dashboard");
+  const next = safeNextPath(req.nextUrl.searchParams.get("next"), "/auth/resolve");
   const supabase = await createAuthCookieClient(env);
   const redirectTo = new URL("/auth/callback", req.nextUrl.origin);
   redirectTo.searchParams.set("next", next);

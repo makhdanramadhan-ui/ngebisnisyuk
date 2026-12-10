@@ -1,17 +1,18 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, History, LogOut, Plus, User } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, LogOut, Plus, User } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, ViewTransition, type MouseEvent } from "react";
+import { Suspense, useEffect, useState, ViewTransition, type MouseEvent } from "react";
+import { PlanSwitcher, PlanSwitcherSkeleton } from "@/components/dashboard/PlanSwitcher";
 import { fetchCurrentSession, logoutUser } from "@/lib/auth/client";
-import { consumePendingSection, scrollToSection, setPendingSection } from "@/lib/client/scroll";
+import { consumePendingSection, scrollToSection } from "@/lib/client/scroll";
 import { ThemeToggle } from "./ThemeToggle";
 
 type NavbarProps = {
-  variant?: "landing" | "auth" | "dashboard" | "report";
+  variant?: "landing" | "auth" | "planning" | "dashboard" | "report";
 };
 
 function isModifiedClick(event: MouseEvent<HTMLAnchorElement>): boolean {
@@ -31,7 +32,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
   const [overHero, setOverHero] = useState(variant === "landing");
 
   useEffect(() => {
-    if (variant !== "landing" && variant !== "dashboard") return;
+    if (variant !== "landing") return;
     return consumePendingSection();
   }, [variant]);
 
@@ -159,18 +160,65 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
               </Link>
             )}
 
-            {variant === "dashboard" && (
+            {variant === "planning" && (
               <>
-                <a
-                  href="#riwayat"
-                  onClick={(event) => handleSectionClick(event, "riwayat")}
-                  className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3.5 text-sm font-medium"
-                >
-                  <History className="h-4 w-4 text-muted" aria-hidden="true" />
-                  <span className="sr-only sm:not-sr-only">Riwayat</span>
-                </a>
                 {user && (
                   <span className="hidden items-center gap-1.5 rounded-full border border-line/10 bg-raised px-3 py-1.5 text-xs font-medium text-body md:inline-flex">
+                    {user.avatar_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={user.avatar_url}
+                        alt=""
+                        width={16}
+                        height={16}
+                        referrerPolicy="no-referrer"
+                        className="h-4 w-4 rounded-full object-cover"
+                      />
+                    ) : (
+                      <User className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
+                    )}
+                    <span className="max-w-[140px] truncate">{user.name}</span>
+                  </span>
+                )}
+                <Link
+                  href="/dashboard"
+                  className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft"
+                >
+                  <LayoutDashboard className="h-4 w-4 text-accent-soft" aria-hidden="true" />
+                  <span className="sr-only sm:not-sr-only">Dashboard</span>
+                </Link>
+                {user && (
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    disabled={loggingOut}
+                    aria-label="Keluar"
+                    className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3 text-sm font-medium disabled:opacity-60"
+                  >
+                    <LogOut className="h-4 w-4 text-muted" aria-hidden="true" />
+                  </button>
+                )}
+              </>
+            )}
+
+            {variant === "dashboard" && (
+              <>
+                {user && (
+                  <>
+                    <Suspense fallback={<PlanSwitcherSkeleton />}>
+                      <PlanSwitcher />
+                    </Suspense>
+                    <Link
+                      href="/planning"
+                      className="mercury-btn-primary inline-flex h-9 items-center gap-1.5 rounded-4xl px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft"
+                    >
+                      <Plus className="h-4 w-4" aria-hidden="true" />
+                      <span className="sr-only sm:not-sr-only">Rencana Baru</span>
+                    </Link>
+                  </>
+                )}
+                {user && (
+                  <span className="hidden items-center gap-1.5 rounded-full border border-line/10 bg-raised px-3 py-1.5 text-xs font-medium text-body lg:inline-flex">
                     {user.avatar_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -192,10 +240,10 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                     type="button"
                     onClick={handleLogout}
                     disabled={loggingOut}
-                    className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3.5 text-sm font-medium disabled:opacity-60"
+                    aria-label="Keluar"
+                    className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3 text-sm font-medium disabled:opacity-60"
                   >
                     <LogOut className="h-4 w-4 text-muted" aria-hidden="true" />
-                    <span className="sr-only sm:not-sr-only">Keluar</span>
                   </button>
                 )}
               </>
@@ -205,16 +253,13 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
               <>
                 <Link
                   href="/dashboard"
-                  onClick={(event) => {
-                    if (!isModifiedClick(event)) setPendingSection("riwayat");
-                  }}
                   className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3.5 text-sm font-medium"
                 >
                   <ArrowLeft className="h-4 w-4 text-muted" aria-hidden="true" />
                   <span className="sr-only sm:not-sr-only">Dashboard</span>
                 </Link>
                 <Link
-                  href="/dashboard"
+                  href="/planning"
                   className="mercury-btn-primary inline-flex h-9 items-center gap-1.5 rounded-4xl px-3 text-sm font-medium sm:px-4"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />

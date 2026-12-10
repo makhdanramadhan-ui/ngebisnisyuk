@@ -1,0 +1,370 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import { AlertCircle, ArrowRight, Loader2, Search } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useMemo, useState, type FormEvent } from "react";
+import { cn, formatRupiah } from "@/lib/client/format";
+import { saveOnlineHistory } from "@/lib/client/onlineStorage";
+import type { OnlineAnalysisResult, OnlinePlatform } from "@/lib/online/types";
+
+type NicheOption = {
+  id: string;
+  label: string;
+  contohProduk: string;
+  trendScore: number;
+  feePct: { shopee: number; tokopedia: number };
+};
+
+type BenchmarksResponse = {
+  diverifikasiPada: string;
+  sumberTarif: string;
+  serpApiEnabled: boolean;
+  niches: NicheOption[];
+};
+
+export function OnlinePlanner() {
+  const router = useRouter();
+
+  const { data: benchmarksData } = useQuery<BenchmarksResponse>({
+    queryKey: ["online", "benchmarks"],
+    queryFn: async () => {
+      const res = await fetch("/api/online/benchmarks");
+      if (!res.ok) throw new Error("Gagal memuat benchmark online");
+      return (await res.json()) as BenchmarksResponse;
+    },
+    staleTime: 5 * 60_000,
+  });
+
+  const niches = useMemo(() => benchmarksData?.niches ?? [], [benchmarksData]);
+
+  const [nicheSearch, setNicheSearch] = useState("");
+  const [selectedNicheId, setSelectedNicheId] = useState("fashion-muslim");
+  const [businessIdea, setBusinessIdea] = useState("");
+  const [platform, setPlatform] = useState<OnlinePlatform>("keduanya");
+  const [plannedPrice, setPlannedPrice] = useState("45000");
+  const [hppPerUnit, setHppPerUnit] = useState("20000");
+  const [packingCost, setPackingCost] = useState("2500");
+  const [adsPct, setAdsPct] = useState("5");
+  const [useLiveSerpApi, setUseLiveSerpApi] = useState(false);
+
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [analyzeError, setAnalyzeError] = useState<string | null>(null);
+
+  const filteredNiches = useMemo(() => {
+    const q = nicheSearch.trim().toLowerCase();
+    if (!q) return niches;
+    return niches.filter(
+      (n) => n.label.toLowerCase().includes(q) || n.contohProduk.toLowerCase().includes(q),
+    );
+  }, [niches, nicheSearch]);
+
+  const selectedNicheMeta = useMemo(
+    () => niches.find((n) => n.id === selectedNicheId) ?? null,
+    [niches, selectedNicheId],
+  );
+
+  async function runAnalysis() {
+    const idea = businessIdea.trim() || selectedNicheMeta?.label || "Usaha Online UMKM";
+    const priceNum = Number(plannedPrice);
+    const hppNum = Number(hppPerUnit);
+    const packingNum = Number(packingCost || "0");
+    const adsNum = Number(adsPct || "0");
+
+    if (!Number.isFinite(priceNum) || priceNum <= 0) {
+      setAnalyzeError("Masukkan harga jual rencana yang valid (> Rp 0).");
+      return;
+    }
+    if (!Number.isFinite(hppNum) || hppNum < 0) {
+      setAnalyzeError("Masukkan HPP / modal produk per unit yang valid (≥ Rp 0).");
+      return;
+    }
+
+    setAnalyzeError(null);
+    setIsAnalyzing(true);
+    try {
+      const res = await fetch("/api/online/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          businessIdea: idea,
+          nicheId: selectedNicheId,
+          platform,
+          plannedPrice: priceNum,
+          hppPerUnit: hppNum,
+          packingCostPerUnit: packingNum,
+          adsPct: adsNum,
+          useLiveSerpApi,
+        }),
+      });
+
+      if (res.status === 401) {
+        router.push("/masuk?next=/planning/online");
+        return;
+      }
+
+      const json = (await res.json()) as { analysis?: OnlineAnalysisResult; error?: string };
+      if (!res.ok || !json.analysis) {
+        throw new Error(json.error || "Gagal menganalisis peluang usaha online.");
+      }
+
+      saveOnlineHistory(json.analysis);
+      router.push(`/dashboard?plan=online:${json.analysis.id}`);
+    } catch (err) {
+      setAnalyzeError(err instanceof Error ? err.message : "Terjadi kesalahan saat analisis.");
+      setIsAnalyzing(false);
+    }
+  }
+
+  function handleFormSubmit(e: FormEvent) {
+    e.preventDefault();
+    void runAnalysis();
+  }
+
+  return (
+    <form onSubmit={handleFormSubmit} className="mercury-card rounded-3xl p-5 sm:p-7">
+      <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        <div>
+          <span className="text-xs font-medium uppercase tracking-[0.06em] text-accent-soft">
+            Langkah 1 dari 2 · Usaha Online (Marketplace)
+          </span>
+          <h2 className="mt-1 text-xl font-medium text-strong sm:text-2xl">
+            Produk atau usaha online apa yang ingin Anda bangun?
+          </h2>
+        </div>
+        <span className="text-xs text-muted">
+          {niches.length} niche tren acuan + fallback SerpAPI
+        </span>
+      </div>
+
+      {/* Niche Searchable Selector */}
+      <div className="mt-5 space-y-3">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <label className="text-xs font-medium text-body">
+            Pilih Niche Acuan Tren (atau pilih &ldquo;Lainnya / Custom&rdquo;)
+          </label>
+          <div className="relative w-full sm:w-64">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted"
+              aria-hidden="true"
+            />
+            <input
+              type="text"
+              value={nicheSearch}
+              onChange={(e) => setNicheSearch(e.target.value)}
+              placeholder="Cari dari 20 niche tren..."
+              aria-label="Cari niche online"
+              className="h-9 w-full rounded-full border border-line/12 bg-raised pl-8 pr-3 text-xs text-strong placeholder:text-muted/60 focus-visible:outline-2 focus-visible:outline-accent-soft"
+            />
+          </div>
+        </div>
+
+        <div className="grid max-h-[210px] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-4">
+          {filteredNiches.map((niche) => {
+            const active = selectedNicheId === niche.id;
+            return (
+              <button
+                key={niche.id}
+                type="button"
+                onClick={() => setSelectedNicheId(niche.id)}
+                className={cn(
+                  "flex flex-col items-start rounded-2xl border p-3 text-left transition-colors",
+                  active
+                    ? "border-accent bg-accent/20 text-strong"
+                    : "border-line/10 bg-raised text-body hover:border-accent-soft/40",
+                )}
+              >
+                <div className="flex w-full items-center justify-between gap-1">
+                  <span className="line-clamp-1 text-xs font-medium text-strong">
+                    {niche.label}
+                  </span>
+                  <span className="shrink-0 rounded-full bg-line/10 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-accent-soft">
+                    Tren {niche.trendScore}
+                  </span>
+                </div>
+                <span className="mt-1 line-clamp-1 text-[11px] text-muted">
+                  {niche.contohProduk}
+                </span>
+              </button>
+            );
+          })}
+
+          {/* Custom / Lainnya option triggering SerpAPI live lookup */}
+          <button
+            type="button"
+            onClick={() => setSelectedNicheId("lainnya")}
+            className={cn(
+              "flex flex-col items-start rounded-2xl border p-3 text-left transition-colors",
+              selectedNicheId === "lainnya"
+                ? "border-accent bg-accent/20 text-strong"
+                : "border-dashed border-line/20 bg-raised/70 text-body hover:border-accent-soft/50",
+            )}
+          >
+            <span className="text-xs font-medium text-accent-soft">+ Lainnya / Produk Custom</span>
+            <span className="mt-1 line-clamp-1 text-[11px] text-muted">
+              Otomatis cari harga live via SerpAPI
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {/* Business Idea + Platform + Pricing Inputs */}
+      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <label htmlFor="online-idea" className="block text-xs font-medium text-body">
+            Jenis Usaha / Nama Produk yang Ingin Dibangun
+          </label>
+          <input
+            id="online-idea"
+            type="text"
+            value={businessIdea}
+            onChange={(e) => setBusinessIdea(e.target.value)}
+            placeholder={
+              selectedNicheMeta
+                ? `Contoh: ${selectedNicheMeta.contohProduk.split(",")[0]}`
+                : "Contoh: Kandang Kucing Kayu Minimalis"
+            }
+            className="mt-1 h-11 w-full rounded-xl border border-line/12 bg-raised px-3.5 text-sm text-strong placeholder:text-muted/55 focus-visible:outline-2 focus-visible:outline-accent-soft"
+          />
+        </div>
+
+        <div className="lg:col-span-3">
+          <label className="block text-xs font-medium text-body">Target Marketplace</label>
+          <div className="mt-1 grid grid-cols-3 gap-1.5">
+            {(["shopee", "tokopedia", "keduanya"] as const).map((p) => (
+              <button
+                key={p}
+                type="button"
+                onClick={() => setPlatform(p)}
+                className={cn(
+                  "h-11 rounded-xl border text-xs font-medium capitalize transition-colors",
+                  platform === p
+                    ? "border-accent bg-accent text-white"
+                    : "border-line/12 bg-raised text-muted hover:text-white",
+                )}
+              >
+                {p}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="lg:col-span-2">
+          <label htmlFor="online-price" className="block text-xs font-medium text-body">
+            Harga Jual (Rp)
+          </label>
+          <input
+            id="online-price"
+            type="number"
+            min={100}
+            value={plannedPrice}
+            onChange={(e) => setPlannedPrice(e.target.value)}
+            className="mt-1 h-11 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-strong focus-visible:outline-2 focus-visible:outline-accent-soft"
+          />
+        </div>
+
+        <div className="lg:col-span-2">
+          <label htmlFor="online-hpp" className="block text-xs font-medium text-body">
+            HPP / Modal Unit (Rp)
+          </label>
+          <input
+            id="online-hpp"
+            type="number"
+            min={0}
+            value={hppPerUnit}
+            onChange={(e) => setHppPerUnit(e.target.value)}
+            className="mt-1 h-11 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-strong focus-visible:outline-2 focus-visible:outline-accent-soft"
+          />
+        </div>
+
+        <div className="lg:col-span-3">
+          <label htmlFor="online-packing" className="block text-xs font-medium text-body">
+            Biaya Packing / Unit (Rp)
+          </label>
+          <input
+            id="online-packing"
+            type="number"
+            min={0}
+            value={packingCost}
+            onChange={(e) => setPackingCost(e.target.value)}
+            className="mt-1 h-10 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-strong focus-visible:outline-2 focus-visible:outline-accent-soft"
+          />
+        </div>
+
+        <div className="lg:col-span-3">
+          <label htmlFor="online-ads" className="block text-xs font-medium text-body">
+            Estimasi Iklan Marketplace (%)
+          </label>
+          <input
+            id="online-ads"
+            type="number"
+            min={0}
+            max={60}
+            step="0.5"
+            value={adsPct}
+            onChange={(e) => setAdsPct(e.target.value)}
+            className="mt-1 h-10 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-strong focus-visible:outline-2 focus-visible:outline-accent-soft"
+          />
+        </div>
+
+        <div className="flex items-end lg:col-span-6">
+          <label className="flex h-10 w-full cursor-pointer items-center gap-2.5 rounded-xl border border-line/12 bg-raised/80 px-3.5 text-xs text-body">
+            <input
+              type="checkbox"
+              checked={useLiveSerpApi || selectedNicheId === "lainnya"}
+              disabled={selectedNicheId === "lainnya"}
+              onChange={(e) => setUseLiveSerpApi(e.target.checked)}
+              className="h-4 w-4 rounded accent-accent"
+            />
+            <span>
+              {selectedNicheId === "lainnya"
+                ? "Mode Custom: otomatis cek harga live SerpAPI jika API key aktif"
+                : "Perkaya dengan cek harga live SerpAPI (opsional — hemat kuota jika dimatikan)"}
+            </span>
+          </label>
+        </div>
+      </div>
+
+      {analyzeError && (
+        <div
+          role="alert"
+          className="mt-4 flex items-start gap-2 rounded-xl border border-danger/30 bg-danger-strong/20 p-3 text-xs text-danger"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{analyzeError}</span>
+        </div>
+      )}
+
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-muted">
+          Acuan biaya admin marketplace:{" "}
+          <strong className="text-strong tabular-nums">
+            Shopee {selectedNicheMeta?.feePct.shopee ?? 7.5}% · Tokopedia{" "}
+            {selectedNicheMeta?.feePct.tokopedia ?? 6.5}%
+          </strong>
+          {selectedNicheMeta ? (
+            <span className="ml-2 text-muted/80">· Harga acuan contoh {formatRupiah(45000)}</span>
+          ) : null}
+        </p>
+
+        <button
+          type="submit"
+          disabled={isAnalyzing}
+          className="mercury-btn-primary inline-flex h-11 w-full items-center justify-center gap-2 rounded-4xl px-6 text-sm font-medium sm:w-auto disabled:opacity-65"
+        >
+          {isAnalyzing ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              <span>Menganalisis Pasar Online...</span>
+            </>
+          ) : (
+            <>
+              <span>Analisis Peluang Online</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </>
+          )}
+        </button>
+      </div>
+    </form>
+  );
+}

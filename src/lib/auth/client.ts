@@ -1,4 +1,6 @@
 import { ApiClientError } from "@/lib/client/api";
+import { loadOnlineHistory } from "@/lib/client/onlineStorage";
+import { getReportHistory } from "@/lib/client/storage";
 import type { BusinessCategory } from "@/lib/scoring/types";
 
 export type AuthUser = {
@@ -147,4 +149,28 @@ export function sanitizeNextPath(nextParam: string | null | undefined): string {
     return "/dashboard";
   }
   return trimmed;
+}
+
+/** Returns the explicit `?next=` target only when it is a safe internal path. */
+export function sanitizeExplicitNext(nextParam: string | null | undefined): string | null {
+  if (!nextParam) return null;
+  const trimmed = nextParam.trim();
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return null;
+  return trimmed;
+}
+
+/**
+ * Smart post-login redirect: honour an explicit `?next=` path, otherwise send users
+ * with at least one saved plan (server Offline, local Offline, or local Online) to
+ * `/dashboard`, and new users with zero plans to `/planning`.
+ */
+export async function resolvePostLoginPath(nextParam?: string | null): Promise<string> {
+  const explicit = sanitizeExplicitNext(nextParam);
+  if (explicit) return explicit;
+
+  const reports = await fetchUserReports();
+  if (reports && reports.length > 0) return "/dashboard";
+  if (getReportHistory().length > 0) return "/dashboard";
+  if (loadOnlineHistory().length > 0) return "/dashboard";
+  return "/planning";
 }
