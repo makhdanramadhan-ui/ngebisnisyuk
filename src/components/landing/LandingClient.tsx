@@ -8,7 +8,6 @@ import {
   ChevronDown,
   ClipboardCheck,
   MapPin,
-  Sparkles,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -17,6 +16,7 @@ import { fetchCurrentSession } from "@/lib/auth/client";
 import { BUSINESS_CATEGORIES } from "@/lib/client/constants";
 import { cn } from "@/lib/client/format";
 import { FeatureShowcase } from "./FeatureShowcase";
+import { HeroLaptopZoom } from "./HeroLaptopZoom";
 
 const LocationScoutDiorama = dynamic(
   () => import("@/components/three/LocationScoutDiorama").then((mod) => mod.LocationScoutDiorama),
@@ -96,72 +96,7 @@ export function LandingClient() {
 
   return (
     <main className="w-full bg-canvas text-body">
-      {/* Full-Bleed Mercury Atmospheric Blurred Hero */}
-      <section className="relative flex min-h-[calc(100vh-72px)] w-full flex-col justify-between overflow-hidden bg-canvas px-4 pb-8 pt-12 text-strong sm:px-6 lg:px-8">
-        {/* Background Editorial Image with Soft Blur */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 scale-105 bg-cover bg-center blur-[3.5px]"
-          style={{
-            backgroundImage: "url('/images/hero-umkm-twilight.svg')",
-          }}
-        />
-        {/* Layered Mercury Twilight Scrim fading smoothly into #171721 below */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-canvas/65 via-surface/45 to-canvas"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(82,102,235,0.16)_0%,rgba(23,23,33,0)_65%)]"
-        />
-
-        {/* Centered Editorial Hero Copy & Dual Pill CTAs */}
-        <div className="animate-stagger relative z-10 mx-auto my-auto flex max-w-3xl flex-col items-center py-10 text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-line/15 bg-line/10 px-4 py-1.5 text-xs font-medium tracking-wide text-strong backdrop-blur-[20px]">
-            <Sparkles className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
-            <span>Siap Membantu Bisnis Impianmu</span>
-          </div>
-
-          <h1 className="mt-6 text-[clamp(36px,5.2vw,68px)] font-medium leading-[1.08] tracking-[-0.02em] text-strong">
-            Bangun bisnis Anda <span className="text-accent-soft">dengan langkah pasti.</span>
-          </h1>
-
-          <p className="mt-5 max-w-xl text-base leading-[1.6] text-body/85 sm:text-lg">
-            Mulai dari memilih lokasi potensial, menghitung modal dan balik modal, menyusun strategi
-            AI, hingga menyiapkan izin usaha—semua dalam satu rencana bisnis berbasis data.
-          </p>
-
-          {/* Dual Mercury Pill CTAs */}
-          <div className="mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
-            {isAuthenticated ? (
-              <Link
-                href="/dashboard"
-                className="mercury-btn-primary inline-flex h-12 w-full items-center justify-center gap-2 rounded-4xl px-7 text-sm font-medium shadow-lg shadow-accent/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:w-auto"
-              >
-                <span>Buka Dashboard</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            ) : (
-              <>
-                <Link
-                  href="/daftar"
-                  className="mercury-btn-primary inline-flex h-12 w-full items-center justify-center gap-2 rounded-4xl px-7 text-sm font-medium shadow-lg shadow-accent/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:w-auto"
-                >
-                  <span>Buat Akun Gratis</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-                <Link
-                  href="/masuk"
-                  className="mercury-btn-frosted inline-flex h-12 w-full items-center justify-center rounded-4xl px-7 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:w-auto"
-                >
-                  Masuk
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
-      </section>
+      <HeroLaptopZoom isAuthenticated={isAuthenticated} />
 
       {/* Seamless Dark Mercury Neutral Canvas (#171721 -> #1E1E2A -> #272735) */}
       <div className="mx-auto w-full max-w-[1360px] px-4 pb-20 sm:px-6 lg:px-8">
