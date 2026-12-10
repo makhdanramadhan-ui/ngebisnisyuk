@@ -2,7 +2,7 @@
 
 import { BadgeCheck, MapPin, Store, TrendingUp } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 
 const STATS = [
   { icon: TrendingUp, label: "Skor peluang", value: "82", tone: "text-success" },
@@ -10,27 +10,55 @@ const STATS = [
   { icon: MapPin, label: "Balik modal", value: "± 14 bln", tone: "text-[#c9cfff]" },
 ] as const;
 
-const CUSTOMER = { width: 384, height: 622 };
 const CASHIER = { width: 271, height: 264 };
 
-function Sprite({
-  name,
-  size,
-  className,
-}: {
-  name: string;
-  size: typeof CUSTOMER;
-  className: string;
-}) {
+const ORDERS = [
+  "Rp 32.000 · Nasi rendang",
+  "Rp 25.000 · Ayam goreng + es teh",
+  "Rp 38.000 · Nasi rames 2 porsi",
+  "Rp 18.000 · Soto ayam",
+  "Rp 27.000 · Gado-gado + es jeruk",
+] as const;
+
+function CashierSprite({ pose }: { pose: "idle" | "hand" | "wave" }) {
   return (
     <Image
-      src={`/images/warung/${name}.webp`}
+      src={`/images/warung/cashier-${pose}.webp`}
       alt=""
-      width={size.width}
-      height={size.height}
-      sizes="(min-width: 1024px) 14vw, 33vw"
-      className={`warung-sprite ${className}`}
+      width={CASHIER.width}
+      height={CASHIER.height}
+      sizes="(min-width: 1024px) 12vw, 30vw"
+      className={`warung-sprite warung-cashier-${pose}`}
     />
+  );
+}
+
+function Frame({ pose }: { pose: string }) {
+  return <span className="warung-frame" data-pose={pose} />;
+}
+
+function Customer({ index }: { index: number }) {
+  const style = {
+    "--i": index,
+    "--sprite": `url(/images/warung/queue-${index + 1}.webp)`,
+  } as CSSProperties;
+
+  return (
+    <>
+      <div className="warung-queue" style={style}>
+        <div className="warung-walking">
+          <Frame pose="walk-1" />
+          <Frame pose="walk-2" />
+        </div>
+        <Frame pose="idle" />
+        <Frame pose="scan" />
+        <Frame pose="bag" />
+      </div>
+      <div className="warung-leave" style={style}>
+        <Frame pose="walk-bag-1" />
+        <Frame pose="walk-bag-2" />
+      </div>
+    </>
   );
 }
 
@@ -62,7 +90,7 @@ export function WarungTransactionScene() {
     >
       <Image
         src="/images/warung/bg.webp"
-        alt="Ilustrasi pembeli membayar dengan QRIS lalu menerima pesanan dari kasir di sebuah warung makan"
+        alt="Ilustrasi antrean pembeli di warung makan yang bergantian membayar dengan QRIS lalu menerima pesanan dari kasir"
         fill
         sizes="(min-width: 1024px) 40vw, 100vw"
         className="object-cover"
@@ -72,9 +100,9 @@ export function WarungTransactionScene() {
         <span className="warung-glow left-[73.7%] top-[10.2%]" />
 
         <div className="warung-cashier">
-          <Sprite name="cashier-idle" size={CASHIER} className="warung-cashier-idle" />
-          <Sprite name="cashier-hand" size={CASHIER} className="warung-cashier-hand" />
-          <Sprite name="cashier-wave" size={CASHIER} className="warung-cashier-wave" />
+          <CashierSprite pose="idle" />
+          <CashierSprite pose="hand" />
+          <CashierSprite pose="wave" />
         </div>
 
         <Image
@@ -86,16 +114,9 @@ export function WarungTransactionScene() {
           className="absolute left-[41.5%] top-[48.98%] w-[58.5%]"
         />
 
-        <div className="warung-walk warung-enter">
-          <Sprite name="cust-walk-1" size={CUSTOMER} className="warung-step" />
-          <Sprite name="cust-walk-2" size={CUSTOMER} className="warung-step" />
-        </div>
-        <Sprite name="cust-scan" size={CUSTOMER} className="warung-cust-scan" />
-        <Sprite name="cust-bag" size={CUSTOMER} className="warung-cust-bag" />
-        <div className="warung-walk warung-exit">
-          <Sprite name="cust-walk-bag-1" size={CUSTOMER} className="warung-step warung-mirror" />
-          <Sprite name="cust-walk-bag-2" size={CUSTOMER} className="warung-step warung-mirror" />
-        </div>
+        {ORDERS.map((order, index) => (
+          <Customer key={order} index={index} />
+        ))}
 
         <span className="warung-ping" />
         <span className="warung-ping" />
@@ -111,13 +132,20 @@ export function WarungTransactionScene() {
         Warung Makan · Bogor Tengah
       </span>
 
-      <p className="warung-toast absolute right-4 top-14 inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-[#16132a]/80 px-3 py-2 text-xs text-white shadow-[0_12px_30px_-12px_rgba(0,0,0,0.6)] backdrop-blur-md">
-        <BadgeCheck className="h-4 w-4 text-success" aria-hidden="true" />
-        <span>
-          <span className="block font-medium">Pembayaran QRIS diterima</span>
-          <span className="block text-white/70">Rp 32.000 · Nasi rendang</span>
-        </span>
-      </p>
+      {ORDERS.map((order, index) => (
+        <p
+          key={order}
+          aria-hidden="true"
+          style={{ "--i": index } as CSSProperties}
+          className="warung-toast absolute right-4 top-14 inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-[#16132a]/80 px-3 py-2 text-xs text-white shadow-[0_12px_30px_-12px_rgba(0,0,0,0.6)] backdrop-blur-md"
+        >
+          <BadgeCheck className="h-4 w-4 text-success" aria-hidden="true" />
+          <span>
+            <span className="block font-medium">Pembayaran QRIS diterima</span>
+            <span className="block text-white/70">{order}</span>
+          </span>
+        </p>
+      ))}
 
       <figcaption className="absolute inset-x-4 bottom-4 grid grid-cols-3 gap-2 rounded-2xl border border-white/15 bg-black/40 p-3 text-white backdrop-blur-md">
         {STATS.map(({ icon: Icon, label, value, tone }) => (
