@@ -1,15 +1,12 @@
 "use client";
 
-import { Search, X } from "lucide-react";
-import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Check, Search, X } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { searchCategories } from "@/lib/client/categorySearch";
-import { BUSINESS_CATEGORIES, CATEGORY_META, CATEGORY_SECTORS } from "@/lib/client/constants";
+import { CATEGORY_META } from "@/lib/client/constants";
 import { cn } from "@/lib/client/format";
-import type { CategorySector } from "@/lib/scoring/constants";
 import type { BusinessCategory } from "@/lib/scoring/types";
-
-type SectorFilter = CategorySector | "semua";
 
 type CategoryPickerProps = {
   selected: BusinessCategory;
@@ -18,171 +15,198 @@ type CategoryPickerProps = {
 
 export function CategoryPicker({ selected, onSelect }: CategoryPickerProps) {
   const searchId = useId();
-  const [query, setQuery] = useState("");
-  const [sector, setSector] = useState<SectorFilter>(CATEGORY_META[selected].sector);
-  const [sectorDir, setSectorDir] = useState<"next" | "prev">("next");
-  const sectorBarRef = useRef<HTMLDivElement>(null);
-  const [sectorIndicator, setSectorIndicator] = useState<{ x: number; width: number } | null>(null);
-  const isSearching = query.trim().length > 0;
-
-  const sectorOptions = useMemo(
-    () => [{ id: "semua" as const, label: "Semua" }, ...CATEGORY_SECTORS],
-    [],
-  );
-
-  useLayoutEffect(() => {
-    if (isSearching) return;
-    const bar = sectorBarRef.current;
-    if (!bar) return;
-    const measure = () => {
-      const btn = bar.querySelector<HTMLElement>(`[data-sector-id="${sector}"]`);
-      if (btn) setSectorIndicator({ x: btn.offsetLeft, width: btn.offsetWidth });
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(bar);
-    return () => observer.disconnect();
-  }, [sector, isSearching]);
-
-  function handleSelectSector(next: SectorFilter) {
-    if (next === sector) return;
-    const prevIdx = sectorOptions.findIndex((o) => o.id === sector);
-    const nextIdx = sectorOptions.findIndex((o) => o.id === next);
-    setSectorDir(nextIdx >= prevIdx ? "next" : "prev");
-    setSector(next);
-  }
-
-  const visibleCategories = useMemo(() => {
-    if (isSearching) return searchCategories(query);
-    if (sector === "semua") return BUSINESS_CATEGORIES;
-    return BUSINESS_CATEGORIES.filter((category) => CATEGORY_META[category].sector === sector);
-  }, [isSearching, query, sector]);
+  const listboxId = useId();
+  const comboboxRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   const selectedMeta = CATEGORY_META[selected];
+  const [query, setQuery] = useState(selectedMeta.label);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [highlightedIndex, setHighlightedIndex] = useState(0);
+
+  // If the user hasn't typed something different from the selected label, show all top suggestions on focus
+  const effectiveQuery =
+    query.trim().toLowerCase() === selectedMeta.label.toLowerCase() ? "" : query;
+
+  const suggestions = useMemo(() => searchCategories(effectiveQuery).slice(0, 8), [effectiveQuery]);
+
+  useEffect(() => {
+    function handlePointerDown(event: MouseEvent) {
+      if (comboboxRef.current && !comboboxRef.current.contains(event.target as Node)) {
+        setIsDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handlePointerDown);
+    return () => document.removeEventListener("mousedown", handlePointerDown);
+  }, []);
+
+  function selectSuggestion(category: BusinessCategory) {
+    onSelect(category);
+    setQuery(CATEGORY_META[category].label);
+    setIsDropdownOpen(false);
+    setHighlightedIndex(0);
+  }
+
+  function handleKeyDown(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (!isDropdownOpen) {
+        setIsDropdownOpen(true);
+        setHighlightedIndex(0);
+      } else if (suggestions.length > 0) {
+        setHighlightedIndex((prev) => (prev + 1) % suggestions.length);
+      }
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!isDropdownOpen) {
+        setIsDropdownOpen(true);
+        setHighlightedIndex(Math.max(0, suggestions.length - 1));
+      } else if (suggestions.length > 0) {
+        setHighlightedIndex((prev) => (prev - 1 + suggestions.length) % suggestions.length);
+      }
+    } else if (e.key === "Enter" && isDropdownOpen) {
+      e.preventDefault();
+      const chosen = suggestions[highlightedIndex];
+      if (chosen) selectSuggestion(chosen);
+    } else if (e.key === "Escape") {
+      setIsDropdownOpen(false);
+    }
+  }
 
   return (
-    <div className="mt-5 space-y-4">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="relative w-full lg:max-w-md">
-          <label htmlFor={searchId} className="sr-only">
-            Cari jenis usaha
-          </label>
+    <div className="mt-5 space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label htmlFor={searchId} className="block text-xs font-medium text-body">
+          Cari Jenis Usaha Offline (pilih saran untuk autofill kategori)
+        </label>
+        <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-accent/35 bg-accent/15 px-3 py-1 text-xs font-medium text-strong">
+          <span
+            className="flex h-4 w-4 items-center justify-center rounded"
+            style={{ color: selectedMeta.color }}
+          >
+            <CategoryIcon category={selected} className="h-3.5 w-3.5" />
+          </span>
+          <span>{selectedMeta.label}</span>
+          <Check className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
+        </span>
+      </div>
+
+      <div ref={comboboxRef} className="relative">
+        <div className="relative flex items-center rounded-xl border border-line/15 bg-raised transition-colors focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25">
           <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+            className="pointer-events-none ml-3.5 h-4 w-4 shrink-0 text-muted"
             aria-hidden="true"
           />
           <input
+            ref={inputRef}
             id={searchId}
-            type="search"
+            type="text"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={isDropdownOpen}
+            aria-controls={listboxId}
+            aria-activedescendant={
+              isDropdownOpen && suggestions.length > 0
+                ? `${listboxId}-option-${highlightedIndex}`
+                : undefined
+            }
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={`Cari dari ${BUSINESS_CATEGORIES.length} jenis usaha (mis. kopi, laundry, kos)`}
+            onFocus={() => {
+              setIsDropdownOpen(true);
+              setHighlightedIndex(0);
+            }}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setIsDropdownOpen(true);
+              setHighlightedIndex(0);
+            }}
+            onKeyDown={handleKeyDown}
+            placeholder="Ketik jenis usaha (mis. kopi, laundry, apotek, bengkel, barbershop)..."
             autoComplete="off"
-            className="h-11 w-full rounded-2xl border border-line/12 bg-raised pl-10 pr-10 text-sm text-strong placeholder:text-faint focus-visible:border-accent focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
+            className="h-11 w-full bg-transparent px-3 text-sm text-strong placeholder:text-muted/60 focus:outline-none"
           />
-          {isSearching && (
+          {query && (
             <button
               type="button"
-              onClick={() => setQuery("")}
-              aria-label="Hapus pencarian"
-              className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:bg-line/10 hover:text-strong"
+              aria-label="Hapus kata kunci pencarian"
+              onClick={() => {
+                setQuery("");
+                setIsDropdownOpen(true);
+                setHighlightedIndex(0);
+                inputRef.current?.focus();
+              }}
+              className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-lg text-muted transition-colors hover:bg-raised-hover hover:text-strong"
             >
-              <X className="h-4 w-4" aria-hidden="true" />
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           )}
         </div>
 
-        <p className="text-xs text-muted">
-          Dipilih:{" "}
-          <span className="font-medium" style={{ color: selectedMeta.color }}>
-            {selectedMeta.label}
-          </span>
-        </p>
-      </div>
-
-      {!isSearching && (
-        <div className="-mx-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+        {isDropdownOpen && (
           <div
-            ref={sectorBarRef}
-            role="group"
-            aria-label="Sektor usaha"
-            className="relative inline-flex items-center gap-1 rounded-full border border-line/10 bg-raised/70 p-1"
+            id={listboxId}
+            role="listbox"
+            aria-label="Saran kategori usaha offline"
+            className="absolute left-0 right-0 z-30 mt-1.5 overflow-hidden rounded-2xl border border-line/15 bg-surface shadow-[0_14px_34px_rgba(0,0,0,0.28)]"
           >
-            {sectorIndicator && (
-              <span
-                aria-hidden="true"
-                className="tab-indicator pointer-events-none absolute left-0 top-1 bottom-1 rounded-full bg-accent shadow-[0_4px_14px_color-mix(in_oklab,var(--accent)_35%,transparent)]"
-                style={{ width: sectorIndicator.width, translate: `${sectorIndicator.x}px 0` }}
-              />
+            {suggestions.length === 0 ? (
+              <div className="px-4 py-3.5 text-xs text-muted">
+                Belum ada jenis usaha yang cocok dengan &ldquo;{query.trim()}&rdquo;. Coba kata
+                lain, misalnya &ldquo;makanan&rdquo;, &ldquo;toko&rdquo;, atau &ldquo;servis&rdquo;.
+              </div>
+            ) : (
+              <div className="max-h-64 overflow-y-auto py-1">
+                {suggestions.map((category, idx) => {
+                  const meta = CATEGORY_META[category];
+                  const isActive = selected === category;
+                  const isHighlighted = highlightedIndex === idx;
+                  return (
+                    <button
+                      key={category}
+                      id={`${listboxId}-option-${idx}`}
+                      type="button"
+                      role="option"
+                      aria-selected={isActive}
+                      onMouseEnter={() => setHighlightedIndex(idx)}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        selectSuggestion(category);
+                      }}
+                      className={cn(
+                        "flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors",
+                        isHighlighted ? "bg-raised-hover" : "bg-transparent hover:bg-raised",
+                      )}
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
+                          style={{ backgroundColor: `${meta.color}22`, color: meta.color }}
+                        >
+                          <CategoryIcon category={category} className="h-4 w-4" />
+                        </span>
+                        <div className="min-w-0">
+                          <span className="block truncate text-xs font-medium text-strong">
+                            {meta.label}
+                          </span>
+                          <span className="mt-0.5 block truncate text-[11px] text-muted">
+                            {meta.hint}
+                          </span>
+                        </div>
+                      </div>
+                      {isActive && (
+                        <Check
+                          className="h-3.5 w-3.5 shrink-0 text-accent-soft"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             )}
-            {sectorOptions.map((option) => {
-              const active = sector === option.id;
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  data-sector-id={option.id}
-                  aria-pressed={active}
-                  onClick={() => handleSelectSector(option.id)}
-                  className={cn(
-                    "relative h-8 shrink-0 rounded-full px-3.5 text-xs font-medium transition-[color,transform] duration-200 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-                    active ? "text-white" : "text-muted hover:text-strong",
-                  )}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
           </div>
-        </div>
-      )}
-
-      {visibleCategories.length === 0 ? (
-        <p className="animate-panel rounded-2xl border border-dashed border-line/15 px-4 py-8 text-center text-sm text-muted">
-          Belum ada jenis usaha yang cocok dengan &ldquo;{query.trim()}&rdquo;. Coba kata lain,
-          misalnya &ldquo;makanan&rdquo;, &ldquo;toko&rdquo;, atau &ldquo;servis&rdquo;.
-        </p>
-      ) : (
-        <div
-          key={isSearching ? `search:${query.trim()}` : `sector:${sector}`}
-          className={cn(
-            "animate-stagger grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4",
-            !isSearching && (sectorDir === "next" ? "animate-tab-next" : "animate-tab-prev"),
-          )}
-        >
-          {visibleCategories.map((category) => {
-            const meta = CATEGORY_META[category];
-            const isSelected = selected === category;
-            return (
-              <button
-                key={category}
-                type="button"
-                onClick={() => onSelect(category)}
-                aria-pressed={isSelected}
-                className={cn(
-                  "group mercury-card-hover flex items-center gap-3 rounded-2xl border p-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-                  isSelected
-                    ? "border-accent bg-accent/20"
-                    : "border-line/12 bg-raised hover:border-accent/50",
-                )}
-              >
-                <span
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 ease-out motion-safe:group-hover:scale-110"
-                  style={{ backgroundColor: `${meta.color}26`, color: meta.color }}
-                >
-                  <CategoryIcon category={category} className="h-4 w-4" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-medium text-strong">
-                    {meta.label}
-                  </span>
-                  <span className="block truncate text-xs text-muted">{meta.hint}</span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
