@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { AlertCircle, ArrowRight, Check, Loader2, Plus, RotateCcw, Search, X } from "lucide-react";
+import { AlertCircle, ArrowRight, Check, Loader2, Plus, Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { cn, formatRupiah } from "@/lib/client/format";
@@ -14,7 +14,6 @@ type NicheOption = {
   contohProduk: string;
   trendScore: number;
   feePct: { shopee: number; tokopedia: number };
-  medianPrice?: number;
 };
 
 type BenchmarksResponse = {
@@ -23,10 +22,6 @@ type BenchmarksResponse = {
   serpApiEnabled: boolean;
   niches: NicheOption[];
 };
-
-function computeDefaultHpp(medianPrice: number): number {
-  return Math.max(1000, Math.round((medianPrice * 0.5) / 500) * 500);
-}
 
 export function OnlinePlanner() {
   const router = useRouter();
@@ -54,21 +49,13 @@ export function OnlinePlanner() {
   const [highlightedIndex, setHighlightedIndex] = useState(0);
 
   const [selectedNicheId, setSelectedNicheId] = useState("fashion-muslim");
-  const [businessIdea, setBusinessIdea] = useState("Hijab Voal Premium");
+  const [businessIdea, setBusinessIdea] = useState("");
   const [platform, setPlatform] = useState<OnlinePlatform>("keduanya");
-  const [plannedPrice, setPlannedPrice] = useState("39000");
-  const [hppPerUnit, setHppPerUnit] = useState("19500");
+  const [plannedPrice, setPlannedPrice] = useState("45000");
+  const [hppPerUnit, setHppPerUnit] = useState("20000");
   const [packingCost, setPackingCost] = useState("2500");
   const [adsPct, setAdsPct] = useState("5");
   const [useLiveSerpApi, setUseLiveSerpApi] = useState(false);
-
-  // Track which fields were manually edited so autofill never clobbers user typing
-  const [manualEdits, setManualEdits] = useState({
-    idea: false,
-    price: false,
-    hpp: false,
-  });
-  const [autoFillSource, setAutoFillSource] = useState<string | null>("Fashion & Hijab");
 
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analyzeError, setAnalyzeError] = useState<string | null>(null);
@@ -84,7 +71,7 @@ export function OnlinePlanner() {
     );
   }, [niches, nicheSearch]);
 
-  const dropdownNiches = useMemo(() => filteredNiches.slice(0, 7), [filteredNiches]);
+  const dropdownNiches = useMemo(() => filteredNiches.slice(0, 8), [filteredNiches]);
 
   const selectedNicheMeta = useMemo(
     () => niches.find((n) => n.id === selectedNicheId) ?? null,
@@ -102,39 +89,22 @@ export function OnlinePlanner() {
     return () => document.removeEventListener("mousedown", handlePointerDown);
   }, []);
 
-  function applyNicheAutofill(niche: NicheOption, forceAll = false) {
+  function selectNicheSuggestion(niche: NicheOption) {
     const firstProduct = niche.contohProduk.split(",")[0]?.trim() || niche.label;
-    const median = niche.medianPrice ?? 45000;
-    const suggestedHpp = computeDefaultHpp(median);
-
     setSelectedNicheId(niche.id);
-    if (forceAll || !manualEdits.idea) {
-      setBusinessIdea(firstProduct);
-    }
-    if (forceAll || !manualEdits.price) {
-      setPlannedPrice(String(median));
-    }
-    if (forceAll || !manualEdits.hpp) {
-      setHppPerUnit(String(suggestedHpp));
-    }
-    if (forceAll) {
-      setManualEdits({ idea: false, price: false, hpp: false });
-    }
-    setAutoFillSource(niche.label);
-    setNicheSearch("");
+    setBusinessIdea(firstProduct);
+    setNicheSearch(niche.label);
     setIsDropdownOpen(false);
     setHighlightedIndex(0);
   }
 
-  function applyCustomIdea(customQuery: string) {
+  function selectCustomIdea(customQuery: string) {
     const trimmed = customQuery.trim();
     setSelectedNicheId("lainnya");
     if (trimmed) {
       setBusinessIdea(trimmed);
-      setManualEdits((prev) => ({ ...prev, idea: true }));
     }
-    setAutoFillSource(null);
-    setNicheSearch("");
+    setNicheSearch(trimmed);
     setIsDropdownOpen(false);
     setHighlightedIndex(0);
   }
@@ -161,9 +131,9 @@ export function OnlinePlanner() {
       e.preventDefault();
       if (highlightedIndex < dropdownNiches.length) {
         const chosen = dropdownNiches[highlightedIndex];
-        if (chosen) applyNicheAutofill(chosen);
+        if (chosen) selectNicheSuggestion(chosen);
       } else {
-        applyCustomIdea(nicheSearch);
+        selectCustomIdea(nicheSearch);
       }
     } else if (e.key === "Escape") {
       setIsDropdownOpen(false);
@@ -249,41 +219,33 @@ export function OnlinePlanner() {
     void runAnalysis();
   }
 
-  const hasManualOverride = manualEdits.idea || manualEdits.price || manualEdits.hpp;
-
   return (
     <form onSubmit={handleFormSubmit} className="mercury-card rounded-3xl p-5 sm:p-7">
       <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
         <h2 className="text-xl font-medium text-strong sm:text-2xl">
           Produk atau usaha online apa yang ingin Anda bangun?
         </h2>
-        <span className="rounded-full border border-line/10 bg-raised px-3 py-1 text-xs text-muted tabular-nums">
-          {niches.length} niche acuan + SerpAPI
-        </span>
+        {selectedNicheMeta ? (
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-accent/35 bg-accent/15 px-3 py-1 text-xs font-medium text-strong">
+            <Check className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
+            <span>{selectedNicheMeta.label}</span>
+            <span className="font-mono text-[10px] text-accent-soft tabular-nums">
+              Tren {selectedNicheMeta.trendScore}
+            </span>
+          </span>
+        ) : (
+          <span className="inline-flex w-fit items-center rounded-full border border-line/15 bg-raised px-3 py-1 text-xs text-accent-soft">
+            Mode Produk Custom (SerpAPI)
+          </span>
+        )}
       </div>
 
-      {/* Autocomplete Niche Combobox + Tag Chips */}
-      <div className="mt-5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <label htmlFor="niche-combobox" className="text-xs font-medium text-body">
-            Cari Niche atau Produk (pilih dari saran untuk mengisi field otomatis)
-          </label>
-          {selectedNicheMeta ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/35 bg-accent/15 px-2.5 py-0.5 text-[11px] font-medium text-strong">
-              <Check className="h-3 w-3 text-accent-soft" aria-hidden="true" />
-              <span>{selectedNicheMeta.label}</span>
-              <span className="font-mono text-[10px] text-accent-soft tabular-nums">
-                Tren {selectedNicheMeta.trendScore}
-              </span>
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1 rounded-full border border-line/15 bg-raised px-2.5 py-0.5 text-[11px] text-accent-soft">
-              Mode Produk Custom (SerpAPI)
-            </span>
-          )}
-        </div>
+      {/* Autocomplete Niche Search Bar */}
+      <div className="mt-5 space-y-2">
+        <label htmlFor="niche-combobox" className="block text-xs font-medium text-body">
+          Cari Niche atau Produk (pilih saran untuk autofill jenis usaha)
+        </label>
 
-        {/* Combobox Input + Floating Suggestions */}
         <div ref={comboboxRef} className="relative">
           <div className="relative flex items-center rounded-xl border border-line/15 bg-raised transition-colors focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25">
             <Search
@@ -312,7 +274,7 @@ export function OnlinePlanner() {
                 setHighlightedIndex(0);
               }}
               onKeyDown={handleComboboxKeyDown}
-              placeholder="Ketik niche atau contoh produk (mis. hijab, skincare, kopi, parfum, aksesoris)..."
+              placeholder="Ketik niche atau contoh produk (mis. hijab, skincare, kopi, parfum)..."
               className="h-11 w-full bg-transparent px-3 text-sm text-strong placeholder:text-muted/60 focus:outline-none"
             />
             {nicheSearch && (
@@ -344,7 +306,7 @@ export function OnlinePlanner() {
                     className="h-3.5 w-3.5 animate-spin text-accent-soft"
                     aria-hidden="true"
                   />
-                  <span>Memuat saran niche...</span>
+                  <span>Memuat saran...</span>
                 </div>
               ) : (
                 <div className="max-h-64 overflow-y-auto py-1">
@@ -361,7 +323,7 @@ export function OnlinePlanner() {
                         onMouseEnter={() => setHighlightedIndex(idx)}
                         onMouseDown={(e) => {
                           e.preventDefault();
-                          applyNicheAutofill(niche);
+                          selectNicheSuggestion(niche);
                         }}
                         className={cn(
                           "flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors",
@@ -384,21 +346,13 @@ export function OnlinePlanner() {
                             {niche.contohProduk}
                           </p>
                         </div>
-                        <div className="flex shrink-0 items-center gap-2 tabular-nums">
-                          {niche.medianPrice && (
-                            <span className="hidden text-[11px] text-muted sm:inline">
-                              ~{formatRupiah(niche.medianPrice)}
-                            </span>
-                          )}
-                          <span className="rounded-full bg-line/10 px-2 py-0.5 font-mono text-[10px] text-accent-soft">
-                            Tren {niche.trendScore}
-                          </span>
-                        </div>
+                        <span className="shrink-0 rounded-full bg-line/10 px-2 py-0.5 font-mono text-[10px] tabular-nums text-accent-soft">
+                          Tren {niche.trendScore}
+                        </span>
                       </button>
                     );
                   })}
 
-                  {/* Custom / SerpAPI option */}
                   <button
                     id={`niche-option-${dropdownNiches.length}`}
                     type="button"
@@ -407,7 +361,7 @@ export function OnlinePlanner() {
                     onMouseEnter={() => setHighlightedIndex(dropdownNiches.length)}
                     onMouseDown={(e) => {
                       e.preventDefault();
-                      applyCustomIdea(nicheSearch);
+                      selectCustomIdea(nicheSearch);
                     }}
                     className={cn(
                       "flex w-full items-center justify-between gap-3 border-t border-line/10 px-4 py-2.5 text-left transition-colors",
@@ -432,88 +386,12 @@ export function OnlinePlanner() {
           )}
         </div>
 
-        {/* Error state if benchmark API failed */}
         {isBenchmarksError && (
           <div
             role="alert"
             className="rounded-xl border border-danger/30 bg-danger-strong/15 px-3.5 py-2.5 text-xs text-danger"
           >
-            Gagal memuat daftar niche acuan. Anda tetap bisa mengetik produk custom di kolom atas.
-          </div>
-        )}
-
-        {/* Compact Wrap-able Tag Chips (reference pattern: clean scannable pills, no scrollbox) */}
-        {isLoadingBenchmarks ? (
-          <div className="flex flex-wrap gap-2">
-            {Array.from({ length: 10 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="h-8 w-28 animate-pulse rounded-xl border border-line/10 bg-raised/60"
-              />
-            ))}
-          </div>
-        ) : (
-          <div
-            className="flex flex-wrap gap-1.5 pt-0.5"
-            role="group"
-            aria-label="Pilihan cepat niche"
-          >
-            {niches.map((niche) => {
-              const active = selectedNicheId === niche.id;
-              return (
-                <button
-                  key={niche.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => applyNicheAutofill(niche)}
-                  className={cn(
-                    "inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
-                    active
-                      ? "border-accent bg-accent/18 font-medium text-strong"
-                      : "border-line/12 bg-raised text-body hover:border-accent-soft/40 hover:bg-raised-hover hover:text-strong",
-                  )}
-                >
-                  <span>{niche.label}</span>
-                  {active && <Check className="h-3 w-3 text-accent-soft" aria-hidden="true" />}
-                </button>
-              );
-            })}
-
-            <button
-              type="button"
-              aria-pressed={selectedNicheId === "lainnya"}
-              onClick={() => applyCustomIdea(nicheSearch)}
-              className={cn(
-                "inline-flex min-h-[34px] items-center gap-1 rounded-xl border px-3 py-1.5 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
-                selectedNicheId === "lainnya"
-                  ? "border-accent bg-accent/18 font-medium text-strong"
-                  : "border-dashed border-line/20 bg-raised/70 text-accent-soft hover:border-accent-soft/50 hover:bg-raised-hover",
-              )}
-            >
-              <Plus className="h-3 w-3" aria-hidden="true" />
-              <span>Produk Custom</span>
-            </button>
-          </div>
-        )}
-
-        {/* Subtle Autofill Status Note */}
-        {autoFillSource && selectedNicheMeta && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line/10 bg-raised/60 px-3.5 py-2 text-[11px] text-muted">
-            <span>
-              Field nama produk, harga jual, dan estimasi HPP otomatis mengikuti acuan{" "}
-              <strong className="font-medium text-body">{autoFillSource}</strong>. Anda bebas
-              mengubah angka sesuai rencana.
-            </span>
-            {hasManualOverride && (
-              <button
-                type="button"
-                onClick={() => applyNicheAutofill(selectedNicheMeta, true)}
-                className="inline-flex shrink-0 items-center gap-1 font-medium text-accent-soft transition-colors hover:text-strong"
-              >
-                <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                <span>Terapkan ulang acuan</span>
-              </button>
-            )}
+            Gagal memuat daftar saran niche. Anda tetap bisa mengetik produk custom di kolom atas.
           </div>
         )}
       </div>
@@ -528,10 +406,7 @@ export function OnlinePlanner() {
             id="online-idea"
             type="text"
             value={businessIdea}
-            onChange={(e) => {
-              setBusinessIdea(e.target.value);
-              setManualEdits((prev) => ({ ...prev, idea: e.target.value.trim() !== "" }));
-            }}
+            onChange={(e) => setBusinessIdea(e.target.value)}
             placeholder={
               selectedNicheMeta
                 ? `Contoh: ${selectedNicheMeta.contohProduk.split(",")[0]}`
@@ -572,10 +447,7 @@ export function OnlinePlanner() {
             type="number"
             min={100}
             value={plannedPrice}
-            onChange={(e) => {
-              setPlannedPrice(e.target.value);
-              setManualEdits((prev) => ({ ...prev, price: true }));
-            }}
+            onChange={(e) => setPlannedPrice(e.target.value)}
             className="mt-1 h-11 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-strong focus-visible:outline-2 focus-visible:outline-accent-soft"
           />
         </div>
@@ -589,10 +461,7 @@ export function OnlinePlanner() {
             type="number"
             min={0}
             value={hppPerUnit}
-            onChange={(e) => {
-              setHppPerUnit(e.target.value);
-              setManualEdits((prev) => ({ ...prev, hpp: true }));
-            }}
+            onChange={(e) => setHppPerUnit(e.target.value)}
             className="mt-1 h-11 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-strong focus-visible:outline-2 focus-visible:outline-accent-soft"
           />
         </div>
