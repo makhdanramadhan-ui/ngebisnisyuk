@@ -26,7 +26,11 @@ type BenchmarksResponse = {
 export function OnlinePlanner() {
   const router = useRouter();
 
-  const { data: benchmarksData } = useQuery<BenchmarksResponse>({
+  const {
+    data: benchmarksData,
+    isLoading: isLoadingBenchmarks,
+    isError: isBenchmarksError,
+  } = useQuery<BenchmarksResponse>({
     queryKey: ["online", "benchmarks"],
     queryFn: async () => {
       const res = await fetch("/api/online/benchmarks");
@@ -157,7 +161,7 @@ export function OnlinePlanner() {
       {/* Niche Searchable Selector */}
       <div className="mt-5 space-y-3">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <label className="text-xs font-medium text-body">
+          <label htmlFor="niche-search" className="text-xs font-medium text-body">
             Pilih Niche Acuan Tren (atau pilih &ldquo;Lainnya / Custom&rdquo;)
           </label>
           <div className="relative w-full sm:w-64">
@@ -166,63 +170,103 @@ export function OnlinePlanner() {
               aria-hidden="true"
             />
             <input
+              id="niche-search"
               type="text"
               value={nicheSearch}
               onChange={(e) => setNicheSearch(e.target.value)}
               placeholder="Cari dari 20 niche tren..."
-              aria-label="Cari niche online"
-              className="h-9 w-full rounded-full border border-line/12 bg-raised pl-8 pr-3 text-xs text-strong placeholder:text-muted/60 focus-visible:outline-2 focus-visible:outline-accent-soft"
+              className="h-10 w-full rounded-full border border-line/12 bg-raised pl-8 pr-3 text-xs text-strong placeholder:text-muted/60 focus-visible:outline-2 focus-visible:outline-accent-soft"
             />
           </div>
         </div>
 
-        <div className="grid max-h-[210px] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-4">
-          {filteredNiches.map((niche) => {
-            const active = selectedNicheId === niche.id;
-            return (
-              <button
-                key={niche.id}
-                type="button"
-                onClick={() => setSelectedNicheId(niche.id)}
-                className={cn(
-                  "flex flex-col items-start rounded-2xl border p-3 text-left transition-colors",
-                  active
-                    ? "border-accent bg-accent/20 text-strong"
-                    : "border-line/10 bg-raised text-body hover:border-accent-soft/40",
-                )}
-              >
-                <div className="flex w-full items-center justify-between gap-1">
-                  <span className="line-clamp-1 text-xs font-medium text-strong">
-                    {niche.label}
-                  </span>
-                  <span className="shrink-0 rounded-full bg-line/10 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-accent-soft">
-                    Tren {niche.trendScore}
-                  </span>
-                </div>
-                <span className="mt-1 line-clamp-1 text-[11px] text-muted">
-                  {niche.contohProduk}
-                </span>
-              </button>
-            );
-          })}
-
-          {/* Custom / Lainnya option triggering SerpAPI live lookup */}
-          <button
-            type="button"
-            onClick={() => setSelectedNicheId("lainnya")}
-            className={cn(
-              "flex flex-col items-start rounded-2xl border p-3 text-left transition-colors",
-              selectedNicheId === "lainnya"
-                ? "border-accent bg-accent/20 text-strong"
-                : "border-dashed border-line/20 bg-raised/70 text-body hover:border-accent-soft/50",
-            )}
+        {isLoadingBenchmarks ? (
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="h-16 animate-pulse rounded-2xl border border-line/10 bg-raised/60"
+              />
+            ))}
+          </div>
+        ) : isBenchmarksError ? (
+          <div
+            role="alert"
+            className="rounded-2xl border border-danger/30 bg-danger-strong/15 p-3.5 text-xs text-danger"
           >
-            <span className="text-xs font-medium text-accent-soft">+ Lainnya / Produk Custom</span>
-            <span className="mt-1 line-clamp-1 text-[11px] text-muted">
-              Otomatis cari harga live via SerpAPI
+            Gagal memuat daftar niche acuan. Anda tetap bisa memilih mode Produk Custom di bawah.
+          </div>
+        ) : null}
+
+        {!isLoadingBenchmarks && (
+          <div className="grid max-h-[220px] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-4">
+            {filteredNiches.map((niche) => {
+              const active = selectedNicheId === niche.id;
+              return (
+                <button
+                  key={niche.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelectedNicheId(niche.id)}
+                  className={cn(
+                    "flex min-h-[64px] flex-col items-start rounded-2xl border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
+                    active
+                      ? "border-accent bg-accent/20 text-strong"
+                      : "border-line/10 bg-raised text-body hover:border-accent-soft/40 hover:bg-raised-hover",
+                  )}
+                >
+                  <div className="flex w-full items-center justify-between gap-1">
+                    <span className="line-clamp-1 text-xs font-medium text-strong">
+                      {niche.label}
+                    </span>
+                    <span className="shrink-0 rounded-full bg-line/10 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-accent-soft">
+                      Tren {niche.trendScore}
+                    </span>
+                  </div>
+                  <span className="mt-1 line-clamp-1 text-[11px] text-muted">
+                    {niche.contohProduk}
+                  </span>
+                </button>
+              );
+            })}
+
+            {/* Custom / Lainnya option triggering SerpAPI live lookup */}
+            <button
+              type="button"
+              aria-pressed={selectedNicheId === "lainnya"}
+              onClick={() => setSelectedNicheId("lainnya")}
+              className={cn(
+                "flex min-h-[64px] flex-col items-start rounded-2xl border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
+                selectedNicheId === "lainnya"
+                  ? "border-accent bg-accent/20 text-strong"
+                  : "border-dashed border-line/20 bg-raised/70 text-body hover:border-accent-soft/50 hover:bg-raised-hover",
+              )}
+            >
+              <span className="text-xs font-medium text-accent-soft">
+                + Lainnya / Produk Custom
+              </span>
+              <span className="mt-1 line-clamp-1 text-[11px] text-muted">
+                Otomatis cari harga live via SerpAPI
+              </span>
+            </button>
+          </div>
+        )}
+
+        {!isLoadingBenchmarks && nicheSearch.trim() !== "" && filteredNiches.length === 0 && (
+          <div className="flex items-center justify-between rounded-xl border border-line/10 bg-raised/60 px-3.5 py-2.5 text-xs text-muted">
+            <span>
+              Niche &ldquo;{nicheSearch}&rdquo; tidak ditemukan. Gunakan pilihan Produk Custom di
+              atas.
             </span>
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => setNicheSearch("")}
+              className="ml-3 shrink-0 font-medium text-accent-soft hover:text-strong"
+            >
+              Reset pencarian
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Business Idea + Platform + Pricing Inputs */}
@@ -245,13 +289,14 @@ export function OnlinePlanner() {
           />
         </div>
 
-        <div className="lg:col-span-3">
-          <label className="block text-xs font-medium text-body">Target Marketplace</label>
+        <fieldset className="lg:col-span-3">
+          <legend className="block text-xs font-medium text-body">Target Marketplace</legend>
           <div className="mt-1 grid grid-cols-3 gap-1.5">
             {(["shopee", "tokopedia", "keduanya"] as const).map((p) => (
               <button
                 key={p}
                 type="button"
+                aria-pressed={platform === p}
                 onClick={() => setPlatform(p)}
                 className={cn(
                   "h-11 rounded-xl border text-xs font-medium capitalize transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
@@ -264,7 +309,7 @@ export function OnlinePlanner() {
               </button>
             ))}
           </div>
-        </div>
+        </fieldset>
 
         <div className="lg:col-span-2">
           <label htmlFor="online-price" className="block text-xs font-medium text-body">
@@ -336,7 +381,7 @@ export function OnlinePlanner() {
             <span>
               {selectedNicheId === "lainnya"
                 ? "Mode Custom: otomatis cek harga live SerpAPI jika API key aktif"
-                : "Perkaya dengan cek harga live SerpAPI (opsional — hemat kuota jika dimatikan)"}
+                : "Perkaya dengan cek harga live SerpAPI (opsional, hemat kuota jika dimatikan)"}
             </span>
           </label>
         </div>
@@ -382,7 +427,8 @@ export function OnlinePlanner() {
         <button
           type="submit"
           disabled={isAnalyzing}
-          className="mercury-btn-primary inline-flex h-11 w-full items-center justify-center gap-2 rounded-4xl px-6 text-sm font-medium sm:w-auto disabled:opacity-65"
+          aria-busy={isAnalyzing}
+          className="mercury-btn-primary inline-flex h-11 w-full items-center justify-center gap-2 rounded-4xl px-6 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:w-auto disabled:opacity-65"
         >
           {isAnalyzing ? (
             <>

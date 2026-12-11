@@ -7,7 +7,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { OfflinePlanner } from "@/components/planning/OfflinePlanner";
 
 export const metadata: Metadata = {
-  title: "Rencana Usaha Offline — Ngebisnisyuk!",
+  title: "Rencana Usaha Offline | Ngebisnisyuk!",
   description: "Analisis lokasi fisik, radius peta, dan persaingan UMKM di Indonesia.",
 };
 

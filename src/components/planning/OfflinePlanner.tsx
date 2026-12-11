@@ -327,7 +327,7 @@ export function OfflinePlanner() {
                   onClick={() => handleApplyPreset(preset.id)}
                   aria-pressed={isPresetActive}
                   className={cn(
-                    "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
+                    "inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
                     isPresetActive
                       ? "border-accent/60 bg-accent/20 text-strong"
                       : "mercury-btn-frosted text-body",
@@ -342,7 +342,7 @@ export function OfflinePlanner() {
               type="button"
               onClick={handleUseMyLocation}
               disabled={isLocating}
-              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-accent/20 px-3 text-xs font-medium text-accent-soft transition-colors hover:bg-accent/30 disabled:opacity-60"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-accent/20 px-3.5 text-xs font-medium text-accent-soft transition-colors hover:bg-accent/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft disabled:opacity-60"
             >
               {isLocating ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -372,8 +372,8 @@ export function OfflinePlanner() {
           <form onSubmit={onAnalyze} className="flex flex-col justify-between gap-5 lg:col-span-4">
             <div className="space-y-4">
               {/* Radius Selector */}
-              <div>
-                <label className="block text-sm font-medium text-strong">Radius Analisis</label>
+              <fieldset>
+                <legend className="block text-sm font-medium text-strong">Radius Analisis</legend>
                 <p className="mt-0.5 text-xs text-muted">
                   Jarak jangkauan kompetitor &amp; sumber permintaan
                 </p>
@@ -387,7 +387,7 @@ export function OfflinePlanner() {
                         onClick={() => setRadiusKm(r)}
                         aria-pressed={active}
                         className={cn(
-                          "h-10 rounded-full border text-sm font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
+                          "h-11 rounded-full border text-sm font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
                           active
                             ? "border-accent bg-accent text-white"
                             : "border-line/12 bg-raised text-body hover:border-line/25 hover:bg-raised-hover",
@@ -398,12 +398,12 @@ export function OfflinePlanner() {
                     );
                   })}
                 </div>
-              </div>
+              </fieldset>
 
               {/* Optional Business Plan */}
               <div className="space-y-3 rounded-2xl border border-line/10 bg-raised/70 p-4">
-                <p className="text-xs font-medium uppercase tracking-[0.05em] text-muted">
-                  Rencana Usaha (Opsional — untuk AI Advisor)
+                <p className="text-xs font-medium text-muted">
+                  Rencana Usaha (Opsional, untuk AI Advisor)
                 </p>
 
                 <div>
@@ -455,7 +455,8 @@ export function OfflinePlanner() {
               <button
                 type="submit"
                 disabled={isAnalyzing}
-                className="mercury-btn-primary inline-flex h-12 w-full items-center justify-center gap-2 rounded-4xl px-6 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent disabled:opacity-65"
+                aria-busy={isAnalyzing}
+                className="mercury-btn-primary inline-flex h-12 w-full items-center justify-center gap-2 rounded-4xl px-6 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft disabled:opacity-65"
               >
                 {isAnalyzing ? (
                   <>

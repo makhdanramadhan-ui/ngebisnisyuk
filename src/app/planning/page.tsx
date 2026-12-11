@@ -5,9 +5,9 @@ import { Navbar } from "@/components/layout/Navbar";
 import { PlanningGateway } from "@/components/planning/PlanningGateway";
 
 export const metadata: Metadata = {
-  title: "Rencana Bisnis Baru — Ngebisnisyuk!",
+  title: "Rencana Bisnis Baru | Ngebisnisyuk!",
   description:
-    "Pilih jalur perencanaan bisnis offline (lokasi & peta) atau online (niche & marketplace).",
+    "Pilih jalur perencanaan bisnis offline (lokasi dan peta) atau online (niche dan marketplace).",
 };
 
 export default function PlanningPage() {

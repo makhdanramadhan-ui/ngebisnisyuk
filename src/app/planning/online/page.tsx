@@ -7,7 +7,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { OnlinePlanner } from "@/components/planning/OnlinePlanner";
 
 export const metadata: Metadata = {
-  title: "Rencana Usaha Online — Ngebisnisyuk!",
+  title: "Rencana Usaha Online | Ngebisnisyuk!",
   description:
     "Analisis niche marketplace, harga pasar, margin, dan simulasi balik modal usaha online.",
 };
