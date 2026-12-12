@@ -7,12 +7,12 @@ const onlineProducts = [
   {
     name: "Kopi Susu",
     price: "Rp 18.000",
-    image: "linear-gradient(145deg, #2b253f 0%, #453f6e 100%)",
+    image: "/images/planning/kopi-susu.jpg",
   },
   {
     name: "Croissant",
     price: "Rp 22.000",
-    image: "linear-gradient(145deg, #173a3b 0%, #2f6f66 100%)",
+    image: "/images/planning/croissant.jpg",
   },
 ];
 
@@ -29,10 +29,16 @@ function MarketplacePreview() {
       <div className="mt-3 grid grid-cols-2 gap-3">
         {onlineProducts.map((product) => (
           <div key={product.name} className="rounded-xl border border-white/10 bg-[#1e1e2a] p-2.5">
-            <div
-              className="h-[76px] w-full rounded-lg"
-              style={{ backgroundImage: product.image }}
-            />
+            <div className="relative h-[76px] w-full overflow-hidden rounded-lg bg-[#13131c]">
+              <Image
+                src={product.image}
+                alt=""
+                fill
+                sizes="(min-width: 1024px) 100px, 40vw"
+                className="object-cover"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-[#13131c]/10" />
+            </div>
             <p className="mt-2.5 text-[10.5px] leading-tight text-white/90">{product.name}</p>
             <p className="mt-1 text-[11px] font-semibold tracking-tight text-[#9cb4e8]">
               {product.price}
@@ -54,7 +60,7 @@ function StorePreview() {
       className="relative h-[210px] w-full overflow-hidden rounded-[18px] border border-white/10 bg-[#13131c] sm:h-[232px] lg:w-[320px]"
     >
       <Image
-        src="/images/planning/toko-offline.jpg"
+        src="/images/planning/toko-offline-senja.jpg"
         alt=""
         fill
         sizes="(min-width: 1024px) 320px, 100vw"
