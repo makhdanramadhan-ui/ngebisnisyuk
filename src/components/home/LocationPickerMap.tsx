@@ -1,7 +1,9 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
-import { useEffect } from "react";
+import L from "leaflet";
+import { LocateFixed } from "lucide-react";
+import { useEffect, useRef } from "react";
 import {
   Circle,
   CircleMarker,
@@ -23,15 +25,48 @@ type LocationPickerMapProps = {
   hideHint?: boolean;
 };
 
+function getTargetZoom(radiusKm: number) {
+  return radiusKm <= 0.5 ? 15 : radiusKm <= 1 ? 14 : 13;
+}
+
 function RecenterOnChange({ lat, lng, radiusKm }: { lat: number; lng: number; radiusKm: number }) {
   const map = useMap();
 
   useEffect(() => {
-    const targetZoom = radiusKm <= 0.5 ? 15 : radiusKm <= 1 ? 14 : 13;
-    map.setView([lat, lng], targetZoom, { animate: true });
+    map.setView([lat, lng], getTargetZoom(radiusKm), { animate: true });
   }, [lat, lng, radiusKm, map]);
 
   return null;
+}
+
+function RecenterButton({ lat, lng, radiusKm }: { lat: number; lng: number; radiusKm: number }) {
+  const map = useMap();
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    L.DomEvent.disableClickPropagation(el);
+    L.DomEvent.disableScrollPropagation(el);
+  }, []);
+
+  return (
+    <div ref={containerRef} className="absolute bottom-7 right-12 z-[450]">
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          map.setView([lat, lng], getTargetZoom(radiusKm), { animate: true });
+        }}
+        title="Tengahkan kembali ke titik semula"
+        aria-label="Tengahkan kembali ke titik semula"
+        className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line/15 bg-surface/90 px-3 text-[11px] font-medium text-strong shadow-[0_8px_24px_rgba(0,0,0,0.28)] backdrop-blur-xl transition-colors hover:border-accent/50 hover:bg-raised-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
+      >
+        <LocateFixed className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
+        <span>Tengahkan titik</span>
+      </button>
+    </div>
+  );
 }
 
 function ClickHandler({ onSelectPoint }: { onSelectPoint: (lat: number, lng: number) => void }) {
@@ -73,6 +108,7 @@ export function LocationPickerMap({
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <RecenterOnChange lat={lat} lng={lng} radiusKm={radiusKm} />
+        <RecenterButton lat={lat} lng={lng} radiusKm={radiusKm} />
         <ClickHandler onSelectPoint={onSelectPoint} />
         <ZoomControl position="bottomright" />
 
