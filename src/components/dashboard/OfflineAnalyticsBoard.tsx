@@ -369,7 +369,7 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
     : sortedCategories.slice(0, 3).map((cat) => ({
         label: CATEGORY_META[cat.category].shortLabel,
         highlight: cat.category === targetCategory,
-        callout: cat.score !== null ? `Skor ${cat.score}` : undefined,
+        callout: cat.score !== null ? String(cat.score) : undefined,
         a: Math.round(cat.demand * 10),
         b: cat.competitorCount * 10,
         c: cat.score ?? Math.round(cat.ratio * 10),
@@ -493,10 +493,10 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
       {/* 7-Chart Asymmetric Grid Matching Saved Figcraft Layout */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         {/* LEFT ZONE (4 Charts in Asymmetric 2x2) */}
-        <div className="flex flex-col gap-4 xl:col-span-7">
+        <div className="flex min-w-0 flex-col gap-4 xl:col-span-7">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
             {/* L1: Radial Gauge */}
-            <div className="md:col-span-5">
+            <div className="min-w-0 md:col-span-5">
               <ChartCardButton
                 title="Skor Peluang Lokasi"
                 subtitle={`${CATEGORY_META[targetCategory].shortLabel} · Radius ${report.radiusKm} km`}
@@ -520,7 +520,7 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
             </div>
 
             {/* L2: Horizontal Bar Ranking */}
-            <div className="md:col-span-7">
+            <div className="min-w-0 md:col-span-7">
               <ChartCardButton
                 title="Peringkat Skor Kategori"
                 subtitle={
@@ -541,7 +541,7 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
             {/* L3: Cashflow & BEP Curve */}
-            <div className="md:col-span-7">
+            <div className="min-w-0 md:col-span-7">
               <ChartCardButton
                 title="Kurva Arus Kas & BEP 12 Bln"
                 subtitle={
@@ -579,7 +579,7 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
             </div>
 
             {/* L4: Spatial Scatter Plot */}
-            <div className="md:col-span-5">
+            <div className="min-w-0 md:col-span-5">
               <ChartCardButton
                 title={`Peta Sebaran Radius ${report.radiusKm} km`}
                 subtitle={`${scores.totalBusinesses} usaha · ${formatNumber(targetCategoryData?.densityPerKm2 ?? 0, 1)}/km²`}
@@ -598,22 +598,24 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
         </div>
 
         {/* RIGHT ZONE (R-Top Donut + R-Bottom Sensitivity + R-Tall AI & Bullet Index) */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:col-span-5">
+        <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:col-span-5">
           {/* R-Top: Market Composition Donut */}
-          <ChartCardButton
-            title="Distribusi Porsi Pasar POI"
-            subtitle={`${scores.totalBusinesses} usaha aktif di radius ${report.radiusKm} km`}
-            onOpen={() => setPreviewSection("komposisi")}
-          >
-            <DonutCompositionChart
-              segments={donutSegments}
-              centerValue={String(scores.totalBusinesses)}
-              centerLabel="Total POI"
-            />
-          </ChartCardButton>
+          <div className="min-w-0">
+            <ChartCardButton
+              title="Distribusi Porsi Pasar POI"
+              subtitle={`${scores.totalBusinesses} usaha aktif di radius ${report.radiusKm} km`}
+              onOpen={() => setPreviewSection("komposisi")}
+            >
+              <DonutCompositionChart
+                segments={donutSegments}
+                centerValue={String(scores.totalBusinesses)}
+                centerLabel="Total POI"
+              />
+            </ChartCardButton>
+          </div>
 
           {/* R-Tall: Bullets + AI Advisor (Spans 2 rows on md+) */}
-          <div className="md:col-start-2 md:row-span-2 md:row-start-1">
+          <div className="min-w-0 md:col-start-2 md:row-span-2 md:row-start-1">
             <ChartCardButton
               title="AI Advisor & Indeks Kesiapan"
               subtitle="Kelayakan lokasi, izin & ringkasan strategi"
@@ -652,7 +654,7 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
           </div>
 
           {/* R-Bottom: Grouped Column Sensitivity / Category Comparison */}
-          <div className="md:col-start-1 md:row-start-2">
+          <div className="min-w-0 md:col-start-1 md:row-start-2">
             <ChartCardButton
               title={
                 sensitivityScenarios ? "Sensitivitas Omzet vs Biaya" : "Permintaan vs Kompetitor"

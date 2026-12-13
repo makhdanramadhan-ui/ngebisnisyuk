@@ -110,7 +110,7 @@ export function DashboardClient() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-[1440px] px-4 pb-20 pt-6 sm:px-6 lg:px-8">
+    <main className="mx-auto w-full max-w-[1440px] px-4 pb-28 pt-6 sm:px-6 lg:px-8">
       {/* Greeting Header */}
       <div className="mb-4">
         <h1 className="text-2xl font-semibold tracking-[-0.02em] text-strong sm:text-[30px]">

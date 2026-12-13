@@ -433,7 +433,7 @@ function HydratedOnlineAnalyticsBoard({
         {
           label: "Harga Anda",
           highlight: true,
-          callout: `${current.netMarginPct}% Net`,
+          callout: `${current.netMarginPct}%`,
           a: current.plannedPrice,
           b: unitCostPerPcs,
           c: Math.max(0, current.netMarginPerUnit),
@@ -524,10 +524,10 @@ function HydratedOnlineAnalyticsBoard({
       {/* 7-Chart Asymmetric Grid Matching Saved Figcraft Online Frame */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         {/* LEFT ZONE (4 Charts) */}
-        <div className="flex flex-col gap-4 xl:col-span-7">
+        <div className="flex min-w-0 flex-col gap-4 xl:col-span-7">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
             {/* L1: Radial Gauge */}
-            <div className="md:col-span-5">
+            <div className="min-w-0 md:col-span-5">
               <ChartCardButton
                 title="Skor Niche Online"
                 subtitle={`${current.businessIdea}`}
@@ -553,7 +553,7 @@ function HydratedOnlineAnalyticsBoard({
             </div>
 
             {/* L2: Horizontal Bar Comparison vs Marketplace Competitors */}
-            <div className="md:col-span-7">
+            <div className="min-w-0 md:col-span-7">
               <ChartCardButton
                 title="Peringkat Harga vs Kompetitor"
                 subtitle="Perbandingan harga Anda dengan sampel pasar"
@@ -571,7 +571,7 @@ function HydratedOnlineAnalyticsBoard({
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
             {/* L3: Cashflow & BEP Online Curve */}
-            <div className="md:col-span-7">
+            <div className="min-w-0 md:col-span-7">
               <ChartCardButton
                 title="Kurva Arus Kas & BEP Online"
                 subtitle={
@@ -607,7 +607,7 @@ function HydratedOnlineAnalyticsBoard({
             </div>
 
             {/* L4: Market Price Histogram */}
-            <div className="md:col-span-5">
+            <div className="min-w-0 md:col-span-5">
               <ChartCardButton
                 title="Histogram Harga Kompetitor"
                 subtitle={`Median pasar ${formatRupiah(current.priceStats.median)}`}
@@ -625,20 +625,22 @@ function HydratedOnlineAnalyticsBoard({
         </div>
 
         {/* RIGHT ZONE (R-Top Donut + R-Bottom Sensitivity + R-Tall AI & Bullet Index) */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:col-span-5">
-          <ChartCardButton
-            title={`Struktur Harga (${Math.round(current.plannedPrice / 1_000)} rb)`}
-            subtitle="Rasio HPP, admin, iklan & net margin"
-            onOpen={() => setPreviewSection("struktur")}
-          >
-            <DonutCompositionChart
-              segments={unitDonutSegments}
-              centerValue={`${current.netMarginPct}%`}
-              centerLabel="Net Margin"
-            />
-          </ChartCardButton>
+        <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:col-span-5">
+          <div className="min-w-0">
+            <ChartCardButton
+              title={`Struktur Harga (${Math.round(current.plannedPrice / 1_000)} rb)`}
+              subtitle="Rasio HPP, admin, iklan & net margin"
+              onOpen={() => setPreviewSection("struktur")}
+            >
+              <DonutCompositionChart
+                segments={unitDonutSegments}
+                centerValue={`${current.netMarginPct}%`}
+                centerLabel="Net Margin"
+              />
+            </ChartCardButton>
+          </div>
 
-          <div className="md:col-start-2 md:row-span-2 md:row-start-1">
+          <div className="min-w-0 md:col-start-2 md:row-span-2 md:row-start-1">
             <ChartCardButton
               title="Kesiapan Toko & Evaluasi AI"
               subtitle="Daya saing harga, margin & izin toko"
@@ -674,7 +676,7 @@ function HydratedOnlineAnalyticsBoard({
             </ChartCardButton>
           </div>
 
-          <div className="md:col-start-1 md:row-start-2">
+          <div className="min-w-0 md:col-start-1 md:row-start-2">
             <ChartCardButton
               title={
                 sensitivityScenarios ? "Sensitivitas Omzet vs Biaya" : "Ekonomi per Unit vs Pasar"

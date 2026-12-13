@@ -228,7 +228,7 @@
   --surface-2: #29292e;
   --raised: #2e2e33;
   --raised-hover: #37373d;
-  --frosted: rgba(28, 28, 31, 0.7);
+  --frosted: rgba(28, 28, 31, 0.92);
   --backdrop-glow: rgba(255, 255, 255, 0.07);
 }
 
@@ -238,7 +238,7 @@
   --surface-2: #f1f1f3;
   --raised: #e2e2e6;
   --raised-hover: #d8d8dd;
-  --frosted: rgba(233, 233, 236, 0.72);
+  --frosted: rgba(233, 233, 236, 0.92);
   --backdrop-glow: rgba(255, 255, 255, 0.9);
 }
 

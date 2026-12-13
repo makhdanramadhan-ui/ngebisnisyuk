@@ -46,23 +46,25 @@ export function ChartCardButton({
       type="button"
       onClick={onOpen}
       className={cn(
-        "group mercury-card mercury-card-hover relative flex h-full w-full flex-col justify-between rounded-3xl p-4 text-left transition-colors sm:p-5",
+        "group mercury-card mercury-card-hover relative flex h-full w-full min-w-0 flex-col justify-between overflow-hidden rounded-3xl p-4 text-left transition-colors sm:p-5",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
         highlighted && "border-accent-soft/65 ring-1 ring-accent-soft/25",
         className,
       )}
     >
-      <div className="flex w-full items-start justify-between gap-2">
-        <div className="min-w-0">
-          <h3 className="truncate text-[15px] font-semibold leading-snug text-strong">{title}</h3>
-          <p className="mt-0.5 truncate text-[11px] font-medium text-muted">{subtitle}</p>
+      <div className="flex w-full min-w-0 items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <h3 className="line-clamp-2 text-[14.5px] font-semibold leading-snug text-strong">
+            {title}
+          </h3>
+          <p className="mt-0.5 line-clamp-1 text-[11px] font-medium text-muted">{subtitle}</p>
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
           {badge && (
             <span
               className={cn(
-                "rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tabular-nums",
+                "whitespace-nowrap rounded-full border px-2 py-0.5 text-[10.5px] font-semibold tabular-nums",
                 BADGE_CLASSES[badge.tone ?? "neutral"],
               )}
             >
@@ -71,14 +73,14 @@ export function ChartCardButton({
           )}
           <span
             aria-hidden="true"
-            className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-line/10 bg-raised text-muted transition-colors group-hover:border-accent-soft/40 group-hover:text-accent-soft"
+            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-line/10 bg-raised text-muted transition-colors group-hover:border-accent-soft/40 group-hover:text-accent-soft"
           >
             <Maximize2 className="h-3 w-3" />
           </span>
         </div>
       </div>
 
-      <div className="mt-3 flex w-full flex-1 flex-col justify-between">{children}</div>
+      <div className="mt-3 flex w-full min-w-0 flex-1 flex-col justify-between">{children}</div>
     </button>
   );
 }
@@ -121,17 +123,28 @@ export function RadialScoreGaugeChart({
   const clamped = score !== null ? Math.max(0, Math.min(100, score)) : 0;
   const startDeg = 150;
   const totalSweep = 240;
-  const trackArc = describeGaugeArc(110, 68, 48, startDeg, startDeg + totalSweep);
+  const trackArc = describeGaugeArc(110, 66, 48, startDeg, startDeg + totalSweep);
   const activeSweep = Math.max(4, (clamped / 100) * totalSweep);
-  const activeArc = describeGaugeArc(110, 68, 48, startDeg, startDeg + activeSweep);
+  const activeArc = describeGaugeArc(110, 66, 48, startDeg, startDeg + activeSweep);
   const maxMini = Math.max(1, ...miniBars.map((item) => item.value));
 
+  const statusTone: BadgeTone =
+    score === null ? "neutral" : score >= 60 ? "success" : score >= 40 ? "warning" : "danger";
+  const indicatorFill =
+    score === null
+      ? "var(--muted)"
+      : score >= 60
+        ? "var(--success)"
+        : score >= 40
+          ? "var(--warning)"
+          : "var(--danger)";
+
   return (
-    <div className="flex flex-1 flex-col justify-between gap-2.5">
-      <div className="rounded-2xl border border-line/10 bg-canvas/75 px-3 py-2">
+    <div className="flex min-w-0 flex-1 flex-col justify-between gap-2.5">
+      <div className="flex flex-col items-center rounded-2xl border border-line/10 bg-canvas/75 px-3 pb-3 pt-2">
         <svg
-          viewBox="0 0 220 116"
-          className="mx-auto h-[112px] w-full max-w-[220px]"
+          viewBox="0 0 220 104"
+          className="mx-auto h-[96px] w-full max-w-[200px]"
           role="img"
           aria-label={`Skor ${score !== null ? `${score} dari 100` : "Belum terkalibrasi"}`}
         >
@@ -139,7 +152,7 @@ export function RadialScoreGaugeChart({
             d={trackArc.path}
             fill="none"
             stroke="var(--raised)"
-            strokeWidth="12"
+            strokeWidth="11"
             strokeLinecap="round"
           />
           {score !== null && (
@@ -148,14 +161,14 @@ export function RadialScoreGaugeChart({
                 d={activeArc.path}
                 fill="none"
                 stroke="var(--accent)"
-                strokeWidth="12"
+                strokeWidth="11"
                 strokeLinecap="round"
               />
               <circle
                 cx={activeArc.endX}
                 cy={activeArc.endY}
-                r="5"
-                fill="var(--success)"
+                r="4.5"
+                fill={indicatorFill}
                 stroke="var(--strong)"
                 strokeWidth="1.5"
               />
@@ -163,30 +176,39 @@ export function RadialScoreGaugeChart({
           )}
           <text
             x="110"
-            y="67"
+            y="66"
             textAnchor="middle"
-            className="fill-strong text-[28px] font-bold tabular-nums"
+            className="fill-strong text-[27px] font-bold tabular-nums"
           >
             {score !== null ? score : "-"}
           </text>
           <text
             x="110"
-            y="89"
+            y="84"
             textAnchor="middle"
-            className="fill-success text-[11px] font-semibold"
+            className="fill-muted text-[10.5px] font-medium tabular-nums"
           >
-            {score !== null ? `/ 100 · ${statusLabel}` : statusLabel}
+            {score !== null ? "dari 100" : "N/A"}
           </text>
         </svg>
+
+        <span
+          className={cn(
+            "mt-1 inline-flex max-w-full items-center truncate rounded-full border px-2.5 py-0.5 text-[10.5px] font-semibold",
+            BADGE_CLASSES[statusTone],
+          )}
+        >
+          {statusLabel}
+        </span>
       </div>
 
-      <div className="rounded-2xl border border-line/10 bg-canvas/75 p-3">
-        <p className="text-[11px] font-semibold text-muted">{miniTitle}</p>
+      <div className="min-w-0 rounded-2xl border border-line/10 bg-canvas/75 p-3">
+        <p className="truncate text-[11px] font-semibold text-muted">{miniTitle}</p>
         <div className="mt-2 grid grid-cols-3 items-end gap-2">
           {miniBars.map((bar) => {
             const pct = Math.max(18, Math.round((bar.value / maxMini) * 100));
             return (
-              <div key={bar.label} className="flex flex-col items-center gap-1">
+              <div key={bar.label} className="flex min-w-0 flex-col items-center gap-1">
                 <span
                   className={cn(
                     "text-[11px] font-bold tabular-nums",
@@ -195,7 +217,7 @@ export function RadialScoreGaugeChart({
                 >
                   {formatNumber(bar.value, 0)}
                 </span>
-                <div className="flex h-8 w-full max-w-[44px] items-end justify-center">
+                <div className="flex h-8 w-full max-w-[40px] items-end justify-center">
                   <div
                     className={cn(
                       "w-full rounded-t-md rounded-b-[2px] transition-all",
@@ -205,8 +227,9 @@ export function RadialScoreGaugeChart({
                   />
                 </div>
                 <span
+                  title={bar.label}
                   className={cn(
-                    "truncate text-[11px]",
+                    "w-full truncate text-center text-[10.5px]",
                     bar.highlight ? "font-bold text-strong" : "font-medium text-muted",
                   )}
                 >
@@ -243,13 +266,17 @@ export function HorizontalRankingChart({
   const maxVal = Math.max(1, ...items.map((item) => item.maxValue ?? 100));
 
   return (
-    <div className="flex flex-1 flex-col justify-between rounded-2xl border border-line/10 bg-canvas/75 p-3">
+    <div className="flex min-w-0 flex-1 flex-col justify-between rounded-2xl border border-line/10 bg-canvas/75 p-3">
       <div className="relative space-y-2.5">
         {items.map((item) => {
           const widthPct = Math.max(4, Math.min(100, (item.value / maxVal) * 100));
           return (
-            <div key={item.id} className="grid grid-cols-[88px_1fr_44px] items-center gap-2">
+            <div
+              key={item.id}
+              className="grid grid-cols-[minmax(0,84px)_minmax(0,1fr)_38px] items-center gap-2"
+            >
               <span
+                title={item.label}
                 className={cn(
                   "truncate text-[11.5px]",
                   item.highlight ? "font-bold text-strong" : "font-medium text-body",
@@ -276,7 +303,7 @@ export function HorizontalRankingChart({
         })}
       </div>
 
-      <div className="mt-3 grid grid-cols-[88px_1fr_44px] items-center gap-2 border-t border-line/8 pt-2">
+      <div className="mt-3 grid grid-cols-[minmax(0,84px)_minmax(0,1fr)_38px] items-center gap-2 border-t border-line/8 pt-2">
         <span />
         <div className="flex items-center justify-between text-[11px] font-medium tabular-nums text-muted">
           {ticks.map((tick) => (
@@ -395,25 +422,29 @@ export function CumulativeBepAreaChart({
         />
         <line x1={x0} y1={startY} x2={xEnd} y2={startY} stroke="var(--line)" strokeOpacity="0.08" />
 
-        <text
-          x="38"
-          y={yTop + 12}
-          textAnchor="end"
-          className="fill-muted text-[10.5px] tabular-nums"
-        >
-          {formatCompactJuta(series.maxY)}
-        </text>
+        {Math.abs(zeroY - (yTop + 8)) > 14 && (
+          <text
+            x="38"
+            y={yTop + 12}
+            textAnchor="end"
+            className="fill-muted text-[10.5px] tabular-nums"
+          >
+            {formatCompactJuta(series.maxY)}
+          </text>
+        )}
         <text x="38" y={zeroY + 4} textAnchor="end" className="fill-strong text-[10.5px] font-bold">
           Rp 0
         </text>
-        <text
-          x="38"
-          y={startY + 4}
-          textAnchor="end"
-          className="fill-danger text-[10.5px] tabular-nums"
-        >
-          {formatCompactJuta(modalVal)}
-        </text>
+        {Math.abs(startY - zeroY) > 14 && (
+          <text
+            x="38"
+            y={startY + 4}
+            textAnchor="end"
+            className="fill-danger text-[10.5px] tabular-nums"
+          >
+            {formatCompactJuta(modalVal)}
+          </text>
+        )}
 
         <polygon points={deficitPolygon} fill="var(--danger)" fillOpacity="0.16" />
         {profitPolygon && (
@@ -509,13 +540,13 @@ export function SpatialRadiusScatterChart({
   demandCount: number;
 }) {
   const cx = 120;
-  const cy = 92;
-  const maxR = 76;
+  const cy = 96;
+  const maxR = 70;
 
   return (
-    <div className="flex flex-1 flex-col justify-between gap-2">
-      <div className="relative rounded-2xl border border-line/10 bg-canvas/85 p-2">
-        <span className="absolute left-3 top-2.5 text-[11px] font-bold tabular-nums text-accent-soft">
+    <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
+      <div className="relative overflow-hidden rounded-2xl border border-line/10 bg-canvas/85 p-2">
+        <span className="absolute left-2.5 top-2 text-[10.5px] font-bold tabular-nums text-accent-soft">
           {formatNumber(radiusKm * 0.5, 1)} · {formatNumber(radiusKm, 1)} km
         </span>
         <svg
@@ -698,67 +729,79 @@ export function DonutCompositionChart({
   });
 
   return (
-    <div className="grid flex-1 grid-cols-1 items-center gap-4 rounded-2xl border border-line/10 bg-canvas/75 p-3 sm:grid-cols-[118px_1fr]">
-      <div className="relative mx-auto flex h-[116px] w-[116px] shrink-0 items-center justify-center">
-        <svg
-          viewBox="0 0 116 116"
-          className="h-full w-full -rotate-90"
-          role="img"
-          aria-label={`${centerLabel}: ${centerValue}`}
-        >
-          <circle cx="58" cy="58" r={radius} fill="none" stroke="var(--raised)" strokeWidth="15" />
-          {donutArcs.map((arc) => {
-            if (arc.dashLen <= 0) return null;
+    <div className="@container flex min-w-0 flex-1 flex-col justify-center rounded-2xl border border-line/10 bg-canvas/75 p-3">
+      <div className="grid w-full min-w-0 grid-cols-1 items-center gap-3.5 @[290px]:grid-cols-[108px_minmax(0,1fr)]">
+        <div className="relative mx-auto flex h-[106px] w-[106px] shrink-0 items-center justify-center">
+          <svg
+            viewBox="0 0 116 116"
+            className="h-full w-full -rotate-90"
+            role="img"
+            aria-label={`${centerLabel}: ${centerValue}`}
+          >
+            <circle
+              cx="58"
+              cy="58"
+              r={radius}
+              fill="none"
+              stroke="var(--raised)"
+              strokeWidth="15"
+            />
+            {donutArcs.map((arc) => {
+              if (arc.dashLen <= 0) return null;
+              return (
+                <circle
+                  key={arc.label}
+                  cx="58"
+                  cy="58"
+                  r={radius}
+                  fill="none"
+                  stroke={arc.color}
+                  strokeWidth="15"
+                  strokeDasharray={`${arc.dashLen} ${circumference}`}
+                  strokeDashoffset={arc.offset}
+                />
+              );
+            })}
+          </svg>
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-2 text-center">
+            <span className="text-base font-bold leading-none tabular-nums text-strong">
+              {centerValue}
+            </span>
+            <span className="mt-1 text-[10px] font-medium text-muted">{centerLabel}</span>
+          </div>
+        </div>
+
+        <div className="min-w-0 space-y-2">
+          {segments.map((seg) => {
+            const barPct = Math.max(8, Math.round((seg.pct / maxPct) * 100));
             return (
-              <circle
-                key={arc.label}
-                cx="58"
-                cy="58"
-                r={radius}
-                fill="none"
-                stroke={arc.color}
-                strokeWidth="15"
-                strokeDasharray={`${arc.dashLen} ${circumference}`}
-                strokeDashoffset={arc.offset}
-              />
+              <div key={seg.label} className="min-w-0 space-y-1">
+                <div className="flex min-w-0 items-center justify-between gap-2 text-[11px]">
+                  <span
+                    title={seg.label}
+                    className="inline-flex min-w-0 flex-1 items-center gap-1.5 font-medium text-body"
+                  >
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full"
+                      style={{ backgroundColor: seg.color }}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{seg.label}</span>
+                  </span>
+                  <span className="shrink-0 font-bold tabular-nums" style={{ color: seg.color }}>
+                    {seg.pct}%
+                  </span>
+                </div>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-raised">
+                  <div
+                    className="h-full rounded-full"
+                    style={{ width: `${barPct}%`, backgroundColor: seg.color }}
+                  />
+                </div>
+              </div>
             );
           })}
-        </svg>
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className="text-lg font-bold leading-none tabular-nums text-strong">
-            {centerValue}
-          </span>
-          <span className="mt-1 text-[10.5px] font-medium text-muted">{centerLabel}</span>
         </div>
-      </div>
-
-      <div className="space-y-2.5">
-        {segments.map((seg) => {
-          const barPct = Math.max(8, Math.round((seg.pct / maxPct) * 100));
-          return (
-            <div key={seg.label} className="space-y-1">
-              <div className="flex items-center justify-between gap-2 text-[11.5px]">
-                <span className="inline-flex min-w-0 items-center gap-1.5 truncate font-medium text-body">
-                  <span
-                    className="h-2 w-2 shrink-0 rounded-full"
-                    style={{ backgroundColor: seg.color }}
-                    aria-hidden="true"
-                  />
-                  <span className="truncate">{seg.label}</span>
-                </span>
-                <span className="shrink-0 font-bold tabular-nums" style={{ color: seg.color }}>
-                  {seg.pct}%
-                </span>
-              </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-raised">
-                <div
-                  className="h-full rounded-full"
-                  style={{ width: `${barPct}%`, backgroundColor: seg.color }}
-                />
-              </div>
-            </div>
-          );
-        })}
       </div>
     </div>
   );
@@ -796,15 +839,17 @@ export function SensitivityColumnsChart({
   const ticks = [maxVal, Math.round(maxVal * 0.66), Math.round(maxVal * 0.33), 0];
 
   return (
-    <div className="flex flex-1 flex-col justify-between rounded-2xl border border-line/10 bg-canvas/75 p-3">
-      <div className="grid grid-cols-[36px_1fr] gap-2">
-        <div className="flex h-[152px] flex-col justify-between text-right text-[11px] font-medium tabular-nums text-muted">
+    <div className="flex min-w-0 flex-1 flex-col justify-between rounded-2xl border border-line/10 bg-canvas/75 p-3">
+      <div className="grid min-w-0 grid-cols-[34px_minmax(0,1fr)] gap-2">
+        <div className="flex h-[152px] flex-col justify-between text-right text-[10.5px] font-medium tabular-nums text-muted">
           {ticks.map((tick, idx) => (
-            <span key={idx}>{formatYTick(tick)}</span>
+            <span key={idx} className="truncate">
+              {formatYTick(tick)}
+            </span>
           ))}
         </div>
 
-        <div className="grid h-[152px] grid-cols-3 items-end gap-2 border-b border-line/15 pb-1.5">
+        <div className="grid h-[152px] min-w-0 grid-cols-3 items-end gap-1.5 border-b border-line/15 pb-1.5">
           {groups.map((group) => {
             const values = [
               { val: group.a, color: seriesConfig[0].color },
@@ -815,22 +860,25 @@ export function SensitivityColumnsChart({
               <div
                 key={group.label}
                 className={cn(
-                  "flex h-full flex-col justify-end rounded-xl px-1.5 pt-2",
+                  "flex h-full min-w-0 flex-col justify-end rounded-xl px-1 pt-1.5",
                   group.highlight && "border border-accent-soft/25 bg-surface-2/80",
                 )}
               >
                 {group.callout && (
-                  <span className="mb-1 truncate text-center text-[10.5px] font-bold tabular-nums text-success">
+                  <span
+                    title={group.callout}
+                    className="mb-1 w-full truncate text-center text-[10.5px] font-bold tabular-nums text-success"
+                  >
                     {group.callout}
                   </span>
                 )}
-                <div className="flex h-[108px] items-end justify-center gap-1">
+                <div className="flex h-[108px] w-full items-end justify-center gap-1">
                   {values.map((bar, idx) => {
-                    const heightPx = Math.max(4, Math.round((Math.max(0, bar.val) / maxVal) * 102));
+                    const heightPx = Math.max(4, Math.round((Math.max(0, bar.val) / maxVal) * 100));
                     return (
                       <div
                         key={idx}
-                        className="w-3 rounded-t-[4px] rounded-b-[2px] sm:w-3.5"
+                        className="w-2 flex-1 max-w-[11px] rounded-t-[4px] rounded-b-[2px]"
                         style={{ height: `${heightPx}px`, backgroundColor: bar.color }}
                       />
                     );
@@ -842,13 +890,14 @@ export function SensitivityColumnsChart({
         </div>
       </div>
 
-      <div className="mt-1.5 grid grid-cols-[36px_1fr] gap-2">
+      <div className="mt-1.5 grid min-w-0 grid-cols-[34px_minmax(0,1fr)] gap-2">
         <span />
-        <div className="grid grid-cols-3 text-center text-[11px] tabular-nums">
+        <div className="grid min-w-0 grid-cols-3 gap-1.5 text-center text-[10.5px] tabular-nums">
           {groups.map((group) => (
             <span
               key={group.label}
-              className={cn(group.highlight ? "font-bold text-strong" : "text-muted")}
+              title={group.label}
+              className={cn("truncate", group.highlight ? "font-bold text-strong" : "text-muted")}
             >
               {group.label}
             </span>
@@ -856,11 +905,11 @@ export function SensitivityColumnsChart({
         </div>
       </div>
 
-      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-line/8 pt-2 text-[11px]">
+      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1 border-t border-line/8 pt-2 text-[10.5px]">
         {seriesConfig.map((item) => (
           <span key={item.key} className="inline-flex items-center gap-1.5 font-medium text-body">
             <span
-              className="h-2 w-2 rounded-full"
+              className="h-2 w-2 shrink-0 rounded-full"
               style={{ backgroundColor: item.color }}
               aria-hidden="true"
             />
