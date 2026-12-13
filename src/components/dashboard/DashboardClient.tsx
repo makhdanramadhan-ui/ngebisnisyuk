@@ -295,7 +295,7 @@ export function DashboardClient() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-plan-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs"
           onClick={() => {
             if (!isDeleting) setPlanToDelete(null);
           }}

@@ -2,6 +2,7 @@
 
 import { X } from "lucide-react";
 import { useEffect, useId, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/client/format";
 
 export type ChartSectionTab = {
@@ -51,14 +52,14 @@ export function ChartPreviewModal({
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6"
     >
       <button
         type="button"
@@ -111,6 +112,7 @@ export function ChartPreviewModal({
 
         <div className="flex-1 overflow-y-auto p-5 sm:p-7">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

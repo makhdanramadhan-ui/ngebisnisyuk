@@ -32,7 +32,7 @@ export default function DashboardPage() {
       </div>
 
       <Navbar variant="dashboard" />
-      <div className="relative z-10 flex-1">
+      <div className="relative flex-1">
         <AuthGuard>
           <Suspense
             fallback={
@@ -46,7 +46,7 @@ export default function DashboardPage() {
           </Suspense>
         </AuthGuard>
       </div>
-      <div className="relative z-10">
+      <div className="relative">
         <Footer />
       </div>
     </div>
