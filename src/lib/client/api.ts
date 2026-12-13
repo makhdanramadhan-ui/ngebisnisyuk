@@ -99,6 +99,13 @@ export async function fetchReport(reportId: string): Promise<ReportDetailRespons
   return parseJsonResponse<ReportDetailResponse>(res);
 }
 
+export async function deleteReport(reportId: string): Promise<{ deletedId: string }> {
+  const res = await fetch(`/api/reports/${encodeURIComponent(reportId)}`, {
+    method: "DELETE",
+  });
+  return parseJsonResponse<{ deletedId: string }>(res);
+}
+
 export async function addManualCompetitor(
   reportId: string,
   payload: { category: BusinessCategory; lat: number; lng: number; name: string },

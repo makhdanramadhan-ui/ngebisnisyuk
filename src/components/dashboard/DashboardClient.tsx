@@ -1,15 +1,26 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { Loader2, Plus, Sparkles, Store } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Loader2, Plus, Sparkles, Store, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AssistantWidget } from "@/components/assistant/AssistantWidget";
-import { fetchCurrentSession } from "@/lib/auth/client";
+import { fetchCurrentSession, type UserReportSummary } from "@/lib/auth/client";
+import { ApiClientError, deleteReport } from "@/lib/client/api";
 import { cn } from "@/lib/client/format";
-import { getOnlineReportById, subscribeOnlineStorage } from "@/lib/client/onlineStorage";
-import { parsePlanParam, planHref, usePlanOptions } from "@/lib/client/planHistory";
+import {
+  getOnlineReportById,
+  removeOnlineHistoryItem,
+  subscribeOnlineStorage,
+} from "@/lib/client/onlineStorage";
+import {
+  parsePlanParam,
+  planHref,
+  usePlanOptions,
+  type PlanOption,
+} from "@/lib/client/planHistory";
+import { removeReportHistoryItem } from "@/lib/client/storage";
 import { useHydrated } from "@/lib/client/useHydrated";
 import type { OnlineAnalysisResult } from "@/lib/online/types";
 import { OfflineAnalyticsBoard } from "./OfflineAnalyticsBoard";
@@ -18,8 +29,12 @@ import { OnlineAnalyticsBoard } from "./OnlineAnalyticsBoard";
 export function DashboardClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const queryClient = useQueryClient();
   const { plans, isLoading } = usePlanOptions();
   const hydrated = useHydrated();
+  const [planToDelete, setPlanToDelete] = useState<PlanOption | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const { data: session } = useQuery({
     queryKey: ["auth", "session"],
@@ -61,9 +76,68 @@ export function DashboardClient() {
     }
   }, [activeParam, activePlan, isLoading, router]);
 
+  useEffect(() => {
+    if (!planToDelete) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape" && !isDeleting) {
+        setPlanToDelete(null);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [planToDelete, isDeleting]);
+
   function handleOnlineUpdated(next: OnlineAnalysisResult) {
     if (next.id !== activePlan?.id) {
       router.replace(planHref({ model: "online", id: next.id }), { scroll: false });
+    }
+  }
+
+  async function handleConfirmDelete() {
+    if (!planToDelete || isDeleting) return;
+    setIsDeleting(true);
+    setDeleteError(null);
+
+    const target = planToDelete;
+    const remaining = plans.filter((plan) => plan.key !== target.key);
+
+    try {
+      if (target.model === "offline") {
+        try {
+          await deleteReport(target.id);
+        } catch (err) {
+          // Allow cleanup if report only exists in localStorage or auth is unavailable
+          if (
+            !(err instanceof ApiClientError) ||
+            (err.status !== 404 && err.status !== 401 && err.status !== 503)
+          ) {
+            throw err;
+          }
+        }
+        removeReportHistoryItem(target.id);
+        queryClient.setQueryData<UserReportSummary[] | undefined>(["reports", "history"], (prev) =>
+          prev ? prev.filter((item) => item.id !== target.id) : prev,
+        );
+        void queryClient.invalidateQueries({ queryKey: ["reports", "history"] });
+      } else {
+        removeOnlineHistoryItem(target.id);
+      }
+
+      setPlanToDelete(null);
+
+      if (activePlan?.key === target.key) {
+        if (remaining[0]) {
+          router.replace(planHref(remaining[0]), { scroll: false });
+        } else {
+          router.replace("/dashboard", { scroll: false });
+        }
+      }
+    } catch (err) {
+      setDeleteError(
+        err instanceof Error ? err.message : "Gagal menghapus rencana bisnis. Silakan coba lagi.",
+      );
+    } finally {
+      setIsDeleting(false);
     }
   }
 
@@ -125,7 +199,7 @@ export function DashboardClient() {
 
       {/* Horizontal Plan Switcher Pills (Left) + Analytics Section Title (Right) */}
       <div className="mb-5 grid grid-cols-1 items-center gap-3 xl:grid-cols-12">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 xl:col-span-7">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1.5 [scrollbar-width:thin] xl:col-span-7">
           <Link
             href="/planning"
             aria-label="Buat rencana usaha baru"
@@ -138,30 +212,46 @@ export function DashboardClient() {
           {plans.slice(0, 6).map((plan) => {
             const isActive = activePlan.key === plan.key;
             return (
-              <Link
+              <div
                 key={plan.key}
-                href={planHref(plan)}
                 className={cn(
-                  "inline-flex h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 text-xs font-medium transition-colors",
+                  "inline-flex h-9 shrink-0 items-center rounded-full border transition-colors",
                   isActive
                     ? "border-accent-soft/75 bg-raised text-strong shadow-xs"
                     : "border-line/12 bg-surface/75 text-muted hover:border-line/25 hover:text-strong",
                 )}
               >
-                {isActive && (
-                  <span className="h-2 w-2 shrink-0 rounded-full bg-success" aria-hidden="true" />
-                )}
-                <span className="max-w-[165px] truncate">{plan.title}</span>
-                <span className="text-[10.5px] opacity-70">
-                  ({plan.model === "offline" ? "Offline" : "Online"})
-                </span>
-              </Link>
+                <Link
+                  href={planHref(plan)}
+                  className="inline-flex h-full items-center gap-2 pl-3.5 pr-1.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
+                >
+                  {isActive && (
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-success" aria-hidden="true" />
+                  )}
+                  <span className="max-w-[155px] truncate">{plan.title}</span>
+                  <span className="text-[10.5px] opacity-70">
+                    ({plan.model === "offline" ? "Offline" : "Online"})
+                  </span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDeleteError(null);
+                    setPlanToDelete(plan);
+                  }}
+                  aria-label={`Hapus rencana ${plan.title}`}
+                  title={`Hapus rencana ${plan.title}`}
+                  className="mr-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-danger-strong/20 hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-danger"
+                >
+                  <X className="h-3 w-3" aria-hidden="true" />
+                </button>
+              </div>
             );
           })}
         </div>
 
-        <div className="flex items-center justify-between xl:col-span-5">
-          <h2 className="text-lg font-semibold tracking-[-0.01em] text-strong sm:text-[21px]">
+        <div className="flex items-center justify-start xl:col-span-5 xl:justify-end">
+          <h2 className="text-lg font-semibold tracking-[-0.01em] text-strong sm:text-[21px] xl:text-right">
             {activePlan.model === "offline"
               ? "Analitik Mendalam & Komposisi"
               : "Analitik Niche, Harga & Profit"}
@@ -199,6 +289,78 @@ export function DashboardClient() {
       )}
 
       <AssistantWidget reportId={activePlan.model === "offline" ? activePlan.id : undefined} />
+
+      {planToDelete && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-plan-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs"
+          onClick={() => {
+            if (!isDeleting) setPlanToDelete(null);
+          }}
+        >
+          <div
+            className="mercury-card w-full max-w-md rounded-3xl p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-danger-strong/20 text-danger">
+                <Trash2 className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h3 id="delete-plan-title" className="text-base font-semibold text-strong">
+                  Hapus rencana bisnis?
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted">
+                  Rencana{" "}
+                  <strong className="font-semibold text-strong">{planToDelete.title}</strong> (
+                  {planToDelete.model === "offline" ? "Bisnis Offline" : "Bisnis Online"}) beserta
+                  hasil simulasinya akan dihapus permanen.
+                </p>
+              </div>
+            </div>
+
+            {deleteError && (
+              <p
+                role="alert"
+                className="mt-4 rounded-xl border border-danger/30 bg-danger-strong/15 px-3 py-2 text-xs text-danger"
+              >
+                {deleteError}
+              </p>
+            )}
+
+            <div className="mt-6 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => setPlanToDelete(null)}
+                className="mercury-btn-frosted inline-flex h-10 items-center rounded-full px-4 text-xs font-medium disabled:opacity-50"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => void handleConfirmDelete()}
+                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-danger-strong px-4 text-xs font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+              >
+                {isDeleting ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                    <span>Menghapus...</span>
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Hapus Rencana</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

@@ -118,6 +118,19 @@ export function getOnlineReportById(id: string): OnlineAnalysisResult | null {
   return loadOnlineHistory().find((entry) => entry.id === id) ?? null;
 }
 
+export function removeOnlineHistoryItem(id: string): void {
+  if (!isBrowser()) return;
+  try {
+    const next = loadOnlineHistory().filter((entry) => entry.id !== id);
+    window.localStorage.setItem(ONLINE_HISTORY_KEY, JSON.stringify(next));
+    window.localStorage.removeItem(`${ONLINE_EXTRAS_PREFIX}${id}`);
+    extrasCache.delete(id);
+    emitChange();
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export function getOnlineExtras(reportId: string): OnlineStoredExtras {
   if (!isBrowser()) return EMPTY_EXTRAS;
   try {
