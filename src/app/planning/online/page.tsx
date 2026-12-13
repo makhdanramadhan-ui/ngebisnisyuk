@@ -13,12 +13,7 @@ export default function PlanningOnlinePage() {
   return (
     <AuthGuard>
       <PlanningWorkspace mode="online">
-        <PlanningHeader
-          mode="online"
-          eyebrow="Rencana usaha online"
-          title="Rancang usaha online Anda"
-          description="Pilih niche, bandingkan marketplace, dan hitung margin sebelum mulai berjualan."
-        />
+        <PlanningHeader title="Rencana usaha online" />
         <OnlinePlanner />
       </PlanningWorkspace>
     </AuthGuard>

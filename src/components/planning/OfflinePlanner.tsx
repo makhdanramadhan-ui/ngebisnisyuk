@@ -266,7 +266,7 @@ export function OfflinePlanner() {
   const radiusProgress = ((radiusKm - 0.5) / 1.5) * 100;
 
   return (
-    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_412px]">
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_390px]">
       <PlanningPanel className="min-w-0 p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -277,27 +277,21 @@ export function OfflinePlanner() {
               Pilih kategori, atur radius, lalu baca peluang di sekitar titik usaha.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-line/10 bg-line/[0.04] px-3 py-1.5 font-mono text-[10px] text-muted tabular-nums">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent-soft" aria-hidden="true" />
-              {lat.toFixed(4)}, {lng.toFixed(4)}
-            </span>
-            <button
-              type="button"
-              onClick={() => setShowAllCategories((value) => !value)}
-              aria-expanded={showAllCategories}
-              aria-controls="offline-category-picker"
-              className={cn(
-                "inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
-                showAllCategories
-                  ? "border-accent/50 bg-accent/15 text-strong"
-                  : "border-line/10 bg-line/[0.04] text-muted hover:border-line/20 hover:text-strong",
-              )}
-            >
-              <ListFilter className="h-3 w-3" aria-hidden="true" />
-              Kategori lain
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setShowAllCategories((value) => !value)}
+            aria-expanded={showAllCategories}
+            aria-controls="offline-category-picker"
+            className={cn(
+              "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
+              showAllCategories
+                ? "border-accent/50 bg-accent/15 text-strong"
+                : "border-line/10 bg-line/[0.04] text-muted hover:border-line/20 hover:text-strong",
+            )}
+          >
+            <ListFilter className="h-3.5 w-3.5" aria-hidden="true" />
+            Kategori lain
+          </button>
         </div>
 
         <div className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-8">
@@ -393,7 +387,7 @@ export function OfflinePlanner() {
             lng={lng}
             radiusKm={radiusKm}
             onSelectPoint={handleMapClick}
-            className="planning-map h-[340px] sm:h-[380px]"
+            className="planning-map h-[380px] sm:h-[430px]"
             hideHint
           />
 
@@ -584,16 +578,13 @@ export function OfflinePlanner() {
         <PlanningPanel className="p-5">
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-base font-medium text-strong">Atur radius</h3>
-            <span className="rounded-full border border-line/10 bg-line/[0.04] px-2.5 py-1 font-mono text-[10px] text-muted tabular-nums">
-              {radiusKm.toFixed(1).replace(".", ",")} km
-            </span>
           </div>
-          <p className="mt-2 text-2xl font-[480] tracking-[-0.03em] text-strong tabular-nums">
-            {radiusKm.toFixed(1).replace(".", ",")} km
-          </p>
-          <p className="mt-0.5 text-[11px] text-muted">
-            ± {walkingMinutes} menit berjalan kaki dari titik usaha
-          </p>
+          <div className="mt-2 flex flex-wrap items-baseline gap-2">
+            <p className="text-2xl font-medium tracking-[-0.03em] text-strong tabular-nums">
+              {radiusKm.toFixed(1).replace(".", ",")} km
+            </p>
+            <p className="text-xs text-muted">&plusmn; {walkingMinutes} menit berjalan kaki</p>
+          </div>
 
           <div className="mt-3 grid grid-cols-3 gap-2">
             {ALLOWED_RADII_KM.map((r) => {
@@ -732,13 +723,13 @@ export function OfflinePlanner() {
               </>
             ) : (
               <>
-                <span>Analisis Lokasi</span>
+                <span>Mulai Analisis</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </>
             )}
           </button>
           <p className="text-center text-[10px] text-muted">
-            Ringkasan akan disimpan sebagai draft lokal
+            Ringkasan akan disimpan sebagai draft
           </p>
         </div>
       </form>
