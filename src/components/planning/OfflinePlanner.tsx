@@ -57,6 +57,7 @@ export function OfflinePlanner() {
   const [radiusKm, setRadiusKm] = useState<0.5 | 1 | 2>(1);
 
   // Explicit geocode search (button click or Enter only — never live autocomplete)
+  const [searchMode, setSearchMode] = useState<"city" | "address">("city");
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<GeocodeResultItem[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -82,17 +83,29 @@ export function OfflinePlanner() {
     e?.preventDefault();
     const trimmed = searchQuery.trim();
     if (trimmed.length < 2) {
-      setSearchError("Ketik minimal 2 karakter alamat, jalan, atau kecamatan di Indonesia.");
+      setSearchError(
+        searchMode === "city"
+          ? "Ketik minimal 2 karakter nama kota di Indonesia."
+          : "Ketik minimal 2 karakter alamat, jalan, atau kecamatan di Indonesia.",
+      );
       return;
     }
 
     setSearchError(null);
     setIsSearching(true);
     try {
-      const results = await searchGeocode(trimmed, 5);
+      const query =
+        searchMode === "city" && !/\bindonesia\b/i.test(trimmed)
+          ? `${trimmed}, Indonesia`
+          : trimmed;
+      const results = await searchGeocode(query, 6);
       setSearchResults(results);
       if (results.length === 0) {
-        setSearchError("Lokasi tidak ditemukan. Coba nama kecamatan atau kota terdekat.");
+        setSearchError(
+          searchMode === "city"
+            ? "Kota tidak ditemukan. Coba nama kota lain atau tulis nama kecamatan."
+            : "Lokasi tidak ditemukan. Coba nama kecamatan atau kota terdekat.",
+        );
       }
     } catch (err) {
       setSearchError(
@@ -103,11 +116,18 @@ export function OfflinePlanner() {
     }
   }
 
+  function handleSearchModeChange(nextMode: "city" | "address") {
+    setSearchMode(nextMode);
+    setSearchResults([]);
+    setSearchError(null);
+  }
+
   function handleSelectCandidate(item: GeocodeResultItem) {
     setLat(Number(item.lat.toFixed(6)));
     setLng(Number(item.lng.toFixed(6)));
     setAddress(item.displayName);
     setSearchResults([]);
+    setSearchError(null);
     setAnalyzeError(null);
   }
 
@@ -257,6 +277,42 @@ export function OfflinePlanner() {
 
         {/* Search Pill + Presets */}
         <div className="mt-5 space-y-3">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div
+              role="group"
+              aria-label="Jenis pencarian lokasi"
+              className="inline-flex w-fit rounded-full border border-line/12 bg-raised p-0.5"
+            >
+              <button
+                type="button"
+                onClick={() => handleSearchModeChange("city")}
+                aria-pressed={searchMode === "city"}
+                className={cn(
+                  "h-8 rounded-full px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-accent-soft",
+                  searchMode === "city" ? "bg-accent text-white" : "text-muted hover:text-body",
+                )}
+              >
+                Kota
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSearchModeChange("address")}
+                aria-pressed={searchMode === "address"}
+                className={cn(
+                  "h-8 rounded-full px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-accent-soft",
+                  searchMode === "address" ? "bg-accent text-white" : "text-muted hover:text-body",
+                )}
+              >
+                Alamat
+              </button>
+            </div>
+            <p className="text-xs text-muted">
+              {searchMode === "city"
+                ? "Contoh: Bandung, Surabaya, Makassar. Tekan Enter, lalu pilih hasilnya."
+                : "Cari alamat lengkap, lalu pilih hasilnya."}
+            </p>
+          </div>
+
           <form
             onSubmit={handleGeocodeSearch}
             className="mercury-search-pill flex h-12 w-full items-center gap-2 rounded-4xl pl-4 pr-1.5 focus-within:outline-2 focus-within:outline-accent"
@@ -266,8 +322,14 @@ export function OfflinePlanner() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari nama jalan, kecamatan, atau kota di Indonesia (tekan Enter)..."
-              aria-label="Cari alamat di Indonesia"
+              placeholder={
+                searchMode === "city"
+                  ? "Cari kota di Indonesia..."
+                  : "Cari nama jalan, kecamatan, atau kode pos di Indonesia (tekan Enter)..."
+              }
+              aria-label={
+                searchMode === "city" ? "Cari kota di Indonesia" : "Cari alamat di Indonesia"
+              }
               className="w-full bg-transparent text-sm text-body placeholder:text-muted focus:outline-none"
             />
             <button
@@ -278,7 +340,12 @@ export function OfflinePlanner() {
               {isSearching ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               ) : (
-                <span>Cari</span>
+                <span>
+                  <span className="hidden sm:inline">
+                    {searchMode === "city" ? "Cari kota" : "Cari"}
+                  </span>
+                  <span className="sm:hidden">Cari</span>
+                </span>
               )}
             </button>
           </form>
@@ -290,28 +357,33 @@ export function OfflinePlanner() {
           )}
 
           {searchResults.length > 0 && (
-            <ul className="divide-y divide-line/10 overflow-hidden rounded-2xl border border-line/12 bg-raised shadow-sm">
-              {searchResults.map((item) => (
-                <li key={item.placeId}>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectCandidate(item)}
-                    className="flex w-full items-start gap-2.5 px-4 py-3 text-left text-sm transition-colors hover:bg-raised-hover focus-visible:bg-raised-hover focus-visible:outline-none"
-                  >
-                    <MapPin
-                      className="mt-0.5 h-4 w-4 shrink-0 text-accent-soft"
-                      aria-hidden="true"
-                    />
-                    <div>
-                      <p className="font-medium text-strong">{item.displayName}</p>
-                      <p className="font-mono text-xs text-muted tabular-nums">
-                        {item.lat.toFixed(4)}, {item.lng.toFixed(4)}
-                      </p>
-                    </div>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <div className="space-y-1.5">
+              <p className="px-1 text-xs font-medium text-muted">
+                {searchMode === "city" ? "Kota ditemukan" : "Alamat ditemukan"}
+              </p>
+              <ul className="divide-y divide-line/10 overflow-hidden rounded-2xl border border-line/12 bg-raised shadow-sm">
+                {searchResults.map((item) => (
+                  <li key={item.placeId}>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectCandidate(item)}
+                      className="flex w-full items-start gap-2.5 px-4 py-3 text-left text-sm transition-colors hover:bg-raised-hover focus-visible:bg-raised-hover focus-visible:outline-none"
+                    >
+                      <MapPin
+                        className="mt-0.5 h-4 w-4 shrink-0 text-accent-soft"
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <p className="font-medium text-strong">{item.displayName}</p>
+                        <p className="font-mono text-xs text-muted tabular-nums">
+                          {item.lat.toFixed(4)}, {item.lng.toFixed(4)}
+                        </p>
+                      </div>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
 
           {/* Demo Presets & Geolocation */}
