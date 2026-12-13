@@ -25,9 +25,9 @@ export function PlanningWorkspace({ mode, children }: PlanningWorkspaceProps) {
   return (
     <div className="planning-canvas relative min-h-screen overflow-x-clip text-body">
       <PlanningGlow />
-      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[1440px] flex-col px-3 pb-10 pt-3 sm:px-6 sm:pt-4 lg:px-8">
-        <PlanningTopBar mode={mode} />
-        <main className="mt-5 min-w-0 flex-1">{children}</main>
+      <PlanningTopBar mode={mode} />
+      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col px-3 pb-10 pt-5 sm:px-6 lg:px-8">
+        <main className="min-w-0 flex-1">{children}</main>
       </div>
     </div>
   );
@@ -91,8 +91,8 @@ function PlanningTopBar({ mode }: { mode: PlanningMode }) {
   }
 
   return (
-    <header className="rounded-[22px] border border-line/10 bg-surface/70 p-2 shadow-[0_16px_50px_rgba(0,0,0,0.16)] backdrop-blur-2xl">
-      <div className="flex h-12 items-center gap-2">
+    <header className="sticky top-0 z-30 w-full border-b border-line/10 bg-surface/85 backdrop-blur-2xl">
+      <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center gap-2 px-3 sm:px-6 lg:px-8">
         <Link
           href="/planning"
           aria-label="Kembali ke semua mode perencanaan"
