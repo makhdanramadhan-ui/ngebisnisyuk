@@ -1,0 +1,992 @@
+"use client";
+
+import { Maximize2, Sparkles } from "lucide-react";
+import type { ReactNode } from "react";
+import type { AiAdvice } from "@/lib/ai/advisor";
+import { cn, formatNumber } from "@/lib/client/format";
+import type {
+  CumulativeCashflowSeries,
+  DonutSegment,
+  HistogramBucket,
+  SpatialPoint,
+} from "./chartMath";
+
+type BadgeTone = "accent" | "success" | "warning" | "danger" | "neutral";
+
+const BADGE_CLASSES: Record<BadgeTone, string> = {
+  accent: "border-accent-soft/35 bg-accent/20 text-accent-soft",
+  success: "border-success/35 bg-success-strong/20 text-success",
+  warning: "border-warning/35 bg-warning-strong/20 text-warning",
+  danger: "border-danger/35 bg-danger-strong/20 text-danger",
+  neutral: "border-line/15 bg-raised text-body",
+};
+
+export type ChartCardButtonProps = {
+  title: string;
+  subtitle: string;
+  badge?: { text: string; tone?: BadgeTone };
+  highlighted?: boolean;
+  onOpen: () => void;
+  className?: string;
+  children: ReactNode;
+};
+
+/** Interactive clickable chart card that opens a full detailed preview modal on click. */
+export function ChartCardButton({
+  title,
+  subtitle,
+  badge,
+  highlighted = false,
+  onOpen,
+  className,
+  children,
+}: ChartCardButtonProps) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className={cn(
+        "group mercury-card mercury-card-hover relative flex h-full w-full flex-col justify-between rounded-3xl p-4 text-left transition-colors sm:p-5",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
+        highlighted && "border-accent-soft/65 ring-1 ring-accent-soft/25",
+        className,
+      )}
+    >
+      <div className="flex w-full items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h3 className="truncate text-[15px] font-semibold leading-snug text-strong">{title}</h3>
+          <p className="mt-0.5 truncate text-[11px] font-medium text-muted">{subtitle}</p>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1.5">
+          {badge && (
+            <span
+              className={cn(
+                "rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tabular-nums",
+                BADGE_CLASSES[badge.tone ?? "neutral"],
+              )}
+            >
+              {badge.text}
+            </span>
+          )}
+          <span
+            aria-hidden="true"
+            className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-line/10 bg-raised text-muted transition-colors group-hover:border-accent-soft/40 group-hover:text-accent-soft"
+          >
+            <Maximize2 className="h-3 w-3" />
+          </span>
+        </div>
+      </div>
+
+      <div className="mt-3 flex w-full flex-1 flex-col justify-between">{children}</div>
+    </button>
+  );
+}
+
+type RadialScoreGaugeProps = {
+  score: number | null;
+  statusLabel: string;
+  miniTitle: string;
+  miniBars: Array<{ label: string; value: number; highlight?: boolean }>;
+};
+
+function describeGaugeArc(
+  cx: number,
+  cy: number,
+  r: number,
+  startDeg: number,
+  endDeg: number,
+): { path: string; endX: number; endY: number } {
+  const rad = (deg: number) => (deg * Math.PI) / 180;
+  const x0 = cx + r * Math.cos(rad(startDeg));
+  const y0 = cy + r * Math.sin(rad(startDeg));
+  const x1 = cx + r * Math.cos(rad(endDeg));
+  const y1 = cy + r * Math.sin(rad(endDeg));
+  const sweep = endDeg - startDeg;
+  const largeArc = sweep > 180 ? 1 : 0;
+  return {
+    path: `M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${r} ${r} 0 ${largeArc} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`,
+    endX: x1,
+    endY: y1,
+  };
+}
+
+/** 240-degree radial gauge paired with a compact 3-column mini comparison chart. */
+export function RadialScoreGaugeChart({
+  score,
+  statusLabel,
+  miniTitle,
+  miniBars,
+}: RadialScoreGaugeProps) {
+  const clamped = score !== null ? Math.max(0, Math.min(100, score)) : 0;
+  const startDeg = 150;
+  const totalSweep = 240;
+  const trackArc = describeGaugeArc(110, 68, 48, startDeg, startDeg + totalSweep);
+  const activeSweep = Math.max(4, (clamped / 100) * totalSweep);
+  const activeArc = describeGaugeArc(110, 68, 48, startDeg, startDeg + activeSweep);
+  const maxMini = Math.max(1, ...miniBars.map((item) => item.value));
+
+  return (
+    <div className="flex flex-1 flex-col justify-between gap-2.5">
+      <div className="rounded-2xl border border-line/10 bg-canvas/75 px-3 py-2">
+        <svg
+          viewBox="0 0 220 116"
+          className="mx-auto h-[112px] w-full max-w-[220px]"
+          role="img"
+          aria-label={`Skor ${score !== null ? `${score} dari 100` : "Belum terkalibrasi"}`}
+        >
+          <path
+            d={trackArc.path}
+            fill="none"
+            stroke="var(--raised)"
+            strokeWidth="12"
+            strokeLinecap="round"
+          />
+          {score !== null && (
+            <>
+              <path
+                d={activeArc.path}
+                fill="none"
+                stroke="var(--accent)"
+                strokeWidth="12"
+                strokeLinecap="round"
+              />
+              <circle
+                cx={activeArc.endX}
+                cy={activeArc.endY}
+                r="5"
+                fill="var(--success)"
+                stroke="var(--strong)"
+                strokeWidth="1.5"
+              />
+            </>
+          )}
+          <text
+            x="110"
+            y="67"
+            textAnchor="middle"
+            className="fill-strong text-[28px] font-bold tabular-nums"
+          >
+            {score !== null ? score : "-"}
+          </text>
+          <text
+            x="110"
+            y="89"
+            textAnchor="middle"
+            className="fill-success text-[11px] font-semibold"
+          >
+            {score !== null ? `/ 100 · ${statusLabel}` : statusLabel}
+          </text>
+        </svg>
+      </div>
+
+      <div className="rounded-2xl border border-line/10 bg-canvas/75 p-3">
+        <p className="text-[11px] font-semibold text-muted">{miniTitle}</p>
+        <div className="mt-2 grid grid-cols-3 items-end gap-2">
+          {miniBars.map((bar) => {
+            const pct = Math.max(18, Math.round((bar.value / maxMini) * 100));
+            return (
+              <div key={bar.label} className="flex flex-col items-center gap-1">
+                <span
+                  className={cn(
+                    "text-[11px] font-bold tabular-nums",
+                    bar.highlight ? "text-accent-soft" : "text-muted",
+                  )}
+                >
+                  {formatNumber(bar.value, 0)}
+                </span>
+                <div className="flex h-8 w-full max-w-[44px] items-end justify-center">
+                  <div
+                    className={cn(
+                      "w-full rounded-t-md rounded-b-[2px] transition-all",
+                      bar.highlight ? "bg-accent" : "bg-raised-hover",
+                    )}
+                    style={{ height: `${Math.round((pct / 100) * 30)}px` }}
+                  />
+                </div>
+                <span
+                  className={cn(
+                    "truncate text-[11px]",
+                    bar.highlight ? "font-bold text-strong" : "font-medium text-muted",
+                  )}
+                >
+                  {bar.label}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+type HorizontalBarItem = {
+  id: string;
+  label: string;
+  value: number;
+  maxValue?: number;
+  color: string;
+  highlight?: boolean;
+};
+
+/** Horizontal ranked bar chart inside recessed canvas plot. */
+export function HorizontalRankingChart({
+  items,
+  ticks = [0, 25, 50, 75, 100],
+  formatValue = (v) => String(Math.round(v)),
+}: {
+  items: HorizontalBarItem[];
+  ticks?: number[];
+  formatValue?: (value: number) => string;
+}) {
+  const maxVal = Math.max(1, ...items.map((item) => item.maxValue ?? 100));
+
+  return (
+    <div className="flex flex-1 flex-col justify-between rounded-2xl border border-line/10 bg-canvas/75 p-3">
+      <div className="relative space-y-2.5">
+        {items.map((item) => {
+          const widthPct = Math.max(4, Math.min(100, (item.value / maxVal) * 100));
+          return (
+            <div key={item.id} className="grid grid-cols-[88px_1fr_44px] items-center gap-2">
+              <span
+                className={cn(
+                  "truncate text-[11.5px]",
+                  item.highlight ? "font-bold text-strong" : "font-medium text-body",
+                )}
+              >
+                {item.label}
+              </span>
+              <div className="relative h-4 overflow-hidden rounded-full bg-raised">
+                <div
+                  className="h-full rounded-full transition-all"
+                  style={{ width: `${widthPct}%`, backgroundColor: item.color }}
+                />
+              </div>
+              <span
+                className={cn(
+                  "text-right text-[11.5px] tabular-nums",
+                  item.highlight ? "font-bold text-accent-soft" : "font-semibold text-muted",
+                )}
+              >
+                {formatValue(item.value)}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="mt-3 grid grid-cols-[88px_1fr_44px] items-center gap-2 border-t border-line/8 pt-2">
+        <span />
+        <div className="flex items-center justify-between text-[11px] font-medium tabular-nums text-muted">
+          {ticks.map((tick) => (
+            <span key={tick}>{formatValue(tick)}</span>
+          ))}
+        </div>
+        <span />
+      </div>
+    </div>
+  );
+}
+
+/** 12-month cumulative cashflow & BEP intersection SVG area/line plot. */
+export function CumulativeBepAreaChart({
+  series,
+  targetLegend,
+  pessimisticLegend,
+}: {
+  series: CumulativeCashflowSeries | null;
+  targetLegend?: string;
+  pessimisticLegend?: string;
+}) {
+  if (!series) {
+    return (
+      <div className="flex flex-1 flex-col justify-between rounded-2xl border border-line/10 bg-canvas/75 p-3">
+        <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-line/12 px-4 py-6 text-center">
+          <div className="mb-2 h-[1px] w-full max-w-[220px] border-t border-dashed border-accent-soft/45" />
+          <p className="text-xs font-medium text-strong">Simulasi BEP belum dihitung</p>
+          <p className="mt-1 max-w-[240px] text-[11px] leading-relaxed text-muted">
+            Klik kartu ini untuk mengisi modal dan target penjualan harian agar kurva 12 bulan
+            tampil akurat.
+          </p>
+        </div>
+        <div className="mt-2 flex items-center justify-between text-[11px] text-muted">
+          <span>B0</span>
+          <span>B3</span>
+          <span>B6</span>
+          <span>B9</span>
+          <span>B12</span>
+        </div>
+      </div>
+    );
+  }
+
+  const x0 = 44;
+  const xEnd = 304;
+  const yTop = 18;
+  const yBottom = 148;
+  const range = Math.max(1, series.maxY - series.minY);
+  const toX = (month: number) => x0 + (month / 12) * (xEnd - x0);
+  const toY = (val: number) => yBottom - ((val - series.minY) / range) * (yBottom - yTop);
+
+  const zeroY = Math.max(yTop, Math.min(yBottom, toY(0)));
+  const modalVal = series.points[0]?.target ?? 0;
+
+  const targetCoords = series.points.map(
+    (pt) => `${toX(pt.month).toFixed(1)},${toY(pt.target).toFixed(1)}`,
+  );
+  const pessCoords = series.points.map(
+    (pt) => `${toX(pt.month).toFixed(1)},${toY(pt.pessimistic).toFixed(1)}`,
+  );
+
+  const bepClamped = series.bepMonth !== null ? Math.max(0, Math.min(12, series.bepMonth)) : null;
+  const bepX = bepClamped !== null ? toX(bepClamped) : null;
+
+  const startY = toY(series.points[0]!.target);
+  const endY = toY(series.points[12]!.target);
+  const formatCompactJuta = (val: number) => {
+    const jt = val / 1_000_000;
+    const prefix = jt > 0 ? "+" : "";
+    return `${prefix}${formatNumber(jt, Math.abs(jt) < 10 ? 1 : 0)}jt`;
+  };
+
+  const deficitPolygon =
+    bepX !== null
+      ? `${x0},${zeroY.toFixed(1)} ${x0},${startY.toFixed(1)} ${bepX.toFixed(1)},${zeroY.toFixed(1)}`
+      : `${x0},${zeroY.toFixed(1)} ${x0},${startY.toFixed(1)} ${xEnd},${endY.toFixed(1)} ${xEnd},${zeroY.toFixed(1)}`;
+
+  const profitPolygon =
+    bepX !== null && series.points[12]!.target > 0
+      ? `${bepX.toFixed(1)},${zeroY.toFixed(1)} ${xEnd},${endY.toFixed(1)} ${xEnd},${zeroY.toFixed(1)}`
+      : null;
+
+  return (
+    <div className="flex flex-1 flex-col justify-between rounded-2xl border border-line/10 bg-canvas/75 p-3">
+      <svg
+        viewBox="0 0 320 176"
+        className="h-[176px] w-full"
+        role="img"
+        aria-label="Kurva arus kas dan titik impas BEP 12 bulan"
+      >
+        <line
+          x1={x0}
+          y1={yTop + 8}
+          x2={xEnd}
+          y2={yTop + 8}
+          stroke="var(--line)"
+          strokeOpacity="0.08"
+        />
+        <line
+          x1={x0}
+          y1={(yTop + zeroY) / 2}
+          x2={xEnd}
+          y2={(yTop + zeroY) / 2}
+          stroke="var(--line)"
+          strokeOpacity="0.08"
+        />
+        <line
+          x1={x0}
+          y1={zeroY}
+          x2={xEnd}
+          y2={zeroY}
+          stroke="var(--accent-soft)"
+          strokeOpacity="0.45"
+          strokeDasharray="4 4"
+        />
+        <line x1={x0} y1={startY} x2={xEnd} y2={startY} stroke="var(--line)" strokeOpacity="0.08" />
+
+        <text
+          x="38"
+          y={yTop + 12}
+          textAnchor="end"
+          className="fill-muted text-[10.5px] tabular-nums"
+        >
+          {formatCompactJuta(series.maxY)}
+        </text>
+        <text x="38" y={zeroY + 4} textAnchor="end" className="fill-strong text-[10.5px] font-bold">
+          Rp 0
+        </text>
+        <text
+          x="38"
+          y={startY + 4}
+          textAnchor="end"
+          className="fill-danger text-[10.5px] tabular-nums"
+        >
+          {formatCompactJuta(modalVal)}
+        </text>
+
+        <polygon points={deficitPolygon} fill="var(--danger)" fillOpacity="0.16" />
+        {profitPolygon && (
+          <polygon points={profitPolygon} fill="var(--success)" fillOpacity="0.16" />
+        )}
+
+        <polyline
+          points={pessCoords.join(" ")}
+          fill="none"
+          stroke="var(--accent-soft)"
+          strokeOpacity="0.6"
+          strokeWidth="1.7"
+          strokeDasharray="4 4"
+        />
+        <polyline
+          points={targetCoords.join(" ")}
+          fill="none"
+          stroke={series.points[12]!.target >= 0 ? "var(--success)" : "var(--warning)"}
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+
+        {bepX !== null && series.bepMonth !== null && (
+          <g>
+            <circle
+              cx={bepX}
+              cy={zeroY}
+              r="5"
+              fill="var(--strong)"
+              stroke="var(--success)"
+              strokeWidth="2.5"
+            />
+            <rect
+              x={Math.max(x0 + 4, Math.min(xEnd - 96, bepX - 42))}
+              y={Math.max(4, zeroY - 30)}
+              width="92"
+              height="20"
+              rx="10"
+              fill="var(--surface-2)"
+              stroke="var(--success)"
+              strokeOpacity="0.55"
+            />
+            <text
+              x={Math.max(x0 + 50, Math.min(xEnd - 50, bepX + 4))}
+              y={Math.max(17, zeroY - 17)}
+              textAnchor="middle"
+              className="fill-success text-[10.5px] font-bold tabular-nums"
+            >
+              Impas {formatNumber(series.bepMonth, 1)} bln
+            </text>
+          </g>
+        )}
+
+        {[0, 3, 6, 9, 12].map((month) => (
+          <text
+            key={month}
+            x={toX(month)}
+            y="168"
+            textAnchor={month === 0 ? "start" : month === 12 ? "end" : "middle"}
+            className="fill-muted text-[10.5px] font-medium"
+          >
+            B{month}
+          </text>
+        ))}
+      </svg>
+
+      <div className="mt-1 flex flex-wrap items-center gap-4 text-[11px]">
+        <span className="inline-flex items-center gap-1.5 font-medium text-body">
+          <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
+          <span>{targetLegend ?? "Target"}</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5 font-medium text-muted">
+          <span className="h-0.5 w-3.5 bg-accent-soft/75" aria-hidden="true" />
+          <span>{pessimisticLegend ?? "Pesimis (60%)"}</span>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** Spatial concentric radius scatter plot of competitors & demand POIs (Offline L4). */
+export function SpatialRadiusScatterChart({
+  radiusKm,
+  points,
+  osmCount,
+  manualCount,
+  demandCount,
+}: {
+  radiusKm: number;
+  points: SpatialPoint[];
+  osmCount: number;
+  manualCount: number;
+  demandCount: number;
+}) {
+  const cx = 120;
+  const cy = 92;
+  const maxR = 76;
+
+  return (
+    <div className="flex flex-1 flex-col justify-between gap-2">
+      <div className="relative rounded-2xl border border-line/10 bg-canvas/85 p-2">
+        <span className="absolute left-3 top-2.5 text-[11px] font-bold tabular-nums text-accent-soft">
+          {formatNumber(radiusKm * 0.5, 1)} · {formatNumber(radiusKm, 1)} km
+        </span>
+        <svg
+          viewBox="0 0 240 184"
+          className="mx-auto h-[176px] w-full"
+          role="img"
+          aria-label="Peta sebaran titik kompetitor dan pendorong permintaan"
+        >
+          <line x1={cx} y1="6" x2={cx} y2="178" stroke="var(--line)" strokeOpacity="0.08" />
+          <line x1="12" y1={cy} x2="228" y2={cy} stroke="var(--line)" strokeOpacity="0.08" />
+          <circle
+            cx={cx}
+            cy={cy}
+            r={maxR}
+            fill="var(--accent)"
+            fillOpacity="0.07"
+            stroke="var(--accent-soft)"
+            strokeOpacity="0.35"
+          />
+          <circle
+            cx={cx}
+            cy={cy}
+            r={maxR * 0.52}
+            fill="var(--accent-soft)"
+            fillOpacity="0.06"
+            stroke="var(--accent-soft)"
+            strokeOpacity="0.4"
+            strokeDasharray="4 4"
+          />
+
+          {points.slice(0, 48).map((pt) => {
+            const px = cx + pt.nx * maxR;
+            const py = cy + pt.ny * maxR;
+            const color =
+              pt.kind === "manual"
+                ? "var(--warning)"
+                : pt.kind === "demand"
+                  ? "var(--success)"
+                  : "var(--accent-soft)";
+            const radius = pt.kind === "osm" ? 3.3 : 4;
+            return (
+              <circle key={pt.id} cx={px} cy={py} r={radius} fill={color} fillOpacity="0.92" />
+            );
+          })}
+
+          <circle cx={cx} cy={cy} r="13" fill="var(--accent)" fillOpacity="0.25" />
+          <circle
+            cx={cx}
+            cy={cy}
+            r="5"
+            fill="var(--strong)"
+            stroke="var(--accent)"
+            strokeWidth="2.5"
+          />
+        </svg>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] tabular-nums">
+        <span className="inline-flex items-center gap-1.5 text-muted">
+          <span className="h-2 w-2 rounded-full bg-accent-soft" aria-hidden="true" />
+          <span>{osmCount} OSM</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5 text-muted">
+          <span className="h-2 w-2 rounded-full bg-warning" aria-hidden="true" />
+          <span>{manualCount} Manual</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5 font-semibold text-success">
+          <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
+          <span>{demandCount} Pendorong</span>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** 5-bucket marketplace competitor price distribution histogram (Online L4). */
+export function PriceHistogramChart({
+  buckets,
+  totalSkus,
+  plannedLabel,
+  medianLabel,
+}: {
+  buckets: HistogramBucket[];
+  totalSkus: number;
+  plannedLabel: string;
+  medianLabel: string;
+}) {
+  const maxCount = Math.max(1, ...buckets.map((b) => b.count));
+
+  return (
+    <div className="flex flex-1 flex-col justify-between gap-2">
+      <div className="rounded-2xl border border-line/10 bg-canvas/75 p-3">
+        <div className="flex h-[150px] items-end justify-between gap-2 border-b border-line/15 pb-2 pt-5">
+          {buckets.map((bucket) => {
+            const heightPx =
+              bucket.count === 0 ? 6 : Math.max(16, Math.round((bucket.count / maxCount) * 96));
+            const barClass = bucket.hasPlanned
+              ? "bg-accent border border-accent-soft"
+              : bucket.hasMedian
+                ? "bg-success"
+                : "bg-raised-hover";
+            return (
+              <div key={bucket.index} className="flex flex-1 flex-col items-center gap-1">
+                <span
+                  className={cn(
+                    "text-[11px] font-bold tabular-nums",
+                    bucket.hasPlanned
+                      ? "text-accent-soft"
+                      : bucket.hasMedian
+                        ? "text-success"
+                        : "text-muted",
+                  )}
+                >
+                  {bucket.count > 0 ? `${bucket.count} SKU` : ""}
+                </span>
+                <div
+                  className={cn("w-full max-w-[30px] rounded-t-md rounded-b-[2px]", barClass)}
+                  style={{ height: `${heightPx}px` }}
+                />
+              </div>
+            );
+          })}
+        </div>
+        <div className="mt-2 grid grid-cols-5 gap-1 text-center text-[11px] tabular-nums">
+          {buckets.map((bucket) => (
+            <span
+              key={bucket.index}
+              className={cn(
+                "truncate",
+                bucket.hasPlanned
+                  ? "font-bold text-strong"
+                  : bucket.hasMedian
+                    ? "font-bold text-success"
+                    : "text-muted",
+              )}
+            >
+              {bucket.shortLabel}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] tabular-nums text-muted">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
+          <span>{plannedLabel}</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5 text-success">
+          <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
+          <span>{medianLabel}</span>
+        </span>
+        <span>{totalSkus} SKU</span>
+      </div>
+    </div>
+  );
+}
+
+/** Multi-segment SVG donut + right-hand proportional progress bars (R-Top). */
+export function DonutCompositionChart({
+  segments,
+  centerValue,
+  centerLabel,
+}: {
+  segments: DonutSegment[];
+  centerValue: string;
+  centerLabel: string;
+}) {
+  const radius = 42;
+  const circumference = 2 * Math.PI * radius;
+  const maxPct = Math.max(1, ...segments.map((s) => s.pct));
+  const donutArcs = segments.map((seg, index) => {
+    const pct = Math.max(0, seg.pct);
+    const priorPct = segments.slice(0, index).reduce((sum, prev) => sum + Math.max(0, prev.pct), 0);
+    return {
+      label: seg.label,
+      color: seg.color,
+      dashLen: (pct / 100) * circumference,
+      offset: -(priorPct / 100) * circumference,
+    };
+  });
+
+  return (
+    <div className="grid flex-1 grid-cols-1 items-center gap-4 rounded-2xl border border-line/10 bg-canvas/75 p-3 sm:grid-cols-[118px_1fr]">
+      <div className="relative mx-auto flex h-[116px] w-[116px] shrink-0 items-center justify-center">
+        <svg
+          viewBox="0 0 116 116"
+          className="h-full w-full -rotate-90"
+          role="img"
+          aria-label={`${centerLabel}: ${centerValue}`}
+        >
+          <circle cx="58" cy="58" r={radius} fill="none" stroke="var(--raised)" strokeWidth="15" />
+          {donutArcs.map((arc) => {
+            if (arc.dashLen <= 0) return null;
+            return (
+              <circle
+                key={arc.label}
+                cx="58"
+                cy="58"
+                r={radius}
+                fill="none"
+                stroke={arc.color}
+                strokeWidth="15"
+                strokeDasharray={`${arc.dashLen} ${circumference}`}
+                strokeDashoffset={arc.offset}
+              />
+            );
+          })}
+        </svg>
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+          <span className="text-lg font-bold leading-none tabular-nums text-strong">
+            {centerValue}
+          </span>
+          <span className="mt-1 text-[10.5px] font-medium text-muted">{centerLabel}</span>
+        </div>
+      </div>
+
+      <div className="space-y-2.5">
+        {segments.map((seg) => {
+          const barPct = Math.max(8, Math.round((seg.pct / maxPct) * 100));
+          return (
+            <div key={seg.label} className="space-y-1">
+              <div className="flex items-center justify-between gap-2 text-[11.5px]">
+                <span className="inline-flex min-w-0 items-center gap-1.5 truncate font-medium text-body">
+                  <span
+                    className="h-2 w-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: seg.color }}
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{seg.label}</span>
+                </span>
+                <span className="shrink-0 font-bold tabular-nums" style={{ color: seg.color }}>
+                  {seg.pct}%
+                </span>
+              </div>
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-raised">
+                <div
+                  className="h-full rounded-full"
+                  style={{ width: `${barPct}%`, backgroundColor: seg.color }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export type ColumnSeriesConfig = {
+  key: "a" | "b" | "c";
+  label: string;
+  color: string;
+};
+
+export type GroupedColumnGroup = {
+  label: string;
+  highlight?: boolean;
+  callout?: string;
+  a: number;
+  b: number;
+  c: number;
+};
+
+/** 3-group × 3-bar vertical comparison chart for revenue/cost/profit sensitivity (R-Bottom). */
+export function SensitivityColumnsChart({
+  groups,
+  seriesConfig,
+  formatYTick = (v) => `${formatNumber(v / 1_000_000, 0)}jt`,
+}: {
+  groups: GroupedColumnGroup[];
+  seriesConfig: readonly [ColumnSeriesConfig, ColumnSeriesConfig, ColumnSeriesConfig];
+  formatYTick?: (value: number) => string;
+}) {
+  const maxVal = Math.max(
+    1,
+    ...groups.flatMap((g) => [Math.max(0, g.a), Math.max(0, g.b), Math.max(0, g.c)]),
+  );
+  const ticks = [maxVal, Math.round(maxVal * 0.66), Math.round(maxVal * 0.33), 0];
+
+  return (
+    <div className="flex flex-1 flex-col justify-between rounded-2xl border border-line/10 bg-canvas/75 p-3">
+      <div className="grid grid-cols-[36px_1fr] gap-2">
+        <div className="flex h-[152px] flex-col justify-between text-right text-[11px] font-medium tabular-nums text-muted">
+          {ticks.map((tick, idx) => (
+            <span key={idx}>{formatYTick(tick)}</span>
+          ))}
+        </div>
+
+        <div className="grid h-[152px] grid-cols-3 items-end gap-2 border-b border-line/15 pb-1.5">
+          {groups.map((group) => {
+            const values = [
+              { val: group.a, color: seriesConfig[0].color },
+              { val: group.b, color: seriesConfig[1].color },
+              { val: group.c, color: seriesConfig[2].color },
+            ];
+            return (
+              <div
+                key={group.label}
+                className={cn(
+                  "flex h-full flex-col justify-end rounded-xl px-1.5 pt-2",
+                  group.highlight && "border border-accent-soft/25 bg-surface-2/80",
+                )}
+              >
+                {group.callout && (
+                  <span className="mb-1 truncate text-center text-[10.5px] font-bold tabular-nums text-success">
+                    {group.callout}
+                  </span>
+                )}
+                <div className="flex h-[108px] items-end justify-center gap-1">
+                  {values.map((bar, idx) => {
+                    const heightPx = Math.max(4, Math.round((Math.max(0, bar.val) / maxVal) * 102));
+                    return (
+                      <div
+                        key={idx}
+                        className="w-3 rounded-t-[4px] rounded-b-[2px] sm:w-3.5"
+                        style={{ height: `${heightPx}px`, backgroundColor: bar.color }}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="mt-1.5 grid grid-cols-[36px_1fr] gap-2">
+        <span />
+        <div className="grid grid-cols-3 text-center text-[11px] tabular-nums">
+          {groups.map((group) => (
+            <span
+              key={group.label}
+              className={cn(group.highlight ? "font-bold text-strong" : "text-muted")}
+            >
+              {group.label}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-line/8 pt-2 text-[11px]">
+        {seriesConfig.map((item) => (
+          <span key={item.key} className="inline-flex items-center gap-1.5 font-medium text-body">
+            <span
+              className="h-2 w-2 rounded-full"
+              style={{ backgroundColor: item.color }}
+              aria-hidden="true"
+            />
+            <span>{item.label}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export type BulletMetricRow = {
+  label: string;
+  pct: number;
+  color: string;
+  targetPct?: number;
+};
+
+/** Full-height right-column card pairing 4 bullet readiness metrics with expanded AI takeaways. */
+export function ReadinessAiTallCard({
+  bullets,
+  advice,
+  permitsSummary,
+}: {
+  bullets: BulletMetricRow[];
+  advice: AiAdvice | null;
+  permitsSummary: string;
+}) {
+  return (
+    <div className="flex flex-1 flex-col gap-3">
+      <div className="space-y-3 rounded-2xl border border-line/10 bg-canvas/75 p-3.5">
+        {bullets.map((row) => {
+          const clamped = Math.max(0, Math.min(100, Math.round(row.pct)));
+          const target = row.targetPct ?? 80;
+          return (
+            <div key={row.label} className="space-y-1">
+              <div className="flex items-center justify-between gap-2 text-[11.5px]">
+                <span className="truncate font-medium text-body">{row.label}</span>
+                <span className="shrink-0 font-bold tabular-nums" style={{ color: row.color }}>
+                  {clamped}%
+                </span>
+              </div>
+              <div className="relative h-2.5 w-full rounded-full bg-raised">
+                <div
+                  className="h-full rounded-full transition-all"
+                  style={{ width: `${Math.max(4, clamped)}%`, backgroundColor: row.color }}
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-0.5 h-3.5 w-[2px] rounded-full bg-strong"
+                  style={{ left: `${target}%` }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="flex flex-1 flex-col justify-between rounded-2xl border border-accent-soft/20 bg-surface-2/85 p-3.5">
+        <div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-soft">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Ringkasan AI Advisor</span>
+            </span>
+            <span className="rounded-full bg-raised px-2 py-0.5 text-[10.5px] font-medium tabular-nums text-muted">
+              {permitsSummary}
+            </span>
+          </div>
+
+          {advice ? (
+            <ul className="mt-3 space-y-2.5 text-xs leading-relaxed text-body">
+              {advice.kelebihan[0] && (
+                <li className="flex items-start gap-2">
+                  <span
+                    className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-success"
+                    aria-hidden="true"
+                  />
+                  <span className="line-clamp-3">
+                    <strong className="font-semibold text-success">Kelebihan:</strong>{" "}
+                    {advice.kelebihan[0]}
+                  </span>
+                </li>
+              )}
+              {advice.risiko[0] && (
+                <li className="flex items-start gap-2">
+                  <span
+                    className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-warning"
+                    aria-hidden="true"
+                  />
+                  <span className="line-clamp-3">
+                    <strong className="font-semibold text-warning">Risiko:</strong>{" "}
+                    {advice.risiko[0]}
+                  </span>
+                </li>
+              )}
+              {advice.strategi[0] && (
+                <li className="flex items-start gap-2">
+                  <span
+                    className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-soft"
+                    aria-hidden="true"
+                  />
+                  <span className="line-clamp-3">
+                    <strong className="font-semibold text-accent-soft">Strategi:</strong>{" "}
+                    {advice.strategi[0]}
+                  </span>
+                </li>
+              )}
+            </ul>
+          ) : (
+            <div className="mt-3 space-y-2 text-xs leading-relaxed text-muted">
+              <p>
+                Belum ada narasi strategi AI yang dibuat untuk rencana ini. AI membaca skor,
+                kompetitor, dan simulasi BEP Anda tanpa mengarang angka baru.
+              </p>
+              <p className="font-medium text-accent-soft">
+                Klik kartu ini untuk konsultasi AI Advisor dan centang checklist izin usaha.
+              </p>
+            </div>
+          )}
+        </div>
+
+        <p className="mt-4 border-t border-line/10 pt-2.5 text-[11px] font-medium text-accent-soft">
+          Buka preview penuh AI Advisor &amp; Checklist Izin &rarr;
+        </p>
+      </div>
+    </div>
+  );
+}

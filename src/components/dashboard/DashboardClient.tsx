@@ -1,23 +1,39 @@
 "use client";
 
-import { Check, Copy, Loader2, Sparkles, Store } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Loader2, Plus, Sparkles, Store } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { AssistantWidget } from "@/components/assistant/AssistantWidget";
-import { OnlineReportView } from "@/components/online/OnlineReportView";
-import { ReportDashboardClient } from "@/components/report/ReportDashboardClient";
-import { formatDateId } from "@/lib/client/format";
+import { fetchCurrentSession } from "@/lib/auth/client";
+import { cn } from "@/lib/client/format";
 import { getOnlineReportById, subscribeOnlineStorage } from "@/lib/client/onlineStorage";
 import { parsePlanParam, planHref, usePlanOptions } from "@/lib/client/planHistory";
 import { useHydrated } from "@/lib/client/useHydrated";
 import type { OnlineAnalysisResult } from "@/lib/online/types";
+import { OfflineAnalyticsBoard } from "./OfflineAnalyticsBoard";
+import { OnlineAnalyticsBoard } from "./OnlineAnalyticsBoard";
 
 export function DashboardClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { plans, isLoading } = usePlanOptions();
   const hydrated = useHydrated();
+
+  const { data: session } = useQuery({
+    queryKey: ["auth", "session"],
+    queryFn: fetchCurrentSession,
+    staleTime: 30_000,
+    retry: false,
+  });
+
+  const firstName = useMemo(() => {
+    const raw = session?.status === "authenticated" ? session.user?.name : null;
+    const trimmed = raw?.trim();
+    if (!trimmed) return "Wirausaha";
+    return trimmed.split(/\s+/)[0] || "Wirausaha";
+  }, [session]);
 
   const activeParam = searchParams.get("plan");
 
@@ -29,8 +45,6 @@ export function DashboardClient() {
     }
     return plans[0] ?? null;
   }, [activeParam, plans]);
-
-  const [copied, setCopied] = useState(false);
 
   const getOnlineSnapshot = useCallback(
     () => (activePlan?.model === "online" ? getOnlineReportById(activePlan.id) : null),
@@ -53,25 +67,9 @@ export function DashboardClient() {
     }
   }
 
-  async function handleCopyLink() {
-    if (!activePlan) return;
-    const path =
-      activePlan.model === "offline"
-        ? `/laporan/${activePlan.id}`
-        : `/laporan/online/${activePlan.id}`;
-    const url = `${window.location.origin}${path}`;
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      window.prompt("Salin tautan laporan berikut:", url);
-    }
-  }
-
   if (!hydrated || (isLoading && plans.length === 0)) {
     return (
-      <main className="mx-auto flex min-h-[60vh] max-w-[1360px] flex-col items-center justify-center gap-3 px-4 text-sm text-muted">
+      <main className="mx-auto flex min-h-[60vh] max-w-[1440px] flex-col items-center justify-center gap-3 px-4 text-sm text-muted">
         <Loader2 className="h-6 w-6 animate-spin text-accent-soft" aria-hidden="true" />
         <span>Memuat rencana Anda...</span>
       </main>
@@ -88,7 +86,7 @@ export function DashboardClient() {
           <h1 className="mt-5 text-2xl font-[480] text-strong">Belum ada rencana aktif</h1>
           <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
             Mulai dengan merancang usaha offline berbasis peta atau usaha online berbasis niche
-            marketplace. Hasil analisis akan tampil sebagai diagram di sini.
+            marketplace. Hasil analisis akan tampil dalam visualisasi grafik di sini.
           </p>
           <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
             <Link
@@ -112,52 +110,74 @@ export function DashboardClient() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-[1360px] px-4 pb-20 pt-7 sm:px-6 lg:px-8">
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <span className="text-xs font-medium uppercase tracking-[0.06em] text-accent-soft">
-            {activePlan.model === "offline" ? "Bisnis Offline" : "Bisnis Online"} · Rencana Aktif
-          </span>
-          <h1 className="mt-1 truncate text-2xl font-[480] text-strong sm:text-3xl">
-            {activePlan.title}
-          </h1>
-          <p className="mt-1 line-clamp-1 text-sm text-muted">
-            {activePlan.subtitle} · {formatDateId(activePlan.createdAt)}
-          </p>
-        </div>
+    <main className="mx-auto w-full max-w-[1440px] px-4 pb-20 pt-6 sm:px-6 lg:px-8">
+      {/* Greeting Header */}
+      <div className="mb-4">
+        <h1 className="text-2xl font-semibold tracking-[-0.02em] text-strong sm:text-[30px]">
+          Halo {firstName},
+        </h1>
+        <p className="mt-0.5 text-base font-medium text-muted sm:text-[19px]">
+          {activePlan.model === "offline"
+            ? `Ringkasan analitik rencana ${activePlan.title.toLowerCase()} Anda.`
+            : `Ringkasan analitik rencana toko online ${activePlan.title.toLowerCase()} Anda.`}
+        </p>
+      </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={handleCopyLink}
-            className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3.5 text-sm font-medium"
-          >
-            {copied ? (
-              <Check className="h-4 w-4 text-success" aria-hidden="true" />
-            ) : (
-              <Copy className="h-4 w-4 text-muted" aria-hidden="true" />
-            )}
-            <span>{copied ? "Tersalin" : "Bagikan"}</span>
-          </button>
+      {/* Horizontal Plan Switcher Pills (Left) + Analytics Section Title (Right) */}
+      <div className="mb-5 grid grid-cols-1 items-center gap-3 xl:grid-cols-12">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 xl:col-span-7">
           <Link
             href="/planning"
-            className="mercury-btn-primary inline-flex h-9 items-center gap-1.5 rounded-4xl px-4 text-sm font-medium"
+            aria-label="Buat rencana usaha baru"
+            title="Buat rencana usaha baru"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-strong text-canvas shadow-sm transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
           >
-            <span>+ Rencana Baru</span>
+            <Plus className="h-4 w-4" aria-hidden="true" />
           </Link>
+
+          {plans.slice(0, 6).map((plan) => {
+            const isActive = activePlan.key === plan.key;
+            return (
+              <Link
+                key={plan.key}
+                href={planHref(plan)}
+                className={cn(
+                  "inline-flex h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 text-xs font-medium transition-colors",
+                  isActive
+                    ? "border-accent-soft/75 bg-raised text-strong shadow-xs"
+                    : "border-line/12 bg-surface/75 text-muted hover:border-line/25 hover:text-strong",
+                )}
+              >
+                {isActive && (
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-success" aria-hidden="true" />
+                )}
+                <span className="max-w-[165px] truncate">{plan.title}</span>
+                <span className="text-[10.5px] opacity-70">
+                  ({plan.model === "offline" ? "Offline" : "Online"})
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center justify-between xl:col-span-5">
+          <h2 className="text-lg font-semibold tracking-[-0.01em] text-strong sm:text-[21px]">
+            {activePlan.model === "offline"
+              ? "Analitik Mendalam & Komposisi"
+              : "Analitik Niche, Harga & Profit"}
+          </h2>
         </div>
       </div>
 
       {activePlan.model === "offline" && (
-        <ReportDashboardClient key={activePlan.id} reportId={activePlan.id} />
+        <OfflineAnalyticsBoard key={activePlan.id} reportId={activePlan.id} />
       )}
 
       {activePlan.model === "online" && online && (
-        <OnlineReportView
+        <OnlineAnalyticsBoard
           key={online.id}
           analysis={online}
           reportId={online.id}
-          mode="workspace"
           onUpdated={handleOnlineUpdated}
         />
       )}
@@ -167,7 +187,7 @@ export function DashboardClient() {
           <p className="font-medium text-strong">Data analisis online tidak ditemukan.</p>
           <p className="mt-1">
             Rencana ini tersimpan di perangkat lain atau sudah terhapus. Rancang ulang di mode
-            online untuk melihat diagramnya.
+            online untuk melihat grafiknya.
           </p>
           <Link
             href="/planning/online"
