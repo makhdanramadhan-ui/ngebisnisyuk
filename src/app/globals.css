@@ -107,7 +107,36 @@
     color: var(--body);
     overflow-x: clip;
   }
+}
 
+.planning-canvas {
+  background-color: var(--canvas);
+}
+
+:root[data-theme="dark"] .planning-canvas {
+  background-color: #0e0e15;
+}
+
+:root[data-theme="dark"] .planning-map .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.62) contrast(1.08) saturate(0.6);
+}
+
+:root[data-theme="dark"] .planning-map .leaflet-control-zoom a {
+  background-color: #171722;
+  border-color: color-mix(in oklab, var(--line) 12%, transparent);
+  color: var(--strong);
+}
+
+:root[data-theme="dark"] .planning-map .leaflet-control-zoom a:hover {
+  background-color: #222232;
+}
+
+:root[data-theme="dark"] .planning-map .leaflet-control-attribution {
+  background-color: rgba(14, 14, 21, 0.72);
+  color: var(--muted);
+}
+
+@layer base {
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
   a[href],

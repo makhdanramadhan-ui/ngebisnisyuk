@@ -1,9 +1,26 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { AlertCircle, ArrowRight, Check, Loader2, Plus, Search, X } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowRight,
+  CakeSlice,
+  Check,
+  Coffee,
+  Gift,
+  Leaf,
+  Loader2,
+  Plus,
+  Search,
+  Shirt,
+  Smartphone,
+  Sparkles,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { PlanningPanel } from "@/components/planning/PlanningWorkspace";
 import { cn, formatRupiah } from "@/lib/client/format";
 import { saveOnlineHistory } from "@/lib/client/onlineStorage";
 import type { OnlineAnalysisResult, OnlinePlatform } from "@/lib/online/types";
@@ -22,6 +39,62 @@ type BenchmarksResponse = {
   serpApiEnabled: boolean;
   niches: NicheOption[];
 };
+
+const PLATFORM_LABEL: Record<OnlinePlatform, string> = {
+  shopee: "Shopee",
+  tokopedia: "Tokopedia",
+  keduanya: "Keduanya",
+};
+
+const NICHE_ICONS: LucideIcon[] = [CakeSlice, Coffee, Leaf, Shirt, Gift, Smartphone];
+const NICHE_ACCENTS = ["#FC9B6F", "#9CB4E8", "#77C599", "#A89CE8", "#F2B880", "#77BECF"] as const;
+
+function CostField({
+  id,
+  label,
+  value,
+  onChange,
+  prefix,
+  suffix,
+  min = 0,
+  max,
+  step,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  prefix?: string;
+  suffix?: string;
+  min?: number;
+  max?: number;
+  step?: string;
+}) {
+  return (
+    <label
+      htmlFor={id}
+      className="block rounded-[16px] border border-line/10 bg-line/[0.03] px-3 py-1.5 transition-colors focus-within:border-accent/60 focus-within:ring-2 focus-within:ring-accent/15"
+    >
+      <span className="block text-[9px] font-medium uppercase tracking-[0.14em] text-muted">
+        {label}
+      </span>
+      <span className="mt-0.5 flex items-baseline gap-1">
+        {prefix && <span className="text-[11px] text-muted">{prefix}</span>}
+        <input
+          id={id}
+          type="number"
+          min={min}
+          max={max}
+          step={step}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          className="h-5 min-w-0 flex-1 bg-transparent text-sm font-medium tabular-nums text-strong focus:outline-none"
+        />
+        {suffix && <span className="text-[11px] text-muted">{suffix}</span>}
+      </span>
+    </label>
+  );
+}
 
 export function OnlinePlanner() {
   const router = useRouter();
@@ -127,8 +200,12 @@ export function OnlinePlanner() {
       } else {
         setHighlightedIndex((prev) => (prev - 1 + totalOptions) % totalOptions);
       }
-    } else if (e.key === "Enter" && isDropdownOpen) {
+    } else if (e.key === "Enter") {
       e.preventDefault();
+      if (!isDropdownOpen) {
+        setIsDropdownOpen(true);
+        return;
+      }
       if (highlightedIndex < dropdownNiches.length) {
         const chosen = dropdownNiches[highlightedIndex];
         if (chosen) selectNicheSuggestion(chosen);
@@ -140,6 +217,18 @@ export function OnlinePlanner() {
     }
   }
 
+  const marketplaceFeePct = useMemo(() => {
+    const shopeeFee = selectedNicheMeta?.feePct.shopee ?? 7.5;
+    const tokpedFee = selectedNicheMeta?.feePct.tokopedia ?? 6.5;
+    const feePct =
+      platform === "shopee"
+        ? shopeeFee
+        : platform === "tokopedia"
+          ? tokpedFee
+          : (shopeeFee + tokpedFee) / 2;
+    return Number(feePct.toFixed(1));
+  }, [platform, selectedNicheMeta]);
+
   // Live deterministic net-margin preview so the user sees immediate financial feedback
   const liveMarginPreview = useMemo(() => {
     const price = Number(plannedPrice);
@@ -149,18 +238,28 @@ export function OnlinePlanner() {
     if (!Number.isFinite(price) || price <= 0 || !Number.isFinite(hpp) || hpp < 0) {
       return null;
     }
-    const shopeeFee = selectedNicheMeta?.feePct.shopee ?? 7.5;
-    const tokpedFee = selectedNicheMeta?.feePct.tokopedia ?? 6.5;
-    const feePct =
-      platform === "shopee"
-        ? shopeeFee
-        : platform === "tokopedia"
-          ? tokpedFee
-          : (shopeeFee + tokpedFee) / 2;
-    const netUnit = Math.round(price - hpp - pack - (price * (feePct + ads)) / 100);
+    const netUnit = Math.round(price - hpp - pack - (price * (marketplaceFeePct + ads)) / 100);
     const netPct = Number(((netUnit / price) * 100).toFixed(1));
-    return { netUnit, netPct, feePct: Number(feePct.toFixed(1)) };
-  }, [plannedPrice, hppPerUnit, packingCost, adsPct, platform, selectedNicheMeta]);
+    return { netUnit, netPct, feePct: marketplaceFeePct };
+  }, [plannedPrice, hppPerUnit, packingCost, adsPct, marketplaceFeePct]);
+
+  const marginParts = useMemo(() => {
+    const price = Number(plannedPrice);
+    const hpp = Number(hppPerUnit);
+    const pack = Number(packingCost || "0");
+    const ads = Number(adsPct || "0");
+    if (!Number.isFinite(price) || price <= 0 || !Number.isFinite(hpp) || hpp < 0) {
+      return null;
+    }
+    const feeAmount = (price * marketplaceFeePct) / 100;
+    const adsAmount = (price * ads) / 100;
+    const otherCost = Math.round(pack + feeAmount + adsAmount);
+    const hppPct = Math.max(0, Math.min(100, (hpp / price) * 100));
+    const packingPct = Math.max(0, Math.min(100, (pack / price) * 100));
+    const costPct = Math.max(0, Math.min(100, ((feeAmount + adsAmount) / price) * 100));
+    const marginPct = Math.max(0, 100 - hppPct - packingPct - costPct);
+    return { otherCost, hppPct, packingPct, costPct, marginPct };
+  }, [plannedPrice, hppPerUnit, packingCost, adsPct, marketplaceFeePct]);
 
   async function runAnalysis() {
     const idea = businessIdea.trim() || selectedNicheMeta?.label || "Usaha Online UMKM";
@@ -219,188 +318,315 @@ export function OnlinePlanner() {
     void runAnalysis();
   }
 
+  const potentialScore = selectedNicheMeta?.trendScore ?? 0;
+  const ideaLabel = businessIdea.trim() || selectedNicheMeta?.label || "Belum diisi";
+  const priceLabel =
+    Number.isFinite(Number(plannedPrice)) && Number(plannedPrice) > 0
+      ? formatRupiah(Number(plannedPrice))
+      : "Belum diisi";
+  const hppLabel =
+    Number.isFinite(Number(hppPerUnit)) && Number(hppPerUnit) >= 0
+      ? formatRupiah(Number(hppPerUnit))
+      : "Belum diisi";
+
   return (
-    <form onSubmit={handleFormSubmit} className="mercury-card rounded-3xl p-5 sm:p-7">
-      <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-        <h2 className="text-xl font-medium text-strong sm:text-2xl">
-          Produk atau usaha online apa yang ingin Anda bangun?
-        </h2>
-        {selectedNicheMeta ? (
-          <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-accent/35 bg-accent/15 px-3 py-1 text-xs font-medium text-strong">
-            <Check className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
-            <span>{selectedNicheMeta.label}</span>
-            <span className="font-mono text-[10px] text-accent-soft tabular-nums">
-              Tren {selectedNicheMeta.trendScore}
+    <form
+      onSubmit={handleFormSubmit}
+      className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_412px]"
+    >
+      <PlanningPanel className="min-w-0 p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-medium tracking-[-0.01em] text-strong sm:text-xl">
+              Temukan niche yang layak
+            </h2>
+            <p className="mt-1 max-w-[52ch] text-xs leading-relaxed text-muted">
+              Cari ceruk pasar, pilih marketplace, lalu uji harga dan margin.
+            </p>
+          </div>
+          {selectedNicheMeta ? (
+            <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-3 py-1.5 text-[10px] font-medium text-strong">
+              <Check className="h-3 w-3 shrink-0 text-accent-soft" aria-hidden="true" />
+              <span className="truncate">{selectedNicheMeta.label}</span>
+              <span className="font-mono text-[9px] text-accent-soft tabular-nums">
+                Tren {selectedNicheMeta.trendScore}
+              </span>
             </span>
-          </span>
-        ) : (
-          <span className="inline-flex w-fit items-center rounded-full border border-line/15 bg-raised px-3 py-1 text-xs text-accent-soft">
-            Mode Produk Custom (SerpAPI)
-          </span>
-        )}
-      </div>
+          ) : (
+            <span className="inline-flex items-center rounded-full border border-line/10 bg-line/[0.04] px-3 py-1.5 text-[10px] text-muted">
+              Mode produk custom
+            </span>
+          )}
+        </div>
 
-      {/* Autocomplete Niche Search Bar */}
-      <div className="mt-5 space-y-2">
-        <label htmlFor="niche-combobox" className="block text-xs font-medium text-body">
-          Cari Niche atau Produk (pilih saran untuk autofill jenis usaha)
-        </label>
-
-        <div ref={comboboxRef} className="relative">
-          <div className="relative flex items-center rounded-xl border border-line/15 bg-raised transition-colors focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25">
-            <Search
-              className="pointer-events-none ml-3.5 h-4 w-4 shrink-0 text-muted"
-              aria-hidden="true"
-            />
-            <input
-              ref={inputRef}
-              id="niche-combobox"
-              type="text"
-              role="combobox"
-              aria-autocomplete="list"
-              aria-expanded={isDropdownOpen}
-              aria-controls="niche-suggestions-listbox"
-              aria-activedescendant={
-                isDropdownOpen ? `niche-option-${highlightedIndex}` : undefined
-              }
-              value={nicheSearch}
-              onFocus={() => {
-                setIsDropdownOpen(true);
-                setHighlightedIndex(0);
-              }}
-              onChange={(e) => {
-                setNicheSearch(e.target.value);
-                setIsDropdownOpen(true);
-                setHighlightedIndex(0);
-              }}
-              onKeyDown={handleComboboxKeyDown}
-              placeholder="Ketik niche atau contoh produk (mis. hijab, skincare, kopi, parfum)..."
-              className="h-11 w-full bg-transparent px-3 text-sm text-strong placeholder:text-muted/60 focus:outline-none"
-            />
-            {nicheSearch && (
+        <div className="mt-4">
+          <label htmlFor="niche-combobox" className="sr-only">
+            Cari niche atau produk
+          </label>
+          <div ref={comboboxRef} className="relative">
+            <div
+              className={cn(
+                "flex h-11 items-center gap-2 rounded-[18px] border border-line/10 bg-line/[0.04] pl-4 pr-1.5 transition-colors",
+                isDropdownOpen
+                  ? "border-accent/60 ring-2 ring-accent/15"
+                  : "focus-within:border-accent/60 focus-within:ring-2 focus-within:ring-accent/15",
+              )}
+            >
+              <Search className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+              <input
+                ref={inputRef}
+                id="niche-combobox"
+                type="text"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded={isDropdownOpen}
+                aria-controls="niche-suggestions-listbox"
+                aria-activedescendant={
+                  isDropdownOpen ? `niche-option-${highlightedIndex}` : undefined
+                }
+                value={nicheSearch}
+                onFocus={() => {
+                  setIsDropdownOpen(true);
+                  setHighlightedIndex(0);
+                }}
+                onChange={(e) => {
+                  setNicheSearch(e.target.value);
+                  setIsDropdownOpen(true);
+                  setHighlightedIndex(0);
+                }}
+                onKeyDown={handleComboboxKeyDown}
+                placeholder="Cari niche, produk, atau kata kunci..."
+                className="h-full min-w-0 flex-1 bg-transparent text-sm text-strong placeholder:text-muted/60 focus:outline-none"
+              />
+              {nicheSearch && (
+                <button
+                  type="button"
+                  aria-label="Hapus kata kunci pencarian"
+                  onClick={() => {
+                    setNicheSearch("");
+                    setHighlightedIndex(0);
+                    inputRef.current?.focus();
+                  }}
+                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-line/10 hover:text-strong"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
               <button
                 type="button"
-                aria-label="Hapus kata kunci pencarian"
                 onClick={() => {
-                  setNicheSearch("");
-                  setHighlightedIndex(0);
+                  setIsDropdownOpen(true);
                   inputRef.current?.focus();
                 }}
-                className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-lg text-muted transition-colors hover:bg-raised-hover hover:text-strong"
+                className="mercury-btn-primary inline-flex h-9 shrink-0 items-center rounded-full px-4 text-xs font-medium"
               >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
+                Riset
               </button>
+            </div>
+
+            {isDropdownOpen && (
+              <div
+                id="niche-suggestions-listbox"
+                role="listbox"
+                aria-label="Saran niche usaha online"
+                className="absolute left-0 right-0 z-30 mt-1.5 overflow-hidden rounded-[16px] border border-line/10 bg-surface/95 shadow-[0_18px_44px_rgba(0,0,0,0.3)] backdrop-blur-2xl"
+              >
+                {isLoadingBenchmarks ? (
+                  <div className="flex items-center gap-2 px-4 py-3.5 text-xs text-muted">
+                    <Loader2
+                      className="h-3.5 w-3.5 animate-spin text-accent-soft"
+                      aria-hidden="true"
+                    />
+                    <span>Memuat saran...</span>
+                  </div>
+                ) : (
+                  <div className="max-h-64 overflow-y-auto py-1">
+                    {dropdownNiches.map((niche, idx) => {
+                      const isActive = selectedNicheId === niche.id;
+                      const isHighlighted = highlightedIndex === idx;
+                      return (
+                        <button
+                          key={niche.id}
+                          id={`niche-option-${idx}`}
+                          type="button"
+                          role="option"
+                          aria-selected={isActive}
+                          onMouseEnter={() => setHighlightedIndex(idx)}
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            selectNicheSuggestion(niche);
+                          }}
+                          className={cn(
+                            "flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors",
+                            isHighlighted
+                              ? "bg-line/[0.06]"
+                              : "bg-transparent hover:bg-line/[0.04]",
+                          )}
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <span className="truncate text-xs font-medium text-strong">
+                                {niche.label}
+                              </span>
+                              {isActive && (
+                                <Check
+                                  className="h-3.5 w-3.5 shrink-0 text-accent-soft"
+                                  aria-hidden="true"
+                                />
+                              )}
+                            </div>
+                            <p className="mt-0.5 truncate text-[11px] text-muted">
+                              {niche.contohProduk}
+                            </p>
+                          </div>
+                          <span className="shrink-0 rounded-full border border-line/10 bg-line/[0.04] px-2 py-0.5 font-mono text-[10px] tabular-nums text-accent-soft">
+                            Tren {niche.trendScore}
+                          </span>
+                        </button>
+                      );
+                    })}
+
+                    <button
+                      id={`niche-option-${dropdownNiches.length}`}
+                      type="button"
+                      role="option"
+                      aria-selected={selectedNicheId === "lainnya"}
+                      onMouseEnter={() => setHighlightedIndex(dropdownNiches.length)}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        selectCustomIdea(nicheSearch);
+                      }}
+                      className={cn(
+                        "flex w-full items-center justify-between gap-3 border-t border-line/10 px-4 py-2.5 text-left transition-colors",
+                        highlightedIndex === dropdownNiches.length
+                          ? "bg-line/[0.06]"
+                          : "bg-transparent hover:bg-line/[0.04]",
+                      )}
+                    >
+                      <div className="flex min-w-0 items-center gap-2">
+                        <Plus
+                          className="h-3.5 w-3.5 shrink-0 text-accent-soft"
+                          aria-hidden="true"
+                        />
+                        <span className="truncate text-xs font-medium text-accent-soft">
+                          {nicheSearch.trim()
+                            ? `Gunakan "${nicheSearch.trim()}" sebagai produk custom`
+                            : "Lainnya / produk custom"}
+                        </span>
+                      </div>
+                      <span className="shrink-0 text-[11px] text-muted">Cek SerpAPI</span>
+                    </button>
+                  </div>
+                )}
+              </div>
             )}
           </div>
 
-          {isDropdownOpen && (
+          {isBenchmarksError && (
             <div
-              id="niche-suggestions-listbox"
-              role="listbox"
-              aria-label="Saran niche usaha online"
-              className="absolute left-0 right-0 z-30 mt-1.5 overflow-hidden rounded-2xl border border-line/15 bg-surface shadow-[0_14px_34px_rgba(0,0,0,0.28)]"
+              role="alert"
+              className="mt-2 rounded-xl border border-danger/30 bg-danger-strong/15 px-3.5 py-2.5 text-xs text-danger"
             >
-              {isLoadingBenchmarks ? (
-                <div className="flex items-center gap-2 px-4 py-3.5 text-xs text-muted">
-                  <Loader2
-                    className="h-3.5 w-3.5 animate-spin text-accent-soft"
-                    aria-hidden="true"
-                  />
-                  <span>Memuat saran...</span>
-                </div>
-              ) : (
-                <div className="max-h-64 overflow-y-auto py-1">
-                  {dropdownNiches.map((niche, idx) => {
-                    const isActive = selectedNicheId === niche.id;
-                    const isHighlighted = highlightedIndex === idx;
-                    return (
-                      <button
-                        key={niche.id}
-                        id={`niche-option-${idx}`}
-                        type="button"
-                        role="option"
-                        aria-selected={isActive}
-                        onMouseEnter={() => setHighlightedIndex(idx)}
-                        onMouseDown={(e) => {
-                          e.preventDefault();
-                          selectNicheSuggestion(niche);
-                        }}
-                        className={cn(
-                          "flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors",
-                          isHighlighted ? "bg-raised-hover" : "bg-transparent hover:bg-raised",
-                        )}
-                      >
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="truncate text-xs font-medium text-strong">
-                              {niche.label}
-                            </span>
-                            {isActive && (
-                              <Check
-                                className="h-3.5 w-3.5 shrink-0 text-accent-soft"
-                                aria-hidden="true"
-                              />
-                            )}
-                          </div>
-                          <p className="mt-0.5 truncate text-[11px] text-muted">
-                            {niche.contohProduk}
-                          </p>
-                        </div>
-                        <span className="shrink-0 rounded-full bg-line/10 px-2 py-0.5 font-mono text-[10px] tabular-nums text-accent-soft">
-                          Tren {niche.trendScore}
-                        </span>
-                      </button>
-                    );
-                  })}
-
-                  <button
-                    id={`niche-option-${dropdownNiches.length}`}
-                    type="button"
-                    role="option"
-                    aria-selected={selectedNicheId === "lainnya"}
-                    onMouseEnter={() => setHighlightedIndex(dropdownNiches.length)}
-                    onMouseDown={(e) => {
-                      e.preventDefault();
-                      selectCustomIdea(nicheSearch);
-                    }}
-                    className={cn(
-                      "flex w-full items-center justify-between gap-3 border-t border-line/10 px-4 py-2.5 text-left transition-colors",
-                      highlightedIndex === dropdownNiches.length
-                        ? "bg-raised-hover"
-                        : "bg-transparent hover:bg-raised",
-                    )}
-                  >
-                    <div className="flex min-w-0 items-center gap-2">
-                      <Plus className="h-3.5 w-3.5 shrink-0 text-accent-soft" aria-hidden="true" />
-                      <span className="truncate text-xs font-medium text-accent-soft">
-                        {nicheSearch.trim()
-                          ? `Gunakan "${nicheSearch.trim()}" sebagai Produk Custom`
-                          : "Lainnya / Produk Custom"}
-                      </span>
-                    </div>
-                    <span className="shrink-0 text-[11px] text-muted">Cek live SerpAPI</span>
-                  </button>
-                </div>
-              )}
+              Gagal memuat daftar saran niche. Anda tetap bisa mengetik produk custom.
             </div>
           )}
         </div>
 
-        {isBenchmarksError && (
-          <div
-            role="alert"
-            className="rounded-xl border border-danger/30 bg-danger-strong/15 px-3.5 py-2.5 text-xs text-danger"
-          >
-            Gagal memuat daftar saran niche. Anda tetap bisa mengetik produk custom di kolom atas.
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <div className="flex items-baseline gap-2">
+            <span className="text-xs font-medium text-strong">Niche populer</span>
+            <span className="text-[10px] text-muted">Kurasi benchmark</span>
           </div>
-        )}
-      </div>
+          <button
+            type="button"
+            onClick={() => {
+              setNicheSearch("");
+              setIsDropdownOpen(true);
+              setHighlightedIndex(0);
+              inputRef.current?.focus();
+            }}
+            className="text-[10px] font-medium text-accent-soft transition-colors hover:text-strong"
+          >
+            Lihat semua
+          </button>
+        </div>
 
-      {/* Business Idea + Platform + Pricing Inputs */}
-      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <label htmlFor="online-idea" className="block text-xs font-medium text-body">
-            Jenis Usaha / Nama Produk yang Ingin Dibangun
+        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {isLoadingBenchmarks
+            ? Array.from({ length: 6 }).map((_, index) => (
+                <div
+                  key={index}
+                  className="h-[96px] animate-pulse rounded-[16px] border border-line/10 bg-line/[0.03]"
+                />
+              ))
+            : niches.slice(0, 6).map((niche, index) => {
+                const Icon = NICHE_ICONS[index % NICHE_ICONS.length] ?? Sparkles;
+                const accentHex = NICHE_ACCENTS[index % NICHE_ACCENTS.length] ?? "#9CB4E8";
+                const active = selectedNicheId === niche.id;
+                return (
+                  <button
+                    key={niche.id}
+                    type="button"
+                    onClick={() => selectNicheSuggestion(niche)}
+                    aria-pressed={active}
+                    className={cn(
+                      "group min-h-[92px] rounded-[16px] border p-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
+                      active
+                        ? "border-accent/50 bg-accent/[0.12]"
+                        : "border-line/10 bg-line/[0.03] hover:border-line/20 hover:bg-line/[0.05]",
+                    )}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span
+                        className="flex h-7 w-7 items-center justify-center rounded-lg transition-colors"
+                        style={{
+                          backgroundColor: `${accentHex}1F`,
+                          color: accentHex,
+                        }}
+                      >
+                        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
+                      <span
+                        className="font-mono text-[10px] font-medium tabular-nums"
+                        style={{ color: accentHex }}
+                      >
+                        {niche.trendScore}
+                      </span>
+                    </div>
+                    <div className="mt-2 flex items-center gap-1">
+                      <span className="truncate text-xs font-medium text-strong">
+                        {niche.label}
+                      </span>
+                      {active && (
+                        <Check className="h-3 w-3 shrink-0 text-accent-soft" aria-hidden="true" />
+                      )}
+                    </div>
+                    <p className="mt-0.5 truncate text-[10px] text-muted">{niche.contohProduk}</p>
+                    <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-line/10">
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${Math.max(0, Math.min(100, niche.trendScore))}%`,
+                          backgroundColor: accentHex,
+                        }}
+                      />
+                    </div>
+                  </button>
+                );
+              })}
+          {!isLoadingBenchmarks && niches.length === 0 && (
+            <div className="col-span-full rounded-[16px] border border-line/10 bg-line/[0.03] px-4 py-5 text-center text-xs text-muted">
+              Belum ada niche yang bisa ditampilkan. Tulis produk custom untuk melanjutkan.
+            </div>
+          )}
+        </div>
+
+        <div className="mt-2.5">
+          <label
+            htmlFor="online-idea"
+            className="block text-[10px] font-medium uppercase tracking-[0.12em] text-muted"
+          >
+            Produk / jenis usaha
           </label>
           <input
             id="online-idea"
@@ -412,13 +638,23 @@ export function OnlinePlanner() {
                 ? `Contoh: ${selectedNicheMeta.contohProduk.split(",")[0]}`
                 : "Contoh: Kandang Kucing Kayu Minimalis"
             }
-            className="mt-1 h-11 w-full rounded-xl border border-line/12 bg-raised px-3.5 text-sm text-strong placeholder:text-muted/55 focus-visible:outline-2 focus-visible:outline-accent-soft"
+            className="mt-1 h-9 w-full rounded-xl border border-line/10 bg-line/[0.04] px-3.5 text-sm text-strong placeholder:text-muted/55 focus-visible:outline-2 focus-visible:outline-accent-soft"
           />
+          <p className="mt-0.5 text-[10px] text-muted">
+            Pilih niche di atas untuk mengisi otomatis, atau tulis produk custom.
+          </p>
         </div>
 
-        <fieldset className="lg:col-span-3">
-          <legend className="block text-xs font-medium text-body">Target Marketplace</legend>
-          <div className="mt-1 grid grid-cols-3 gap-1.5">
+        <fieldset className="mt-4">
+          <div className="flex items-center justify-between gap-3">
+            <legend className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted">
+              Marketplace
+            </legend>
+            <span className="font-mono text-[10px] text-muted tabular-nums">
+              Admin {marketplaceFeePct}%
+            </span>
+          </div>
+          <div className="mt-2 grid grid-cols-3 gap-1 rounded-[18px] border border-line/10 bg-line/[0.03] p-1">
             {(["shopee", "tokopedia", "keduanya"] as const).map((p) => (
               <button
                 key={p}
@@ -426,149 +662,268 @@ export function OnlinePlanner() {
                 aria-pressed={platform === p}
                 onClick={() => setPlatform(p)}
                 className={cn(
-                  "h-11 rounded-xl border text-xs font-medium capitalize transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
+                  "h-8 rounded-[14px] text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
                   platform === p
-                    ? "border-accent bg-accent text-white"
-                    : "border-line/12 bg-raised text-muted hover:bg-raised-hover hover:text-strong",
+                    ? "bg-accent text-white"
+                    : "text-muted hover:bg-line/[0.05] hover:text-strong",
                 )}
               >
-                {p}
+                {PLATFORM_LABEL[p]}
               </button>
             ))}
           </div>
         </fieldset>
 
-        <div className="lg:col-span-2">
-          <label htmlFor="online-price" className="block text-xs font-medium text-body">
-            Harga Jual (Rp)
-          </label>
-          <input
-            id="online-price"
-            type="number"
-            min={100}
-            value={plannedPrice}
-            onChange={(e) => setPlannedPrice(e.target.value)}
-            className="mt-1 h-11 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-strong focus-visible:outline-2 focus-visible:outline-accent-soft"
-          />
-        </div>
-
-        <div className="lg:col-span-2">
-          <label htmlFor="online-hpp" className="block text-xs font-medium text-body">
-            HPP / Modal Unit (Rp)
-          </label>
-          <input
-            id="online-hpp"
-            type="number"
-            min={0}
-            value={hppPerUnit}
-            onChange={(e) => setHppPerUnit(e.target.value)}
-            className="mt-1 h-11 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-strong focus-visible:outline-2 focus-visible:outline-accent-soft"
-          />
-        </div>
-
-        <div className="lg:col-span-3">
-          <label htmlFor="online-packing" className="block text-xs font-medium text-body">
-            Biaya Packing / Unit (Rp)
-          </label>
-          <input
-            id="online-packing"
-            type="number"
-            min={0}
-            value={packingCost}
-            onChange={(e) => setPackingCost(e.target.value)}
-            className="mt-1 h-10 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-strong focus-visible:outline-2 focus-visible:outline-accent-soft"
-          />
-        </div>
-
-        <div className="lg:col-span-3">
-          <label htmlFor="online-ads" className="block text-xs font-medium text-body">
-            Estimasi Iklan Marketplace (%)
-          </label>
-          <input
-            id="online-ads"
-            type="number"
-            min={0}
-            max={60}
-            step="0.5"
-            value={adsPct}
-            onChange={(e) => setAdsPct(e.target.value)}
-            className="mt-1 h-10 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-strong focus-visible:outline-2 focus-visible:outline-accent-soft"
-          />
-        </div>
-
-        <div className="flex items-end lg:col-span-6">
-          <label className="flex h-10 w-full cursor-pointer items-center gap-2.5 rounded-xl border border-line/12 bg-raised/80 px-3.5 text-xs text-body">
-            <input
-              type="checkbox"
-              checked={useLiveSerpApi || selectedNicheId === "lainnya"}
-              disabled={selectedNicheId === "lainnya"}
-              onChange={(e) => setUseLiveSerpApi(e.target.checked)}
-              className="h-4 w-4 rounded accent-accent"
-            />
-            <span>
-              {selectedNicheId === "lainnya"
-                ? "Mode Custom: otomatis cek harga live SerpAPI jika API key aktif"
-                : "Perkaya dengan cek harga live SerpAPI (opsional, hemat kuota jika dimatikan)"}
-            </span>
-          </label>
-        </div>
-      </div>
-
-      {analyzeError && (
-        <div
-          role="alert"
-          className="mt-4 flex items-start gap-2 rounded-xl border border-danger/30 bg-danger-strong/20 p-3 text-xs text-danger"
-        >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{analyzeError}</span>
-        </div>
-      )}
-
-      <div className="mt-6 flex flex-col justify-between gap-4 border-t border-line/10 pt-5 sm:flex-row sm:items-center">
-        <div className="space-y-1 text-xs text-muted">
-          <p>
-            Biaya admin acuan:{" "}
-            <strong className="font-medium text-strong tabular-nums">
-              Shopee {selectedNicheMeta?.feePct.shopee ?? 7.5}% · Tokopedia{" "}
-              {selectedNicheMeta?.feePct.tokopedia ?? 6.5}%
-            </strong>
-          </p>
-          {liveMarginPreview && (
-            <p className="tabular-nums">
-              Estimasi margin bersih awal:{" "}
-              <strong
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted">
+            Asumsi biaya
+          </span>
+          <div className="flex items-center gap-3">
+            <label
+              className="inline-flex cursor-pointer items-center gap-1.5 text-[10px] font-medium text-muted"
+              title="Perkaya dengan harga live SerpAPI"
+            >
+              <input
+                type="checkbox"
+                checked={useLiveSerpApi || selectedNicheId === "lainnya"}
+                disabled={selectedNicheId === "lainnya"}
+                onChange={(e) => setUseLiveSerpApi(e.target.checked)}
+                className="h-3.5 w-3.5 rounded accent-accent"
+              />
+              Harga live
+            </label>
+            {liveMarginPreview && (
+              <span
                 className={cn(
-                  "font-medium",
+                  "font-mono text-[10px] tabular-nums",
                   liveMarginPreview.netUnit > 0 ? "text-success" : "text-danger",
                 )}
               >
-                {formatRupiah(liveMarginPreview.netUnit)}/unit ({liveMarginPreview.netPct}%)
-              </strong>{" "}
-              <span className="text-faint">
-                (setelah admin {liveMarginPreview.feePct}%, iklan &amp; packing)
+                Margin {liveMarginPreview.netPct}%
               </span>
-            </p>
-          )}
+            )}
+          </div>
         </div>
+        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          <CostField
+            id="online-price"
+            label="Harga jual"
+            value={plannedPrice}
+            onChange={setPlannedPrice}
+            prefix="Rp"
+            min={100}
+          />
+          <CostField
+            id="online-hpp"
+            label="HPP per unit"
+            value={hppPerUnit}
+            onChange={setHppPerUnit}
+            prefix="Rp"
+          />
+          <CostField
+            id="online-packing"
+            label="Packing per unit"
+            value={packingCost}
+            onChange={setPackingCost}
+            prefix="Rp"
+          />
+          <CostField
+            id="online-ads"
+            label="Iklan / order"
+            value={adsPct}
+            onChange={setAdsPct}
+            suffix="%"
+            max={60}
+            step="0.5"
+          />
+        </div>
+      </PlanningPanel>
 
-        <button
-          type="submit"
-          disabled={isAnalyzing}
-          aria-busy={isAnalyzing}
-          className="mercury-btn-primary inline-flex h-11 w-full items-center justify-center gap-2 rounded-4xl px-6 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:w-auto disabled:opacity-65"
-        >
-          {isAnalyzing ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              <span>Menganalisis Pasar Online...</span>
-            </>
-          ) : (
-            <>
-              <span>Analisis Peluang Online</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </>
+      <div className="flex min-w-0 flex-col gap-3">
+        <PlanningPanel className="p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h3 className="text-base font-medium text-strong">Potensi niche</h3>
+              <p className="mt-0.5 truncate text-[11px] text-muted">
+                {selectedNicheMeta?.label ?? "Produk custom"} · {PLATFORM_LABEL[platform]}
+              </p>
+            </div>
+            <span className="inline-flex shrink-0 items-center rounded-full border border-accent/25 bg-accent/10 px-2.5 py-1 font-mono text-[10px] text-accent-soft tabular-nums">
+              Skor {selectedNicheMeta ? selectedNicheMeta.trendScore : "-"}
+            </span>
+          </div>
+
+          <div className="mt-3">
+            <div className="flex items-center justify-between text-[10px] text-muted">
+              <span>Skor tren acuan</span>
+              <span className="font-mono tabular-nums">{potentialScore}/100</span>
+            </div>
+            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line/10">
+              <div
+                className="h-full rounded-full bg-accent"
+                style={{ width: `${Math.max(0, Math.min(100, potentialScore))}%` }}
+              />
+            </div>
+          </div>
+
+          <dl className="mt-3 grid grid-cols-2 gap-2">
+            <div className="rounded-xl border border-line/10 bg-line/[0.03] p-2">
+              <dt className="text-[9px] font-medium uppercase tracking-[0.12em] text-muted">
+                Biaya admin
+              </dt>
+              <dd className="mt-0.5 font-mono text-sm font-medium text-strong tabular-nums">
+                {marketplaceFeePct}%
+              </dd>
+            </div>
+            <div className="rounded-xl border border-line/10 bg-line/[0.03] p-2">
+              <dt className="text-[9px] font-medium uppercase tracking-[0.12em] text-muted">
+                Acuan harga
+              </dt>
+              <dd className="mt-0.5 text-sm font-medium text-strong">
+                {useLiveSerpApi || selectedNicheId === "lainnya" ? "SerpAPI" : "Benchmark"}
+              </dd>
+            </div>
+          </dl>
+        </PlanningPanel>
+
+        <PlanningPanel className="p-4">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-base font-medium text-strong">Simulasi margin</h3>
+            {liveMarginPreview && (
+              <span
+                className={cn(
+                  "inline-flex items-center rounded-full border px-2.5 py-1 font-mono text-[10px] tabular-nums",
+                  liveMarginPreview.netUnit > 0
+                    ? "border-success/20 bg-success/10 text-success"
+                    : "border-danger/20 bg-danger-strong/15 text-danger",
+                )}
+              >
+                Margin {liveMarginPreview.netPct}%
+              </span>
+            )}
+          </div>
+
+          <div className="mt-2 flex items-baseline gap-1">
+            <p className="text-2xl font-[480] tracking-[-0.03em] text-strong tabular-nums">
+              {liveMarginPreview ? formatRupiah(liveMarginPreview.netUnit) : "Belum diisi"}
+            </p>
+            <span className="text-[11px] text-muted">/ unit</span>
+          </div>
+
+          <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-line/10">
+            {marginParts ? (
+              <>
+                <div className="h-full bg-success" style={{ width: `${marginParts.hppPct}%` }} />
+                <div
+                  className="h-full bg-warning"
+                  style={{ width: `${marginParts.packingPct}%` }}
+                />
+                <div className="h-full bg-info" style={{ width: `${marginParts.costPct}%` }} />
+                <div className="h-full bg-accent" style={{ width: `${marginParts.marginPct}%` }} />
+              </>
+            ) : (
+              <div className="h-full w-full bg-line/10" />
+            )}
+          </div>
+
+          <dl className="mt-3 space-y-1.5 text-[11px]">
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-muted">HPP</dt>
+              <dd className="font-mono font-medium text-strong tabular-nums">{hppLabel}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-muted">Biaya lain</dt>
+              <dd className="font-mono font-medium text-strong tabular-nums">
+                {marginParts ? formatRupiah(marginParts.otherCost) : "Belum diisi"}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-3 border-t border-line/10 pt-1.5">
+              <dt className="text-muted">Margin bersih</dt>
+              <dd
+                className={cn(
+                  "font-mono font-medium tabular-nums",
+                  liveMarginPreview && liveMarginPreview.netUnit <= 0
+                    ? "text-danger"
+                    : "text-success",
+                )}
+              >
+                {liveMarginPreview ? formatRupiah(liveMarginPreview.netUnit) : "Belum diisi"}
+              </dd>
+            </div>
+          </dl>
+
+          <p className="mt-2 text-[9px] leading-snug text-muted">
+            Setelah admin {marketplaceFeePct}%, iklan {adsPct || "0"}%, dan packing.
+          </p>
+        </PlanningPanel>
+
+        <PlanningPanel className="p-4">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-base font-medium text-strong">Rencana produk</h3>
+            <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted">
+              Live
+            </span>
+          </div>
+
+          <dl className="mt-3 divide-y divide-line/10 border-t border-line/10">
+            <div className="flex items-center justify-between gap-3 py-1.5">
+              <dt className="text-[11px] text-muted">Produk</dt>
+              <dd className="max-w-[58%] truncate text-right text-xs font-medium text-strong">
+                {ideaLabel}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-3 py-1.5">
+              <dt className="text-[11px] text-muted">Niche</dt>
+              <dd className="max-w-[58%] truncate text-right text-xs font-medium text-strong">
+                {selectedNicheMeta?.label ?? "Produk custom"}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-3 py-1.5">
+              <dt className="text-[11px] text-muted">Marketplace</dt>
+              <dd className="text-xs font-medium text-strong">{PLATFORM_LABEL[platform]}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-3 py-1.5">
+              <dt className="text-[11px] text-muted">Harga jual</dt>
+              <dd className="font-mono text-xs font-medium text-strong tabular-nums">
+                {priceLabel}
+              </dd>
+            </div>
+          </dl>
+        </PlanningPanel>
+
+        <div className="space-y-2.5">
+          {analyzeError && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger-strong/20 p-3 text-xs text-danger"
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{analyzeError}</span>
+            </div>
           )}
-        </button>
+
+          <button
+            type="submit"
+            disabled={isAnalyzing}
+            aria-busy={isAnalyzing}
+            className="mercury-btn-primary inline-flex h-11 w-full items-center justify-center gap-2 rounded-[18px] px-6 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft disabled:opacity-65"
+          >
+            {isAnalyzing ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <span>Menganalisis pasar online...</span>
+              </>
+            ) : (
+              <>
+                <span>Analisis Peluang Online</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </>
+            )}
+          </button>
+          <p className="text-center text-[10px] text-muted">
+            Simulasi margin akan disimpan sebagai draft lokal
+          </p>
+        </div>
       </div>
     </form>
   );

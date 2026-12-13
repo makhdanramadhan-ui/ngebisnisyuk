@@ -2,7 +2,16 @@
 
 import "leaflet/dist/leaflet.css";
 import { useEffect } from "react";
-import { Circle, CircleMarker, MapContainer, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import {
+  Circle,
+  CircleMarker,
+  MapContainer,
+  TileLayer,
+  ZoomControl,
+  useMap,
+  useMapEvents,
+} from "react-leaflet";
+import { cn } from "@/lib/client/format";
 import { useRemountKey } from "@/lib/client/useRemountKey";
 
 type LocationPickerMapProps = {
@@ -10,6 +19,8 @@ type LocationPickerMapProps = {
   lng: number;
   radiusKm: 0.5 | 1 | 2;
   onSelectPoint: (lat: number, lng: number) => void;
+  className?: string;
+  hideHint?: boolean;
 };
 
 function RecenterOnChange({ lat, lng, radiusKm }: { lat: number; lng: number; radiusKm: number }) {
@@ -32,16 +43,29 @@ function ClickHandler({ onSelectPoint }: { onSelectPoint: (lat: number, lng: num
   return null;
 }
 
-export function LocationPickerMap({ lat, lng, radiusKm, onSelectPoint }: LocationPickerMapProps) {
+export function LocationPickerMap({
+  lat,
+  lng,
+  radiusKm,
+  onSelectPoint,
+  className,
+  hideHint = false,
+}: LocationPickerMapProps) {
   const remountKey = useRemountKey();
 
   return (
-    <div className="relative h-[320px] w-full overflow-hidden rounded-2xl border border-line/15 sm:h-[380px]">
+    <div
+      className={cn(
+        "relative w-full overflow-hidden rounded-[18px] border border-line/12",
+        className ?? "h-[320px] sm:h-[380px]",
+      )}
+    >
       <MapContainer
         key={remountKey}
         center={[lat, lng]}
         zoom={14}
         scrollWheelZoom
+        zoomControl={false}
         className="h-full w-full"
       >
         <TileLayer
@@ -50,6 +74,7 @@ export function LocationPickerMap({ lat, lng, radiusKm, onSelectPoint }: Locatio
         />
         <RecenterOnChange lat={lat} lng={lng} radiusKm={radiusKm} />
         <ClickHandler onSelectPoint={onSelectPoint} />
+        <ZoomControl position="bottomright" />
 
         <Circle
           center={[lat, lng]}
@@ -73,9 +98,11 @@ export function LocationPickerMap({ lat, lng, radiusKm, onSelectPoint }: Locatio
         />
       </MapContainer>
 
-      <div className="pointer-events-none absolute bottom-3 left-3 z-[400] rounded-full mercury-frosted px-3 py-1 text-xs text-strong">
-        Klik titik mana saja di peta Indonesia untuk memindahkan pin
-      </div>
+      {!hideHint && (
+        <div className="pointer-events-none absolute bottom-3 left-3 z-[400] rounded-full mercury-frosted px-3 py-1 text-xs text-strong">
+          Klik titik mana saja di peta Indonesia untuk memindahkan pin
+        </div>
+      )}
     </div>
   );
 }

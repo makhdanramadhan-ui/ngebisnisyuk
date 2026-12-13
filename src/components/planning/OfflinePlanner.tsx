@@ -1,20 +1,31 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, ArrowRight, Crosshair, Loader2, MapPin, Search } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowRight,
+  Crosshair,
+  ListFilter,
+  Loader2,
+  MapPin,
+  Search,
+  X,
+} from "lucide-react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { CategoryPicker } from "@/components/home/CategoryPicker";
+import { PlanningPanel } from "@/components/planning/PlanningWorkspace";
+import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import {
   analyzeLocation,
   ApiClientError,
   searchGeocode,
   type GeocodeResultItem,
 } from "@/lib/client/api";
-import { ALLOWED_RADII_KM, DEMO_PRESETS } from "@/lib/client/constants";
+import { ALLOWED_RADII_KM, CATEGORY_META, DEMO_PRESETS } from "@/lib/client/constants";
 import { cn } from "@/lib/client/format";
 import { saveReportHistoryItem, updateReportExtras } from "@/lib/client/storage";
 import type { BusinessCategory } from "@/lib/scoring/types";
@@ -24,12 +35,23 @@ const LocationPickerMap = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-[320px] w-full items-center justify-center rounded-2xl border border-line/12 bg-raised text-sm text-muted sm:h-[380px]">
+      <div className="flex h-[340px] w-full items-center justify-center rounded-[18px] border border-line/12 bg-surface/40 text-sm text-muted sm:h-[380px]">
         Memuat peta interaktif...
       </div>
     ),
   },
 );
+
+const POPULAR_CATEGORIES: BusinessCategory[] = [
+  "kuliner",
+  "kafe",
+  "minimarket",
+  "laundry",
+  "fotokopi",
+  "apotek",
+  "barbershop",
+  "bengkel",
+];
 
 const OptionalPlanSchema = z.object({
   modalText: z
@@ -55,8 +77,9 @@ export function OfflinePlanner() {
   const [lng, setLng] = useState<number>(DEMO_PRESETS[0].lng);
   const [address, setAddress] = useState<string>(DEMO_PRESETS[0].address);
   const [radiusKm, setRadiusKm] = useState<0.5 | 1 | 2>(1);
+  const [showAllCategories, setShowAllCategories] = useState(false);
 
-  // Explicit geocode search (button click or Enter only — never live autocomplete)
+  // Explicit geocode search: button click or Enter only, never live autocomplete.
   const [searchMode, setSearchMode] = useState<"city" | "address">("city");
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<GeocodeResultItem[]>([]);
@@ -238,314 +261,487 @@ export function OfflinePlanner() {
     }
   });
 
+  const selectedCategoryMeta = CATEGORY_META[selectedCategory];
+  const walkingMinutes = Math.max(4, Math.round(radiusKm * 13));
+  const radiusProgress = ((radiusKm - 0.5) / 1.5) * 100;
+
   return (
-    <div className="space-y-6">
-      {/* Step 1 (Offline): Business Category Selector */}
-      <div className="mercury-card rounded-3xl p-5 sm:p-7">
-        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-          <div className="flex items-center gap-3">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/20 font-mono text-xs font-medium text-accent-soft tabular-nums">
-              1
-            </span>
-            <h2 className="text-xl font-[480] text-strong sm:text-2xl">
-              Mau buka usaha offline apa?
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_412px]">
+      <PlanningPanel className="min-w-0 p-4 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-medium tracking-[-0.01em] text-strong sm:text-xl">
+              Tentukan area jangkauan
             </h2>
-          </div>
-          <p className="text-xs text-muted sm:text-sm">
-            Kategori terpilih otomatis menyelaraskan skor, saran AI, dan checklist izin.
-          </p>
-        </div>
-
-        <CategoryPicker selected={selectedCategory} onSelect={setSelectedCategory} />
-      </div>
-
-      {/* Step 2 (Offline): Location, Radius & Optional Plan */}
-      <div className="mercury-card rounded-3xl p-5 sm:p-7">
-        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-          <div className="flex items-center gap-3">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/20 font-mono text-xs font-medium text-accent-soft tabular-nums">
-              2
-            </span>
-            <h2 className="text-xl font-[480] text-strong sm:text-2xl">
-              Pilih lokasi target &amp; radius analisis
-            </h2>
-          </div>
-          <span className="rounded-full border border-line/10 bg-raised px-3 py-1 font-mono text-xs text-muted tabular-nums">
-            {lat.toFixed(4)}, {lng.toFixed(4)}
-          </span>
-        </div>
-
-        {/* Search Pill + Presets */}
-        <div className="mt-5 space-y-3">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div
-              role="group"
-              aria-label="Jenis pencarian lokasi"
-              className="inline-flex w-fit rounded-full border border-line/12 bg-raised p-0.5"
-            >
-              <button
-                type="button"
-                onClick={() => handleSearchModeChange("city")}
-                aria-pressed={searchMode === "city"}
-                className={cn(
-                  "h-8 rounded-full px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-accent-soft",
-                  searchMode === "city" ? "bg-accent text-white" : "text-muted hover:text-body",
-                )}
-              >
-                Kota
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSearchModeChange("address")}
-                aria-pressed={searchMode === "address"}
-                className={cn(
-                  "h-8 rounded-full px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-accent-soft",
-                  searchMode === "address" ? "bg-accent text-white" : "text-muted hover:text-body",
-                )}
-              >
-                Alamat
-              </button>
-            </div>
-            <p className="text-xs text-muted">
-              {searchMode === "city"
-                ? "Contoh: Bandung, Surabaya, Makassar. Tekan Enter, lalu pilih hasilnya."
-                : "Cari alamat lengkap, lalu pilih hasilnya."}
+            <p className="mt-1 max-w-[52ch] text-xs leading-relaxed text-muted">
+              Pilih kategori, atur radius, lalu baca peluang di sekitar titik usaha.
             </p>
           </div>
-
-          <form
-            onSubmit={handleGeocodeSearch}
-            className="mercury-search-pill flex h-12 w-full items-center gap-2 rounded-4xl pl-4 pr-1.5 focus-within:outline-2 focus-within:outline-accent"
-          >
-            <Search className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={
-                searchMode === "city"
-                  ? "Cari kota di Indonesia..."
-                  : "Cari nama jalan, kecamatan, atau kode pos di Indonesia (tekan Enter)..."
-              }
-              aria-label={
-                searchMode === "city" ? "Cari kota di Indonesia" : "Cari alamat di Indonesia"
-              }
-              className="w-full bg-transparent text-sm text-body placeholder:text-muted focus:outline-none"
-            />
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-line/10 bg-line/[0.04] px-3 py-1.5 font-mono text-[10px] text-muted tabular-nums">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent-soft" aria-hidden="true" />
+              {lat.toFixed(4)}, {lng.toFixed(4)}
+            </span>
             <button
-              type="submit"
-              disabled={isSearching}
-              className="mercury-btn-primary inline-flex h-9 shrink-0 items-center gap-1.5 rounded-4xl px-4 text-sm font-medium disabled:opacity-60"
-            >
-              {isSearching ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              ) : (
-                <span>
-                  <span className="hidden sm:inline">
-                    {searchMode === "city" ? "Cari kota" : "Cari"}
-                  </span>
-                  <span className="sm:hidden">Cari</span>
-                </span>
+              type="button"
+              onClick={() => setShowAllCategories((value) => !value)}
+              aria-expanded={showAllCategories}
+              aria-controls="offline-category-picker"
+              className={cn(
+                "inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
+                showAllCategories
+                  ? "border-accent/50 bg-accent/15 text-strong"
+                  : "border-line/10 bg-line/[0.04] text-muted hover:border-line/20 hover:text-strong",
               )}
+            >
+              <ListFilter className="h-3 w-3" aria-hidden="true" />
+              Kategori lain
             </button>
-          </form>
+          </div>
+        </div>
 
-          {searchError && (
-            <p className="text-xs text-danger" role="alert">
-              {searchError}
-            </p>
-          )}
+        <div className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-8">
+          {POPULAR_CATEGORIES.map((category) => {
+            const meta = CATEGORY_META[category];
+            const active = selectedCategory === category;
+            return (
+              <button
+                key={category}
+                type="button"
+                onClick={() => setSelectedCategory(category)}
+                aria-pressed={active}
+                className={cn(
+                  "group flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-[16px] border px-1 py-1.5 text-center transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
+                  active
+                    ? "border-accent/50 bg-accent/[0.14] text-strong shadow-[inset_0_0_0_1px_rgba(82,102,235,0.14)]"
+                    : "border-line/10 bg-line/[0.025] text-muted hover:border-line/20 hover:bg-line/[0.05] hover:text-strong",
+                )}
+              >
+                <span
+                  className={cn(
+                    "flex h-6 w-6 items-center justify-center rounded-lg transition-colors",
+                    active ? "bg-accent/20" : "bg-line/[0.04] group-hover:bg-line/[0.07]",
+                  )}
+                  style={active ? { color: meta.color } : undefined}
+                >
+                  <CategoryIcon category={category} className="h-4 w-4" />
+                </span>
+                <span className="text-[10px] font-medium leading-tight sm:text-[11px]">
+                  {meta.shortLabel}
+                </span>
+              </button>
+            );
+          })}
+        </div>
 
-          {searchResults.length > 0 && (
-            <div className="space-y-1.5">
-              <p className="px-1 text-xs font-medium text-muted">
-                {searchMode === "city" ? "Kota ditemukan" : "Alamat ditemukan"}
-              </p>
-              <ul className="divide-y divide-line/10 overflow-hidden rounded-2xl border border-line/12 bg-raised shadow-sm">
-                {searchResults.map((item) => (
-                  <li key={item.placeId}>
+        {showAllCategories && (
+          <div id="offline-category-picker" className="mt-3">
+            <CategoryPicker
+              compact
+              selected={selectedCategory}
+              onSelect={(category) => {
+                setSelectedCategory(category);
+                setShowAllCategories(false);
+              }}
+            />
+          </div>
+        )}
+
+        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 text-[10px] font-medium uppercase tracking-[0.12em] text-muted">
+            Coba cepat
+          </span>
+          {DEMO_PRESETS.map((preset) => {
+            const isPresetActive =
+              Math.abs(lat - preset.lat) < 0.0002 && Math.abs(lng - preset.lng) < 0.0002;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => handleApplyPreset(preset.id)}
+                aria-pressed={isPresetActive}
+                className={cn(
+                  "inline-flex h-8 items-center gap-1 rounded-full border px-2.5 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
+                  isPresetActive
+                    ? "border-accent/50 bg-accent/15 text-strong"
+                    : "border-line/10 bg-line/[0.03] text-muted hover:border-line/20 hover:text-strong",
+                )}
+              >
+                <MapPin className="h-3 w-3 text-accent-soft" aria-hidden="true" />
+                <span>{preset.city}</span>
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={handleUseMyLocation}
+            disabled={isLocating}
+            className="inline-flex h-8 items-center gap-1 rounded-full border border-accent/25 bg-accent/10 px-2.5 text-[11px] font-medium text-accent-soft transition-colors hover:bg-accent/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft disabled:opacity-60"
+          >
+            {isLocating ? (
+              <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+            ) : (
+              <Crosshair className="h-3 w-3" aria-hidden="true" />
+            )}
+            <span>Lokasi saya</span>
+          </button>
+        </div>
+
+        <div className="relative mt-3">
+          <LocationPickerMap
+            lat={lat}
+            lng={lng}
+            radiusKm={radiusKm}
+            onSelectPoint={handleMapClick}
+            className="planning-map h-[340px] sm:h-[380px]"
+            hideHint
+          />
+
+          <div className="absolute inset-x-2 top-2 z-[500] sm:inset-x-3 sm:top-3">
+            <div className="rounded-[18px] border border-line/10 bg-surface/90 p-1.5 shadow-[0_14px_40px_rgba(0,0,0,0.22)] backdrop-blur-2xl">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div
+                  role="group"
+                  aria-label="Jenis pencarian lokasi"
+                  className="inline-flex w-fit shrink-0 rounded-full border border-line/10 bg-line/[0.04] p-0.5"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleSearchModeChange("city")}
+                    aria-pressed={searchMode === "city"}
+                    className={cn(
+                      "h-7 rounded-full px-2.5 text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-accent-soft",
+                      searchMode === "city"
+                        ? "bg-accent text-white"
+                        : "text-muted hover:text-strong",
+                    )}
+                  >
+                    Kota
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSearchModeChange("address")}
+                    aria-pressed={searchMode === "address"}
+                    className={cn(
+                      "h-7 rounded-full px-2.5 text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-accent-soft",
+                      searchMode === "address"
+                        ? "bg-accent text-white"
+                        : "text-muted hover:text-strong",
+                    )}
+                  >
+                    Alamat
+                  </button>
+                </div>
+
+                <form
+                  onSubmit={handleGeocodeSearch}
+                  className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full border border-line/10 bg-line/[0.04] pl-3 pr-1 focus-within:border-accent/60 focus-within:ring-2 focus-within:ring-accent/15"
+                >
+                  <Search className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Escape") {
+                        setSearchResults([]);
+                        setSearchError(null);
+                      }
+                    }}
+                    placeholder={
+                      searchMode === "city"
+                        ? "Cari kota manual..."
+                        : "Cari jalan, kecamatan, atau kode pos..."
+                    }
+                    aria-label={
+                      searchMode === "city" ? "Cari kota di Indonesia" : "Cari alamat di Indonesia"
+                    }
+                    className="min-w-0 flex-1 bg-transparent text-xs text-body placeholder:text-muted/70 focus:outline-none"
+                  />
+                  {searchQuery && (
                     <button
                       type="button"
-                      onClick={() => handleSelectCandidate(item)}
-                      className="flex w-full items-start gap-2.5 px-4 py-3 text-left text-sm transition-colors hover:bg-raised-hover focus-visible:bg-raised-hover focus-visible:outline-none"
+                      aria-label="Hapus pencarian lokasi"
+                      onClick={() => {
+                        setSearchQuery("");
+                        setSearchResults([]);
+                        setSearchError(null);
+                      }}
+                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-line/10 hover:text-strong"
                     >
-                      <MapPin
-                        className="mt-0.5 h-4 w-4 shrink-0 text-accent-soft"
-                        aria-hidden="true"
-                      />
-                      <div>
-                        <p className="font-medium text-strong">{item.displayName}</p>
-                        <p className="font-mono text-xs text-muted tabular-nums">
-                          {item.lat.toFixed(4)}, {item.lng.toFixed(4)}
-                        </p>
-                      </div>
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+                  )}
+                  <button
+                    type="submit"
+                    disabled={isSearching}
+                    className="mercury-btn-primary inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[11px] font-medium disabled:opacity-60"
+                  >
+                    {isSearching ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <span>Cari</span>
+                    )}
+                  </button>
+                </form>
+              </div>
 
-          {/* Demo Presets & Geolocation */}
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="text-xs font-medium text-muted">Coba cepat:</span>
-            {DEMO_PRESETS.map((preset) => {
-              const isPresetActive =
-                Math.abs(lat - preset.lat) < 0.0002 && Math.abs(lng - preset.lng) < 0.0002;
+              {searchError && (
+                <p className="px-2 pb-1 pt-2 text-[11px] text-danger" role="alert">
+                  {searchError}
+                </p>
+              )}
+
+              {searchResults.length > 0 && (
+                <div className="mt-2 overflow-hidden rounded-xl border border-line/10 bg-surface/95">
+                  <div className="flex items-center justify-between px-3 py-2 text-[10px] font-medium uppercase tracking-[0.12em] text-muted">
+                    <span>{searchMode === "city" ? "Kota ditemukan" : "Alamat ditemukan"}</span>
+                    <span className="tabular-nums">{searchResults.length}</span>
+                  </div>
+                  <ul className="max-h-56 divide-y divide-line/10 overflow-y-auto">
+                    {searchResults.map((item) => (
+                      <li key={item.placeId}>
+                        <button
+                          type="button"
+                          onClick={() => handleSelectCandidate(item)}
+                          className="flex w-full items-start gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-line/[0.05] focus-visible:bg-line/[0.05] focus-visible:outline-none"
+                        >
+                          <MapPin
+                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-soft"
+                            aria-hidden="true"
+                          />
+                          <span className="min-w-0">
+                            <span className="block truncate text-xs font-medium text-strong">
+                              {item.displayName}
+                            </span>
+                            <span className="mt-0.5 block font-mono text-[10px] text-muted tabular-nums">
+                              {item.lat.toFixed(4)}, {item.lng.toFixed(4)}
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="pointer-events-none absolute bottom-3 left-3 z-[400] flex flex-wrap gap-1.5">
+            <span className="rounded-full border border-line/10 bg-surface/80 px-2.5 py-1 text-[10px] font-medium text-strong backdrop-blur-xl">
+              {radiusKm.toFixed(1).replace(".", ",")} km
+            </span>
+            <span className="rounded-full border border-line/10 bg-surface/80 px-2.5 py-1 text-[10px] font-medium text-strong backdrop-blur-xl">
+              {selectedCategoryMeta.shortLabel}
+            </span>
+          </div>
+        </div>
+      </PlanningPanel>
+
+      <form onSubmit={onAnalyze} className="flex min-w-0 flex-col gap-3">
+        <PlanningPanel className="p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h3 className="text-base font-medium text-strong">Ringkasan awal</h3>
+              <p className="mt-0.5 text-[11px] text-muted">
+                Berdasarkan kategori {selectedCategoryMeta.label}
+              </p>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-success/15 bg-success/10 px-2.5 py-1 text-[10px] font-medium text-success">
+              <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
+              Siap analisis
+            </span>
+          </div>
+
+          <dl className="mt-3 divide-y divide-line/10 border-t border-line/10">
+            <div className="flex items-center justify-between gap-3 py-2">
+              <dt className="text-[11px] text-muted">Kategori</dt>
+              <dd className="max-w-[58%] truncate text-right text-xs font-medium text-strong">
+                {selectedCategoryMeta.label}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-3 py-2">
+              <dt className="text-[11px] text-muted">Radius</dt>
+              <dd className="font-mono text-xs font-medium text-strong tabular-nums">
+                {radiusKm.toFixed(1).replace(".", ",")} km
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-3 py-2">
+              <dt className="text-[11px] text-muted">Titik</dt>
+              <dd className="font-mono text-xs font-medium text-strong tabular-nums">
+                {lat.toFixed(4)}, {lng.toFixed(4)}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-3 py-2">
+              <dt className="text-[11px] text-muted">Alamat</dt>
+              <dd className="max-w-[58%] truncate text-right text-xs font-medium text-strong">
+                {address}
+              </dd>
+            </div>
+          </dl>
+        </PlanningPanel>
+
+        <PlanningPanel className="p-5">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-base font-medium text-strong">Atur radius</h3>
+            <span className="rounded-full border border-line/10 bg-line/[0.04] px-2.5 py-1 font-mono text-[10px] text-muted tabular-nums">
+              {radiusKm.toFixed(1).replace(".", ",")} km
+            </span>
+          </div>
+          <p className="mt-2 text-2xl font-[480] tracking-[-0.03em] text-strong tabular-nums">
+            {radiusKm.toFixed(1).replace(".", ",")} km
+          </p>
+          <p className="mt-0.5 text-[11px] text-muted">
+            ± {walkingMinutes} menit berjalan kaki dari titik usaha
+          </p>
+
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            {ALLOWED_RADII_KM.map((r) => {
+              const active = radiusKm === r;
               return (
                 <button
-                  key={preset.id}
+                  key={r}
                   type="button"
-                  onClick={() => handleApplyPreset(preset.id)}
-                  aria-pressed={isPresetActive}
+                  onClick={() => setRadiusKm(r)}
+                  aria-pressed={active}
                   className={cn(
-                    "inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
-                    isPresetActive
-                      ? "border-accent/60 bg-accent/20 text-strong"
-                      : "mercury-btn-frosted text-body",
+                    "h-8 rounded-full border text-xs font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
+                    active
+                      ? "border-accent bg-accent text-white"
+                      : "border-line/10 bg-line/[0.03] text-muted hover:border-line/20 hover:text-strong",
                   )}
                 >
-                  <MapPin className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
-                  <span>{preset.city}</span>
+                  {r} km
                 </button>
               );
             })}
-            <button
-              type="button"
-              onClick={handleUseMyLocation}
-              disabled={isLocating}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-accent/20 px-3.5 text-xs font-medium text-accent-soft transition-colors hover:bg-accent/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft disabled:opacity-60"
-            >
-              {isLocating ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-              ) : (
-                <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
-              <span>Lokasi Saya</span>
-            </button>
           </div>
-        </div>
 
-        {/* Map & Controls Grid */}
-        <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-8">
-            <LocationPickerMap
-              lat={lat}
-              lng={lng}
-              radiusKm={radiusKm}
-              onSelectPoint={handleMapClick}
+          <div className="relative mt-3 flex h-5 items-center">
+            <div className="relative h-1.5 w-full rounded-full bg-line/10">
+              <div
+                className="absolute inset-y-0 left-0 rounded-full bg-accent transition-[width] duration-150"
+                style={{ width: `${radiusProgress}%` }}
+              />
+              <span
+                className="pointer-events-none absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-accent shadow-sm transition-[left] duration-150"
+                style={{ left: `${radiusProgress}%` }}
+                aria-hidden="true"
+              />
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={ALLOWED_RADII_KM.length - 1}
+              step={1}
+              value={ALLOWED_RADII_KM.indexOf(radiusKm)}
+              onChange={(e) => {
+                const next = ALLOWED_RADII_KM[Number(e.target.value)];
+                if (next) setRadiusKm(next);
+              }}
+              aria-label="Geser radius analisis"
+              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
             />
-            <p className="mt-2.5 flex items-center gap-1.5 text-xs text-muted">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-accent-soft" aria-hidden="true" />
-              <span className="truncate">{address}</span>
+          </div>
+          <div className="mt-2 flex justify-between text-[10px] text-muted">
+            <span>0,5 km</span>
+            <span>2 km</span>
+          </div>
+        </PlanningPanel>
+
+        <PlanningPanel className="p-5">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-base font-medium text-strong">Detail target</h3>
+            <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted">
+              Opsional
+            </span>
+          </div>
+
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <div>
+              <label
+                htmlFor="modalText"
+                className="block text-[9px] font-medium uppercase tracking-[0.12em] text-muted"
+              >
+                Modal awal
+              </label>
+              <div className="relative mt-1">
+                <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-muted">
+                  Rp
+                </span>
+                <input
+                  id="modalText"
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="15.000.000"
+                  {...register("modalText")}
+                  className="h-9 w-full rounded-xl border border-line/10 bg-line/[0.04] pl-8 pr-2.5 text-xs tabular-nums text-strong placeholder:text-muted/60 focus-visible:outline-2 focus-visible:outline-accent-soft"
+                />
+              </div>
+              {errors.modalText && (
+                <p className="mt-1 text-[10px] text-danger">{errors.modalText.message}</p>
+              )}
+            </div>
+
+            <div>
+              <label
+                htmlFor="target"
+                className="block text-[9px] font-medium uppercase tracking-[0.12em] text-muted"
+              >
+                Target pembeli
+              </label>
+              <input
+                id="target"
+                type="text"
+                placeholder="Mahasiswa & pekerja"
+                {...register("target")}
+                className="mt-1 h-9 w-full rounded-xl border border-line/10 bg-line/[0.04] px-2.5 text-xs text-strong placeholder:text-muted/60 focus-visible:outline-2 focus-visible:outline-accent-soft"
+              />
+              {errors.target && (
+                <p className="mt-1 text-[10px] text-danger">{errors.target.message}</p>
+              )}
+            </div>
+
+            <p className="col-span-2 text-[9px] leading-snug text-muted">
+              Dipakai AI advisor untuk menilai kesesuaian strategi dengan modal dan target pasar.
             </p>
           </div>
+        </PlanningPanel>
 
-          <form onSubmit={onAnalyze} className="flex flex-col justify-between gap-5 lg:col-span-4">
-            <div className="space-y-4">
-              {/* Radius Selector */}
-              <fieldset>
-                <legend className="block text-sm font-medium text-strong">Radius Analisis</legend>
-                <p className="mt-0.5 text-xs text-muted">
-                  Jarak jangkauan kompetitor &amp; sumber permintaan
-                </p>
-                <div className="mt-2.5 grid grid-cols-3 gap-2">
-                  {ALLOWED_RADII_KM.map((r) => {
-                    const active = radiusKm === r;
-                    return (
-                      <button
-                        key={r}
-                        type="button"
-                        onClick={() => setRadiusKm(r)}
-                        aria-pressed={active}
-                        className={cn(
-                          "h-11 rounded-full border text-sm font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
-                          active
-                            ? "border-accent bg-accent text-white"
-                            : "border-line/12 bg-raised text-body hover:border-line/25 hover:bg-raised-hover",
-                        )}
-                      >
-                        {r} km
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
-
-              {/* Optional Business Plan */}
-              <div className="space-y-3 rounded-2xl border border-line/10 bg-raised/70 p-4">
-                <p className="text-xs font-medium text-muted">
-                  Rencana Usaha (Opsional, untuk AI Advisor)
-                </p>
-
-                <div>
-                  <label htmlFor="modalText" className="block text-xs font-medium text-body">
-                    Perkiraan Modal Awal (Rp)
-                  </label>
-                  <input
-                    id="modalText"
-                    type="text"
-                    inputMode="numeric"
-                    placeholder="Contoh: 15000000"
-                    {...register("modalText")}
-                    className="mt-1 h-11 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-body placeholder:text-muted/70 focus-visible:outline-2 focus-visible:outline-accent"
-                  />
-                  {errors.modalText && (
-                    <p className="mt-1 text-xs text-danger">{errors.modalText.message}</p>
-                  )}
-                </div>
-
-                <div>
-                  <label htmlFor="target" className="block text-xs font-medium text-body">
-                    Target Pembeli Utama
-                  </label>
-                  <input
-                    id="target"
-                    type="text"
-                    placeholder="Contoh: Mahasiswa & pekerja kantoran"
-                    {...register("target")}
-                    className="mt-1 h-11 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm text-body placeholder:text-muted/70 focus-visible:outline-2 focus-visible:outline-accent"
-                  />
-                  {errors.target && (
-                    <p className="mt-1 text-xs text-danger">{errors.target.message}</p>
-                  )}
-                </div>
-              </div>
+        <div className="space-y-2.5">
+          {analyzeError && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger-strong/20 p-3 text-xs text-danger"
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{analyzeError}</span>
             </div>
+          )}
 
-            <div className="space-y-3">
-              {analyzeError && (
-                <div
-                  role="alert"
-                  className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger-strong/20 p-3 text-xs text-danger"
-                >
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{analyzeError}</span>
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={isAnalyzing}
-                aria-busy={isAnalyzing}
-                className="mercury-btn-primary inline-flex h-12 w-full items-center justify-center gap-2 rounded-4xl px-6 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft disabled:opacity-65"
-              >
-                {isAnalyzing ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                    <span>Menganalisis Lokasi...</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Analisis Lokasi</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </>
-                )}
-              </button>
-            </div>
-          </form>
+          <button
+            type="submit"
+            disabled={isAnalyzing}
+            aria-busy={isAnalyzing}
+            className="mercury-btn-primary inline-flex h-11 w-full items-center justify-center gap-2 rounded-[18px] px-6 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft disabled:opacity-65"
+          >
+            {isAnalyzing ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <span>Menganalisis lokasi...</span>
+              </>
+            ) : (
+              <>
+                <span>Analisis Lokasi</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </>
+            )}
+          </button>
+          <p className="text-center text-[10px] text-muted">
+            Ringkasan akan disimpan sebagai draft lokal
+          </p>
         </div>
-      </div>
+      </form>
     </div>
   );
 }

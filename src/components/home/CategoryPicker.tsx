@@ -11,9 +11,10 @@ import type { BusinessCategory } from "@/lib/scoring/types";
 type CategoryPickerProps = {
   selected: BusinessCategory;
   onSelect: (category: BusinessCategory) => void;
+  compact?: boolean;
 };
 
-export function CategoryPicker({ selected, onSelect }: CategoryPickerProps) {
+export function CategoryPicker({ selected, onSelect, compact = false }: CategoryPickerProps) {
   const searchId = useId();
   const listboxId = useId();
   const comboboxRef = useRef<HTMLDivElement | null>(null);
@@ -74,25 +75,41 @@ export function CategoryPicker({ selected, onSelect }: CategoryPickerProps) {
   }
 
   return (
-    <div className="mt-5 space-y-2">
+    <div className={compact ? "mt-4 space-y-1.5" : "mt-5 space-y-2"}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label htmlFor={searchId} className="block text-xs font-medium text-body">
-          Cari Jenis Usaha Offline (pilih saran untuk autofill kategori)
+        <label
+          htmlFor={searchId}
+          className={
+            compact
+              ? "block text-[11px] font-medium text-muted"
+              : "block text-xs font-medium text-body"
+          }
+        >
+          {compact
+            ? "Cari kategori lainnya"
+            : "Cari Jenis Usaha Offline (pilih saran untuk autofill kategori)"}
         </label>
-        <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-accent/35 bg-accent/15 px-3 py-1 text-xs font-medium text-strong">
-          <span
-            className="flex h-4 w-4 items-center justify-center rounded"
-            style={{ color: selectedMeta.color }}
-          >
-            <CategoryIcon category={selected} className="h-3.5 w-3.5" />
+        {!compact && (
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-accent/35 bg-accent/15 px-3 py-1 text-xs font-medium text-strong">
+            <span
+              className="flex h-4 w-4 items-center justify-center rounded"
+              style={{ color: selectedMeta.color }}
+            >
+              <CategoryIcon category={selected} className="h-3.5 w-3.5" />
+            </span>
+            <span>{selectedMeta.label}</span>
+            <Check className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
           </span>
-          <span>{selectedMeta.label}</span>
-          <Check className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
-        </span>
+        )}
       </div>
 
       <div ref={comboboxRef} className="relative">
-        <div className="relative flex items-center rounded-xl border border-line/15 bg-raised transition-colors focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25">
+        <div
+          className={cn(
+            "relative flex items-center rounded-xl border border-line/10 bg-line/[0.04] transition-colors focus-within:border-accent/60 focus-within:ring-2 focus-within:ring-accent/20",
+            compact && "rounded-2xl",
+          )}
+        >
           <Search
             className="pointer-events-none ml-3.5 h-4 w-4 shrink-0 text-muted"
             aria-hidden="true"
@@ -123,7 +140,10 @@ export function CategoryPicker({ selected, onSelect }: CategoryPickerProps) {
             onKeyDown={handleKeyDown}
             placeholder="Ketik jenis usaha (mis. kopi, laundry, apotek, bengkel, barbershop)..."
             autoComplete="off"
-            className="h-11 w-full bg-transparent px-3 text-sm text-strong placeholder:text-muted/60 focus:outline-none"
+            className={cn(
+              "w-full bg-transparent px-3 text-sm text-strong placeholder:text-muted/60 focus:outline-none",
+              compact ? "h-10" : "h-11",
+            )}
           />
           {query && (
             <button
@@ -147,7 +167,7 @@ export function CategoryPicker({ selected, onSelect }: CategoryPickerProps) {
             id={listboxId}
             role="listbox"
             aria-label="Saran kategori usaha offline"
-            className="absolute left-0 right-0 z-30 mt-1.5 overflow-hidden rounded-2xl border border-line/15 bg-surface shadow-[0_14px_34px_rgba(0,0,0,0.28)]"
+            className="absolute left-0 right-0 z-[600] mt-1.5 overflow-hidden rounded-2xl border border-line/15 bg-surface shadow-[0_14px_34px_rgba(0,0,0,0.28)]"
           >
             {suggestions.length === 0 ? (
               <div className="px-4 py-3.5 text-xs text-muted">
