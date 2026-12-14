@@ -61,7 +61,7 @@ export function ChartPreviewModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6"
+      className="dashboard-blue fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6"
     >
       <button
         type="button"

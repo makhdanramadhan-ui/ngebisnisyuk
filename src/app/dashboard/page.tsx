@@ -7,26 +7,26 @@ import { Navbar } from "@/components/layout/Navbar";
 
 export default function DashboardPage() {
   return (
-    <div className="planning-canvas relative flex min-h-screen flex-col overflow-x-clip text-body">
+    <div className="dashboard-blue planning-canvas relative flex min-h-screen flex-col overflow-x-clip text-body">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <div
           className="absolute -left-48 -top-56 h-[760px] w-[760px] rounded-full blur-[115px]"
           style={{
-            background: "radial-gradient(circle, rgba(82,102,235,0.22) 0%, rgba(82,102,235,0) 68%)",
+            background: "radial-gradient(circle, rgba(79,125,240,0.18) 0%, rgba(79,125,240,0) 68%)",
           }}
         />
         <div
           className="absolute -right-36 -top-64 h-[580px] w-[860px] rounded-full blur-[120px]"
           style={{
             background:
-              "radial-gradient(circle, rgba(252,155,111,0.10) 0%, rgba(252,155,111,0) 70%)",
+              "radial-gradient(circle, rgba(46,78,166,0.16) 0%, rgba(46,78,166,0) 70%)",
           }}
         />
         <div
           className="absolute -bottom-72 right-[-10%] h-[720px] w-[720px] rounded-full blur-[120px]"
           style={{
             background:
-              "radial-gradient(circle, rgba(119,190,207,0.14) 0%, rgba(119,190,207,0) 70%)",
+              "radial-gradient(circle, rgba(27,45,92,0.30) 0%, rgba(27,45,92,0) 70%)",
           }}
         />
       </div>

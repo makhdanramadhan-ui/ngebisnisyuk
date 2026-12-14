@@ -4,6 +4,7 @@ import type { Locale } from "@/lib/client/locale";
 import type { BreakEvenInput } from "@/lib/finance/breakEven";
 import type { OnlineAnalysisResult, OnlineCompetitor } from "@/lib/online/types";
 import type { CategoryScoreResult, ScoringResult } from "@/lib/scoring/types";
+import { DASHBOARD_CHART_COLORS } from "./dashboardPalette";
 
 export type CashflowPoint = {
   month: number;
@@ -273,7 +274,7 @@ export function buildSpatialScatterPoints(params: {
   return [...competitorDots, ...demandDots];
 }
 
-const DONUT_PALETTE = ["#FC9B6F", "#5266EB", "#77C599", "#77BECF"] as const;
+const DONUT_PALETTE = DASHBOARD_CHART_COLORS;
 
 /** Aggregate offline category counts into up to 4 donut slices summing cleanly to 100%. */
 export function buildOfflineMarketDonut(
@@ -281,7 +282,7 @@ export function buildOfflineMarketDonut(
   totalBusinesses: number,
 ): DonutSegment[] {
   if (totalBusinesses <= 0) {
-    return [{ label: "Belum ada data", value: 0, pct: 0, color: "#5266EB" }];
+      return [{ label: "Belum ada data", value: 0, pct: 0, color: DASHBOARD_CHART_COLORS[0] }];
   }
 
   const nonZero = [...categories]
@@ -289,7 +290,7 @@ export function buildOfflineMarketDonut(
     .sort((a, b) => b.competitorCount - a.competitorCount);
 
   if (nonZero.length === 0) {
-    return [{ label: "Belum ada data", value: 0, pct: 0, color: "#5266EB" }];
+      return [{ label: "Belum ada data", value: 0, pct: 0, color: DASHBOARD_CHART_COLORS[0] }];
   }
 
   const topThree = nonZero.slice(0, 3);
@@ -355,13 +356,13 @@ export function buildOnlineUnitDonut(
       label: "Packing",
       value: Math.round(packing),
       pct: Math.round((packing / safePrice) * 100),
-      color: "#A89CE8",
+      color: DONUT_PALETTE[3],
     },
     {
       label: locale === "en" ? "Ad Spend" : "Iklan Ads",
       value: Math.round(ads),
       pct: Math.round((ads / safePrice) * 100),
-      color: DONUT_PALETTE[3],
+      color: DONUT_PALETTE[4],
     },
   ];
 }

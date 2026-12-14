@@ -57,6 +57,7 @@ import {
   buildOfflineSensitivityScenarios,
   buildSpatialScatterPoints,
 } from "./chartMath";
+import { DASHBOARD_CHART_COLORS, DASHBOARD_SERIES_COLORS } from "./dashboardPalette";
 
 const CompetitorMap = dynamic(
   () => import("@/components/report/CompetitorMap").then((mod) => mod.CompetitorMap),
@@ -96,7 +97,7 @@ const OFFLINE_MODAL_TABS: readonly ChartSectionTab[] = [
   { id: "advisor", label: "AI Advisor & Izin" },
 ];
 
-const BAR_COLORS = ["#5266EB", "#77C599", "#FC9B6F", "#77BECF", "#9CB4E8", "#FC92B4"] as const;
+const BAR_COLORS = DASHBOARD_CHART_COLORS;
 
 export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
   const { locale } = useLocale();
@@ -665,22 +666,22 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
                   {
                     label: "Peluang Kategori",
                     pct: targetCategoryData?.score ?? Math.min(100, demandCoveragePct),
-                    color: "#77C599",
+                    color: DASHBOARD_SERIES_COLORS.primary,
                   },
                   {
                     label: "Kelengkapan Data",
                     pct: confidencePct,
-                    color: "#5266EB",
+                    color: DASHBOARD_SERIES_COLORS.secondary,
                   },
                   {
                     label: "Kesiapan Izin",
                     pct: permitPct,
-                    color: "#77BECF",
+                    color: DASHBOARD_SERIES_COLORS.tertiary,
                   },
                   {
                     label: "Proyeksi BEP",
                     pct: bepHealthPct,
-                    color: "#FC9B6F",
+                    color: DASHBOARD_SERIES_COLORS.quaternary,
                   },
                 ]}
               />
@@ -710,14 +711,14 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
                 seriesConfig={
                   sensitivityScenarios
                     ? [
-                        { key: "a", label: "Omzet", color: "#5266EB" },
-                        { key: "b", label: "Biaya", color: "#FC9B6F" },
-                        { key: "c", label: "Laba Bersih", color: "#77C599" },
+                        { key: "a", label: "Omzet", color: DASHBOARD_SERIES_COLORS.primary },
+                        { key: "b", label: "Biaya", color: DASHBOARD_SERIES_COLORS.tertiary },
+                        { key: "c", label: "Laba Bersih", color: DASHBOARD_SERIES_COLORS.secondary },
                       ]
                     : [
-                        { key: "a", label: "Permintaan", color: "#5266EB" },
-                        { key: "b", label: "Kompetitor", color: "#FC9B6F" },
-                        { key: "c", label: "Skor", color: "#77C599" },
+                        { key: "a", label: "Permintaan", color: DASHBOARD_SERIES_COLORS.primary },
+                        { key: "b", label: "Kompetitor", color: DASHBOARD_SERIES_COLORS.tertiary },
+                        { key: "c", label: "Skor", color: DASHBOARD_SERIES_COLORS.secondary },
                       ]
                 }
               />
@@ -770,14 +771,14 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
                   seriesConfig={
                     sensitivityScenarios
                       ? [
-                          { key: "a", label: "Omzet", color: "#5266EB" },
-                          { key: "b", label: "Biaya", color: "#FC9B6F" },
-                          { key: "c", label: "Laba Bersih", color: "#77C599" },
+                          { key: "a", label: "Omzet", color: DASHBOARD_SERIES_COLORS.primary },
+                          { key: "b", label: "Biaya", color: DASHBOARD_SERIES_COLORS.tertiary },
+                          { key: "c", label: "Laba Bersih", color: DASHBOARD_SERIES_COLORS.secondary },
                         ]
                       : [
-                          { key: "a", label: "Permintaan", color: "#5266EB" },
-                          { key: "b", label: "Kompetitor", color: "#FC9B6F" },
-                          { key: "c", label: "Skor", color: "#77C599" },
+                          { key: "a", label: "Permintaan", color: DASHBOARD_SERIES_COLORS.primary },
+                          { key: "b", label: "Kompetitor", color: DASHBOARD_SERIES_COLORS.tertiary },
+                          { key: "c", label: "Skor", color: DASHBOARD_SERIES_COLORS.secondary },
                         ]
                   }
                 />

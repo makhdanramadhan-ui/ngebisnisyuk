@@ -55,6 +55,7 @@ import {
   buildOnlineUnitDonut,
   buildPriceHistogramBuckets,
 } from "./chartMath";
+import { DASHBOARD_CHART_COLORS, DASHBOARD_SERIES_COLORS } from "./dashboardPalette";
 
 type OnlinePreviewSection =
   "skor" | "peringkat" | "bep" | "histogram" | "struktur" | "sensitivitas" | "advisor";
@@ -71,7 +72,7 @@ function translateOnlineScoreLabel(label: string | null | undefined, locale: "id
   return map[label] ?? label;
 }
 
-const BAR_COLORS = ["#5266EB", "#77C599", "#FC9B6F", "#77BECF", "#9CB4E8", "#FC92B4"] as const;
+const BAR_COLORS = DASHBOARD_CHART_COLORS;
 
 export function OnlineAnalyticsBoard({
   analysis,
@@ -780,22 +781,22 @@ function HydratedOnlineAnalyticsBoard({
                   {
                     label: tx(locale, "Daya Saing Harga", "Price Competitiveness"),
                     pct: safePriceScore ?? 0,
-                    color: "#77C599",
+                    color: DASHBOARD_SERIES_COLORS.primary,
                   },
                   {
                     label: tx(locale, "Kesehatan Margin", "Margin Health"),
                     pct: safeMarginScore ?? 0,
-                    color: "#5266EB",
+                    color: DASHBOARD_SERIES_COLORS.secondary,
                   },
                   {
                     label: tx(locale, "Izin Toko Online", "Online Store Permits"),
                     pct: permitPct,
-                    color: "#77BECF",
+                    color: DASHBOARD_SERIES_COLORS.tertiary,
                   },
                   {
                     label: tx(locale, "Ruang Persaingan", "Competition Room"),
                     pct: safeCompetitionScore ?? 0,
-                    color: "#FC9B6F",
+                    color: DASHBOARD_SERIES_COLORS.quaternary,
                   },
                 ]}
               />
@@ -839,16 +840,16 @@ function HydratedOnlineAnalyticsBoard({
                     label: sensitivityScenarios
                       ? tx(locale, "Omzet", "Revenue")
                       : tx(locale, "Harga Jual", "Selling Price"),
-                    color: "#5266EB",
+                    color: DASHBOARD_SERIES_COLORS.primary,
                   },
                   {
                     key: "b",
                     label: sensitivityScenarios
                       ? tx(locale, "Biaya", "Costs")
                       : tx(locale, "Total Biaya", "Total Cost"),
-                    color: "#FC9B6F",
+                    color: DASHBOARD_SERIES_COLORS.tertiary,
                   },
-                  { key: "c", label: tx(locale, "Laba Bersih", "Net Profit"), color: "#77C599" },
+                  { key: "c", label: tx(locale, "Laba Bersih", "Net Profit"), color: DASHBOARD_SERIES_COLORS.secondary },
                 ]}
               />
             </ChartCardButton>
@@ -978,16 +979,16 @@ function HydratedOnlineAnalyticsBoard({
                       label: sensitivityScenarios
                         ? tx(locale, "Omzet", "Revenue")
                         : tx(locale, "Harga Jual", "Selling Price"),
-                      color: "#5266EB",
+                      color: DASHBOARD_SERIES_COLORS.primary,
                     },
                     {
                       key: "b",
                       label: sensitivityScenarios
                         ? tx(locale, "Biaya", "Costs")
                         : tx(locale, "Total Biaya", "Total Cost"),
-                      color: "#FC9B6F",
+                      color: DASHBOARD_SERIES_COLORS.tertiary,
                     },
-                    { key: "c", label: tx(locale, "Laba Bersih", "Net Profit"), color: "#77C599" },
+                    { key: "c", label: tx(locale, "Laba Bersih", "Net Profit"), color: DASHBOARD_SERIES_COLORS.secondary },
                   ]}
                 />
               </div>

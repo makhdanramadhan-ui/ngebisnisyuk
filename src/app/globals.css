@@ -140,6 +140,47 @@
   background-color: var(--canvas);
 }
 
+.dashboard-blue {
+  --canvas: #05080f;
+  --surface: #0a121f;
+  --surface-2: #0f1a2b;
+  --raised: #141f31;
+  --raised-hover: #1b2a42;
+  --strong: #f1f6ff;
+  --body: #c8d5e8;
+  --muted: #8598b6;
+  --faint: #6b7e9c;
+  --line: #21324b;
+  --accent: #4f7df0;
+  --accent-hover: #3b63c8;
+  --accent-active: #2e4ea6;
+  --accent-soft: #6e92e0;
+  --danger: #e45561;
+  --danger-strong: #b92d43;
+  --warning: #4f7df0;
+  --warning-strong: #3b63c8;
+  --success: #31c48d;
+  --success-strong: #1f9f70;
+  --info: #3b63c8;
+
+  --chart-1: #4f7df0;
+  --chart-2: #3b63c8;
+  --chart-3: #2e4ea6;
+  --chart-4: #243c80;
+  --chart-5: #1b2d5c;
+  --chart-track: #182740;
+
+  --frosted: rgba(5, 8, 15, 0.82);
+  --shadow-card: 0 10px 24px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.32);
+  --shadow-hover: 0 18px 40px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.36);
+  --shadow-modal: 0 20px 36px rgba(0, 0, 0, 0.55), 0 36px 120px rgba(0, 0, 0, 0.62);
+
+  color-scheme: dark;
+}
+
+:root .planning-canvas.dashboard-blue {
+  background-color: var(--canvas);
+}
 
 :root[data-theme="dark"] .planning-map .leaflet-tile-pane {
   filter: invert(1) hue-rotate(180deg) brightness(0.62) contrast(1.08) saturate(0.6);
