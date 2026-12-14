@@ -34,7 +34,6 @@ export type OnlineDraft = {
 };
 
 const DRAFT_KEY_PREFIX = "ngebisnisyuk:draft";
-const ONBOARDING_KEY_PREFIX = "ngebisnisyuk:onboarding-dismissed";
 
 const SERVER_SNAPSHOT: DraftStatusState = { status: "idle", savedAt: null };
 let currentStatus: DraftStatusState = SERVER_SNAPSHOT;
@@ -97,20 +96,4 @@ export function clearDraft(mode: "offline" | "online"): void {
     localStorage.removeItem(draftKey(mode));
   } catch {}
   emitStatus({ status: "idle", savedAt: null });
-}
-
-export function isOnboardingDismissed(surface: "gateway" | "offline" | "online"): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    return localStorage.getItem(`${ONBOARDING_KEY_PREFIX}:${getStorageAccountScope()}:${surface}`) === "1";
-  } catch {
-    return false;
-  }
-}
-
-export function dismissOnboarding(surface: "gateway" | "offline" | "online"): void {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(`${ONBOARDING_KEY_PREFIX}:${getStorageAccountScope()}:${surface}`, "1");
-  } catch {}
 }

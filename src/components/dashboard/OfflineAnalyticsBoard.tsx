@@ -13,11 +13,6 @@ import {
   patchReport,
   type ManualCompetitorItem,
 } from "@/lib/client/api";
-import {
-  appendAnalysisHistory,
-  type AnalysisHistoryEntry,
-} from "@/lib/client/analysisHistory";
-import { AnalysisHistoryPanel } from "@/components/report/AnalysisHistoryPanel";
 import { BUSINESS_CATEGORIES, CATEGORY_META } from "@/lib/client/constants";
 import {
   cn,
@@ -42,14 +37,9 @@ import { AiAdvisorPanel } from "@/components/report/AiAdvisorPanel";
 import { BreakEvenSimulator } from "@/components/report/BreakEvenSimulator";
 import type { SelectedCompetitor } from "@/components/report/CompetitorMap";
 import { ManualCompetitorPanel } from "@/components/report/ManualCompetitorPanel";
-import {
-  buildPresentationSlides,
-  PresentModeButton,
-} from "@/components/report/PresentModeButton";
 import { SharePlanControl } from "@/components/share/SharePlanControl";
 import { PermitChecklist } from "@/components/report/PermitChecklist";
 import { ScoreChartsAndRanking } from "@/components/report/ScoreChartsAndRanking";
-import { CategoryOptions } from "@/components/ui/CategoryOptions";
 import { ChartPreviewModal, type ChartSectionTab } from "./ChartPreviewModal";
 import {
   ChartCardButton,
@@ -118,7 +108,6 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
 
   const [scoresOverride, setScoresOverride] = useState<ScoringResult | null>(null);
   const [manualOverride, setManualOverride] = useState<ManualCompetitorItem[] | null>(null);
-  const [categoryOverride, setCategoryOverride] = useState<BusinessCategory | null>(null);
   const [previewSection, setPreviewSection] = useState<OfflinePreviewSection | null>(null);
 
   const [activeCategories, setActiveCategories] = useState<Set<BusinessCategory>>(
@@ -138,8 +127,7 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
     cached: boolean;
   } | null>(null);
 
-  const targetCategory =
-    categoryOverride ?? resolveCanonicalCategory(data?.report.businessPlan?.jenis) ?? "kafe";
+  const targetCategory = resolveCanonicalCategory(data?.report.businessPlan?.jenis) ?? "kafe";
 
   const { data: permitsData } = useQuery({
     queryKey: ["permits", targetCategory],
@@ -237,59 +225,29 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
     nextScores: ScoringResult,
     nextManualList: ManualCompetitorItem[],
   ) {
-    const prevCount = scores?.competitors.length ?? 0;
-    const nextCount = nextScores.competitors.length;
-    const targetScore =
-      nextScores.categories.find((c) => c.category === targetCategory)?.score ?? null;
-    const nextHistory = appendAnalysisHistory(extras.analysisHistory, {
-      event: nextCount >= prevCount ? "competitor_added" : "competitor_removed",
-      score: targetScore,
-      competitorCount: nextCount,
-      detail: tx(
-        locale,
-        `Kompetitor lokasi diperbarui (${nextCount} total)`,
-        `Location competitors updated (${nextCount} total)`,
-      ),
-    });
     setScoresOverride(nextScores);
     setManualOverride(nextManualList);
     setSelectedCompetitor(null);
     setAdviceOverride(null);
     updateReportExtras(reportId, {
       simulationAdvice: undefined,
-      analysisHistory: nextHistory,
     });
     void patchReport(reportId, {
-      extras: { ...getReportExtras(reportId), analysisHistory: nextHistory },
+      extras: { ...getReportExtras(reportId), simulationAdvice: undefined },
     }).catch(() => {});
     void queryClient.invalidateQueries({ queryKey: ["report", reportId] });
   }
 
   function handleSimulated(input: BreakEvenInput, result: BreakEvenResult) {
-    const targetScore =
-      scores?.categories.find((c) => c.category === targetCategory)?.score ?? null;
-    const nextHistory = appendAnalysisHistory(extras.analysisHistory, {
-      event: "bep_simulated",
-      score: targetScore,
-      price: input.hargaJual,
-      competitorCount: scores?.competitors.length,
-      detail: tx(
-        locale,
-        `Simulasi BEP: ${input.penjualanPerHari} unit/hr (${result.bepBulan !== null ? `${result.bepBulan} bln` : "belum BEP"})`,
-        `BEP simulated: ${input.penjualanPerHari} u/day (${result.bepBulan !== null ? `${result.bepBulan} mo` : "unreached"})`,
-      ),
-    });
     updateReportExtras(reportId, {
       simulationInput: input,
       simulationResult: result,
-      analysisHistory: nextHistory,
     });
     void patchReport(reportId, {
       extras: {
         ...getReportExtras(reportId),
         simulationInput: input,
         simulationResult: result,
-        analysisHistory: nextHistory,
       },
     }).catch(() => {});
   }
@@ -498,52 +456,7 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <select
-            aria-label="Ganti kategori fokus"
-            value={targetCategory}
-            onChange={(e) => setCategoryOverride(e.target.value as BusinessCategory)}
-            className="h-9 rounded-full border border-line/12 bg-surface px-3.5 text-xs font-medium text-strong focus-visible:outline-2 focus-visible:outline-accent-soft"
-          >
-            <CategoryOptions labelPrefix="Fokus: " />
-          </select>
-
           <SharePlanControl planType="offline" sourceId={reportId} />
-
-          <PresentModeButton
-            slides={buildPresentationSlides({
-              locale,
-              mode: "offline",
-              title: report.title?.trim() || CATEGORY_META[targetCategory].label,
-              subtitle: displayAddress,
-              score: targetCategoryData?.score ?? null,
-              scoreLabel: targetCategoryData?.label ?? null,
-              provenance: `Radius ${report.radiusKm} km · ${scores.totalBusinesses} POI · ${scores.confidence.level}`,
-              keyMetrics: [
-                {
-                  label: tx(locale, "Kompetitor Kategori", "Category Competitors"),
-                  value: String(targetCategoryData?.competitorCount ?? 0),
-                },
-                {
-                  label: tx(locale, "Titik Permintaan", "Demand Points"),
-                  value: String(scores.demandPoints.length),
-                },
-                {
-                  label: tx(locale, "Laba Bersih / Bln", "Monthly Net Profit"),
-                  value: extras.simulationResult
-                    ? formatRupiah(extras.simulationResult.labaBersihBulanan, locale)
-                    : "—",
-                },
-                {
-                  label: tx(locale, "Balik Modal", "Payback"),
-                  value:
-                    extras.simulationResult?.bepBulan != null
-                      ? `${formatNumber(extras.simulationResult.bepBulan, 1, locale)} ${tx(locale, "bln", "mo")}`
-                      : "—",
-                },
-              ],
-              advice: activeAdvice,
-            })}
-          />
 
           <Link
             href={`/laporan/${reportId}`}
@@ -813,18 +726,6 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
         </div>
       </div>
 
-      <AnalysisHistoryPanel
-        entries={
-          extras.analysisHistory ??
-          ((report.extras as { analysisHistory?: AnalysisHistoryEntry[] } | undefined)
-            ?.analysisHistory ??
-            [])
-        }
-        createdAt={report.createdAt}
-        initialScore={targetCategoryData?.score ?? null}
-        initialCompetitorCount={scores.competitors.length}
-      />
-
       {/* FULL INTERACTIVE PREVIEW MODAL ON CARD CLICK */}
       <ChartPreviewModal
         open={previewSection !== null}
@@ -836,11 +737,7 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
         onClose={() => setPreviewSection(null)}
       >
         {(previewSection === "skor" || previewSection === "peringkat") && (
-          <ScoreChartsAndRanking
-            scores={scores}
-            targetCategory={targetCategory}
-            onSelectCategory={(cat) => setCategoryOverride(cat)}
-          />
+          <ScoreChartsAndRanking scores={scores} targetCategory={targetCategory} />
         )}
 
         {(previewSection === "bep" || previewSection === "sensitivitas") && (
@@ -1034,11 +931,7 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
               </div>
             </div>
 
-            <ScoreChartsAndRanking
-              scores={scores}
-              targetCategory={targetCategory}
-              onSelectCategory={(cat) => setCategoryOverride(cat)}
-            />
+            <ScoreChartsAndRanking scores={scores} targetCategory={targetCategory} />
           </div>
         )}
 
@@ -1058,7 +951,6 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
 
             <PermitChecklist
               category={targetCategory}
-              onChangeCategory={setCategoryOverride}
               checkedMap={checkedPermitsMap}
               onToggleItem={handleTogglePermit}
             />

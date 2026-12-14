@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AssistantWidget } from "@/components/assistant/AssistantWidget";
-import { OfflineCompareModal } from "@/components/dashboard/OfflineCompareModal";
 import { PlanManagerDrawer } from "@/components/dashboard/PlanManagerDrawer";
 import {
   deleteUserOnlinePlan,
@@ -47,7 +46,6 @@ export function DashboardClient() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [managerOpen, setManagerOpen] = useState(false);
-  const [compareIds, setCompareIds] = useState<string[]>([]);
 
   const { data: session } = useQuery({
     queryKey: ["auth", "session"],
@@ -252,7 +250,7 @@ export function DashboardClient() {
             className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3.5 text-xs font-medium"
           >
             <FolderKanban className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
-            <span>{tx(locale, "Kelola & Bandingkan", "Manage & Compare")}</span>
+            <span>{tx(locale, "Kelola Rencana", "Manage Plans")}</span>
           </button>
           <button
             type="button"
@@ -380,13 +378,8 @@ export function DashboardClient() {
           setDeleteError(null);
           setPlanToDelete(plan);
         }}
-        onOpenCompare={(ids) => setCompareIds(ids)}
         isAuthenticated={session?.status === "authenticated"}
       />
-
-      {compareIds.length >= 2 && (
-        <OfflineCompareModal reportIds={compareIds} onClose={() => setCompareIds([])} />
-      )}
     </main>
   );
 }

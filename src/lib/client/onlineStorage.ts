@@ -1,5 +1,4 @@
 import type { AiAdvice } from "@/lib/ai/advisor";
-import type { AnalysisHistoryEntry } from "@/lib/client/analysisHistory";
 import type { OnlineAnalysisResult, OnlineBepResult } from "@/lib/online/types";
 import { getStorageAccountScope, subscribeAccountScopeChange } from "./accountScope";
 
@@ -36,7 +35,6 @@ export type OnlineStoredExtras = {
     updatedAt: string;
   };
   checkedPermits?: Record<string, boolean>;
-  analysisHistory?: AnalysisHistoryEntry[];
 };
 
 const EMPTY_HISTORY: OnlineAnalysisResult[] = [];

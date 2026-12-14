@@ -8,11 +8,6 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { CategoryPicker } from "@/components/home/CategoryPicker";
-import { OnboardingBanner } from "@/components/planning/OnboardingBanner";
-import {
-  PLANNER_SEARCH_EVENT,
-  type PlannerSearchSelectEvent,
-} from "@/components/planning/PlannerSearchDialog";
 import { PlanningPanel } from "@/components/planning/PlanningWorkspace";
 import {
   analyzeLocation,
@@ -107,7 +102,6 @@ export function OfflinePlanner() {
     register,
     handleSubmit,
     control,
-    reset,
     formState: { errors },
   } = useForm<OptionalPlanForm>({
     resolver: zodResolver(OptionalPlanSchema),
@@ -144,32 +138,6 @@ export function OfflinePlanner() {
     }, 350);
     return () => clearTimeout(timer);
   }, [selectedCategory, lat, lng, address, radiusKm, modalText, targetText]);
-
-  useEffect(() => {
-    function handleSearchEvent(event: Event) {
-      const detail = (event as CustomEvent<PlannerSearchSelectEvent>).detail;
-      if (!detail) return;
-      if (detail.type === "category") {
-        setSelectedCategory(detail.category);
-      } else if (detail.type === "preset") {
-        setLat(detail.lat);
-        setLng(detail.lng);
-        setAddress(detail.address);
-        setSearchResults([]);
-        setAnalyzeError(null);
-      } else if (detail.type === "reset-draft") {
-        clearDraft("offline");
-        setSelectedCategory("kafe");
-        setLat(DEMO_PRESETS[0].lat);
-        setLng(DEMO_PRESETS[0].lng);
-        setAddress(DEMO_PRESETS[0].address);
-        setRadiusKm(1);
-        reset({ modalText: "", target: "" });
-      }
-    }
-    window.addEventListener(PLANNER_SEARCH_EVENT, handleSearchEvent);
-    return () => window.removeEventListener(PLANNER_SEARCH_EVENT, handleSearchEvent);
-  }, [reset]);
 
   async function handleGeocodeSearch(e?: FormEvent) {
     e?.preventDefault();
@@ -337,21 +305,6 @@ export function OfflinePlanner() {
 
   return (
     <div>
-      <OnboardingBanner
-        surface="offline"
-        titleId="Panduan cepat Mode Offline"
-        titleEn="Quick guide for Offline Mode"
-        stepsId={[
-          "Pilih kategori usaha yang ingin dibuka",
-          "Cari kota/alamat atau klik titik langsung di peta & atur radius",
-          "Isi modal opsional lalu klik Analisis Lokasi (Ctrl+K untuk cari cepat)",
-        ]}
-        stepsEn={[
-          "Pick the business category you want to open",
-          "Search a city/address or click the map & choose your radius",
-          "Add optional capital info and click Analyze Location (Ctrl+K for quick search)",
-        ]}
-      />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_390px]">
       <PlanningPanel className="min-w-0 p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">

@@ -15,10 +15,6 @@ import {
 import { useMemo, useState, type FormEvent } from "react";
 import { OnlinePdfDownloadButton } from "@/components/online/OnlinePdfDownloadButton";
 import { AiAdviceCards } from "@/components/report/AiAdviceCards";
-import {
-  buildPresentationSlides,
-  PresentModeButton,
-} from "@/components/report/PresentModeButton";
 import { tx, useLocale } from "@/lib/client/locale";
 import { refreshOnlineCompetitorsAnalysis } from "@/lib/online/refreshCompetitors";
 import { CompetitorForm, CompetitorLinks } from "./CompetitorShop";
@@ -384,42 +380,6 @@ function HydratedOnlineReportView({
 
       {/* Action Bar: Present Mode & PDF Export */}
       <div className="no-print flex flex-wrap items-center justify-end gap-2">
-        <PresentModeButton
-          slides={buildPresentationSlides({
-            locale,
-            mode: "online",
-            title: current.businessIdea,
-            subtitle: `${current.nicheLabel} · ${current.platform}`,
-            score: current.score,
-            scoreLabel: current.label,
-            provenance: `${current.competitors.length} SKU · ${current.dataSource}${current.measuredConfidence ? ` (${current.measuredConfidence})` : ""} · ${current.retrievedAt ?? current.diverifikasiPada}`,
-            keyMetrics: [
-              {
-                label: tx(locale, "Harga Rencana", "Planned Price"),
-                value: formatRupiah(current.plannedPrice, locale),
-              },
-              {
-                label: tx(locale, "Margin Bersih", "Net Margin"),
-                value: `${formatRupiah(current.netMarginPerUnit, locale)} (${current.netMarginPct}%)`,
-              },
-              {
-                label: tx(locale, "Median Pasar", "Market Median"),
-                value:
-                  current.hasMarketSample !== false && current.competitors.length > 0
-                    ? formatRupiah(current.priceStats.median, locale)
-                    : "—",
-              },
-              {
-                label: tx(locale, "Balik Modal", "Payback"),
-                value:
-                  bepResult?.bepBulan != null
-                    ? `${formatNumber(bepResult.bepBulan, 1, locale)} ${tx(locale, "bln", "mo")}`
-                    : "—",
-              },
-            ],
-            advice: aiAdvice,
-          })}
-        />
         <OnlinePdfDownloadButton
           data={{
             analysis: current,

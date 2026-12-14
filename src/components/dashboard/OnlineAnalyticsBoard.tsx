@@ -12,16 +12,7 @@ import {
 import Link from "next/link";
 import { CompetitorForm, CompetitorLinks } from "@/components/online/CompetitorShop";
 import { OnlinePdfDownloadButton } from "@/components/online/OnlinePdfDownloadButton";
-import { AnalysisHistoryPanel } from "@/components/report/AnalysisHistoryPanel";
 import { AiAdviceCards } from "@/components/report/AiAdviceCards";
-import {
-  buildPresentationSlides,
-  PresentModeButton,
-} from "@/components/report/PresentModeButton";
-import {
-  appendAnalysisHistory,
-  type AnalysisHistoryEntry,
-} from "@/lib/client/analysisHistory";
 import { patchOnlinePlan } from "@/lib/client/api";
 import { useMemo, useState, type FormEvent } from "react";
 import {
@@ -39,7 +30,11 @@ import type { AiAdvice } from "@/lib/ai/advisor";
 import { cn, formatCompactIdr, formatNumber, formatRupiah } from "@/lib/client/format";
 import { tx, useLocale } from "@/lib/client/locale";
 import { refreshOnlineCompetitorsAnalysis } from "@/lib/online/refreshCompetitors";
-import { getOnlineExtras, updateOnlineExtras } from "@/lib/client/onlineStorage";
+import {
+  getOnlineExtras,
+  updateOnlineExtras,
+  type OnlineStoredExtras,
+} from "@/lib/client/onlineStorage";
 import { useHydrated } from "@/lib/client/useHydrated";
 import type { OnlineAnalysisResult, OnlineBepResult, OnlineCompetitor } from "@/lib/online/types";
 import { ChartPreviewModal, type ChartSectionTab } from "./ChartPreviewModal";
@@ -162,19 +157,11 @@ function HydratedOnlineAnalyticsBoard({
   const [checkedPermits, setCheckedPermits] = useState<Record<string, boolean>>(
     () => initialExtras.checkedPermits ?? {},
   );
-  const [analysisHistory, setAnalysisHistory] = useState<AnalysisHistoryEntry[]>(
-    () => initialExtras.analysisHistory ?? [],
-  );
 
-  function recordHistory(
-    entry: Omit<AnalysisHistoryEntry, "id" | "timestamp">,
-    extraPatch: Record<string, unknown> = {},
-  ) {
-    const nextHistory = appendAnalysisHistory(analysisHistory, entry);
-    setAnalysisHistory(nextHistory);
-    updateOnlineExtras(storageId, { ...extraPatch, analysisHistory: nextHistory });
+  function persistExtras(extraPatch: Partial<OnlineStoredExtras>) {
+    updateOnlineExtras(storageId, extraPatch);
     void patchOnlinePlan(storageId, {
-      extras: { ...getOnlineExtras(storageId), ...extraPatch, analysisHistory: nextHistory },
+      extras: { ...getOnlineExtras(storageId), ...extraPatch },
     }).catch(() => {});
   }
 
@@ -227,31 +214,8 @@ function HydratedOnlineAnalyticsBoard({
         nextManual: customManual,
         useLiveSerpApi: current.dataSource !== "benchmark",
       });
-      const prevCount = current.competitors.length;
       setCurrent(updated);
       setManualCompetitors(updated.competitors.filter((c) => c.isManual));
-      recordHistory(
-        {
-          event:
-            updated.competitors.length >= prevCount ? "competitor_added" : "competitor_removed",
-          score: updated.score,
-          price: updated.plannedPrice,
-          competitorCount: updated.competitors.length,
-          detail:
-            updated.competitors.length >= prevCount
-              ? tx(
-                  locale,
-                  `Kompetitor diperbarui (${updated.competitors.length} SKU)`,
-                  `Competitors updated (${updated.competitors.length} SKUs)`,
-                )
-              : tx(
-                  locale,
-                  `Kompetitor dihapus (${updated.competitors.length} SKU)`,
-                  `Competitor removed (${updated.competitors.length} SKUs)`,
-                ),
-        },
-        {},
-      );
       onUpdated?.(updated);
       return true;
     } catch (err) {
@@ -325,20 +289,7 @@ function HydratedOnlineAnalyticsBoard({
     setBepResult(nextResult);
     setBepInputSaved(nextInput);
 
-    recordHistory(
-      {
-        event: "bep_simulated",
-        score: current.score,
-        price: current.plannedPrice,
-        competitorCount: current.competitors.length,
-        detail: tx(
-          locale,
-          `Simulasi BEP: ${qtyDay} unit/hr (${nextResult.bepBulan !== null ? `${nextResult.bepBulan} bln` : "belum BEP"})`,
-          `BEP simulated: ${qtyDay} u/day (${nextResult.bepBulan !== null ? `${nextResult.bepBulan} mo` : "unreached"})`,
-        ),
-      },
-      { bepInput: nextInput, bepResult: nextResult },
-    );
+    persistExtras({ bepInput: nextInput, bepResult: nextResult });
   }
 
   async function handleAskOnlineAi() {
@@ -384,22 +335,13 @@ function HydratedOnlineAnalyticsBoard({
 
       setAiAdvice(json.advice);
       setAiProvider(json.provider ?? null);
-      recordHistory(
-        {
-          event: "ai_generated",
-          score: current.score,
-          price: current.plannedPrice,
-          competitorCount: current.competitors.length,
-          detail: tx(locale, "Strategi & rencana 30 hari AI dibuat", "AI strategy & 30-day plan generated"),
+      persistExtras({
+        advice: {
+          advice: json.advice,
+          provider: json.provider ?? null,
+          updatedAt: new Date().toISOString(),
         },
-        {
-          advice: {
-            advice: json.advice,
-            provider: json.provider ?? null,
-            updatedAt: new Date().toISOString(),
-          },
-        },
-      );
+      });
     } catch {
       setAiNotice("Gagal menghubungi AI Advisor. Coba lagi beberapa saat.");
     } finally {
@@ -621,40 +563,6 @@ function HydratedOnlineAnalyticsBoard({
 
         <div className="flex flex-wrap items-center gap-2">
           <SharePlanControl planType="online" sourceId={storageId} />
-
-          <PresentModeButton
-            slides={buildPresentationSlides({
-              locale,
-              mode: "online",
-              title: current.businessIdea,
-              subtitle: `${current.nicheLabel} · ${current.platform}`,
-              score: current.score,
-              scoreLabel: current.label,
-              provenance: `${current.competitors.length} SKU · ${current.dataSource}${current.measuredConfidence ? ` (${current.measuredConfidence})` : ""} · ${current.retrievedAt ?? current.diverifikasiPada}`,
-              keyMetrics: [
-                {
-                  label: tx(locale, "Harga Rencana", "Planned Price"),
-                  value: formatRupiah(current.plannedPrice, locale),
-                },
-                {
-                  label: tx(locale, "Margin Bersih", "Net Margin"),
-                  value: `${formatRupiah(current.netMarginPerUnit, locale)} (${current.netMarginPct}%)`,
-                },
-                {
-                  label: tx(locale, "Median Pasar", "Market Median"),
-                  value: hasMarketSample ? formatRupiah(current.priceStats.median, locale) : "—",
-                },
-                {
-                  label: tx(locale, "Balik Modal", "Payback"),
-                  value:
-                    bepResult?.bepBulan != null
-                      ? `${formatNumber(bepResult.bepBulan, 1, locale)} ${tx(locale, "bln", "mo")}`
-                      : "—",
-                },
-              ],
-              advice: aiAdvice,
-            })}
-          />
 
           <Link
             href={`/laporan/online/${storageId}`}
@@ -947,14 +855,6 @@ function HydratedOnlineAnalyticsBoard({
           </div>
         </div>
       </div>
-
-      <AnalysisHistoryPanel
-        entries={analysisHistory}
-        createdAt={current.createdAt}
-        initialScore={current.score}
-        initialPrice={current.plannedPrice}
-        initialCompetitorCount={current.competitors.length}
-      />
 
       {/* FULL INTERACTIVE PREVIEW MODAL */}
       <ChartPreviewModal

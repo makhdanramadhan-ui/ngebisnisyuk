@@ -20,12 +20,7 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import type { AiAdvice } from "@/lib/ai/advisor";
 import { ApiClientError, fetchReport, type ManualCompetitorItem } from "@/lib/client/api";
 import { BUSINESS_CATEGORIES, CATEGORY_META } from "@/lib/client/constants";
-import { CategoryOptions } from "@/components/ui/CategoryOptions";
 import { PillTabs } from "@/components/ui/PillTabs";
-import {
-  buildPresentationSlides,
-  PresentModeButton,
-} from "@/components/report/PresentModeButton";
 import { tx, useLocale } from "@/lib/client/locale";
 import {
   cn,
@@ -89,7 +84,6 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
 
   const [scoresOverride, setScoresOverride] = useState<ScoringResult | null>(null);
   const [manualOverride, setManualOverride] = useState<ManualCompetitorItem[] | null>(null);
-  const [categoryOverride, setCategoryOverride] = useState<BusinessCategory | null>(null);
 
   const [activeTab, setActiveTab] = useState<TabKey>("peta");
   const [tabDir, setTabDir] = useState<"next" | "prev">("next");
@@ -120,8 +114,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
     cached: boolean;
   } | null>(null);
 
-  const targetCategory =
-    categoryOverride ?? resolveCanonicalCategory(data?.report.businessPlan?.jenis) ?? "kafe";
+  const targetCategory = resolveCanonicalCategory(data?.report.businessPlan?.jenis) ?? "kafe";
 
   const activeAdvice =
     adviceOverride?.advice ?? extras.simulationAdvice?.advice ?? data?.report.aiAdvice ?? null;
@@ -331,15 +324,6 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
         </div>
 
         <div className="no-print flex flex-wrap items-center gap-2">
-          <select
-            aria-label={tx(locale, "Ganti kategori usaha fokus", "Switch focus business category")}
-            value={targetCategory}
-            onChange={(e) => setCategoryOverride(e.target.value as BusinessCategory)}
-            className="h-9 rounded-full border border-line/12 bg-raised px-3.5 text-xs font-medium text-body focus-visible:outline-2 focus-visible:outline-accent"
-          >
-            <CategoryOptions labelPrefix={tx(locale, "Fokus: ", "Focus: ")} />
-          </select>
-
           <button
             type="button"
             onClick={handleCopyLink}
@@ -357,42 +341,6 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
               </>
             )}
           </button>
-
-          <PresentModeButton
-            slides={buildPresentationSlides({
-              locale,
-              mode: "offline",
-              title: report.title?.trim() || CATEGORY_META[targetCategory].label,
-              subtitle: displayAddress,
-              score: targetCategoryData?.score ?? null,
-              scoreLabel: targetCategoryData?.label ?? null,
-              provenance: `Radius ${report.radiusKm} km · ${scores.totalBusinesses} POI · ${scores.confidence.level}`,
-              keyMetrics: [
-                {
-                  label: tx(locale, "Kompetitor Kategori", "Category Competitors"),
-                  value: String(targetCategoryData?.competitorCount ?? 0),
-                },
-                {
-                  label: tx(locale, "Titik Permintaan", "Demand Points"),
-                  value: String(scores.demandPoints.length),
-                },
-                {
-                  label: tx(locale, "Laba Bersih / Bln", "Monthly Net Profit"),
-                  value: extras.simulationResult
-                    ? formatRupiah(extras.simulationResult.labaBersihBulanan, locale)
-                    : "—",
-                },
-                {
-                  label: tx(locale, "Balik Modal", "Payback"),
-                  value:
-                    extras.simulationResult?.bepBulan != null
-                      ? `${formatNumber(extras.simulationResult.bepBulan, 1, locale)} ${tx(locale, "bln", "mo")}`
-                      : "—",
-                },
-              ],
-              advice: activeAdvice,
-            })}
-          />
 
           <ReportPdfDownloadButton
             data={{
@@ -676,11 +624,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
         )}
 
         {activeTab === "skor" && (
-          <ScoreChartsAndRanking
-            scores={scores}
-            targetCategory={targetCategory}
-            onSelectCategory={(cat) => setCategoryOverride(cat)}
-          />
+          <ScoreChartsAndRanking scores={scores} targetCategory={targetCategory} />
         )}
 
         {activeTab === "simulasi" && (
@@ -708,7 +652,6 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
 
             <PermitChecklist
               category={targetCategory}
-              onChangeCategory={setCategoryOverride}
               checkedMap={extras.checkedPermits ?? {}}
               onToggleItem={handleTogglePermit}
             />

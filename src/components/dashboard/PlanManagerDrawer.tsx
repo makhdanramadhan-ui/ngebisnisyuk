@@ -6,7 +6,6 @@ import {
   ArchiveRestore,
   Check,
   Copy,
-  GitCompare,
   Loader2,
   Pencil,
   Search,
@@ -33,14 +32,12 @@ export function PlanManagerDrawer({
   onClose,
   activePlanKey,
   onRequestDelete,
-  onOpenCompare,
   isAuthenticated,
 }: {
   open: boolean;
   onClose: () => void;
   activePlanKey?: string;
   onRequestDelete: (plan: PlanOption) => void;
-  onOpenCompare: (reportIds: string[]) => void;
   isAuthenticated: boolean;
 }) {
   const router = useRouter();
@@ -54,7 +51,6 @@ export function PlanManagerDrawer({
   const [editingTitle, setEditingTitle] = useState("");
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [compareIds, setCompareIds] = useState<string[]>([]);
 
   useEffect(() => {
     if (!open) return;
@@ -182,14 +178,6 @@ export function PlanManagerDrawer({
     }
   }
 
-  function toggleCompareId(reportId: string) {
-    setCompareIds((prev) => {
-      if (prev.includes(reportId)) return prev.filter((id) => id !== reportId);
-      if (prev.length >= 3) return prev;
-      return [...prev, reportId];
-    });
-  }
-
   const tabs: Array<{ id: FilterTab; label: string }> = [
     { id: "all", label: tx(locale, "Semua", "All") },
     { id: "favorites", label: tx(locale, "Favorit", "Favorites") },
@@ -213,13 +201,13 @@ export function PlanManagerDrawer({
         <div className="flex items-center justify-between gap-3 border-b border-line/10 px-5 py-4">
           <div>
             <h2 className="text-lg font-medium text-strong">
-              {tx(locale, "Kelola & Bandingkan Rencana", "Manage & Compare Plans")}
+              {tx(locale, "Kelola Rencana", "Manage Plans")}
             </h2>
             <p className="text-xs text-muted">
               {tx(
                 locale,
-                "Cari, ubah nama, favoritkan, duplikasi, arsipkan, atau pilih hingga 3 lokasi offline untuk dibandingkan.",
-                "Search, rename, favorite, duplicate, archive, or select up to 3 offline locations to compare.",
+                "Cari, ubah nama, favoritkan, duplikasi, atau arsipkan rencana bisnis Anda.",
+                "Search, rename, favorite, duplicate, or archive your business plans.",
               )}
             </p>
           </div>
@@ -245,22 +233,6 @@ export function PlanManagerDrawer({
                 className="h-9 w-full rounded-xl border border-line/15 bg-raised pl-9 pr-3 text-sm text-strong placeholder:text-muted focus:border-accent focus:outline-none"
               />
             </div>
-
-            {compareIds.length >= 2 && (
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onOpenCompare(compareIds);
-                }}
-                className="mercury-btn-primary inline-flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-xs font-medium"
-              >
-                <GitCompare className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>
-                  {tx(locale, `Bandingkan (${compareIds.length})`, `Compare (${compareIds.length})`)}
-                </span>
-              </button>
-            )}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -283,13 +255,6 @@ export function PlanManagerDrawer({
                 </button>
               ))}
             </div>
-            <span className="text-[11px] text-muted">
-              {tx(
-                locale,
-                `Dipilih untuk banding: ${compareIds.length}/3 lokasi offline`,
-                `Selected to compare: ${compareIds.length}/3 offline locations`,
-              )}
-            </span>
           </div>
         </div>
 
@@ -315,7 +280,6 @@ export function PlanManagerDrawer({
                 const isBusy = busyKey === plan.key;
                 const isEditing = editingKey === plan.key;
                 const isActive = plan.key === activePlanKey;
-                const isCompared = plan.model === "offline" && compareIds.includes(plan.id);
 
                 return (
                   <li
@@ -328,18 +292,6 @@ export function PlanManagerDrawer({
                     <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          {plan.model === "offline" && (
-                            <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] text-muted">
-                              <input
-                                type="checkbox"
-                                checked={isCompared}
-                                disabled={!isCompared && compareIds.length >= 3}
-                                onChange={() => toggleCompareId(plan.id)}
-                                className="h-3.5 w-3.5 rounded accent-accent"
-                              />
-                              <span>{tx(locale, "Bandingkan", "Compare")}</span>
-                            </label>
-                          )}
                           <span
                             className={cn(
                               "rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",

@@ -20,11 +20,6 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { OnboardingBanner } from "@/components/planning/OnboardingBanner";
-import {
-  PLANNER_SEARCH_EVENT,
-  type PlannerSearchSelectEvent,
-} from "@/components/planning/PlannerSearchDialog";
 import { PlanningPanel } from "@/components/planning/PlanningWorkspace";
 import { saveUserOnlinePlan } from "@/lib/auth/client";
 import {
@@ -192,34 +187,6 @@ export function OnlinePlanner() {
     adsPct,
     useLiveSerpApi,
   ]);
-
-  useEffect(() => {
-    function handleSearchEvent(event: Event) {
-      const detail = (event as CustomEvent<PlannerSearchSelectEvent>).detail;
-      if (!detail) return;
-      if (detail.type === "niche") {
-        const matched = niches.find((n) => n.id === detail.nicheId);
-        setSelectedNicheId(detail.nicheId);
-        if (matched) {
-          setNicheSearch(matched.label);
-          setBusinessIdea(matched.contohProduk.split(",")[0]?.trim() || matched.label);
-        }
-      } else if (detail.type === "reset-draft") {
-        clearDraft("online");
-        setSelectedNicheId("fashion-muslim");
-        setBusinessIdea("");
-        setNicheSearch("");
-        setPlatform("keduanya");
-        setPlannedPrice("45000");
-        setHppPerUnit("20000");
-        setPackingCost("2500");
-        setAdsPct("5");
-        setUseLiveSerpApi(false);
-      }
-    }
-    window.addEventListener(PLANNER_SEARCH_EVENT, handleSearchEvent);
-    return () => window.removeEventListener(PLANNER_SEARCH_EVENT, handleSearchEvent);
-  }, [niches]);
 
   const filteredNiches = useMemo(() => {
     const q = nicheSearch.trim().toLowerCase();
@@ -420,21 +387,6 @@ export function OnlinePlanner() {
 
   return (
     <div>
-      <OnboardingBanner
-        surface="online"
-        titleId="Panduan cepat Mode Online"
-        titleEn="Quick guide for Online Mode"
-        stepsId={[
-          "Pilih atau cari niche produk marketplace",
-          "Tentukan platform (Shopee/Tokopedia/Keduanya) & atur harga jual, HPP, packing, iklan",
-          "Klik Mulai Analisis untuk cek margin bersih, kompetitor & BEP (Ctrl+K untuk cari cepat)",
-        ]}
-        stepsEn={[
-          "Pick or search a marketplace product niche",
-          "Select platform (Shopee/Tokopedia/Both) & enter price, COGS, packing, ads",
-          "Click Start Analysis to check net margin, competitors & BEP (Ctrl+K for quick search)",
-        ]}
-      />
       <form
         onSubmit={handleFormSubmit}
         className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_390px]"

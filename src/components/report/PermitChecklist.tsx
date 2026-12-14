@@ -4,19 +4,16 @@ import { useQuery } from "@tanstack/react-query";
 import { ClipboardCheck, ExternalLink, Loader2 } from "lucide-react";
 import { fetchPermits } from "@/lib/client/api";
 import { CATEGORY_META } from "@/lib/client/constants";
-import { CategoryOptions } from "@/components/ui/CategoryOptions";
 import type { BusinessCategory } from "@/lib/scoring/types";
 
 type PermitChecklistProps = {
   category: BusinessCategory;
-  onChangeCategory: (category: BusinessCategory) => void;
   checkedMap: Record<string, boolean>;
   onToggleItem: (permitKey: string, checked: boolean) => void;
 };
 
 export function PermitChecklist({
   category,
-  onChangeCategory,
   checkedMap,
   onToggleItem,
 }: PermitChecklistProps) {
@@ -45,15 +42,6 @@ export function PermitChecklist({
         </div>
 
         <div className="flex items-center gap-3">
-          <select
-            aria-label="Pilih kategori izin usaha"
-            value={category}
-            onChange={(e) => onChangeCategory(e.target.value as BusinessCategory)}
-            className="h-9 rounded-xl border border-line/12 bg-raised px-3 text-xs font-medium text-body focus-visible:outline-2 focus-visible:outline-accent"
-          >
-            <CategoryOptions />
-          </select>
-
           {items.length > 0 && (
             <span className="shrink-0 rounded-full bg-accent/20 px-3 py-1 text-xs font-medium tabular-nums text-accent-soft">
               {completedCount}/{items.length} siap

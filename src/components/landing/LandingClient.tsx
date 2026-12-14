@@ -81,8 +81,8 @@ export function LandingClient() {
         ),
         tx(
           locale,
-          "Bandingkan hingga 3 lokasi offline atau analisis margin bersih toko online",
-          "Compare up to 3 offline locations or analyze online store net margins",
+          "Analisis peluang lokasi offline dan margin bersih toko online",
+          "Analyze offline location opportunity and online store net margins",
         ),
       ],
     },
@@ -102,8 +102,8 @@ export function LandingClient() {
         ),
         tx(
           locale,
-          "Mode Presentasi & unduh laporan PDF siap cetak dalam Bahasa Indonesia atau Inggris",
-          "Presentation mode & downloadable print-ready PDF report in Indonesian or English",
+          "Unduh laporan PDF siap cetak dalam Bahasa Indonesia atau Inggris",
+          "Download print-ready PDF reports in Indonesian or English",
         ),
         tx(
           locale,
@@ -155,8 +155,8 @@ export function LandingClient() {
       ),
       a: tx(
         locale,
-        "Pertama, buat akun gratis atau masuk ke halaman perencanaan.\n• Pilih Mode Offline (lokasi peta) atau Mode Online (marketplace).\n• Isi jenis usaha/niche, lokasi atau harga & biaya.\n• Klik “Mulai Analisis” untuk melihat skor, kompetitor, simulasi BEP, dan AI 30-day plan.\n• Simpan, bandingkan, bagikan tautan baca-saja, atau unduh laporan PDF.",
-        "First, create a free account or open the planner.\n• Choose Offline Mode (map location) or Online Mode (marketplace).\n• Pick your category/niche, location or pricing & costs.\n• Click “Start Analysis” to view scores, competitors, BEP simulation, and the AI 30-day plan.\n• Save, compare, share a read-only link, or download a PDF report.",
+        "Pertama, buat akun gratis atau masuk ke halaman perencanaan.\n• Pilih Mode Offline (lokasi peta) atau Mode Online (marketplace).\n• Isi jenis usaha/niche, lokasi atau harga & biaya.\n• Klik “Mulai Analisis” untuk melihat skor, kompetitor, simulasi BEP, dan AI 30-day plan.\n• Simpan, bagikan tautan baca-saja, atau unduh laporan PDF.",
+        "First, create a free account or open the planner.\n• Choose Offline Mode (map location) or Online Mode (marketplace).\n• Pick your category/niche, location or pricing & costs.\n• Click “Start Analysis” to view scores, competitors, BEP simulation, and the AI 30-day plan.\n• Save, share a read-only link, or download a PDF report.",
       ),
     },
   ];
@@ -202,8 +202,8 @@ export function LandingClient() {
               <p className="mt-3 text-sm leading-relaxed text-muted">
                 {tx(
                   locale,
-                  "Pilih titik di peta, atur radius 0,5–2 km, lalu evaluasi 32 kategori usaha dari data OpenStreetMap, bandingkan hingga 3 kandidat lokasi, dan cek daftar izin usaha.",
-                  "Drop a pin on the map, set a 0.5–2 km radius, evaluate 32 business categories from OpenStreetMap data, compare up to 3 candidate locations, and review required permits.",
+                  "Pilih titik di peta, atur radius 0,5–2 km, lalu evaluasi 32 kategori usaha dari data OpenStreetMap, dan cek daftar izin usaha.",
+                  "Drop a pin on the map, set a 0.5–2 km radius, evaluate 32 business categories from OpenStreetMap data, and review required permits.",
                 )}
               </p>
               <Link

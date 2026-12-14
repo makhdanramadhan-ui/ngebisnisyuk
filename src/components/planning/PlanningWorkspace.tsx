@@ -1,14 +1,13 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, LogOut, Search } from "lucide-react";
+import { ArrowLeft, LogOut } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { LocaleToggle } from "@/components/layout/LocaleToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
-import { PlannerSearchDialog } from "@/components/planning/PlannerSearchDialog";
 import { fetchCurrentSession, logoutUser } from "@/lib/auth/client";
 import { useDraftStatus } from "@/lib/client/drafts";
 import { cn } from "@/lib/client/format";
@@ -73,19 +72,7 @@ function PlanningTopBar({ mode }: { mode: PlanningMode }) {
   const queryClient = useQueryClient();
   const { locale } = useLocale();
   const [loggingOut, setLoggingOut] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const draftState = useDraftStatus();
-
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setSearchOpen((prev) => !prev);
-      }
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
 
   const { data: session } = useQuery({
     queryKey: ["auth", "session"],
@@ -162,36 +149,6 @@ function PlanningTopBar({ mode }: { mode: PlanningMode }) {
           <span className="font-medium capitalize text-strong">{mode}</span>
         </nav>
 
-        <button
-          type="button"
-          onClick={() => setSearchOpen(true)}
-          aria-label={
-            mode === "offline"
-              ? tx(locale, "Cari lokasi, kategori, atau bantuan", "Search location, category, or help")
-              : tx(locale, "Cari niche, produk, atau bantuan", "Search niche, product, or help")
-          }
-          className="mx-auto hidden h-9 max-w-[420px] flex-1 items-center gap-2 rounded-full border border-line/10 bg-line/[0.04] px-3.5 text-xs text-muted transition-colors hover:bg-line/[0.07] hover:text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft xl:flex"
-        >
-          <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span className="truncate">
-            {mode === "offline"
-              ? tx(locale, "Cari lokasi, kategori, atau bantuan...", "Search location, category, or help...")
-              : tx(locale, "Cari niche, produk, atau bantuan...", "Search niche, product, or help...")}
-          </span>
-          <span className="ml-auto rounded-md border border-line/10 px-1.5 py-0.5 font-mono text-[9px] text-faint">
-            ⌘K
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setSearchOpen(true)}
-          aria-label={tx(locale, "Cari cepat (Ctrl+K)", "Quick search (Ctrl+K)")}
-          className="ml-auto inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line/10 bg-line/[0.05] text-muted transition-colors hover:bg-line/10 hover:text-strong xl:hidden"
-        >
-          <Search className="h-4 w-4" aria-hidden="true" />
-        </button>
-
         <span
           title={
             draftState.savedAt
@@ -203,7 +160,7 @@ function PlanningTopBar({ mode }: { mode: PlanningMode }) {
               : undefined
           }
           className={cn(
-            "hidden items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10px] font-medium md:inline-flex",
+            "ml-auto hidden items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10px] font-medium md:inline-flex",
             draftState.status === "saved" &&
               "border-success/15 bg-success/10 text-success",
             draftState.status === "saving" &&
@@ -230,7 +187,7 @@ function PlanningTopBar({ mode }: { mode: PlanningMode }) {
           {draftState.status === "idle" && tx(locale, "Draft siap", "Draft ready")}
         </span>
 
-        <div className="flex items-center gap-1.5">
+        <div className="ml-auto flex items-center gap-1.5 md:ml-0">
           <ThemeToggle />
           <LocaleToggle />
         </div>
@@ -277,7 +234,6 @@ function PlanningTopBar({ mode }: { mode: PlanningMode }) {
           )}
         </Link>
       </div>
-      <PlannerSearchDialog mode={mode} open={searchOpen} onClose={() => setSearchOpen(false)} />
     </header>
   );
 }

@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { OnboardingBanner } from "@/components/planning/OnboardingBanner";
 import { tx, useLocale } from "@/lib/client/locale";
 
 const onlineProducts = [
@@ -101,22 +100,6 @@ export function PlanningGateway() {
       />
 
       <div className="relative mx-auto flex w-full max-w-[1360px] flex-1 flex-col px-4 pb-6 pt-10 sm:px-6 sm:pt-12 lg:px-8 lg:pb-14 lg:pt-[54px]">
-        <OnboardingBanner
-          surface="gateway"
-          titleId="Baru pertama kali? Begini alur perencanaan bisnisnya:"
-          titleEn="First time here? Here is how the planning flow works:"
-          stepsId={[
-            "Pilih mode Offline (lokasi fisik) atau Online (marketplace)",
-            "Isi kategori/niche, titik lokasi atau harga, lalu jalankan analisis",
-            "Buka Dashboard untuk simulasi BEP, rencana 30 hari, bandingkan & ekspor PDF",
-          ]}
-          stepsEn={[
-            "Choose Offline mode (physical location) or Online mode (marketplace)",
-            "Pick your category/niche, location pin or pricing, then run analysis",
-            "Open Dashboard for BEP simulation, 30-day plan, comparison & PDF export",
-          ]}
-        />
-
         <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-accent-soft">
           {tx(locale, "Mulai Rencana", "Start Planning")}
         </p>
