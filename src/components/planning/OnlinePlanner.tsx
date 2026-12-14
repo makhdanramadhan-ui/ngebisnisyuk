@@ -56,7 +56,7 @@ function getPlatformLabel(platform: OnlinePlatform, locale: "id" | "en"): string
 }
 
 const NICHE_ICONS: LucideIcon[] = [CakeSlice, Coffee, Leaf, Shirt, Gift, Smartphone];
-const NICHE_ACCENTS = ["#FC9B6F", "#9CB4E8", "#77C599", "#A89CE8", "#F2B880", "#77BECF"] as const;
+const NICHE_ACCENTS = ["#4F7DF0", "#6E92E0", "#3B63C8", "#5A84E6", "#4A70D8", "#6E92E0"] as const;
 
 function CostField({
   id,
@@ -620,7 +620,7 @@ export function OnlinePlanner() {
               ))
             : niches.slice(0, 6).map((niche, index) => {
                 const Icon = NICHE_ICONS[index % NICHE_ICONS.length] ?? Sparkles;
-                const accentHex = NICHE_ACCENTS[index % NICHE_ACCENTS.length] ?? "#9CB4E8";
+                const accentHex = NICHE_ACCENTS[index % NICHE_ACCENTS.length] ?? "#4F7DF0";
                 const active = selectedNicheId === niche.id;
                 return (
                   <button

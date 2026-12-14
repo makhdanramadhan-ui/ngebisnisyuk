@@ -73,14 +73,14 @@ export function ScoreChartsAndRanking({
         .filter((c) => c.competitorCount > 0)
         .sort((a, b) => b.competitorCount - a.competitorCount)
         .slice(0, CHART_CATEGORY_LIMIT)
-        .map((c) => ({
+        .map((c, index) => ({
           category: c.category,
           name: CATEGORY_META[c.category].shortLabel,
           fullName: c.name,
           densityPerKm2: Number(c.densityPerKm2.toFixed(2)),
           sharePct: Number(c.sharePct.toFixed(1)),
           competitorCount: c.competitorCount,
-          color: CATEGORY_META[c.category].color,
+          color: `var(--chart-${(index % 5) + 1})`,
         })),
     [scores.categories],
   );

@@ -81,14 +81,14 @@ export function CompetitorSpotlight3D({
     // Distance tether line visualizing proximity to target location
     const tetherLen = Math.max(0.55, Math.min(1.6, (competitor.distanceKm / radiusKm) * 1.6));
     const tetherGeo = new THREE.BoxGeometry(tetherLen, 0.04, 0.04);
-    const tetherMat = new THREE.MeshBasicMaterial({ color: 0x5266eb });
+    const tetherMat = new THREE.MeshBasicMaterial({ color: 0x4f7df0 });
     const tether = new THREE.Mesh(tetherGeo, tetherMat);
     tether.position.set(-0.9 - tetherLen / 2, 0.08, 0);
     root.add(tether);
 
     const targetPin = new THREE.Mesh(
       new THREE.SphereGeometry(0.11, 12, 12),
-      new THREE.MeshBasicMaterial({ color: 0x5266eb }),
+      new THREE.MeshBasicMaterial({ color: 0x4f7df0 }),
     );
     targetPin.position.set(-0.9 - tetherLen, 0.14, 0);
     root.add(targetPin);

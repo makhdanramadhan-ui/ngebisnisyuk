@@ -81,11 +81,11 @@ const FEATURES: Feature[] = [
 ];
 
 const POIS = [
-  { top: "24%", left: "30%", color: "#9cb4e8" },
-  { top: "32%", left: "72%", color: "#77c599" },
-  { top: "62%", left: "20%", color: "#fc9b6f" },
-  { top: "70%", left: "64%", color: "#fc92b4" },
-  { top: "46%", left: "86%", color: "#77becf" },
+  { top: "24%", left: "30%", color: "#6e92e0" },
+  { top: "32%", left: "72%", color: "#4f7df0" },
+  { top: "62%", left: "20%", color: "#3b63c8" },
+  { top: "70%", left: "64%", color: "#2e4ea6" },
+  { top: "46%", left: "86%", color: "#5a84e6" },
   { top: "78%", left: "42%", color: "#c8b6f0" },
 ];
 

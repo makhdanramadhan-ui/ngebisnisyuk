@@ -21,7 +21,7 @@ function MarketplacePreview() {
   return (
     <div
       aria-hidden="true"
-      className="relative overflow-hidden rounded-[18px] border border-white/10 bg-[#13131c] p-4 lg:w-[280px]"
+      className="relative overflow-hidden rounded-[18px] border border-white/10 bg-[#0a121f] p-4 lg:w-[280px]"
     >
       <span className="text-[8px] font-medium uppercase tracking-[0.18em] text-white/40">
         Marketplace
@@ -29,8 +29,8 @@ function MarketplacePreview() {
 
       <div className="mt-3 grid grid-cols-2 gap-3">
         {onlineProducts.map((product) => (
-          <div key={product.name} className="rounded-xl border border-white/10 bg-[#1e1e2a] p-2.5">
-            <div className="relative h-[76px] w-full overflow-hidden rounded-lg bg-[#13131c]">
+          <div key={product.name} className="rounded-xl border border-white/10 bg-[#0f1a2b] p-2.5">
+            <div className="relative h-[76px] w-full overflow-hidden rounded-lg bg-[#0a121f]">
               <Image
                 src={product.image}
                 alt=""
@@ -38,14 +38,14 @@ function MarketplacePreview() {
                 sizes="(min-width: 1024px) 100px, 40vw"
                 className="object-cover"
               />
-              <div className="pointer-events-none absolute inset-0 bg-[#13131c]/10" />
+              <div className="pointer-events-none absolute inset-0 bg-[#0a121f]/10" />
             </div>
             <p className="mt-2.5 text-[10.5px] leading-tight text-white/90">{product.name}</p>
-            <p className="mt-1 text-[11px] font-semibold tracking-tight text-[#9cb4e8]">
+            <p className="mt-1 text-[11px] font-semibold tracking-tight text-[#6e92e0]">
               {product.price}
             </p>
             <p className="mt-1.5 text-[8px] text-white/45">
-              <span className="text-[#fc9b6f]">4.9</span> (128)
+              <span className="text-[#4f7df0]">4.9</span> (128)
             </p>
           </div>
         ))}
@@ -58,7 +58,7 @@ function StorePreview({ locale }: { locale: "id" | "en" }) {
   return (
     <div
       aria-hidden="true"
-      className="relative h-[210px] w-full overflow-hidden rounded-[18px] border border-white/10 bg-[#13131c] sm:h-[232px] lg:w-[320px]"
+      className="relative h-[210px] w-full overflow-hidden rounded-[18px] border border-white/10 bg-[#0a121f] sm:h-[232px] lg:w-[320px]"
     >
       <Image
         src="/images/planning/toko-offline-senja.jpg"
@@ -178,7 +178,7 @@ export function PlanningGateway() {
                 <MarketplacePreview />
               </div>
 
-              <span className="inline-flex h-11 w-[168px] items-center justify-center rounded-full bg-[#77becf] text-[13.5px] font-medium text-[#0c1a1d] transition-[filter] duration-300 group-hover:brightness-105 lg:col-start-1 lg:row-start-2">
+              <span className="inline-flex h-11 w-[168px] items-center justify-center rounded-full bg-[#3b63c8] text-[13.5px] font-medium text-white transition-[filter] duration-300 group-hover:brightness-105 lg:col-start-1 lg:row-start-2">
                 {tx(locale, "Rancang Online", "Plan Online")}
               </span>
             </div>

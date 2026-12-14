@@ -5,32 +5,42 @@
 :root,
 :root[data-theme="dark"],
 .site-navbar[data-over-hero] {
-  --canvas: #171721;
-  --surface: #1e1e2a;
-  --surface-2: #232334;
-  --raised: #272735;
-  --raised-hover: #2f2f40;
-  --strong: #f4f5f9;
-  --body: #ededf3;
-  --muted: #c3c3cc;
-  --faint: #9898a6;
-  --line: #ffffff;
-  --accent: #5266eb;
-  --accent-hover: #4354c8;
-  --accent-active: #3442a6;
-  --accent-soft: #9cb4e8;
-  --danger: #fc92b4;
-  --danger-strong: #d03275;
-  --warning: #fc9b6f;
-  --warning-strong: #c45000;
-  --success: #77c599;
-  --success-strong: #188554;
-  --info: #77becf;
+  /* Black + Dark Blue palette */
+  --canvas: #05080f;
+  --surface: #0a121f;
+  --surface-2: #0f1a2b;
+  --raised: #141f31;
+  --raised-hover: #1b2a42;
+  --strong: #f1f6ff;
+  --body: #c8d5e8;
+  --muted: #8598b6;
+  --faint: #6b7e9c;
+  /* Mixed at 10–14% for borders/gridlines, so it stays a light blue-white. */
+  --line: #b8cbea;
+  --accent: #4f7df0;
+  --accent-hover: #3b63c8;
+  --accent-active: #2e4ea6;
+  --accent-soft: #6e92e0;
+  --danger: #e45561;
+  --danger-strong: #b92d43;
+  --warning: #4f7df0;
+  --warning-strong: #3b63c8;
+  --success: #31c48d;
+  --success-strong: #1f9f70;
+  --info: #3b63c8;
 
-  --frosted: rgba(23, 23, 33, 0.72);
-  --shadow-card: 0 10px 24px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.22);
-  --shadow-hover: 0 18px 40px rgba(0, 0, 0, 0.38), 0 4px 12px rgba(0, 0, 0, 0.26);
-  --shadow-modal: 0 20px 36px rgba(0, 0, 0, 0.45), 0 36px 120px rgba(0, 0, 0, 0.5);
+  /* Chart series ramp (dark blues only). chart-1 = "Anda" / primary series. */
+  --chart-1: #4f7df0;
+  --chart-2: #3b63c8;
+  --chart-3: #2e4ea6;
+  --chart-4: #243c80;
+  --chart-5: #1b2d5c;
+  --chart-track: #182740;
+
+  --frosted: rgba(5, 8, 15, 0.82);
+  --shadow-card: 0 10px 24px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.32);
+  --shadow-hover: 0 18px 40px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.36);
+  --shadow-modal: 0 20px 36px rgba(0, 0, 0, 0.55), 0 36px 120px rgba(0, 0, 0, 0.62);
   --map-tile-filter: brightness(0.86) contrast(1.06) saturate(0.85);
 
   color-scheme: dark;
@@ -58,6 +68,13 @@
   --success: #126c42;
   --success-strong: #188554;
   --info: #007f95;
+
+  --chart-1: #2e4ea6;
+  --chart-2: #3b63c8;
+  --chart-3: #4f7df0;
+  --chart-4: #243c80;
+  --chart-5: #1b2d5c;
+  --chart-track: #e1e7f2;
 
   --frosted: rgba(255, 255, 255, 0.78);
   --shadow-card: 0 1px 2px rgba(28, 28, 43, 0.06), 0 8px 24px rgba(28, 28, 43, 0.06);
@@ -89,6 +106,12 @@
   --color-success: var(--success);
   --color-success-strong: var(--success-strong);
   --color-info: var(--info);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-track: var(--chart-track);
   --color-background: var(--canvas);
   --color-foreground: var(--body);
   --font-sans: var(--font-sans-mercury), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
@@ -114,25 +137,26 @@
 }
 
 :root[data-theme="dark"] .planning-canvas {
-  background-color: #0e0e15;
+  background-color: var(--canvas);
 }
+
 
 :root[data-theme="dark"] .planning-map .leaflet-tile-pane {
   filter: invert(1) hue-rotate(180deg) brightness(0.62) contrast(1.08) saturate(0.6);
 }
 
 :root[data-theme="dark"] .planning-map .leaflet-control-zoom a {
-  background-color: #171722;
+  background-color: var(--surface);
   border-color: color-mix(in oklab, var(--line) 12%, transparent);
   color: var(--strong);
 }
 
 :root[data-theme="dark"] .planning-map .leaflet-control-zoom a:hover {
-  background-color: #222232;
+  background-color: var(--raised-hover);
 }
 
 :root[data-theme="dark"] .planning-map .leaflet-control-attribution {
-  background-color: rgba(14, 14, 21, 0.72);
+  background-color: rgba(5, 8, 15, 0.72);
   color: var(--muted);
 }
 
@@ -223,13 +247,13 @@
 }
 
 :root[data-theme="dark"] .app-backdrop {
-  --canvas: #1c1c1f;
-  --surface: #242428;
-  --surface-2: #29292e;
-  --raised: #2e2e33;
-  --raised-hover: #37373d;
-  --frosted: rgba(28, 28, 31, 0.92);
-  --backdrop-glow: rgba(255, 255, 255, 0.07);
+  --canvas: #070b14;
+  --surface: #0c1524;
+  --surface-2: #101b2d;
+  --raised: #152134;
+  --raised-hover: #1c2b44;
+  --frosted: rgba(7, 11, 20, 0.92);
+  --backdrop-glow: rgba(79, 125, 240, 0.08);
 }
 
 :root[data-theme="light"] .app-backdrop {

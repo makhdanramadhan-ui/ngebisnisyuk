@@ -111,7 +111,7 @@
   width: 22px;
   border-radius: 9999px;
   transform: translate(-50%, -50%);
-  background: radial-gradient(circle at 40% 35%, #9cb4e8, #5266eb);
+  background: radial-gradient(circle at 40% 35%, #6e92e0, #4f7df0);
   box-shadow:
     0 0 0 6px rgba(82, 102, 235, 0.18),
     0 6px 18px rgba(82, 102, 235, 0.5);
@@ -188,7 +188,7 @@
 
 .donutValue {
   fill: none;
-  stroke: #5266eb;
+  stroke: #4f7df0;
   stroke-width: 8;
   stroke-linecap: round;
   stroke-dasharray: 188.5;
@@ -248,7 +248,7 @@
   font-size: 10px;
   padding: 2px 8px;
   border-radius: 9999px;
-  color: #77c599;
+  color: #31c48d;
   background: rgba(24, 133, 84, 0.18);
   border: 1px solid rgba(119, 197, 153, 0.3);
 }
@@ -265,7 +265,7 @@
 .bar {
   flex: 1;
   border-radius: 4px 4px 2px 2px;
-  background: linear-gradient(180deg, #9cb4e8, #5266eb);
+  background: linear-gradient(180deg, #6e92e0, #4f7df0);
   transform-origin: bottom;
   animation: barGrow 4.5s ease-in-out infinite;
 }
@@ -329,7 +329,7 @@
   height: 2px;
   width: 100%;
   transform-origin: left;
-  background: linear-gradient(90deg, #5266eb, #9cb4e8);
+  background: linear-gradient(90deg, #4f7df0, #6e92e0);
   animation: fieldFill 6s ease-in-out infinite;
 }
 
@@ -357,7 +357,7 @@
 
 .chartLine {
   fill: none;
-  stroke: #77c599;
+  stroke: #31c48d;
   stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -380,7 +380,7 @@
 }
 
 .marker {
-  fill: #77c599;
+  fill: #31c48d;
   transform-box: fill-box;
   transform-origin: center;
   animation: markerPop 6s ease-in-out infinite;
@@ -412,7 +412,7 @@
   font-size: 9px;
   padding: 3px 7px;
   border-radius: 9999px;
-  color: #77c599;
+  color: #31c48d;
   background: rgba(24, 133, 84, 0.18);
   border: 1px solid rgba(119, 197, 153, 0.3);
   animation: chipPop 6s ease-in-out infinite;
@@ -499,7 +499,7 @@
   height: 4px;
   width: 4px;
   border-radius: 9999px;
-  background: #9cb4e8;
+  background: #6e92e0;
   animation: typingBounce 1.2s ease-in-out infinite;
 }
 
@@ -545,7 +545,7 @@
   height: 14px;
   width: 14px;
   border-radius: 9999px;
-  color: #77c599;
+  color: #31c48d;
   background: rgba(24, 133, 84, 0.15);
   border: 1px solid rgba(119, 197, 153, 0.4);
   animation: checkIn 6s ease-in-out infinite;
@@ -586,7 +586,7 @@
 .progressFill {
   height: 100%;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #188554, #77c599);
+  background: linear-gradient(90deg, #1f9f70, #31c48d);
   transform-origin: left;
   animation: progressGrow 6s ease-in-out infinite;
 }
@@ -628,7 +628,7 @@
   height: 10px;
   width: 52%;
   border-radius: 3px;
-  background: #5266eb;
+  background: #4f7df0;
 }
 
 .docLine {
@@ -696,7 +696,7 @@
   position: absolute;
   inset: 0;
   transform-origin: left;
-  background: linear-gradient(90deg, #4354c8, #5266eb);
+  background: linear-gradient(90deg, #3b63c8, #4f7df0);
   animation: progressGrow 6s ease-in-out infinite;
   animation-delay: 0.3s;
 }
@@ -714,7 +714,7 @@
   font-size: 10px;
   padding: 4px 8px;
   border-radius: 9999px;
-  color: #77c599;
+  color: #31c48d;
   background: rgba(24, 133, 84, 0.18);
   border: 1px solid rgba(119, 197, 153, 0.3);
   animation: chipPop 6s ease-in-out infinite;
@@ -748,7 +748,7 @@
   border-radius: 9999px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.06);
-  color: #9cb4e8;
+  color: #6e92e0;
   font-size: 11px;
   animation: stepGlow 4.5s ease-in-out infinite;
 }
@@ -767,11 +767,11 @@
     background: rgba(255, 255, 255, 0.06);
     border-color: rgba(255, 255, 255, 0.12);
     box-shadow: none;
-    color: #9cb4e8;
+    color: #6e92e0;
   }
   12% {
     background: rgba(82, 102, 235, 0.9);
-    border-color: #5266eb;
+    border-color: #4f7df0;
     box-shadow: 0 0 0 4px rgba(82, 102, 235, 0.18);
     color: #ffffff;
   }
@@ -779,6 +779,6 @@
     background: rgba(255, 255, 255, 0.06);
     border-color: rgba(255, 255, 255, 0.12);
     box-shadow: none;
-    color: #9cb4e8;
+    color: #6e92e0;
   }
 }

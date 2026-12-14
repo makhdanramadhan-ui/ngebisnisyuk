@@ -70,7 +70,7 @@ export function HeroRadiusDiorama({
     const ambient = new THREE.AmbientLight(0xffffff, 1.45);
     const keyLight = new THREE.DirectionalLight(0xf4f5f9, 1.35);
     keyLight.position.set(5, 8, 4);
-    const rimLight = new THREE.DirectionalLight(0x5266eb, 0.85);
+    const rimLight = new THREE.DirectionalLight(0x4f7df0, 0.85);
     rimLight.position.set(-6, 4, -5);
     scene.add(ambient, keyLight, rimLight);
 
@@ -78,7 +78,7 @@ export function HeroRadiusDiorama({
     scene.add(worldGroup);
 
     const groundMat = new THREE.MeshStandardMaterial({
-      color: 0x2a2b3d,
+      color: 0x14203a,
       roughness: 0.88,
       metalness: 0.08,
     });
@@ -87,7 +87,7 @@ export function HeroRadiusDiorama({
     worldGroup.add(ground);
 
     const rimMat = new THREE.MeshBasicMaterial({
-      color: 0x5266eb,
+      color: 0x4f7df0,
       transparent: true,
       opacity: 0.25,
     });
@@ -97,7 +97,7 @@ export function HeroRadiusDiorama({
     worldGroup.add(baseRim);
 
     const blockMat = new THREE.MeshStandardMaterial({
-      color: 0x383a52,
+      color: 0x1f3157,
       roughness: 0.85,
       metalness: 0.08,
     });
@@ -118,7 +118,7 @@ export function HeroRadiusDiorama({
 
     const ringRadius = radiusKm === 0.5 ? 1.45 : radiusKm === 1 ? 1.95 : 2.45;
     const ringMat = new THREE.MeshBasicMaterial({
-      color: 0x5266eb,
+      color: 0x4f7df0,
       side: THREE.DoubleSide,
       transparent: true,
       opacity: 0.8,
@@ -132,7 +132,7 @@ export function HeroRadiusDiorama({
     worldGroup.add(radarRing);
 
     const pulseRingMat = new THREE.MeshBasicMaterial({
-      color: 0x9cb4e8,
+      color: 0x6e92e0,
       side: THREE.DoubleSide,
       transparent: true,
       opacity: 0.45,
@@ -146,7 +146,7 @@ export function HeroRadiusDiorama({
     worldGroup.add(pulseRing);
 
     const fillDiscMat = new THREE.MeshBasicMaterial({
-      color: 0x5266eb,
+      color: 0x4f7df0,
       transparent: true,
       opacity: 0.12,
       depthWrite: false,
@@ -156,7 +156,7 @@ export function HeroRadiusDiorama({
     fillDisc.position.y = 0.015;
     worldGroup.add(fillDisc);
 
-    const pinColors = [0xd03275, 0x77c599, 0x77becf, 0xfc9b6f, 0x9cb4e8];
+    const pinColors = [0x4f7df0, 0x3b63c8, 0x6e92e0, 0x2e4ea6, 0x5a84e6];
     const pinAngles = [0.4, 1.65, 2.8, 4.1, 5.3];
     const pins: Array<{ mesh: THREE.Mesh; baseY: number; phase: number }> = [];
     pinAngles.forEach((angle, i) => {

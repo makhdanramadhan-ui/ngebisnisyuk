@@ -116,9 +116,9 @@ export function LocationPickerMap({
           center={[lat, lng]}
           radius={radiusKm * 1000}
           pathOptions={{
-            color: "#5266EB",
+            color: "#4F7DF0",
             weight: 2,
-            fillColor: "#5266EB",
+            fillColor: "#4F7DF0",
             fillOpacity: 0.1,
           }}
         />
@@ -128,7 +128,7 @@ export function LocationPickerMap({
           pathOptions={{
             color: "#FFFFFF",
             weight: 3,
-            fillColor: "#5266EB",
+            fillColor: "#4F7DF0",
             fillOpacity: 1,
           }}
         />

@@ -486,7 +486,7 @@ function HydratedOnlineReportView({
                   />
                   <Bar dataKey="price" radius={[0, 6, 6, 0]} barSize={18}>
                     {priceChartData.map((entry, idx) => (
-                      <Cell key={idx} fill={entry.isUser ? "var(--accent)" : "var(--info)"} />
+                      <Cell key={idx} fill={entry.isUser ? "var(--chart-1)" : "var(--chart-4)"} />
                     ))}
                   </Bar>
                 </BarChart>
