@@ -1,14 +1,13 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Plus, Sparkles, Store, Trash2, X } from "lucide-react";
+import { Loader2, Sparkles, Store, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AssistantWidget } from "@/components/assistant/AssistantWidget";
 import { fetchCurrentSession, type UserReportSummary } from "@/lib/auth/client";
 import { ApiClientError, deleteReport } from "@/lib/client/api";
-import { cn } from "@/lib/client/format";
 import {
   getOnlineReportById,
   removeOnlineHistoryItem,
@@ -197,66 +196,24 @@ export function DashboardClient() {
         </p>
       </div>
 
-      {/* Horizontal Plan Switcher Pills (Left) + Analytics Section Title (Right) */}
-      <div className="mb-5 grid grid-cols-1 items-center gap-3 xl:grid-cols-12">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1.5 [scrollbar-width:thin] xl:col-span-7">
-          <Link
-            href="/planning"
-            aria-label="Buat rencana usaha baru"
-            title="Buat rencana usaha baru"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-strong text-canvas shadow-sm transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-          </Link>
-
-          {plans.slice(0, 6).map((plan) => {
-            const isActive = activePlan.key === plan.key;
-            return (
-              <div
-                key={plan.key}
-                className={cn(
-                  "inline-flex h-9 shrink-0 items-center rounded-full border transition-colors",
-                  isActive
-                    ? "border-accent-soft/75 bg-raised text-strong shadow-xs"
-                    : "border-line/12 bg-surface/75 text-muted hover:border-line/25 hover:text-strong",
-                )}
-              >
-                <Link
-                  href={planHref(plan)}
-                  className="inline-flex h-full items-center gap-2 pl-3.5 pr-1.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
-                >
-                  {isActive && (
-                    <span className="h-2 w-2 shrink-0 rounded-full bg-success" aria-hidden="true" />
-                  )}
-                  <span className="max-w-[155px] truncate">{plan.title}</span>
-                  <span className="text-[10.5px] opacity-70">
-                    ({plan.model === "offline" ? "Offline" : "Online"})
-                  </span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDeleteError(null);
-                    setPlanToDelete(plan);
-                  }}
-                  aria-label={`Hapus rencana ${plan.title}`}
-                  title={`Hapus rencana ${plan.title}`}
-                  className="mr-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-danger-strong/20 hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-danger"
-                >
-                  <X className="h-3 w-3" aria-hidden="true" />
-                </button>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="flex items-center justify-start xl:col-span-5 xl:justify-end">
-          <h2 className="text-lg font-semibold tracking-[-0.01em] text-strong sm:text-[21px] xl:text-right">
-            {activePlan.model === "offline"
-              ? "Analitik Mendalam & Komposisi"
-              : "Analitik Niche, Harga & Profit"}
-          </h2>
-        </div>
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold tracking-[-0.01em] text-strong sm:text-[21px]">
+          {activePlan.model === "offline"
+            ? "Analitik Mendalam & Komposisi"
+            : "Analitik Niche, Harga & Profit"}
+        </h2>
+        <button
+          type="button"
+          onClick={() => {
+            setDeleteError(null);
+            setPlanToDelete(activePlan);
+          }}
+          aria-label={`Hapus rencana ${activePlan.title}`}
+          title={`Hapus rencana ${activePlan.title}`}
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted hover:bg-danger-strong/20 hover:text-danger focus-visible:outline-2 focus-visible:outline-danger"
+        >
+          <Trash2 className="h-4 w-4" aria-hidden="true" />
+        </button>
       </div>
 
       {activePlan.model === "offline" && (

@@ -1,16 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  AlertCircle,
-  ArrowRight,
-  Crosshair,
-  ListFilter,
-  Loader2,
-  MapPin,
-  Search,
-  X,
-} from "lucide-react";
+import { AlertCircle, ArrowRight, Crosshair, Loader2, MapPin, Search, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -18,7 +9,6 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { CategoryPicker } from "@/components/home/CategoryPicker";
 import { PlanningPanel } from "@/components/planning/PlanningWorkspace";
-import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import {
   analyzeLocation,
   ApiClientError,
@@ -41,17 +31,6 @@ const LocationPickerMap = dynamic(
     ),
   },
 );
-
-const POPULAR_CATEGORIES: BusinessCategory[] = [
-  "kuliner",
-  "kafe",
-  "minimarket",
-  "laundry",
-  "fotokopi",
-  "apotek",
-  "barbershop",
-  "bengkel",
-];
 
 const OptionalPlanSchema = z.object({
   modalText: z
@@ -77,7 +56,6 @@ export function OfflinePlanner() {
   const [lng, setLng] = useState<number>(DEMO_PRESETS[0].lng);
   const [address, setAddress] = useState<string>(DEMO_PRESETS[0].address);
   const [radiusKm, setRadiusKm] = useState<0.5 | 1 | 2>(1);
-  const [showAllCategories, setShowAllCategories] = useState(false);
 
   // Explicit geocode search: button click or Enter only, never live autocomplete.
   const [searchMode, setSearchMode] = useState<"city" | "address">("city");
@@ -277,69 +255,9 @@ export function OfflinePlanner() {
               Pilih kategori, atur radius, lalu baca peluang di sekitar titik usaha.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowAllCategories((value) => !value)}
-            aria-expanded={showAllCategories}
-            aria-controls="offline-category-picker"
-            className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
-              showAllCategories
-                ? "border-accent/50 bg-accent/15 text-strong"
-                : "border-line/10 bg-line/[0.04] text-muted hover:border-line/20 hover:text-strong",
-            )}
-          >
-            <ListFilter className="h-3.5 w-3.5" aria-hidden="true" />
-            Kategori lain
-          </button>
         </div>
 
-        <div className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-8">
-          {POPULAR_CATEGORIES.map((category) => {
-            const meta = CATEGORY_META[category];
-            const active = selectedCategory === category;
-            return (
-              <button
-                key={category}
-                type="button"
-                onClick={() => setSelectedCategory(category)}
-                aria-pressed={active}
-                className={cn(
-                  "group flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-[16px] border px-1 py-1.5 text-center transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
-                  active
-                    ? "border-accent/50 bg-accent/[0.14] text-strong shadow-[inset_0_0_0_1px_rgba(82,102,235,0.14)]"
-                    : "border-line/10 bg-line/[0.025] text-muted hover:border-line/20 hover:bg-line/[0.05] hover:text-strong",
-                )}
-              >
-                <span
-                  className={cn(
-                    "flex h-6 w-6 items-center justify-center rounded-lg transition-colors",
-                    active ? "bg-accent/20" : "bg-line/[0.04] group-hover:bg-line/[0.07]",
-                  )}
-                  style={active ? { color: meta.color } : undefined}
-                >
-                  <CategoryIcon category={category} className="h-4 w-4" />
-                </span>
-                <span className="text-[10px] font-medium leading-tight sm:text-[11px]">
-                  {meta.shortLabel}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {showAllCategories && (
-          <div id="offline-category-picker" className="mt-3">
-            <CategoryPicker
-              compact
-              selected={selectedCategory}
-              onSelect={(category) => {
-                setSelectedCategory(category);
-                setShowAllCategories(false);
-              }}
-            />
-          </div>
-        )}
+        <CategoryPicker selected={selectedCategory} onSelect={setSelectedCategory} />
 
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           <span className="mr-1 text-[10px] font-medium uppercase tracking-[0.12em] text-muted">

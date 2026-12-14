@@ -10,13 +10,13 @@ import {
   ExternalLink,
   Lightbulb,
   Loader2,
-  Plus,
   ShieldAlert,
   Sparkles,
   Trash2,
   TrendingUp,
 } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
+import { CompetitorForm, CompetitorLinks } from "./CompetitorShop";
 import {
   Bar,
   BarChart,
@@ -96,11 +96,6 @@ function HydratedOnlineReportView({
   const [manualCompetitors, setManualCompetitors] = useState<OnlineCompetitor[]>(() =>
     analysis.competitors.filter((c) => c.isManual),
   );
-  const [manualName, setManualName] = useState("");
-  const [manualShop, setManualShop] = useState("");
-  const [manualPrice, setManualPrice] = useState("");
-  const [manualSold, setManualSold] = useState("");
-  const [manualPlatform, setManualPlatform] = useState<"Shopee" | "Tokopedia">("Shopee");
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState<string | null>(null);
 
@@ -159,7 +154,7 @@ function HydratedOnlineReportView({
           hppPerUnit: current.hppPerUnit,
           packingCostPerUnit: current.packingCostPerUnit,
           adsPct: current.adsPct,
-          useLiveSerpApi: current.dataSource === "serpapi",
+          useLiveSerpApi: current.dataSource !== "benchmark",
           manualCompetitors: customManual,
         }),
       });
@@ -167,38 +162,18 @@ function HydratedOnlineReportView({
       if (!res.ok || !json.analysis) {
         throw new Error(json.error || "Gagal memperbarui analisis online.");
       }
-      setCurrent(json.analysis);
-      setManualCompetitors(json.analysis.competitors.filter((c) => c.isManual));
-      saveOnlineHistory(json.analysis);
-      onUpdated?.(json.analysis);
+      const updated = { ...json.analysis, id: storageId };
+      setCurrent(updated);
+      setManualCompetitors(updated.competitors.filter((c) => c.isManual));
+      saveOnlineHistory(updated);
+      onUpdated?.(updated);
+      return true;
     } catch (err) {
       setRefreshError(err instanceof Error ? err.message : "Gagal memperbarui analisis.");
+      return false;
     } finally {
       setIsRefreshing(false);
     }
-  }
-
-  function handleAddManualCompetitor(e: FormEvent) {
-    e.preventDefault();
-    const price = Number(manualPrice);
-    if (!manualName.trim() || !Number.isFinite(price) || price <= 0) return;
-
-    const newItem: OnlineCompetitor = {
-      id: `manual-${Date.now()}`,
-      name: manualName.trim(),
-      shopName: manualShop.trim() || "Toko Kompetitor",
-      platform: manualPlatform,
-      price: Math.round(price),
-      monthlySold: manualSold ? Number(manualSold) : null,
-      rating: null,
-      isManual: true,
-    };
-
-    setManualName("");
-    setManualShop("");
-    setManualPrice("");
-    setManualSold("");
-    void refreshAnalysis([newItem, ...manualCompetitors]);
   }
 
   function handleDeleteManualCompetitor(id: string) {
@@ -527,59 +502,10 @@ function HydratedOnlineReportView({
             </p>
 
             {!isReadonly && (
-              <form
-                onSubmit={handleAddManualCompetitor}
-                className="mt-4 grid grid-cols-1 gap-2.5 rounded-2xl border border-line/10 bg-raised/80 p-3.5 sm:grid-cols-12"
-              >
-                <input
-                  type="text"
-                  value={manualName}
-                  onChange={(e) => setManualName(e.target.value)}
-                  placeholder="Nama produk kompetitor"
-                  className="h-9 rounded-xl border border-line/12 bg-surface px-3 text-xs text-strong placeholder:text-muted/55 sm:col-span-4"
-                />
-                <input
-                  type="text"
-                  value={manualShop}
-                  onChange={(e) => setManualShop(e.target.value)}
-                  placeholder="Nama toko"
-                  className="h-9 rounded-xl border border-line/12 bg-surface px-3 text-xs text-strong placeholder:text-muted/55 sm:col-span-2"
-                />
-                <input
-                  type="number"
-                  value={manualPrice}
-                  onChange={(e) => setManualPrice(e.target.value)}
-                  placeholder="Harga (Rp)"
-                  className="h-9 rounded-xl border border-line/12 bg-surface px-3 text-xs tabular-nums text-strong placeholder:text-muted/55 sm:col-span-2"
-                />
-                <input
-                  type="number"
-                  value={manualSold}
-                  onChange={(e) => setManualSold(e.target.value)}
-                  placeholder="Terjual/bln"
-                  className="h-9 rounded-xl border border-line/12 bg-surface px-3 text-xs tabular-nums text-strong placeholder:text-muted/55 sm:col-span-1"
-                />
-                <select
-                  value={manualPlatform}
-                  onChange={(e) => setManualPlatform(e.target.value as "Shopee" | "Tokopedia")}
-                  className="h-9 rounded-xl border border-line/12 bg-surface px-2 text-xs text-strong sm:col-span-1"
-                >
-                  <option value="Shopee">Shopee</option>
-                  <option value="Tokopedia">Tokopedia</option>
-                </select>
-                <button
-                  type="submit"
-                  disabled={isRefreshing}
-                  className="mercury-btn-primary inline-flex h-9 items-center justify-center gap-1 rounded-xl px-3 text-xs font-medium disabled:opacity-60 sm:col-span-2"
-                >
-                  {isRefreshing ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  )}
-                  <span>Tambah</span>
-                </button>
-              </form>
+              <CompetitorForm
+                busy={isRefreshing}
+                onAdd={(item) => refreshAnalysis([item, ...manualCompetitors])}
+              />
             )}
 
             {refreshError && (
@@ -607,7 +533,7 @@ function HydratedOnlineReportView({
                       )}
                     </div>
                     <p className="mt-0.5 text-muted">
-                      {comp.shopName}
+                      <CompetitorLinks item={comp} reportId={storageId} editable={!isReadonly} />
                       {comp.monthlySold != null
                         ? ` · ${formatNumber(comp.monthlySold, 0)} terjual/ulasan`
                         : ""}
@@ -619,20 +545,10 @@ function HydratedOnlineReportView({
                     <span className="font-mono text-sm font-medium tabular-nums text-strong">
                       {formatRupiah(comp.price)}
                     </span>
-                    {comp.link && (
-                      <a
-                        href={comp.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-accent-soft hover:text-white"
-                        aria-label={`Buka ${comp.name}`}
-                      >
-                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                      </a>
-                    )}
                     {comp.isManual && !isReadonly && (
                       <button
                         type="button"
+                        disabled={isRefreshing}
                         onClick={() => handleDeleteManualCompetitor(comp.id)}
                         aria-label={`Hapus ${comp.name}`}
                         className="rounded-lg p-1 text-muted hover:bg-danger-strong/20 hover:text-danger"

@@ -203,7 +203,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
 
             {variant === "dashboard" && (
               <>
-                {user && (
+                {(user || session?.status === "unavailable") && (
                   <>
                     <Suspense fallback={<PlanSwitcherSkeleton />}>
                       <PlanSwitcher />

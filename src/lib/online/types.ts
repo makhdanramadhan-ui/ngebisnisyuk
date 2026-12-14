@@ -3,17 +3,39 @@ import { z } from "zod";
 export const ONLINE_PLATFORMS = ["shopee", "tokopedia", "keduanya"] as const;
 export type OnlinePlatform = (typeof ONLINE_PLATFORMS)[number];
 
-export const OnlineCompetitorSchema = z.object({
-  id: z.string().min(1),
-  name: z.string().trim().min(1).max(160),
-  shopName: z.string().trim().min(1).max(100),
-  platform: z.string().trim().min(1).max(40),
-  price: z.number().finite().positive(),
-  monthlySold: z.number().finite().nonnegative().nullable().optional(),
-  rating: z.number().finite().min(0).max(5).nullable().optional(),
-  link: z.string().url().optional(),
-  isManual: z.boolean().default(false),
-});
+export function isShopUrl(value: string, platform: string): boolean {
+  if (!URL.canParse(value)) return false;
+  const url = new URL(value);
+  const domain =
+    platform === "Shopee" ? "shopee.co.id" : platform === "Tokopedia" ? "tokopedia.com" : null;
+  return (
+    domain !== null &&
+    url.protocol === "https:" &&
+    !url.username &&
+    !url.password &&
+    !url.port &&
+    (url.hostname === domain || url.hostname === `www.${domain}`) &&
+    url.pathname !== "/"
+  );
+}
+
+export const OnlineCompetitorSchema = z
+  .object({
+    id: z.string().min(1),
+    name: z.string().trim().min(1).max(160),
+    shopName: z.string().trim().min(1).max(100),
+    platform: z.string().trim().min(1).max(40),
+    price: z.number().finite().positive(),
+    monthlySold: z.number().finite().nonnegative().nullable().optional(),
+    rating: z.number().finite().min(0).max(5).nullable().optional(),
+    link: z.url({ protocol: /^https?$/ }).optional(),
+    shopUrl: z.string().trim().max(2048).optional(),
+    isManual: z.boolean().default(false),
+  })
+  .refine((item) => item.shopUrl === undefined || isShopUrl(item.shopUrl, item.platform), {
+    path: ["shopUrl"],
+    message: "Gunakan URL HTTPS toko sesuai marketplace yang dipilih.",
+  });
 
 export type OnlineCompetitor = z.infer<typeof OnlineCompetitorSchema>;
 
