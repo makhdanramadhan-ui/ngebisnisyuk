@@ -3,11 +3,19 @@
   overflow: hidden;
   aspect-ratio: 16 / 10;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid color-mix(in oklab, var(--line) 10%, transparent);
   background:
-    radial-gradient(130% 120% at 50% -10%, rgba(82, 102, 235, 0.14), transparent 55%),
-    radial-gradient(120% 120% at 100% 120%, rgba(156, 180, 232, 0.06), transparent 60%),
-    linear-gradient(180deg, #1b1b27 0%, #14141c 100%);
+    radial-gradient(
+      130% 120% at 50% -10%,
+      color-mix(in oklab, var(--accent) 14%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(
+      120% 120% at 100% 120%,
+      color-mix(in oklab, var(--accent-soft) 8%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(180deg, var(--raised) 0%, var(--surface-2) 100%);
   isolation: isolate;
 }
 
@@ -37,9 +45,9 @@
   height: 28px;
   width: 28px;
   border-radius: 9999px;
-  color: #c3c3cc;
-  background: rgba(10, 10, 16, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--body);
+  background: var(--frosted);
+  border: 1px solid color-mix(in oklab, var(--line) 14%, transparent);
   opacity: 0;
   transition: opacity 0.2s ease;
   -webkit-backdrop-filter: blur(6px);
@@ -182,7 +190,7 @@
 
 .donutTrack {
   fill: none;
-  stroke: rgba(156, 180, 232, 0.14);
+  stroke: var(--chart-track);
   stroke-width: 8;
 }
 
@@ -221,7 +229,7 @@
 .scoreNum {
   font-size: 24px;
   font-weight: 600;
-  color: #f4f5f9;
+  color: var(--strong);
   animation: popNum 5s ease-in-out infinite;
 }
 
@@ -306,20 +314,20 @@
   position: relative;
   overflow: hidden;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid color-mix(in oklab, var(--line) 12%, transparent);
+  background: var(--surface);
   padding: 6px 8px;
 }
 
 .fieldLabel {
   font-size: 9px;
-  color: #8f90a0;
+  color: var(--muted);
   letter-spacing: 0.04em;
 }
 
 .fieldValue {
   font-size: 12px;
-  color: #e7e8f0;
+  color: var(--strong);
 }
 
 .fieldBar {
@@ -351,8 +359,8 @@
   flex: 1;
   overflow: hidden;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  background: rgba(0, 0, 0, 0.18);
+  border: 1px solid color-mix(in oklab, var(--line) 10%, transparent);
+  background: var(--surface);
 }
 
 .chartLine {
@@ -454,17 +462,17 @@
 
 .bubbleOut {
   align-self: flex-end;
-  color: #dfe3fb;
-  background: rgba(82, 102, 235, 0.22);
-  border: 1px solid rgba(82, 102, 235, 0.35);
+  color: var(--strong);
+  background: color-mix(in oklab, var(--accent) 18%, var(--surface));
+  border: 1px solid color-mix(in oklab, var(--accent) 35%, transparent);
   animation-delay: 0.1s;
 }
 
 .bubbleIn {
   align-self: flex-start;
-  color: #d6d7e2;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--body);
+  background: var(--surface);
+  border: 1px solid color-mix(in oklab, var(--line) 12%, transparent);
   animation-delay: 0.7s;
 }
 
@@ -490,7 +498,8 @@
   gap: 3px;
   padding: 8px 10px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--surface);
+  border: 1px solid color-mix(in oklab, var(--line) 10%, transparent);
   animation: riseIn 6s ease-in-out infinite;
   animation-delay: 0.4s;
 }
@@ -536,7 +545,7 @@
   align-items: center;
   gap: 7px;
   font-size: 10.5px;
-  color: #cfd0dc;
+  color: var(--body);
 }
 
 .checkMark {
@@ -580,7 +589,7 @@
   height: 5px;
   overflow: hidden;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--chart-track);
 }
 
 .progressFill {
@@ -736,7 +745,7 @@
   align-items: center;
   gap: 10px;
   font-size: 11.5px;
-  color: #c9cad6;
+  color: var(--body);
 }
 
 .stepNum {
@@ -746,9 +755,9 @@
   width: 24px;
   flex: none;
   border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.06);
-  color: #6e92e0;
+  border: 1px solid color-mix(in oklab, var(--line) 14%, transparent);
+  background: var(--surface);
+  color: var(--accent-soft);
   font-size: 11px;
   animation: stepGlow 4.5s ease-in-out infinite;
 }
@@ -764,21 +773,21 @@
 @keyframes stepGlow {
   0%,
   100% {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.12);
+    background: var(--surface);
+    border-color: color-mix(in oklab, var(--line) 14%, transparent);
     box-shadow: none;
-    color: #6e92e0;
+    color: var(--accent-soft);
   }
   12% {
-    background: rgba(82, 102, 235, 0.9);
-    border-color: #4f7df0;
-    box-shadow: 0 0 0 4px rgba(82, 102, 235, 0.18);
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 22%, transparent);
     color: #ffffff;
   }
   30% {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.12);
+    background: var(--surface);
+    border-color: color-mix(in oklab, var(--line) 14%, transparent);
     box-shadow: none;
-    color: #6e92e0;
+    color: var(--accent-soft);
   }
 }

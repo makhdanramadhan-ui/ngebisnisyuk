@@ -61,7 +61,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="id"
       data-locale="id"
-      data-theme="dark"
       suppressHydrationWarning
       className={`${plusJakartaSans.variable} ${newsreader.variable} ${ibmPlexMono.variable} h-full antialiased`}
     >

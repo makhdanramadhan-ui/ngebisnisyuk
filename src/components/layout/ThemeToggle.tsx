@@ -4,14 +4,10 @@ import { Moon, Sun } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { cn } from "@/lib/client/format";
 import { tx, useLocale } from "@/lib/client/locale";
-import { applyTheme, readTheme, subscribeTheme, type Theme } from "@/lib/client/theme";
+import { applyTheme, readTheme, serverTheme, subscribeTheme, type Theme } from "@/lib/client/theme";
 
 const ICON_CLASS =
   "absolute h-4 w-4 transition-[opacity,scale,filter] duration-300 ease-out-soft motion-reduce:transition-opacity";
-
-function serverTheme(): Theme {
-  return "dark";
-}
 
 export function ThemeToggle() {
   const { locale } = useLocale();

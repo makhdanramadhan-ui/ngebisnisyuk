@@ -515,7 +515,9 @@ function HydratedOnlineReportView({
                     "Add Shopee/Tokopedia product samples you observed to make the score and market median more accurate.",
                   )}
             </p>
-            {(current.liveStatus && current.liveStatus !== "ok" && current.liveStatus !== "not-requested") ||
+            {(current.liveStatus &&
+              current.liveStatus !== "ok" &&
+              current.liveStatus !== "not-requested") ||
             current.measuredConfidence === "illustrative" ? (
               <p className="mt-2 rounded-xl border border-warning/30 bg-warning-strong/15 px-3 py-2 text-[11px] text-warning">
                 {current.liveStatus === "quota-exceeded"
@@ -584,7 +586,8 @@ function HydratedOnlineReportView({
                               : "bg-warning/15 text-warning",
                           )}
                         >
-                          {comp.dataSource === "live" && comp.provenance.verificationStatus === "verified"
+                          {comp.dataSource === "live" &&
+                          comp.provenance.verificationStatus === "verified"
                             ? tx(locale, "Sumber Live", "Live Source")
                             : comp.provenance.sourceName.includes("Salinan klien")
                               ? tx(locale, "Salinan klien", "Client-retained")
@@ -912,7 +915,7 @@ function HydratedOnlineReportView({
                           href={item.sumber}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-medium text-accent-soft hover:text-white"
+                          className="inline-flex items-center gap-1 font-medium text-accent-soft hover:text-strong"
                         >
                           <span>Sumber resmi</span>
                           <ExternalLink className="h-3 w-3" aria-hidden="true" />

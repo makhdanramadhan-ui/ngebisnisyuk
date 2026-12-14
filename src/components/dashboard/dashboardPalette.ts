@@ -1,9 +1,9 @@
 export const DASHBOARD_CHART_COLORS = [
-  "#4F7DF0",
-  "#3B63C8",
-  "#2E4EA6",
-  "#243C80",
-  "#1B2D5C",
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
 ] as const;
 
 export const DASHBOARD_SERIES_COLORS = {

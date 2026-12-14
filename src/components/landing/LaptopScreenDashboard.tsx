@@ -55,9 +55,9 @@ export function LaptopScreenDashboard() {
       </header>
 
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 p-4 sm:p-6 lg:grid-cols-[1.35fr_1fr]">
-        <section className="relative min-h-[220px] overflow-hidden rounded-2xl border border-line/10 bg-[#141c2e]">
-          <div className="absolute inset-0 bg-[linear-gradient(rgba(148,163,255,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,255,0.08)_1px,transparent_1px)] bg-[size:44px_44px]" />
-          <div className="absolute inset-0 bg-[linear-gradient(28deg,transparent_46%,rgba(148,163,255,0.22)_46.5%,rgba(148,163,255,0.22)_47.5%,transparent_48%),linear-gradient(-62deg,transparent_58%,rgba(148,163,255,0.18)_58.5%,rgba(148,163,255,0.18)_59.5%,transparent_60%)]" />
+        <section className="relative min-h-[220px] overflow-hidden rounded-2xl border border-line/10 bg-surface-2">
+          <div className="absolute inset-0 bg-[linear-gradient(color-mix(in_oklab,var(--line)_9%,transparent)_1px,transparent_1px),linear-gradient(90deg,color-mix(in_oklab,var(--line)_9%,transparent)_1px,transparent_1px)] bg-[size:44px_44px]" />
+          <div className="absolute inset-0 bg-[linear-gradient(28deg,transparent_46%,color-mix(in_oklab,var(--accent-soft)_24%,transparent)_46.5%,color-mix(in_oklab,var(--accent-soft)_24%,transparent)_47.5%,transparent_48%),linear-gradient(-62deg,transparent_58%,color-mix(in_oklab,var(--accent-soft)_20%,transparent)_58.5%,color-mix(in_oklab,var(--accent-soft)_20%,transparent)_59.5%,transparent_60%)]" />
 
           {RADIUS_RINGS.map((ring) => (
             <div
@@ -65,7 +65,7 @@ export function LaptopScreenDashboard() {
               className="absolute left-1/2 top-1/2 aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent-soft/40 bg-accent/5"
               style={{ width: ring.size }}
             >
-              <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#141c2e] px-1.5 text-[10px] text-accent-soft">
+              <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-surface-2 px-1.5 text-[10px] text-accent-soft">
                 {ring.label}
               </span>
             </div>

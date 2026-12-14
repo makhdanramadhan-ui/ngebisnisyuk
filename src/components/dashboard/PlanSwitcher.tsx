@@ -181,7 +181,10 @@ export function PlanSwitcher() {
                             {modelLabel(plan.model)}
                           </span>
                           {plan.isFavorite && (
-                            <Star className="h-3 w-3 shrink-0 fill-warning text-warning" aria-hidden="true" />
+                            <Star
+                              className="h-3 w-3 shrink-0 fill-warning text-warning"
+                              aria-hidden="true"
+                            />
                           )}
                           <span className="truncate font-medium">{plan.title}</span>
                         </span>
@@ -237,7 +240,7 @@ export function PlanSwitcher() {
             <Link
               href="/planning"
               onClick={() => setOpen(false)}
-              className="mt-2 flex h-9 items-center justify-center gap-1.5 rounded-xl border border-dashed border-line/15 text-xs font-medium text-accent-soft transition-colors hover:border-accent-soft/50 hover:text-white"
+              className="mt-2 flex h-9 items-center justify-center gap-1.5 rounded-xl border border-dashed border-line/15 text-xs font-medium text-accent-soft transition-colors hover:border-accent-soft/50 hover:text-strong"
             >
               <span>{tx(locale, "+ Rencana Baru", "+ New Plan")}</span>
             </Link>

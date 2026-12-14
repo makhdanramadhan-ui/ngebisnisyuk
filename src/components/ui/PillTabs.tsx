@@ -85,7 +85,9 @@ export function PillTabs<K extends string>({
               onClick={() => onChange(tab.key)}
               className={cn(
                 "relative inline-flex h-9 shrink-0 items-center gap-2 rounded-4xl px-4 text-xs font-medium transition-[color,background-color,transform] duration-200 ease-out active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft sm:text-sm",
-                isActive ? "text-white" : "text-muted hover:bg-line/6 hover:text-strong",
+                isActive
+                  ? cn("text-white", !indicator && "bg-accent")
+                  : "text-muted hover:bg-line/6 hover:text-strong",
               )}
             >
               <Icon
