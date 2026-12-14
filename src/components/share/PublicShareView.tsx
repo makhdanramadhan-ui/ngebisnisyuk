@@ -1,48 +1,69 @@
+"use client";
+
+import { AiAdviceCards } from "@/components/report/AiAdviceCards";
 import { CATEGORY_META } from "@/lib/client/constants";
 import { formatNumber, formatRupiah } from "@/lib/client/format";
+import { tx, useLocale } from "@/lib/client/locale";
 import type { PublicShareRecord } from "@/lib/supabase/shares";
 
 export function PublicShareView({ share }: { share: PublicShareRecord }) {
+  const { locale } = useLocale();
+
   if (share.snapshot.planType === "online") {
     const { analysis, title } = share.snapshot;
     return (
       <main className="mx-auto w-full max-w-[1100px] px-4 pb-20 pt-8 sm:px-6">
         <div className="mb-6">
           <span className="text-xs font-medium uppercase tracking-[0.06em] text-accent-soft">
-            Snapshot Publik · Usaha Online (Baca-Saja)
+            {tx(
+              locale,
+              "Snapshot Publik · Usaha Online (Baca-Saja)",
+              "Public Snapshot · Online Business (Read-Only)",
+            )}
           </span>
           <h1 className="mt-1 text-2xl font-[480] text-strong sm:text-3xl">
             {title || analysis.nicheLabel}
           </h1>
           <p className="mt-1 text-sm text-muted">
-            {analysis.businessIdea} · Platform: {analysis.platform} · Sumber: {analysis.dataSource}
+            {analysis.businessIdea} · Platform: {analysis.platform} ·{" "}
+            {tx(locale, "Sumber", "Source")}: {analysis.dataSource}
           </p>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="mercury-card rounded-2xl p-5">
-            <p className="text-xs text-muted">Skor Peluang</p>
+            <p className="text-xs text-muted">{tx(locale, "Skor Peluang", "Opportunity Score")}</p>
             <p className="mt-1 text-2xl font-semibold text-strong">
-              {analysis.score !== null ? `${analysis.score}/100` : "Belum cukup sampel"}
+              {analysis.score !== null
+                ? `${analysis.score}/100`
+                : tx(locale, "Belum cukup sampel", "Insufficient samples")}
             </p>
-            <p className="mt-0.5 text-xs text-muted">{analysis.label ?? "Tanpa pembanding pasar"}</p>
+            <p className="mt-0.5 text-xs text-muted">
+              {analysis.label ?? tx(locale, "Tanpa pembanding pasar", "No market benchmark")}
+            </p>
           </div>
           <div className="mercury-card rounded-2xl p-5">
-            <p className="text-xs text-muted">Margin Bersih / Unit</p>
-            <p className="mt-1 text-2xl font-semibold text-strong">
-              {formatRupiah(analysis.netMarginPerUnit)}
+            <p className="text-xs text-muted">
+              {tx(locale, "Margin Bersih / Unit", "Net Margin / Unit")}
             </p>
-            <p className="mt-0.5 text-xs text-muted">{analysis.netMarginPct}% dari harga jual</p>
+            <p className="mt-1 text-2xl font-semibold text-strong">
+              {formatRupiah(analysis.netMarginPerUnit, locale)}
+            </p>
+            <p className="mt-0.5 text-xs text-muted">
+              {analysis.netMarginPct}% {tx(locale, "dari harga jual", "of selling price")}
+            </p>
           </div>
           <div className="mercury-card rounded-2xl p-5">
-            <p className="text-xs text-muted">Harga Rencana vs Median</p>
+            <p className="text-xs text-muted">
+              {tx(locale, "Harga Rencana vs Median", "Planned Price vs Median")}
+            </p>
             <p className="mt-1 text-2xl font-semibold text-strong">
-              {formatRupiah(analysis.plannedPrice)}
+              {formatRupiah(analysis.plannedPrice, locale)}
             </p>
             <p className="mt-0.5 text-xs text-muted">
               {analysis.hasMarketSample === false
-                ? "Belum ada sampel kompetitor"
-                : `Median pasar ${formatRupiah(analysis.priceStats.median)}`}
+                ? tx(locale, "Belum ada sampel kompetitor", "No competitor samples yet")
+                : `${tx(locale, "Median pasar", "Market median")} ${formatRupiah(analysis.priceStats.median, locale)}`}
             </p>
           </div>
         </div>
@@ -50,26 +71,38 @@ export function PublicShareView({ share }: { share: PublicShareRecord }) {
         {analysis.competitors.length > 0 && (
           <section className="mercury-card mt-6 rounded-2xl p-5">
             <h2 className="text-sm font-semibold text-strong">
-              Kompetitor Pembanding ({analysis.competitors.length})
+              {tx(
+                locale,
+                `Kompetitor Pembanding (${analysis.competitors.length})`,
+                `Comparable Competitors (${analysis.competitors.length})`,
+              )}
             </h2>
             <div className="mt-3 divide-y divide-line/60">
               {analysis.competitors.map((comp) => (
-                <div key={comp.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs">
+                <div
+                  key={comp.id}
+                  className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs"
+                >
                   <div>
                     <p className="font-medium text-strong">{comp.name}</p>
                     <p className="text-muted">
-                      {comp.shopName} · {comp.platform} · Sumber: {comp.dataSource ?? "benchmark"}
-                      {comp.provenance?.verificationStatus === "unverified" ? " (acuan)" : ""}
+                      {comp.shopName} · {comp.platform} · {tx(locale, "Sumber", "Source")}:{" "}
+                      {comp.dataSource ?? "benchmark"}
+                      {comp.provenance?.verificationStatus === "unverified"
+                        ? tx(locale, " (acuan)", " (reference)")
+                        : ""}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="font-semibold text-strong">{formatRupiah(comp.price)}</p>
+                    <p className="font-semibold text-strong">
+                      {formatRupiah(comp.price, locale)}
+                    </p>
                     <p className="text-muted">
                       {comp.monthlySold != null
-                        ? `${formatNumber(comp.monthlySold, 0)} terjual/bln`
+                        ? `${formatNumber(comp.monthlySold, 0, locale)} ${tx(locale, "terjual/bln", "sold/mo")}`
                         : comp.reviewCount != null
-                          ? `${formatNumber(comp.reviewCount, 0)} ulasan`
-                          : "Volume belum tersedia"}
+                          ? `${formatNumber(comp.reviewCount, 0, locale)} ${tx(locale, "ulasan", "reviews")}`
+                          : tx(locale, "Volume belum tersedia", "Volume unavailable")}
                     </p>
                   </div>
                 </div>
@@ -91,27 +124,35 @@ export function PublicShareView({ share }: { share: PublicShareRecord }) {
     <main className="mx-auto w-full max-w-[1100px] px-4 pb-20 pt-8 sm:px-6">
       <div className="mb-6">
         <span className="text-xs font-medium uppercase tracking-[0.06em] text-accent-soft">
-          Snapshot Publik · Analisis Lokasi (Baca-Saja)
+          {tx(
+            locale,
+            "Snapshot Publik · Analisis Lokasi (Baca-Saja)",
+            "Public Snapshot · Location Analysis (Read-Only)",
+          )}
         </span>
         <h1 className="mt-1 text-2xl font-[480] text-strong sm:text-3xl">
           {title || address || `${lat.toFixed(4)}, ${lng.toFixed(4)}`}
         </h1>
         <p className="mt-1 text-sm text-muted">
-          Radius {radiusKm} km · Keyakinan data: {scores.confidence.level} ({scores.totalBusinesses}{" "}
-          titik usaha)
-          {osmMeta ? ` · Sumber OSM: ${osmMeta.dataSource}${osmMeta.isStale ? " (stale)" : ""}` : ""}
+          Radius {radiusKm} km · {tx(locale, "Keyakinan data", "Data confidence")}:{" "}
+          {scores.confidence.level} ({scores.totalBusinesses} {tx(locale, "titik usaha", "POIs")})
+          {osmMeta
+            ? ` · ${tx(locale, "Sumber OSM", "OSM Source")}: ${osmMeta.dataSource}${osmMeta.isStale ? " (stale)" : ""}`
+            : ""}
         </p>
       </div>
 
       {businessPlan?.jenis && (
         <div className="mercury-card mb-6 rounded-2xl p-5 text-sm">
-          <p className="text-xs text-muted">Rencana Usaha</p>
+          <p className="text-xs text-muted">{tx(locale, "Rencana Usaha", "Business Plan")}</p>
           <p className="mt-1 font-medium text-strong">{businessPlan.jenis}</p>
         </div>
       )}
 
       <section className="mercury-card rounded-2xl p-5">
-        <h2 className="text-sm font-semibold text-strong">Peringkat Kategori Teratas</h2>
+        <h2 className="text-sm font-semibold text-strong">
+          {tx(locale, "Peringkat Kategori Teratas", "Top Category Rankings")}
+        </h2>
         <div className="mt-3 divide-y divide-line/60">
           {topCategories.map((cat) => {
             const meta = CATEGORY_META[cat.category];
@@ -119,7 +160,8 @@ export function PublicShareView({ share }: { share: PublicShareRecord }) {
               <div key={cat.category} className="flex items-center justify-between py-2.5 text-xs">
                 <span className="font-medium text-strong">{meta?.label ?? cat.name}</span>
                 <span className="text-muted">
-                  Kompetitor: {cat.competitorCount} · Skor:{" "}
+                  {tx(locale, "Kompetitor", "Competitors")}: {cat.competitorCount} ·{" "}
+                  {tx(locale, "Skor", "Score")}:{" "}
                   <strong className="text-strong">{cat.score ?? "N/A"}</strong>
                 </span>
               </div>
@@ -130,33 +172,10 @@ export function PublicShareView({ share }: { share: PublicShareRecord }) {
 
       {aiAdvice && (
         <section className="mercury-card mt-6 rounded-2xl p-5">
-          <h2 className="text-sm font-semibold text-strong">Ringkasan Rekomendasi AI</h2>
-          <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-3 text-xs">
-            <div>
-              <p className="font-semibold text-strong">Kelebihan</p>
-              <ul className="mt-1 list-disc pl-4 text-muted space-y-1">
-                {aiAdvice.kelebihan.map((item, idx) => (
-                  <li key={idx}>{item}</li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <p className="font-semibold text-strong">Risiko</p>
-              <ul className="mt-1 list-disc pl-4 text-muted space-y-1">
-                {aiAdvice.risiko.map((item, idx) => (
-                  <li key={idx}>{item}</li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <p className="font-semibold text-strong">Strategi</p>
-              <ul className="mt-1 list-disc pl-4 text-muted space-y-1">
-                {aiAdvice.strategi.map((item, idx) => (
-                  <li key={idx}>{item}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          <h2 className="mb-4 text-sm font-semibold text-strong">
+            {tx(locale, "Ringkasan Rekomendasi AI", "AI Recommendations Summary")}
+          </h2>
+          <AiAdviceCards advice={aiAdvice} />
         </section>
       )}
     </main>

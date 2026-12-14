@@ -6,6 +6,7 @@ import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { searchCategories } from "@/lib/client/categorySearch";
 import { BUSINESS_CATEGORIES, CATEGORY_META, CATEGORY_SECTORS } from "@/lib/client/constants";
 import { cn } from "@/lib/client/format";
+import { tx, useLocale } from "@/lib/client/locale";
 import type { BusinessCategory } from "@/lib/scoring/types";
 
 type CategoryPickerProps = {
@@ -14,6 +15,7 @@ type CategoryPickerProps = {
 };
 
 export function CategoryPicker({ selected, onSelect }: CategoryPickerProps) {
+  const { locale } = useLocale();
   const [query, setQuery] = useState("");
   const [sector, setSector] = useState("");
   const categories = query.trim() ? searchCategories(query) : BUSINESS_CATEGORIES;
@@ -22,14 +24,21 @@ export function CategoryPicker({ selected, onSelect }: CategoryPickerProps) {
     : categories;
 
   return (
-    <section aria-label="Kategori usaha offline" className="mt-4 space-y-3">
+    <section
+      aria-label={tx(locale, "Kategori usaha offline", "Offline business categories")}
+      className="mt-4 space-y-3"
+    >
       <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,38%)]">
         <label className="flex items-center gap-2 rounded-xl border border-line/12 bg-line/[0.04] px-3 focus-within:border-accent-soft">
           <Search className="size-4 shrink-0 text-muted" aria-hidden="true" />
           <input
             type="search"
-            aria-label="Cari kategori usaha"
-            placeholder="Cari usaha, mis. kopi atau gym"
+            aria-label={tx(locale, "Cari kategori usaha", "Search business category")}
+            placeholder={tx(
+              locale,
+              "Cari usaha, mis. kopi atau gym",
+              "Search business, e.g. coffee or gym",
+            )}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => {
@@ -42,12 +51,18 @@ export function CategoryPicker({ selected, onSelect }: CategoryPickerProps) {
           />
         </label>
         <select
-          aria-label="Filter sektor usaha"
+          aria-label={tx(locale, "Filter sektor usaha", "Filter business sector")}
           value={sector}
           onChange={(event) => setSector(event.target.value)}
           className="h-10 min-w-0 truncate rounded-xl border border-line/12 bg-surface px-3 text-xs text-strong focus-visible:outline-accent-soft"
         >
-          <option value="">Semua sektor ({BUSINESS_CATEGORIES.length})</option>
+          <option value="">
+            {tx(
+              locale,
+              `Semua sektor (${BUSINESS_CATEGORIES.length})`,
+              `All sectors (${BUSINESS_CATEGORIES.length})`,
+            )}
+          </option>
           {CATEGORY_SECTORS.map(({ id, label }) => (
             <option key={id} value={id}>
               {label}
@@ -57,11 +72,11 @@ export function CategoryPicker({ selected, onSelect }: CategoryPickerProps) {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <span role="status" className="text-muted">
-          {visible.length} kategori
+          {visible.length} {tx(locale, "kategori", "categories")}
         </span>
         <span className="inline-flex items-center gap-1 font-medium text-strong">
           <Check aria-hidden="true" className="size-4 text-accent-soft" />
-          Pilihan: {CATEGORY_META[selected].label}
+          {tx(locale, "Pilihan:", "Selected:")} {CATEGORY_META[selected].label}
         </span>
       </div>
       {visible.length ? (

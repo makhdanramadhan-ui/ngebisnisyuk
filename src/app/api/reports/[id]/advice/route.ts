@@ -73,7 +73,14 @@ export async function POST(
 
     const { report } = existing;
 
-    if (!simulasiResult && report.ai_advice && sameBusinessPlan(report.business_plan, parsedPlan)) {
+    const requestedLocale = parsedBody?.locale ?? (request.headers.get("x-locale") === "en" ? "en" : "id");
+    const cachedLocale = (report.ai_advice as { locale?: string } | null)?.locale;
+    if (
+      !simulasiResult &&
+      report.ai_advice &&
+      sameBusinessPlan(report.business_plan, parsedPlan) &&
+      (!cachedLocale || cachedLocale === requestedLocale)
+    ) {
       return NextResponse.json({
         available: true,
         provider: "cache",
@@ -92,7 +99,7 @@ export async function POST(
     const effectivePlan = parsedPlan ?? report.business_plan ?? undefined;
     const publicScores = stripRawPois(report.scores);
     const aiPayload = buildAiPayload(report.address, publicScores, effectivePlan, simulasiResult);
-    const result = await generateBusinessAdvice(aiPayload);
+    const result = await generateBusinessAdvice(aiPayload, requestedLocale);
 
     if (result.available && !simulasiResult) {
       await supabase

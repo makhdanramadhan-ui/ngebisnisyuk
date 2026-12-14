@@ -3,6 +3,7 @@
 import { Moon, Sun } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { cn } from "@/lib/client/format";
+import { tx, useLocale } from "@/lib/client/locale";
 import { applyTheme, readTheme, subscribeTheme, type Theme } from "@/lib/client/theme";
 
 const ICON_CLASS =
@@ -13,9 +14,13 @@ function serverTheme(): Theme {
 }
 
 export function ThemeToggle() {
+  const { locale } = useLocale();
   const theme = useSyncExternalStore(subscribeTheme, readTheme, serverTheme);
   const nextTheme: Theme = theme === "dark" ? "light" : "dark";
-  const label = nextTheme === "light" ? "Ganti ke mode terang" : "Ganti ke mode gelap";
+  const label =
+    nextTheme === "light"
+      ? tx(locale, "Ganti ke mode terang", "Switch to light mode")
+      : tx(locale, "Ganti ke mode gelap", "Switch to dark mode");
 
   return (
     <button

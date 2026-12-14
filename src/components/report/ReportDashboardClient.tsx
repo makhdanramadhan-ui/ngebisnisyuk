@@ -23,6 +23,11 @@ import { BUSINESS_CATEGORIES, CATEGORY_META } from "@/lib/client/constants";
 import { CategoryOptions } from "@/components/ui/CategoryOptions";
 import { PillTabs } from "@/components/ui/PillTabs";
 import {
+  buildPresentationSlides,
+  PresentModeButton,
+} from "@/components/report/PresentModeButton";
+import { tx, useLocale } from "@/lib/client/locale";
+import {
   cn,
   formatDateId,
   formatNumber,
@@ -75,6 +80,7 @@ type TabKey = "peta" | "skor" | "simulasi" | "advisor";
 const TAB_ORDER: readonly TabKey[] = ["peta", "skor", "simulasi", "advisor"];
 
 export function ReportDashboardClient({ reportId }: { reportId: string }) {
+  const { locale } = useLocale();
   const queryClient = useQueryClient();
   const { data, isLoading, error } = useQuery({
     queryKey: ["report", reportId],
@@ -338,6 +344,42 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
             )}
           </button>
 
+          <PresentModeButton
+            slides={buildPresentationSlides({
+              locale,
+              mode: "offline",
+              title: report.title?.trim() || CATEGORY_META[targetCategory].label,
+              subtitle: displayAddress,
+              score: targetCategoryData?.score ?? null,
+              scoreLabel: targetCategoryData?.label ?? null,
+              provenance: `Radius ${report.radiusKm} km · ${scores.totalBusinesses} POI · ${scores.confidence.level}`,
+              keyMetrics: [
+                {
+                  label: tx(locale, "Kompetitor Kategori", "Category Competitors"),
+                  value: String(targetCategoryData?.competitorCount ?? 0),
+                },
+                {
+                  label: tx(locale, "Titik Permintaan", "Demand Points"),
+                  value: String(scores.demandPoints.length),
+                },
+                {
+                  label: tx(locale, "Laba Bersih / Bln", "Monthly Net Profit"),
+                  value: extras.simulationResult
+                    ? formatRupiah(extras.simulationResult.labaBersihBulanan, locale)
+                    : "—",
+                },
+                {
+                  label: tx(locale, "Balik Modal", "Payback"),
+                  value:
+                    extras.simulationResult?.bepBulan != null
+                      ? `${formatNumber(extras.simulationResult.bepBulan, 1, locale)} ${tx(locale, "bln", "mo")}`
+                      : "—",
+                },
+              ],
+              advice: activeAdvice,
+            })}
+          />
+
           <ReportPdfDownloadButton
             data={{
               reportId: report.id,
@@ -348,6 +390,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
               createdAt: report.createdAt,
               targetCategory,
               scores,
+              osmMeta: report.osmMeta ?? null,
               simulationResult: extras.simulationResult ?? null,
               aiAdvice: activeAdvice,
             }}

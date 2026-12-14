@@ -316,35 +316,45 @@ export function buildOfflineMarketDonut(
   }));
 }
 
-/** Build 4 unit-economics slices (HPP, Net Margin, Admin+Packing, Ads) out of Online selling price. */
-export function buildOnlineUnitDonut(analysis: OnlineAnalysisResult): DonutSegment[] {
+/** Build 5 unit-economics slices (HPP, Net Margin, Admin Fee, Packing, Ads) out of Online selling price. */
+export function buildOnlineUnitDonut(
+  analysis: OnlineAnalysisResult,
+  locale: "id" | "en" = "id",
+): DonutSegment[] {
   const safePrice = Math.max(1, analysis.plannedPrice);
   const hpp = Math.max(0, analysis.hppPerUnit);
-  const adminAndPack = Math.max(0, analysis.marketplaceFeePerUnit + analysis.packingCostPerUnit);
+  const adminFee = Math.max(0, analysis.marketplaceFeePerUnit);
+  const packing = Math.max(0, analysis.packingCostPerUnit);
   const ads = Math.max(0, analysis.adsCostPerUnit);
   const net = Math.max(0, analysis.netMarginPerUnit);
 
   return [
     {
-      label: "HPP Bahan",
+      label: locale === "en" ? "COGS" : "HPP Bahan",
       value: Math.round(hpp),
       pct: Math.round((hpp / safePrice) * 100),
       color: DONUT_PALETTE[0],
     },
     {
-      label: "Laba Bersih",
+      label: locale === "en" ? "Net Margin" : "Laba Bersih",
       value: Math.round(analysis.netMarginPerUnit),
       pct: Math.round((net / safePrice) * 100),
       color: DONUT_PALETTE[1],
     },
     {
-      label: "Biaya Admin",
-      value: Math.round(adminAndPack),
-      pct: Math.round((adminAndPack / safePrice) * 100),
+      label: locale === "en" ? "Admin Fee" : "Potongan Admin",
+      value: Math.round(adminFee),
+      pct: Math.round((adminFee / safePrice) * 100),
       color: DONUT_PALETTE[2],
     },
     {
-      label: "Iklan Ads",
+      label: "Packing",
+      value: Math.round(packing),
+      pct: Math.round((packing / safePrice) * 100),
+      color: "#A89CE8",
+    },
+    {
+      label: locale === "en" ? "Ad Spend" : "Iklan Ads",
       value: Math.round(ads),
       pct: Math.round((ads / safePrice) * 100),
       color: DONUT_PALETTE[3],

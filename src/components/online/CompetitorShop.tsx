@@ -1,5 +1,8 @@
+"use client";
+
 import { ExternalLink, Plus } from "lucide-react";
 import { useRef, useState, type SubmitEvent } from "react";
+import { tx, useLocale } from "@/lib/client/locale";
 import { getOnlineExtras, updateOnlineExtras } from "@/lib/client/onlineStorage";
 import { isShopUrl, type OnlineCompetitor } from "@/lib/online/types";
 
@@ -17,6 +20,7 @@ export function CompetitorLinks({
   reportId: string;
   editable: boolean;
 }) {
+  const { locale } = useLocale();
   const { shopName, platform, link } = item;
   const inputRef = useRef<HTMLInputElement>(null);
   const key = item.id.startsWith("serp-")
@@ -36,6 +40,7 @@ export function CompetitorLinks({
         ? `https://www.tokopedia.com/search?st=shop&q=${keyword}`
         : null;
   const href = direct ?? search;
+
   return (
     <>
       {shopName}
@@ -48,9 +53,13 @@ export function CompetitorLinks({
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`${direct ? "Buka" : "Cari"} toko ${shopName} di ${platform}`}
+            aria-label={
+              direct
+                ? tx(locale, `Buka toko ${shopName} di ${platform}`, `Open shop ${shopName} on ${platform}`)
+                : tx(locale, `Cari toko ${shopName} di ${platform}`, `Search shop ${shopName} on ${platform}`)
+            }
           >
-            {direct ? "Buka toko" : "Cari toko"}
+            {direct ? tx(locale, "Buka toko", "Open shop") : tx(locale, "Cari toko", "Search shop")}
             <ExternalLink className="size-3" aria-hidden="true" />
           </a>
         </>
@@ -62,10 +71,14 @@ export function CompetitorLinks({
           <button
             type="button"
             className="underline underline-offset-2 hover:text-strong"
-            aria-label={`${direct ? "Ubah" : "Tambah"} link toko ${shopName}`}
+            aria-label={
+              direct
+                ? tx(locale, `Ubah link toko ${shopName}`, `Edit shop link for ${shopName}`)
+                : tx(locale, `Tambah link toko ${shopName}`, `Add shop link for ${shopName}`)
+            }
             onClick={() => setEditing(true)}
           >
-            {direct ? "Ubah link" : "Tambah link"}
+            {direct ? tx(locale, "Ubah link", "Edit link") : tx(locale, "Tambah link", "Add link")}
           </button>
         </>
       )}
@@ -77,7 +90,7 @@ export function CompetitorLinks({
             defaultValue={direct ?? ""}
             ref={inputRef}
             maxLength={2048}
-            aria-label={`Link toko ${shopName}`}
+            aria-label={tx(locale, `Link toko ${shopName}`, `Shop link for ${shopName}`)}
             placeholder="https://…"
           />
           <button
@@ -88,13 +101,25 @@ export function CompetitorLinks({
               if (!input) return;
               const value = input.value.trim();
               if (value && !isShopUrl(value, platform)) {
-                setError(`Gunakan URL HTTPS toko ${platform}.`);
+                setError(
+                  tx(
+                    locale,
+                    `Gunakan URL HTTPS toko ${platform}.`,
+                    `Use an HTTPS ${platform} shop URL.`,
+                  ),
+                );
                 return;
               }
               const shopUrls = { ...getOnlineExtras(reportId).shopUrls, [key]: value };
               updateOnlineExtras(reportId, { shopUrls });
               if (getOnlineExtras(reportId).shopUrls?.[key] !== value) {
-                setError("Link gagal disimpan di perangkat ini.");
+                setError(
+                  tx(
+                    locale,
+                    "Link gagal disimpan di perangkat ini.",
+                    "Failed to save link on this device.",
+                  ),
+                );
                 return;
               }
               setShopUrl(value);
@@ -102,7 +127,7 @@ export function CompetitorLinks({
               setEditing(false);
             }}
           >
-            Simpan
+            {tx(locale, "Simpan", "Save")}
           </button>
           <button
             type="button"
@@ -111,7 +136,7 @@ export function CompetitorLinks({
               setEditing(false);
             }}
           >
-            Batal
+            {tx(locale, "Batal", "Cancel")}
           </button>
           {error && (
             <span role="alert" className="text-danger">
@@ -129,9 +154,9 @@ export function CompetitorLinks({
             href={link}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Lihat produk ${item.name}`}
+            aria-label={tx(locale, `Lihat produk ${item.name}`, `View product ${item.name}`)}
           >
-            Lihat produk
+            {tx(locale, "Lihat produk", "View product")}
             <ExternalLink className="size-3" aria-hidden="true" />
           </a>
         </>
@@ -147,6 +172,7 @@ export function CompetitorForm({
   busy: boolean;
   onAdd: (item: OnlineCompetitor) => Promise<boolean>;
 }) {
+  const { locale } = useLocale();
   const [error, setError] = useState("");
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
@@ -158,7 +184,11 @@ export function CompetitorForm({
     const platform = text("platform");
     if (shopUrl && !isShopUrl(shopUrl, platform)) {
       setError(
-        `Gunakan tautan lengkap toko ${platform}, misalnya https://${platform === "Shopee" ? "shopee.co.id" : "www.tokopedia.com"}/namatoko.`,
+        tx(
+          locale,
+          `Gunakan tautan lengkap toko ${platform}, misalnya https://${platform === "Shopee" ? "shopee.co.id" : "www.tokopedia.com"}/namatoko.`,
+          `Use a full ${platform} shop URL, e.g. https://${platform === "Shopee" ? "shopee.co.id" : "www.tokopedia.com"}/shopname.`,
+        ),
       );
       return;
     }
@@ -166,7 +196,7 @@ export function CompetitorForm({
     const saved = await onAdd({
       id: `manual-${Date.now()}`,
       name: text("product"),
-      shopName: text("shop") || "Toko Kompetitor",
+      shopName: text("shop") || tx(locale, "Toko Kompetitor", "Competitor Shop"),
       shopUrl: shopUrl || undefined,
       platform,
       price: Number(text("price")),
@@ -185,15 +215,15 @@ export function CompetitorForm({
           required
           maxLength={160}
           pattern=".*\S.*"
-          aria-label="Nama produk kompetitor"
-          placeholder="Nama produk kompetitor"
+          aria-label={tx(locale, "Nama produk kompetitor", "Competitor product name")}
+          placeholder={tx(locale, "Nama produk kompetitor", "Competitor product name")}
         />
         <input
           className={`${field} sm:col-span-3`}
           name="shop"
           maxLength={100}
-          aria-label="Nama toko"
-          placeholder="Nama toko"
+          aria-label={tx(locale, "Nama toko", "Shop name")}
+          placeholder={tx(locale, "Nama toko", "Shop name")}
         />
         <input
           className={`${field} sm:col-span-3`}
@@ -201,16 +231,16 @@ export function CompetitorForm({
           type="number"
           required
           min={1}
-          aria-label="Harga (Rp)"
-          placeholder="Harga (Rp)"
+          aria-label={tx(locale, "Harga (Rp)", "Price (IDR)")}
+          placeholder={tx(locale, "Harga (Rp)", "Price (IDR)")}
         />
         <input
           className={`${field} sm:col-span-2`}
           name="sold"
           type="number"
           min={0}
-          aria-label="Terjual per bulan"
-          placeholder="Terjual/bln"
+          aria-label={tx(locale, "Terjual per bulan", "Monthly units sold")}
+          placeholder={tx(locale, "Terjual/bln", "Sold/mo")}
         />
         <select className={`${field} sm:col-span-3`} name="platform" aria-label="Marketplace">
           <option>Shopee</option>
@@ -221,15 +251,15 @@ export function CompetitorForm({
           name="shopUrl"
           type="url"
           maxLength={2048}
-          aria-label="Link toko kompetitor"
-          placeholder="Link toko (opsional)"
+          aria-label={tx(locale, "Link toko kompetitor", "Competitor shop link")}
+          placeholder={tx(locale, "Link toko (opsional)", "Shop link (optional)")}
         />
         <button
           className="mercury-btn-primary inline-flex h-10 items-center justify-center gap-1 rounded-xl text-xs font-medium disabled:opacity-60 sm:col-span-3"
           type="submit"
         >
           <Plus className="size-4" aria-hidden="true" />
-          {busy ? "Menyimpan…" : "Tambah"}
+          {busy ? tx(locale, "Menyimpan…", "Saving…") : tx(locale, "Tambah", "Add")}
         </button>
       </fieldset>
       {error && (

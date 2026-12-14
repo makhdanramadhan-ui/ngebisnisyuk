@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { fetchCurrentSession } from "@/lib/auth/client";
+import { tx, useLocale } from "@/lib/client/locale";
 
 type AuthGuardProps = {
   children: ReactNode;
@@ -14,6 +15,7 @@ type AuthGuardProps = {
 export function AuthGuard({ children }: AuthGuardProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const { locale } = useLocale();
 
   const { data, isLoading } = useQuery({
     queryKey: ["auth", "session"],
@@ -33,7 +35,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
     return (
       <main className="mx-auto flex min-h-[60vh] max-w-[1360px] flex-col items-center justify-center gap-3 px-4 text-sm text-muted">
         <Loader2 className="h-6 w-6 animate-spin text-accent-soft" aria-hidden="true" />
-        <span>Memeriksa sesi login...</span>
+        <span>{tx(locale, "Memeriksa sesi login...", "Checking login session...")}</span>
       </main>
     );
   }
@@ -45,14 +47,18 @@ export function AuthGuard({ children }: AuthGuardProps) {
           <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-accent/20 text-accent-soft">
             <Lock className="h-5 w-5" aria-hidden="true" />
           </span>
-          <h1 className="mt-4 text-lg font-medium text-strong">Sesi login diperlukan</h1>
-          <p className="mt-1.5 text-sm text-muted">Mengarahkan Anda ke halaman masuk...</p>
+          <h1 className="mt-4 text-lg font-medium text-strong">
+            {tx(locale, "Sesi login diperlukan", "Login required")}
+          </h1>
+          <p className="mt-1.5 text-sm text-muted">
+            {tx(locale, "Mengarahkan Anda ke halaman masuk...", "Redirecting you to the sign-in page...")}
+          </p>
           <div className="mt-5">
             <Link
               href={`/masuk?next=${encodeURIComponent(pathname || "/dashboard")}`}
               className="mercury-btn-primary inline-flex h-10 items-center rounded-4xl px-5 text-sm font-medium"
             >
-              Masuk Sekarang
+              {tx(locale, "Masuk Sekarang", "Sign In Now")}
             </Link>
           </div>
         </div>
@@ -67,8 +73,11 @@ export function AuthGuard({ children }: AuthGuardProps) {
           <span className="inline-flex items-center gap-1.5">
             <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>
-              Endpoint autentikasi <code className="font-mono">/api/auth/*</code> belum aktif di
-              backend — menampilkan mode pratinjau antarmuka.
+              {tx(
+                locale,
+                "Endpoint autentikasi /api/auth/* belum aktif di backend — menampilkan mode pratinjau antarmuka.",
+                "Authentication endpoint /api/auth/* is not active on the backend — showing UI preview mode.",
+              )}
             </span>
           </span>
         </div>

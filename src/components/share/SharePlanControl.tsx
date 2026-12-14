@@ -8,6 +8,7 @@ import {
   revokeReportShare,
   type ShareLinkItem,
 } from "@/lib/auth/client";
+import { tx, useLocale } from "@/lib/client/locale";
 import type { SharePlanType } from "@/lib/supabase/shares";
 
 type SharePlanControlProps = {
@@ -16,6 +17,7 @@ type SharePlanControlProps = {
 };
 
 export function SharePlanControl({ planType, sourceId }: SharePlanControlProps) {
+  const { locale } = useLocale();
   const [open, setOpen] = useState(false);
   const [shares, setShares] = useState<ShareLinkItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -31,11 +33,11 @@ export function SharePlanControl({ planType, sourceId }: SharePlanControlProps) 
       const items = await listReportShares(planType, sourceId);
       setShares(items.filter((item) => !item.revokedAt));
     } catch {
-      setError("Gagal memuat daftar tautan berbagi.");
+      setError(tx(locale, "Gagal memuat daftar tautan berbagi.", "Failed to load share links."));
     } finally {
       setLoading(false);
     }
-  }, [planType, sourceId]);
+  }, [locale, planType, sourceId]);
 
   function handleToggle() {
     const next = !open;
@@ -64,7 +66,11 @@ export function SharePlanControl({ planType, sourceId }: SharePlanControlProps) 
       setShares((prev) => [share, ...prev]);
       await copyShareUrl(share.token, share.url);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal membuat tautan berbagi.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : tx(locale, "Gagal membuat tautan berbagi.", "Failed to create share link."),
+      );
     } finally {
       setCreating(false);
     }
@@ -76,7 +82,7 @@ export function SharePlanControl({ planType, sourceId }: SharePlanControlProps) 
     try {
       const ok = await revokeReportShare(token);
       if (!ok) {
-        throw new Error("Gagal mencabut tautan.");
+        throw new Error(tx(locale, "Gagal mencabut tautan.", "Failed to revoke link."));
       }
       setShares((prev) => prev.filter((item) => item.token !== token));
     } catch (err) {
@@ -94,27 +100,33 @@ export function SharePlanControl({ planType, sourceId }: SharePlanControlProps) 
         className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium"
       >
         <Share2 className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
-        <span>Bagikan Link</span>
+        <span>{tx(locale, "Bagikan Link", "Share Link")}</span>
       </button>
 
       {open && (
         <div
           role="dialog"
-          aria-label="Kelola tautan berbagi"
+          aria-label={tx(locale, "Kelola tautan berbagi", "Manage share links")}
           className="mercury-card absolute right-0 top-11 z-40 w-80 rounded-2xl border border-line bg-surface p-4 shadow-xl"
         >
           <div className="flex items-center justify-between gap-2">
             <div>
-              <p className="text-xs font-semibold text-strong">Tautan Berbagi Publik</p>
+              <p className="text-xs font-semibold text-strong">
+                {tx(locale, "Tautan Berbagi Publik", "Public Share Links")}
+              </p>
               <p className="text-[11px] text-muted">
-                Snapshot baca-saja, dapat dicabut kapan saja.
+                {tx(
+                  locale,
+                  "Snapshot baca-saja, dapat dicabut kapan saja.",
+                  "Read-only snapshot, revocable anytime.",
+                )}
               </p>
             </div>
             <button
               type="button"
               onClick={() => setOpen(false)}
               className="rounded-lg p-1 text-muted hover:text-strong"
-              aria-label="Tutup panel bagikan"
+              aria-label={tx(locale, "Tutup panel bagikan", "Close share panel")}
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -131,7 +143,11 @@ export function SharePlanControl({ planType, sourceId }: SharePlanControlProps) 
             ) : (
               <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
             )}
-            <span>{creating ? "Membuat snapshot..." : "Buat Tautan Snapshot Baru"}</span>
+            <span>
+              {creating
+                ? tx(locale, "Membuat snapshot...", "Creating snapshot...")
+                : tx(locale, "Buat Tautan Snapshot Baru", "Create Snapshot Link")}
+            </span>
           </button>
 
           {error && <p className="mt-2 text-xs text-danger">{error}</p>}
@@ -140,10 +156,16 @@ export function SharePlanControl({ planType, sourceId }: SharePlanControlProps) 
             {loading ? (
               <p className="flex items-center gap-1.5 text-xs text-muted">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                <span>Memuat tautan aktif...</span>
+                <span>{tx(locale, "Memuat tautan aktif...", "Loading active links...")}</span>
               </p>
             ) : shares.length === 0 ? (
-              <p className="text-xs text-muted">Belum ada tautan publik aktif (laporan privat).</p>
+              <p className="text-xs text-muted">
+                {tx(
+                  locale,
+                  "Belum ada tautan publik aktif (laporan privat).",
+                  "No active public links yet (report is private).",
+                )}
+              </p>
             ) : (
               shares.map((share) => (
                 <div
@@ -153,14 +175,17 @@ export function SharePlanControl({ planType, sourceId }: SharePlanControlProps) 
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-mono text-[11px] text-strong">{share.url}</p>
                     <p className="text-[10px] text-muted">
-                      {new Date(share.createdAt).toLocaleDateString("id-ID")}
+                      {new Date(share.createdAt).toLocaleDateString(
+                        locale === "en" ? "en-US" : "id-ID",
+                      )}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => void copyShareUrl(share.token, share.url)}
                     className="rounded-lg p-1.5 text-muted hover:text-strong"
-                    title="Salin tautan"
+                    title={tx(locale, "Salin tautan", "Copy link")}
+                    aria-label={tx(locale, "Salin tautan", "Copy link")}
                   >
                     {copiedToken === share.token ? (
                       <Check className="h-3.5 w-3.5 text-success" aria-hidden="true" />
@@ -173,7 +198,8 @@ export function SharePlanControl({ planType, sourceId }: SharePlanControlProps) 
                     onClick={() => void handleRevoke(share.token)}
                     disabled={revokingToken === share.token}
                     className="rounded-lg p-1.5 text-muted hover:text-danger disabled:opacity-50"
-                    title="Cabut tautan"
+                    title={tx(locale, "Cabut tautan", "Revoke link")}
+                    aria-label={tx(locale, "Cabut tautan", "Revoke link")}
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>

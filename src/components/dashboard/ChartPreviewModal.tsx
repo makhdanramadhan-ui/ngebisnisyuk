@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { useEffect, useId, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/client/format";
+import { tx, useLocale } from "@/lib/client/locale";
 
 export type ChartSectionTab = {
   id: string;
@@ -32,6 +33,7 @@ export function ChartPreviewModal({
   onClose,
   children,
 }: ChartPreviewModalProps) {
+  const { locale } = useLocale();
   const titleId = useId();
 
   useEffect(() => {
@@ -63,7 +65,7 @@ export function ChartPreviewModal({
     >
       <button
         type="button"
-        aria-label="Tutup preview grafik"
+        aria-label={tx(locale, "Tutup preview grafik", "Close chart preview")}
         onClick={onClose}
         className="fixed inset-0 bg-black/70 backdrop-blur-sm"
       />
@@ -81,7 +83,7 @@ export function ChartPreviewModal({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Tutup modal preview"
+              aria-label={tx(locale, "Tutup modal preview", "Close preview modal")}
               className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line/12 bg-raised text-body transition-colors hover:bg-raised-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
             >
               <X className="h-5 w-5" aria-hidden="true" />

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { AdviceLocaleSchema } from "@/lib/ai/advisor";
 import { consumeAiQuota } from "@/lib/ai/rateLimit";
 import { handleApiError } from "@/lib/api/http";
 import { generateOnlineBusinessAdvice } from "@/lib/online/advisor";
@@ -45,6 +46,7 @@ const OnlineAdviceBodySchema = z.object({
     createdAt: z.string(),
   }),
   bepInput: OnlineBepInputSchema.optional(),
+  locale: AdviceLocaleSchema.optional(),
 });
 
 export async function POST(request: Request) {
@@ -58,9 +60,11 @@ export async function POST(request: Request) {
     }
 
     const bepResult = parsed.bepInput ? computeOnlineBreakEven(parsed.bepInput) : null;
+    const locale = parsed.locale ?? (request.headers.get("x-locale") === "en" ? "en" : "id");
     const result = await generateOnlineBusinessAdvice(
       parsed.analysis as OnlineAnalysisResult,
       bepResult,
+      locale,
     );
 
     return NextResponse.json(result, { status: 200 });

@@ -1,17 +1,12 @@
 "use client";
 
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Lightbulb,
-  Loader2,
-  ShieldAlert,
-  Sparkles,
-} from "lucide-react";
+import { AlertTriangle, Loader2, Sparkles } from "lucide-react";
 import { useState } from "react";
+import { AiAdviceCards } from "@/components/report/AiAdviceCards";
 import type { AiAdvice, BusinessPlanInput } from "@/lib/ai/advisor";
 import { ApiClientError, requestAiAdvice } from "@/lib/client/api";
 import { CATEGORY_META } from "@/lib/client/constants";
+import { tx, useLocale } from "@/lib/client/locale";
 import type { BreakEvenInput } from "@/lib/finance/breakEven";
 import type { BusinessCategory } from "@/lib/scoring/types";
 
@@ -41,6 +36,7 @@ export function AiAdvisorPanel({
   initialCached = false,
   onAdviceReceived,
 }: AiAdvisorPanelProps) {
+  const { locale } = useLocale();
   const [advice, setAdvice] = useState<AiAdvice | null>(initialAdvice);
   const [provider, setProvider] = useState<"groq" | "gemini" | null>(initialProvider);
   const [cached, setCached] = useState<boolean>(initialCached);
@@ -76,12 +72,13 @@ export function AiAdvisorPanel({
         return;
       }
 
+      const resolvedProvider = res.provider === "cache" ? null : res.provider;
       setAdvice(res.advice);
-      setProvider(res.provider);
+      setProvider(resolvedProvider);
       setCached(res.cached);
       onAdviceReceived({
         advice: res.advice,
-        provider: res.provider,
+        provider: resolvedProvider,
         cached: res.cached,
         withSimulation: useSim,
       });
@@ -207,7 +204,8 @@ export function AiAdvisorPanel({
         <div className="mercury-card rounded-3xl p-5 sm:p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h4 className="text-base font-medium text-strong">
-              Rekomendasi Strategi — {CATEGORY_META[targetCategory].label}
+              {tx(locale, "Rekomendasi Strategi", "Strategy Recommendations")} —{" "}
+              {CATEGORY_META[targetCategory].label}
             </h4>
             <div className="flex items-center gap-2 text-[11px]">
               {provider && (
@@ -217,49 +215,13 @@ export function AiAdvisorPanel({
               )}
               {cached && (
                 <span className="rounded-full bg-raised px-2.5 py-0.5 text-muted">
-                  Tersimpan (cached)
+                  {tx(locale, "Tersimpan (cached)", "Saved (cached)")}
                 </span>
               )}
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="rounded-2xl border border-success/30 bg-success-strong/18 p-4">
-              <div className="flex items-center gap-2 text-sm font-medium text-success">
-                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Kelebihan Lokasi</span>
-              </div>
-              <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-body">
-                {advice.kelebihan.map((item, idx) => (
-                  <li key={idx}>{item}</li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="rounded-2xl border border-warning/30 bg-warning-strong/18 p-4">
-              <div className="flex items-center gap-2 text-sm font-medium text-warning">
-                <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Risiko & Tantangan</span>
-              </div>
-              <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-body">
-                {advice.risiko.map((item, idx) => (
-                  <li key={idx}>{item}</li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="rounded-2xl border border-accent/20 bg-accent/18 p-4">
-              <div className="flex items-center gap-2 text-sm font-medium text-accent-soft">
-                <Lightbulb className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Strategi Diferensiasi</span>
-              </div>
-              <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-body">
-                {advice.strategi.map((item, idx) => (
-                  <li key={idx}>{item}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          <AiAdviceCards advice={advice} />
         </div>
       )}
     </section>

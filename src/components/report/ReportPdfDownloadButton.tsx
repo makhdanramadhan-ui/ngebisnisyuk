@@ -4,8 +4,10 @@ import { Document, Page, pdf, StyleSheet, Text, View } from "@react-pdf/renderer
 import { Download, Loader2 } from "lucide-react";
 import { useState } from "react";
 import type { AiAdvice } from "@/lib/ai/advisor";
+import type { OsmMeta } from "@/lib/client/api";
 import { CATEGORY_META } from "@/lib/client/constants";
 import { formatDateId, formatNumber, formatRupiah } from "@/lib/client/format";
+import { tx, useLocale, type Locale } from "@/lib/client/locale";
 import type { BreakEvenResult } from "@/lib/finance/breakEven";
 import type { BusinessCategory, ScoringResult } from "@/lib/scoring/types";
 
@@ -18,6 +20,7 @@ type ReportPdfData = {
   createdAt: string;
   targetCategory: BusinessCategory;
   scores: ScoringResult;
+  osmMeta?: OsmMeta | null;
   simulationResult?: BreakEvenResult | null;
   aiAdvice?: AiAdvice | null;
 };
@@ -25,7 +28,9 @@ type ReportPdfData = {
 const styles = StyleSheet.create({
   page: {
     backgroundColor: "#FFFFFF",
-    padding: 32,
+    paddingTop: 30,
+    paddingHorizontal: 32,
+    paddingBottom: 48,
     fontFamily: "Helvetica",
     fontSize: 9.5,
     color: "#272735",
@@ -132,83 +137,96 @@ const styles = StyleSheet.create({
   },
 });
 
-function ReportPdfDocument({ data }: { data: ReportPdfData }) {
+function ReportPdfDocument({ data, locale }: { data: ReportPdfData; locale: Locale }) {
   const sorted = [...data.scores.categories].sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
+  const sourceLabel = data.osmMeta
+    ? `${data.osmMeta.dataSource}${data.osmMeta.snapshotName ? ` (${data.osmMeta.snapshotName})` : ""}`
+    : "OpenStreetMap";
 
   return (
-    <Document title={`Laporan Ngebisnisyuk! - ${data.reportId}`}>
+    <Document title={`Ngebisnisyuk! - ${data.reportId}`}>
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
-          <Text style={styles.brand}>Ngebisnisyuk! — Laporan Perencanaan Bisnis</Text>
+          <Text style={styles.brand}>
+            {tx(locale, "Ngebisnisyuk! — Laporan Perencanaan Bisnis", "Ngebisnisyuk! — Business Plan Report")}
+          </Text>
           <Text style={styles.tagline}>
-            Siap Membantu Bisnis Impianmu · ID Laporan: {data.reportId}
+            {tx(locale, "Siap Membantu Bisnis Impianmu", "Ready to Build Your Dream Business")} · ID: {data.reportId} · {tx(locale, "Sumber", "Source")}: {sourceLabel}
           </Text>
 
           <View style={styles.metaRow}>
             <View style={styles.metaBlock}>
-              <Text style={styles.label}>Lokasi Target</Text>
+              <Text style={styles.label}>{tx(locale, "Lokasi Target", "Target Location")}</Text>
               <Text style={styles.value}>{data.address}</Text>
               <Text style={styles.tagline}>
-                Koordinat: {data.lat.toFixed(5)}, {data.lng.toFixed(5)} · Radius {data.radiusKm} km
+                {tx(locale, "Koordinat", "Coordinates")}: {data.lat.toFixed(5)}, {data.lng.toFixed(5)} · Radius {data.radiusKm} km
               </Text>
             </View>
             <View style={styles.metaBlock}>
-              <Text style={styles.label}>Fokus Usaha & Kelengkapan Data</Text>
+              <Text style={styles.label}>{tx(locale, "Fokus Usaha & Kelengkapan Data", "Focus & Data Confidence")}</Text>
               <Text style={styles.value}>{CATEGORY_META[data.targetCategory].label}</Text>
               <Text style={styles.tagline}>
-                Keyakinan: {data.scores.confidence.level} ({data.scores.totalBusinesses} bisnis) ·{" "}
-                {formatDateId(data.createdAt)}
+                {tx(locale, "Keyakinan", "Confidence")}: {data.scores.confidence.level} ({data.scores.totalBusinesses} {tx(locale, "bisnis", "businesses")}) ·{" "}
+                {formatDateId(data.createdAt, locale)}
               </Text>
             </View>
           </View>
         </View>
 
         <Text style={styles.sectionTitle}>
-          1. Ringkasan Skor & Kepadatan {sorted.length} Kategori Usaha
+          {tx(
+            locale,
+            `1. Ringkasan Skor & Kepadatan ${sorted.length} Kategori Usaha`,
+            `1. Score & Density Summary (${sorted.length} Categories)`,
+          )}
         </Text>
         <View style={styles.tableHeader}>
-          <Text style={styles.colName}>Kategori</Text>
-          <Text style={styles.colScore}>Skor</Text>
-          <Text style={styles.colComp}>Kompetitor</Text>
-          <Text style={styles.colDens}>Kepadatan</Text>
-          <Text style={styles.colShare}>Porsi</Text>
+          <Text style={styles.colName}>{tx(locale, "Kategori", "Category")}</Text>
+          <Text style={styles.colScore}>{tx(locale, "Skor", "Score")}</Text>
+          <Text style={styles.colComp}>{tx(locale, "Kompetitor", "Competitors")}</Text>
+          <Text style={styles.colDens}>{tx(locale, "Kepadatan", "Density")}</Text>
+          <Text style={styles.colShare}>{tx(locale, "Porsi", "Share")}</Text>
         </View>
         {sorted.map((cat) => (
-          <View key={cat.category} style={styles.tableRow}>
+          <View key={cat.category} style={styles.tableRow} wrap={false}>
             <Text style={styles.colName}>{cat.name}</Text>
             <Text style={styles.colScore}>
-              {cat.score !== null ? `${cat.score} (${cat.label ?? ""})` : "Belum terkalibrasi"}
+              {cat.score !== null
+                ? `${cat.score} (${cat.label ?? ""})`
+                : tx(locale, "Belum terkalibrasi", "Uncalibrated")}
             </Text>
             <Text style={styles.colComp}>{cat.competitorCount}</Text>
-            <Text style={styles.colDens}>{formatNumber(cat.densityPerKm2, 2)}/km2</Text>
-            <Text style={styles.colShare}>{formatNumber(cat.sharePct, 1)}%</Text>
+            <Text style={styles.colDens}>{formatNumber(cat.densityPerKm2, 2, locale)}/km2</Text>
+            <Text style={styles.colShare}>{formatNumber(cat.sharePct, 1, locale)}%</Text>
           </View>
         ))}
 
         {data.simulationResult && (
-          <View>
-            <Text style={styles.sectionTitle}>2. Hasil Simulasi Modal & Balik Modal (BEP)</Text>
+          <View wrap={false}>
+            <Text style={styles.sectionTitle}>
+              {tx(locale, "2. Hasil Simulasi Modal & Balik Modal (BEP)", "2. Capital & Break-Even Simulation (BEP)")}
+            </Text>
             <View style={styles.kpiGrid}>
               <View style={styles.kpiBox}>
                 <Text style={styles.label}>Status</Text>
                 <Text style={styles.value}>{data.simulationResult.status.toUpperCase()}</Text>
               </View>
               <View style={styles.kpiBox}>
-                <Text style={styles.label}>Omzet / Bulan</Text>
-                <Text style={styles.value}>{formatRupiah(data.simulationResult.omzetBulanan)}</Text>
+                <Text style={styles.label}>{tx(locale, "Omzet / Bulan", "Revenue / Month")}</Text>
+                <Text style={styles.value}>{formatRupiah(data.simulationResult.omzetBulanan, locale)}</Text>
               </View>
               <View style={styles.kpiBox}>
-                <Text style={styles.label}>Laba Bersih / Bulan</Text>
+                <Text style={styles.label}>{tx(locale, "Laba Bersih / Bulan", "Net Profit / Month")}</Text>
                 <Text style={styles.value}>
-                  {formatRupiah(data.simulationResult.labaBersihBulanan)}
+                  {formatRupiah(data.simulationResult.labaBersihBulanan, locale)}
                 </Text>
               </View>
               <View style={styles.kpiBox}>
-                <Text style={styles.label}>Estimasi BEP</Text>
+                <Text style={styles.label}>{tx(locale, "Estimasi BEP", "Est. Payback")}</Text>
                 <Text style={styles.value}>
                   {data.simulationResult.bepBulan !== null
-                    ? `${formatNumber(data.simulationResult.bepBulan, 1)} bulan`
-                    : "Belum tercapai"}
+                    ? `${formatNumber(data.simulationResult.bepBulan, 1, locale)} ${tx(locale, "bulan", "mo")}`
+                    : tx(locale, "Belum tercapai", "Unreached")}
                 </Text>
               </View>
             </View>
@@ -218,34 +236,64 @@ function ReportPdfDocument({ data }: { data: ReportPdfData }) {
         {data.aiAdvice && (
           <View>
             <Text style={styles.sectionTitle}>
-              {data.simulationResult ? "3." : "2."} Ringkasan AI Business Advisor
+              {data.simulationResult ? "3." : "2."}{" "}
+              {tx(locale, "Ringkasan AI Business Advisor", "AI Business Advisor Summary")}
             </Text>
-            <Text style={styles.label}>Kelebihan Lokasi:</Text>
-            {data.aiAdvice.kelebihan.map((item, i) => (
-              <Text key={`k-${i}`} style={styles.bullet}>
-                • {item}
-              </Text>
-            ))}
+            <View wrap={false}>
+              <Text style={styles.label}>{tx(locale, "Kelebihan Lokasi:", "Location Strengths:")}</Text>
+              {data.aiAdvice.kelebihan.map((item, i) => (
+                <Text key={`k-${i}`} style={styles.bullet}>
+                  • {item}
+                </Text>
+              ))}
 
-            <Text style={[styles.label, { marginTop: 6 }]}>Risiko & Tantangan:</Text>
-            {data.aiAdvice.risiko.map((item, i) => (
-              <Text key={`r-${i}`} style={styles.bullet}>
-                • {item}
+              <Text style={[styles.label, { marginTop: 6 }]}>
+                {tx(locale, "Risiko & Tantangan:", "Risks & Challenges:")}
               </Text>
-            ))}
+              {data.aiAdvice.risiko.map((item, i) => (
+                <Text key={`r-${i}`} style={styles.bullet}>
+                  • {item}
+                </Text>
+              ))}
 
-            <Text style={[styles.label, { marginTop: 6 }]}>Strategi Diferensiasi:</Text>
-            {data.aiAdvice.strategi.map((item, i) => (
-              <Text key={`s-${i}`} style={styles.bullet}>
-                • {item}
+              <Text style={[styles.label, { marginTop: 6 }]}>
+                {tx(locale, "Strategi Diferensiasi:", "Differentiation Strategy:")}
               </Text>
-            ))}
+              {data.aiAdvice.strategi.map((item, i) => (
+                <Text key={`s-${i}`} style={styles.bullet}>
+                  • {item}
+                </Text>
+              ))}
+            </View>
+
+            {data.aiAdvice.rencana30Hari && data.aiAdvice.rencana30Hari.length > 0 && (
+              <View style={{ marginTop: 8 }}>
+                <Text style={styles.label}>{tx(locale, "Rencana Aksi 30 Hari:", "30-Day Action Plan:")}</Text>
+                {data.aiAdvice.rencana30Hari.map((w, i) => (
+                  <View key={`w-${i}`} wrap={false} style={{ marginBottom: 4 }}>
+                    <Text style={styles.bullet}>
+                      • {w.minggu}: {w.fokus} — {w.target}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            )}
           </View>
         )}
 
         <View style={styles.footer} fixed>
-          <Text>Ngebisnisyuk! — Data spasial OpenStreetMap & perhitungan deterministik</Text>
-          <Text>Angka dihitung oleh rumus, AI hanya menjelaskan</Text>
+          <Text>
+            {tx(
+              locale,
+              "Ngebisnisyuk! — OpenStreetMap & rumus deterministik",
+              "Ngebisnisyuk! — OpenStreetMap & deterministic formulas",
+            )}
+          </Text>
+          <Text
+            render={({ pageNumber, totalPages }) =>
+              tx(locale, `Halaman ${pageNumber} dari ${totalPages}`, `Page ${pageNumber} of ${totalPages}`)
+            }
+          />
         </View>
       </Page>
     </Document>
@@ -253,12 +301,13 @@ function ReportPdfDocument({ data }: { data: ReportPdfData }) {
 }
 
 export function ReportPdfDownloadButton({ data }: { data: ReportPdfData }) {
+  const { locale } = useLocale();
   const [generating, setGenerating] = useState(false);
 
   async function handleDownload() {
     setGenerating(true);
     try {
-      const blob = await pdf(<ReportPdfDocument data={data} />).toBlob();
+      const blob = await pdf(<ReportPdfDocument data={data} locale={locale} />).toBlob();
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
@@ -285,12 +334,12 @@ export function ReportPdfDownloadButton({ data }: { data: ReportPdfData }) {
       {generating ? (
         <>
           <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-          <span>Menyiapkan PDF...</span>
+          <span>{tx(locale, "Menyiapkan PDF...", "Preparing PDF...")}</span>
         </>
       ) : (
         <>
           <Download className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Unduh PDF</span>
+          <span>{tx(locale, "Unduh PDF", "Download PDF")}</span>
         </>
       )}
     </button>

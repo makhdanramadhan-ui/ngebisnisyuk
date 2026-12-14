@@ -8,69 +8,21 @@ import {
   ChevronDown,
   ClipboardCheck,
   MapPin,
+  ShoppingBag,
+  Store,
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { fetchCurrentSession } from "@/lib/auth/client";
 import { BUSINESS_CATEGORIES } from "@/lib/client/constants";
 import { cn } from "@/lib/client/format";
+import { tx, useLocale } from "@/lib/client/locale";
 import { FeatureShowcase } from "./FeatureShowcase";
 import { HeroLaptopZoom } from "./HeroLaptopZoom";
 import { WarungTransactionScene } from "./WarungTransactionScene";
 
-const REPORT_FEATURE_GROUPS = [
-  {
-    icon: MapPin,
-    title: "Analisis Lokasi & Kompetitor",
-    items: [
-      "Peta interaktif usaha sejenis di radius 0,5 / 1 / 2 km dari data OpenStreetMap",
-      "Tambah kompetitor yang belum tercatat di peta secara manual",
-      "Faktor permintaan sekitar: kampus, sekolah, kantor, permukiman, faskes & transportasi",
-      `Skor peluang & peringkat ${BUSINESS_CATEGORIES.length} jenis usaha lengkap dengan grafik perbandingan`,
-    ],
-  },
-  {
-    icon: Calculator,
-    title: "Simulasi Modal & Balik Modal",
-    items: [
-      "Hitung laba kotor per unit & laba bersih bulanan dari harga jual, HPP, dan biaya rutin",
-      "Estimasi lama balik modal (BEP) dan jumlah penjualan impas per bulan",
-      "Status untung / impas / rugi beserta peringatan bila harga jual di bawah HPP",
-      "Simulasi tersimpan otomatis per laporan",
-    ],
-  },
-  {
-    icon: ClipboardCheck,
-    title: "Strategi, Izin & Laporan",
-    items: [
-      "AI Advisor merangkum kelebihan, risiko, dan strategi berdasarkan hasil hitungan Anda",
-      "Checklist izin usaha sesuai jenis usaha (NIB OSS-RBA, Halal, dll.) dengan progres tersimpan",
-      "Unduh laporan rencana bisnis dalam format PDF siap cetak",
-      "Riwayat laporan di dashboard & tautan laporan untuk dibagikan",
-    ],
-  },
-] as const;
-
-const FAQS = [
-  {
-    q: "Apa itu Ngebisnisyuk?",
-    a: "Ngebisnisyuk! adalah platform perencanaan bisnis berbasis lokasi untuk calon pelaku UMKM di Indonesia. Kami membantu Anda menilai peluang sebuah lokasi, menghitung modal dan balik modal, menyusun strategi dengan AI, hingga menyiapkan izin usaha, semuanya dalam satu laporan rencana bisnis. Prinsip kami sederhana: cek persaingan dan potensi lokasi sebelum membuka usaha.",
-  },
-  {
-    q: "Siapa saja yang dapat menggunakan produk ini?",
-    a: "Cocok untuk calon pelaku UMKM dan founder yang ingin membuka usaha baru, mahasiswa atau lulusan yang merintis bisnis pertama, pelaku usaha yang ingin pindah atau mengekspansi lokasi, serta siapa pun yang ingin mengambil keputusan buka usaha berbasis data.",
-  },
-  {
-    q: "Bagaimana Ngebisnisyuk dapat membantu ide saya?",
-    a: "Angka dihitung dengan rumus yang jelas, dan AI hanya menjelaskan. Anda memilih jenis usaha dan titik lokasi, lalu sistem menghitung potensi permintaan dan persaingan di sekitarnya, memberi skor peluang, serta merekomendasikan usaha yang paling cocok. Simulasi BEP membantu Anda melihat modal, harga jual, dan perkiraan waktu balik modal, sementara AI Advisor dan checklist izin menyiapkan langkah berikutnya. Dengan begitu, ide bisnis Anda punya dasar yang terukur, bukan sekadar tebakan.",
-  },
-  {
-    q: "Bagaimana saya memulai menggunakan Ngebisnisyuk?",
-    a: "Pertama, buat akun gratis lalu masuk ke dashboard.\n• Pilih jenis usaha yang ingin dijalankan.\n• Tentukan lokasi lewat pencarian alamat atau peta, lalu pilih radius 0,5 / 1 / 2 km.\n• Klik “Analisis Lokasi” dan tunggu beberapa detik.\n• Lihat skor peluang, peta kompetitor, simulasi BEP, AI Advisor, dan checklist izin.\n• Simpan serta unduh laporan rencana bisnis sebagai PDF.",
-  },
-] as const;
-
 export function LandingClient() {
+  const { locale } = useLocale();
   const { data: session } = useQuery({
     queryKey: ["auth", "session"],
     queryFn: fetchCurrentSession,
@@ -79,47 +31,247 @@ export function LandingClient() {
   });
 
   const [openFaq, setOpenFaq] = useState<number | null>(null);
-
   const isAuthenticated = session?.status === "authenticated";
+
+  const reportFeatureGroups = [
+    {
+      icon: MapPin,
+      title: tx(locale, "Analisis Lokasi & Kompetitor", "Location & Competitor Analysis"),
+      items: [
+        tx(
+          locale,
+          "Peta interaktif usaha sejenis di radius 0,5 / 1 / 2 km dari data OpenStreetMap",
+          "Interactive map of nearby competitors within 0.5 / 1 / 2 km from OpenStreetMap",
+        ),
+        tx(
+          locale,
+          "Tambah kompetitor yang belum tercatat di peta secara manual",
+          "Manually add competitors not yet recorded on the map",
+        ),
+        tx(
+          locale,
+          "Faktor permintaan sekitar: kampus, sekolah, kantor, permukiman, faskes & transportasi",
+          "Local demand drivers: campuses, schools, offices, housing, clinics & transit",
+        ),
+        tx(
+          locale,
+          `Skor peluang & peringkat ${BUSINESS_CATEGORIES.length} jenis usaha lengkap dengan grafik perbandingan`,
+          `Opportunity scores & rankings for ${BUSINESS_CATEGORIES.length} business categories with comparison charts`,
+        ),
+      ],
+    },
+    {
+      icon: Calculator,
+      title: tx(locale, "Simulasi Modal & Balik Modal", "Capital & Break-Even Simulation"),
+      items: [
+        tx(
+          locale,
+          "Hitung laba kotor per unit & laba bersih bulanan dari harga jual, HPP, dan biaya rutin",
+          "Calculate gross unit margin & monthly net profit from selling price, COGS, and fixed costs",
+        ),
+        tx(
+          locale,
+          "Estimasi lama balik modal (BEP) dan jumlah penjualan impas per bulan",
+          "Estimate payback period (BEP) and monthly break-even sales volume",
+        ),
+        tx(
+          locale,
+          "Simulasi pesimis/basis/optimis serta harga aman minimum, kompetitif, dan premium",
+          "Pessimistic/base/optimistic scenarios plus min-safe, competitive, and premium pricing",
+        ),
+        tx(
+          locale,
+          "Bandingkan hingga 3 lokasi offline atau analisis margin bersih toko online",
+          "Compare up to 3 offline locations or analyze online store net margins",
+        ),
+      ],
+    },
+    {
+      icon: ClipboardCheck,
+      title: tx(locale, "Strategi, Izin & Laporan", "Strategy, Permits & Reports"),
+      items: [
+        tx(
+          locale,
+          "AI Advisor merangkum kelebihan, risiko, strategi, & rencana aksi 30 hari dari data Anda",
+          "AI Advisor summarizes strengths, risks, strategy, & a 30-day action plan from your data",
+        ),
+        tx(
+          locale,
+          "Checklist izin usaha sesuai jenis usaha (NIB OSS-RBA, Halal, dll.) dengan progres tersimpan",
+          "Category-tailored business permit checklist (NIB OSS-RBA, Halal, etc.) with saved progress",
+        ),
+        tx(
+          locale,
+          "Mode Presentasi & unduh laporan PDF siap cetak dalam Bahasa Indonesia atau Inggris",
+          "Presentation mode & downloadable print-ready PDF report in Indonesian or English",
+        ),
+        tx(
+          locale,
+          "Riwayat laporan per akun & tautan berbagi publik yang dapat dicabut kapan saja",
+          "Account-scoped report history & revocable read-only public share links",
+        ),
+      ],
+    },
+  ];
+
+  const faqs = [
+    {
+      q: tx(locale, "Apa itu Ngebisnisyuk?", "What is Ngebisnisyuk?"),
+      a: tx(
+        locale,
+        "Ngebisnisyuk! adalah platform perencanaan bisnis untuk calon pelaku UMKM di Indonesia—baik usaha offline berbasis lokasi maupun usaha online di marketplace. Kami membantu Anda menilai peluang pasar, menghitung modal dan balik modal, menyusun strategi 30 hari dengan AI, hingga menyiapkan izin usaha dalam satu laporan terpadu.",
+        "Ngebisnisyuk! is a business planning platform for Indonesian MSME founders—covering both location-based offline businesses and marketplace-based online businesses. We help you evaluate market opportunity, calculate capital and break-even, build a 30-day AI action plan, and prepare permits in one unified report.",
+      ),
+    },
+    {
+      q: tx(
+        locale,
+        "Siapa saja yang dapat menggunakan produk ini?",
+        "Who is this platform built for?",
+      ),
+      a: tx(
+        locale,
+        "Cocok untuk calon pelaku UMKM dan founder yang ingin membuka usaha baru (offline maupun online), mahasiswa atau lulusan yang merintis bisnis pertama, pelaku usaha yang ingin pindah atau ekspansi lokasi, serta siapa pun yang ingin mengambil keputusan bisnis berbasis data.",
+        "Ideal for aspiring MSME founders launching a new offline or online business, students or graduates starting their first venture, owners expanding or relocating, and anyone making data-backed business decisions.",
+      ),
+    },
+    {
+      q: tx(
+        locale,
+        "Bagaimana Ngebisnisyuk dapat membantu ide saya?",
+        "How does Ngebisnisyuk help validate my idea?",
+      ),
+      a: tx(
+        locale,
+        "Angka dihitung dengan rumus deterministik yang jelas, dan AI hanya menjelaskan angka tersebut. Di mode offline, sistem menghitung permintaan sekitar vs kompetitor; di mode online, sistem menghitung margin bersih setelah potongan admin & iklan serta benchmark harga Shopee/Tokopedia.",
+        "All numbers are computed with transparent deterministic formulas, and AI only explains those numbers. In offline mode, the engine scores local demand vs competitors; in online mode, it computes net margin after marketplace & ad fees against Shopee/Tokopedia price benchmarks.",
+      ),
+    },
+    {
+      q: tx(
+        locale,
+        "Bagaimana saya memulai menggunakan Ngebisnisyuk?",
+        "How do I get started with Ngebisnisyuk?",
+      ),
+      a: tx(
+        locale,
+        "Pertama, buat akun gratis atau masuk ke halaman perencanaan.\n• Pilih Mode Offline (lokasi peta) atau Mode Online (marketplace).\n• Isi jenis usaha/niche, lokasi atau harga & biaya.\n• Klik “Mulai Analisis” untuk melihat skor, kompetitor, simulasi BEP, dan AI 30-day plan.\n• Simpan, bandingkan, bagikan tautan baca-saja, atau unduh laporan PDF.",
+        "First, create a free account or open the planner.\n• Choose Offline Mode (map location) or Online Mode (marketplace).\n• Pick your category/niche, location or pricing & costs.\n• Click “Start Analysis” to view scores, competitors, BEP simulation, and the AI 30-day plan.\n• Save, compare, share a read-only link, or download a PDF report.",
+      ),
+    },
+  ];
 
   return (
     <main className="w-full bg-canvas text-body">
       <HeroLaptopZoom isAuthenticated={isAuthenticated} />
 
-      {/* Seamless Dark Mercury Neutral Canvas (#171721 -> #1E1E2A -> #272735) */}
       <div className="mx-auto w-full max-w-[1360px] px-4 pb-20 sm:px-6 lg:px-8">
         {/* Section 1: 5 Core Features Grid */}
         <section id="fitur" className="scroll-mt-24 py-14 lg:py-20">
           <div className="max-w-2xl">
             <span className="text-xs font-medium uppercase tracking-[0.06em] text-accent-soft">
-              5 Pilar Membangun Bisnis
+              {tx(locale, "5 Pilar Membangun Bisnis", "5 Pillars of Business Planning")}
             </span>
             <h2 className="mt-2 text-2xl font-medium text-strong sm:text-3xl">
-              Semua yang Anda butuhkan untuk menyiapkan bisnis dari nol
+              {tx(
+                locale,
+                "Semua yang Anda butuhkan untuk menyiapkan bisnis dari nol",
+                "Everything you need to prepare your business from scratch",
+              )}
             </h2>
           </div>
 
           <FeatureShowcase isAuthenticated={isAuthenticated} />
+
+          {/* Dual Mode Introduction: Offline & Online */}
+          <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="mercury-card rounded-3xl p-6 sm:p-7">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent/20 text-accent-soft">
+                  <Store className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-accent-soft">
+                    {tx(locale, "Mode Usaha Offline", "Offline Business Mode")}
+                  </span>
+                  <h3 className="text-lg font-medium text-strong">
+                    {tx(locale, "Pemetaan Lokasi & Persaingan Fisik", "Location Mapping & Local Competition")}
+                  </h3>
+                </div>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-muted">
+                {tx(
+                  locale,
+                  "Pilih titik di peta, atur radius 0,5–2 km, lalu evaluasi 32 kategori usaha dari data OpenStreetMap, bandingkan hingga 3 kandidat lokasi, dan cek daftar izin usaha.",
+                  "Drop a pin on the map, set a 0.5–2 km radius, evaluate 32 business categories from OpenStreetMap data, compare up to 3 candidate locations, and review required permits.",
+                )}
+              </p>
+              <Link
+                href="/planning/offline"
+                className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent-soft hover:text-strong"
+              >
+                <span>{tx(locale, "Rancang Usaha Offline", "Plan Offline Business")}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="mercury-card rounded-3xl p-6 sm:p-7">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-info/20 text-info">
+                  <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-info">
+                    {tx(locale, "Mode Usaha Online", "Online Business Mode")}
+                  </span>
+                  <h3 className="text-lg font-medium text-strong">
+                    {tx(locale, "Riset Niche Marketplace & Margin Bersih", "Marketplace Niche & Net Margin Analysis")}
+                  </h3>
+                </div>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-muted">
+                {tx(
+                  locale,
+                  "Uji ide produk Shopee & Tokopedia, hitung margin bersih setelah potongan admin, biaya packing, dan iklan, bandingkan harga pasar dengan sumber terverifikasi, serta simulasi BEP online.",
+                  "Test Shopee & Tokopedia product ideas, compute net margin after platform fees, packing, and ads, benchmark against verified market prices, and run online BEP simulations.",
+                )}
+              </p>
+              <Link
+                href="/planning/online"
+                className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-info hover:text-strong"
+              >
+                <span>{tx(locale, "Rancang Usaha Online", "Plan Online Business")}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
         </section>
 
-        {/* Section 3: Isi Laporan — rincian fitur per tahap perencanaan */}
+        {/* Section 3: Report Contents */}
         <section id="isi-laporan" className="scroll-mt-24 pt-4">
           <div className="mercury-inverted-card rounded-3xl p-6 sm:p-10">
             <div className="max-w-2xl">
               <span className="text-xs font-medium uppercase tracking-[0.06em] text-accent-soft">
-                Isi Laporan Rencana Bisnis
+                {tx(locale, "Isi Laporan Rencana Bisnis", "Business Plan Report Contents")}
               </span>
               <h2 className="mt-2 text-2xl font-medium text-strong sm:text-3xl">
-                Semua yang Anda dapat dalam satu laporan
+                {tx(
+                  locale,
+                  "Semua yang Anda dapat dalam satu laporan",
+                  "Everything you get in one unified report",
+                )}
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-muted">
-                Setiap analisis menghasilkan laporan lengkap—dari kondisi lokasi, hitungan modal,
-                sampai strategi dan izin usaha—yang bisa Anda simpan, bagikan, dan unduh kapan saja.
+                {tx(
+                  locale,
+                  "Setiap analisis menghasilkan laporan lengkap—dari kondisi lokasi atau marketplace, hitungan modal, sampai strategi dan izin usaha—yang bisa Anda simpan, bagikan, dan unduh kapan saja.",
+                  "Every analysis produces a complete report—from location or marketplace conditions, capital math, to strategy and permits—ready to save, share, and download anytime.",
+                )}
               </p>
             </div>
 
             <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-3">
-              {REPORT_FEATURE_GROUPS.map((group) => {
+              {reportFeatureGroups.map((group) => {
                 const Icon = group.icon;
                 return (
                   <div
@@ -156,18 +308,22 @@ export function LandingClient() {
             <div className="lg:col-span-7">
               <div className="max-w-2xl">
                 <span className="text-xs font-medium uppercase tracking-[0.06em] text-accent-soft">
-                  Pertanyaan Umum
+                  {tx(locale, "Pertanyaan Umum", "Common Questions")}
                 </span>
                 <h2 className="mt-2 text-2xl font-medium text-strong sm:text-3xl">
-                  Frequently Asked Question
+                  Frequently Asked Questions
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted">
-                  Jawaban singkat seputar Ngebisnisyuk! dan cara memulainya.
+                  {tx(
+                    locale,
+                    "Jawaban singkat seputar Ngebisnisyuk! dan cara memulainya.",
+                    "Quick answers about Ngebisnisyuk! and how to get started.",
+                  )}
                 </p>
               </div>
 
               <div className="mt-8 space-y-3">
-                {FAQS.map((faq, idx) => {
+                {faqs.map((faq, idx) => {
                   const open = openFaq === idx;
                   return (
                     <div key={faq.q} className="mercury-card rounded-2xl overflow-hidden">
@@ -220,18 +376,29 @@ export function LandingClient() {
         {/* Bottom CTA */}
         <section className="mt-16 text-center">
           <h2 className="text-2xl font-medium text-strong sm:text-3xl">
-            Siap mulai membangun bisnis impianmu?
+            {tx(
+              locale,
+              "Siap mulai membangun bisnis impianmu?",
+              "Ready to start building your dream business?",
+            )}
           </h2>
           <p className="mx-auto mt-2 max-w-lg text-sm text-muted">
-            Buat akun dalam hitungan detik untuk merencanakan lokasi, modal, strategi, dan legalitas
-            bisnis Anda dalam satu laporan terpadu.
+            {tx(
+              locale,
+              "Buat akun dalam hitungan detik untuk merencanakan lokasi, marketplace, modal, strategi, dan legalitas bisnis Anda dalam satu laporan terpadu.",
+              "Create an account in seconds to plan location, marketplace, capital, strategy, and business permits in one unified report.",
+            )}
           </p>
           <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
               href={isAuthenticated ? "/dashboard" : "/daftar"}
               className="mercury-btn-primary inline-flex h-12 w-full items-center justify-center gap-2 rounded-4xl px-7 text-sm font-medium sm:w-auto"
             >
-              <span>{isAuthenticated ? "Buka Dashboard" : "Buat Akun Gratis"}</span>
+              <span>
+                {isAuthenticated
+                  ? tx(locale, "Buka Dashboard", "Open Dashboard")
+                  : tx(locale, "Buat Akun Gratis", "Create Free Account")}
+              </span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             {!isAuthenticated && (
@@ -239,7 +406,7 @@ export function LandingClient() {
                 href="/masuk"
                 className="mercury-btn-frosted inline-flex h-12 w-full items-center justify-center rounded-4xl px-6 text-sm font-medium sm:w-auto"
               >
-                Sudah punya akun? Masuk
+                {tx(locale, "Sudah punya akun? Masuk", "Already have an account? Sign in")}
               </Link>
             )}
           </div>

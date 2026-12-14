@@ -10,16 +10,24 @@ import {
   ApiClientError,
   fetchPermits,
   fetchReport,
+  patchReport,
   type ManualCompetitorItem,
 } from "@/lib/client/api";
+import {
+  appendAnalysisHistory,
+  type AnalysisHistoryEntry,
+} from "@/lib/client/analysisHistory";
+import { AnalysisHistoryPanel } from "@/components/report/AnalysisHistoryPanel";
 import { BUSINESS_CATEGORIES, CATEGORY_META } from "@/lib/client/constants";
 import {
   cn,
+  formatDateId,
   formatNumber,
   formatRupiah,
   getScoreTone,
   resolveCanonicalCategory,
 } from "@/lib/client/format";
+import { tx, useLocale } from "@/lib/client/locale";
 import {
   getReportExtras,
   getServerReportExtras,
@@ -33,6 +41,10 @@ import { AiAdvisorPanel } from "@/components/report/AiAdvisorPanel";
 import { BreakEvenSimulator } from "@/components/report/BreakEvenSimulator";
 import type { SelectedCompetitor } from "@/components/report/CompetitorMap";
 import { ManualCompetitorPanel } from "@/components/report/ManualCompetitorPanel";
+import {
+  buildPresentationSlides,
+  PresentModeButton,
+} from "@/components/report/PresentModeButton";
 import { SharePlanControl } from "@/components/share/SharePlanControl";
 import { PermitChecklist } from "@/components/report/PermitChecklist";
 import { ScoreChartsAndRanking } from "@/components/report/ScoreChartsAndRanking";
@@ -96,6 +108,7 @@ const OFFLINE_MODAL_TABS: readonly ChartSectionTab[] = [
 const BAR_COLORS = ["#5266EB", "#77C599", "#FC9B6F", "#77BECF", "#9CB4E8", "#FC92B4"] as const;
 
 export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
+  const { locale } = useLocale();
   const queryClient = useQueryClient();
   const { data, isLoading, error } = useQuery({
     queryKey: ["report", reportId],
@@ -223,19 +236,61 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
     nextScores: ScoringResult,
     nextManualList: ManualCompetitorItem[],
   ) {
+    const prevCount = scores?.competitors.length ?? 0;
+    const nextCount = nextScores.competitors.length;
+    const targetScore =
+      nextScores.categories.find((c) => c.category === targetCategory)?.score ?? null;
+    const nextHistory = appendAnalysisHistory(extras.analysisHistory, {
+      event: nextCount >= prevCount ? "competitor_added" : "competitor_removed",
+      score: targetScore,
+      competitorCount: nextCount,
+      detail: tx(
+        locale,
+        `Kompetitor lokasi diperbarui (${nextCount} total)`,
+        `Location competitors updated (${nextCount} total)`,
+      ),
+    });
     setScoresOverride(nextScores);
     setManualOverride(nextManualList);
     setSelectedCompetitor(null);
     setAdviceOverride(null);
-    updateReportExtras(reportId, { simulationAdvice: undefined });
+    updateReportExtras(reportId, {
+      simulationAdvice: undefined,
+      analysisHistory: nextHistory,
+    });
+    void patchReport(reportId, {
+      extras: { ...getReportExtras(reportId), analysisHistory: nextHistory },
+    }).catch(() => {});
     void queryClient.invalidateQueries({ queryKey: ["report", reportId] });
   }
 
   function handleSimulated(input: BreakEvenInput, result: BreakEvenResult) {
+    const targetScore =
+      scores?.categories.find((c) => c.category === targetCategory)?.score ?? null;
+    const nextHistory = appendAnalysisHistory(extras.analysisHistory, {
+      event: "bep_simulated",
+      score: targetScore,
+      price: input.hargaJual,
+      competitorCount: scores?.competitors.length,
+      detail: tx(
+        locale,
+        `Simulasi BEP: ${input.penjualanPerHari} unit/hr (${result.bepBulan !== null ? `${result.bepBulan} bln` : "belum BEP"})`,
+        `BEP simulated: ${input.penjualanPerHari} u/day (${result.bepBulan !== null ? `${result.bepBulan} mo` : "unreached"})`,
+      ),
+    });
     updateReportExtras(reportId, {
       simulationInput: input,
       simulationResult: result,
+      analysisHistory: nextHistory,
     });
+    void patchReport(reportId, {
+      extras: {
+        ...getReportExtras(reportId),
+        simulationInput: input,
+        simulationResult: result,
+        analysisHistory: nextHistory,
+      },
+    }).catch(() => {});
   }
 
   function handleAdviceReceived(payload: {
@@ -404,9 +459,37 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
           <span className="rounded-full border border-line/12 bg-surface px-3 py-1 font-medium text-body">
             {CATEGORY_META[targetCategory].label}
           </span>
-          <span className="rounded-full border border-line/12 bg-surface px-3 py-1 tabular-nums">
-            Radius {report.radiusKm} km · {scores.totalBusinesses} POI ({scores.confidence.level})
+          <span
+            title={tx(
+              locale,
+              `Keyakinan data ${scores.confidence.level}: ${scores.totalBusinesses} POI terdeteksi pada radius ${report.radiusKm} km (${formatNumber(scores.confidence.scaledCount, 1, locale)}/km²). Tinggi ≥25, Sedang 8–24, Rendah <8.`,
+              `Data confidence ${scores.confidence.level}: ${scores.totalBusinesses} POIs detected within ${report.radiusKm} km (${formatNumber(scores.confidence.scaledCount, 1, locale)}/km²). High ≥25, Medium 8–24, Low <8.`,
+            )}
+            className="rounded-full border border-line/12 bg-surface px-3 py-1 tabular-nums"
+          >
+            Radius {report.radiusKm} km · {scores.totalBusinesses} POI ·{" "}
+            {tx(locale, "Keyakinan", "Confidence")}: {scores.confidence.level}
           </span>
+          {report.osmMeta && (
+            <span
+              className={cn(
+                "rounded-full border px-3 py-1 text-[11px]",
+                report.osmMeta.isStale
+                  ? "border-warning/30 bg-warning-strong/15 text-warning"
+                  : "border-line/12 bg-surface text-muted",
+              )}
+            >
+              {report.osmMeta.dataSource === "overpass"
+                ? "OSM Live"
+                : report.osmMeta.dataSource === "cache"
+                  ? "OSM Cache"
+                  : `Snapshot${report.osmMeta.snapshotName ? `: ${report.osmMeta.snapshotName}` : ""}`}
+              {report.osmMeta.fetchedAt
+                ? ` · ${formatDateId(report.osmMeta.fetchedAt, locale)}`
+                : ""}
+              {report.osmMeta.isStale ? tx(locale, " (Perlu segar)", " (Stale)") : ""}
+            </span>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -421,11 +504,47 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
 
           <SharePlanControl planType="offline" sourceId={reportId} />
 
+          <PresentModeButton
+            slides={buildPresentationSlides({
+              locale,
+              mode: "offline",
+              title: report.title?.trim() || CATEGORY_META[targetCategory].label,
+              subtitle: displayAddress,
+              score: targetCategoryData?.score ?? null,
+              scoreLabel: targetCategoryData?.label ?? null,
+              provenance: `Radius ${report.radiusKm} km · ${scores.totalBusinesses} POI · ${scores.confidence.level}`,
+              keyMetrics: [
+                {
+                  label: tx(locale, "Kompetitor Kategori", "Category Competitors"),
+                  value: String(targetCategoryData?.competitorCount ?? 0),
+                },
+                {
+                  label: tx(locale, "Titik Permintaan", "Demand Points"),
+                  value: String(scores.demandPoints.length),
+                },
+                {
+                  label: tx(locale, "Laba Bersih / Bln", "Monthly Net Profit"),
+                  value: extras.simulationResult
+                    ? formatRupiah(extras.simulationResult.labaBersihBulanan, locale)
+                    : "—",
+                },
+                {
+                  label: tx(locale, "Balik Modal", "Payback"),
+                  value:
+                    extras.simulationResult?.bepBulan != null
+                      ? `${formatNumber(extras.simulationResult.bepBulan, 1, locale)} ${tx(locale, "bln", "mo")}`
+                      : "—",
+                },
+              ],
+              advice: activeAdvice,
+            })}
+          />
+
           <Link
             href={`/laporan/${reportId}`}
             className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium"
           >
-            <span>Laporan Penuh</span>
+            <span>{tx(locale, "Laporan Penuh", "Full Report")}</span>
             <ExternalLink className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
           </Link>
 
@@ -439,6 +558,7 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
               createdAt: report.createdAt,
               targetCategory,
               scores,
+              osmMeta: report.osmMeta ?? null,
               simulationResult: extras.simulationResult ?? null,
               aiAdvice: activeAdvice,
             }}
@@ -669,6 +789,18 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
           </div>
         </div>
       </div>
+
+      <AnalysisHistoryPanel
+        entries={
+          extras.analysisHistory ??
+          ((report.extras as { analysisHistory?: AnalysisHistoryEntry[] } | undefined)
+            ?.analysisHistory ??
+            [])
+        }
+        createdAt={report.createdAt}
+        initialScore={targetCategoryData?.score ?? null}
+        initialCompetitorCount={scores.competitors.length}
+      />
 
       {/* FULL INTERACTIVE PREVIEW MODAL ON CARD CLICK */}
       <ChartPreviewModal

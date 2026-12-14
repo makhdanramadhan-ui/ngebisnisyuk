@@ -14,6 +14,7 @@ export type AuthUser = {
 
 export type UserReportSummary = {
   id: string;
+  title?: string | null;
   address: string | null;
   lat: number;
   lng: number;
@@ -21,7 +22,11 @@ export type UserReportSummary = {
   jenis?: BusinessCategory | string | null;
   topScore: number | null;
   confidenceLevel?: "Tinggi" | "Sedang" | "Rendah";
+  isFavorite?: boolean;
+  isArchived?: boolean;
+  sourceReportId?: string | null;
   createdAt: string;
+  updatedAt?: string;
 };
 
 async function parseAuthResponse<T>(res: Response): Promise<T> {
@@ -125,9 +130,9 @@ export async function fetchCurrentSession(): Promise<SessionCheckResult> {
   }
 }
 
-export async function fetchUserReports(): Promise<UserReportSummary[] | null> {
+export async function fetchUserReports(includeArchived = false): Promise<UserReportSummary[] | null> {
   try {
-    const res = await fetch("/api/reports", {
+    const res = await fetch(`/api/reports?includeArchived=${includeArchived ? "true" : "false"}`, {
       method: "GET",
       credentials: "same-origin",
       cache: "no-store",
@@ -154,9 +159,9 @@ export async function deleteUserReport(reportId: string): Promise<boolean> {
   }
 }
 
-export async function fetchUserOnlinePlans(): Promise<OnlinePlanSummary[] | null> {
+export async function fetchUserOnlinePlans(includeArchived = false): Promise<OnlinePlanSummary[] | null> {
   try {
-    const res = await fetch("/api/online/plans", {
+    const res = await fetch(`/api/online/plans?includeArchived=${includeArchived ? "true" : "false"}`, {
       method: "GET",
       credentials: "same-origin",
       cache: "no-store",

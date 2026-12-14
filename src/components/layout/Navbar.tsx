@@ -1,14 +1,16 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, LayoutDashboard, LogOut, Plus, User } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, LogOut, Menu, Plus, User, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useState, ViewTransition, type MouseEvent } from "react";
 import { PlanSwitcher, PlanSwitcherSkeleton } from "@/components/dashboard/PlanSwitcher";
 import { fetchCurrentSession, logoutUser } from "@/lib/auth/client";
+import { tx, useLocale } from "@/lib/client/locale";
 import { consumePendingSection, scrollToSection } from "@/lib/client/scroll";
+import { LocaleToggle } from "./LocaleToggle";
 import { ThemeToggle } from "./ThemeToggle";
 
 type NavbarProps = {
@@ -19,7 +21,6 @@ function isModifiedClick(event: MouseEvent<HTMLAnchorElement>): boolean {
   return event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
 }
 
-/** Scroll halus ke section di halaman yang sama tanpa menambahkan `#id` ke URL. */
 function handleSectionClick(event: MouseEvent<HTMLAnchorElement>, id: string) {
   if (isModifiedClick(event)) return;
   if (scrollToSection(id)) event.preventDefault();
@@ -28,8 +29,10 @@ function handleSectionClick(event: MouseEvent<HTMLAnchorElement>, id: string) {
 export function Navbar({ variant = "landing" }: NavbarProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { locale } = useLocale();
   const [loggingOut, setLoggingOut] = useState(false);
   const [overHero, setOverHero] = useState(variant === "landing");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     if (variant !== "landing") return;
@@ -63,6 +66,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
     } finally {
       queryClient.setQueryData(["auth", "session"], { status: "unauthenticated", user: null });
       setLoggingOut(false);
+      setMobileMenuOpen(false);
       router.push("/");
     }
   }
@@ -71,35 +75,37 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
     <ViewTransition name="site-header">
       <header
         data-over-hero={overHero || undefined}
-        className="site-navbar no-print sticky top-0 z-40 h-[72px] w-full mercury-frosted border-x-0 border-t-0 text-strong"
+        className="site-navbar no-print sticky top-0 z-40 w-full mercury-frosted border-x-0 border-t-0 text-strong"
       >
-        <div className="mx-auto flex h-full max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-[72px] max-w-[1360px] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:px-8">
           <Link
             href="/"
-            className="group flex items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft"
+            className="group flex min-w-0 items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft"
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full shadow-sm transition-transform duration-200 group-hover:scale-105">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full shadow-sm transition-transform duration-200 group-hover:scale-105 sm:h-10 sm:w-10">
               <Image
                 src="/images/logo-ngebisnisyuk.png"
-                alt="Logo Ngebisnisyuk!"
+                alt={tx(locale, "Logo Ngebisnisyuk!", "Ngebisnisyuk! logo")}
                 width={40}
                 height={40}
                 priority
                 className="h-full w-full object-cover"
               />
             </span>
-            <div className="flex flex-col leading-none">
-              <span className="text-[17px] font-medium tracking-tight text-strong">
+            <div className="flex min-w-0 flex-col leading-none">
+              <span className="truncate text-[16px] font-medium tracking-tight text-strong sm:text-[17px]">
                 Ngebisnisyuk!
               </span>
               <span className="mt-0.5 hidden text-[12px] text-muted sm:inline">
-                Siap Membantu Bisnis Impianmu
+                {tx(locale, "Siap Membantu Bisnis Impianmu", "Ready to Build Your Dream Business")}
               </span>
             </div>
           </Link>
 
-          <nav className="flex items-center gap-2 sm:gap-3" aria-label="Navigasi utama">
-            <ThemeToggle />
+          <nav
+            className="flex shrink-0 items-center gap-1.5 sm:gap-2.5"
+            aria-label={tx(locale, "Navigasi utama", "Main navigation")}
+          >
             {variant === "landing" && (
               <>
                 <a
@@ -107,14 +113,14 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                   onClick={(event) => handleSectionClick(event, "fitur")}
                   className="hidden rounded-4xl px-3 py-2 text-sm text-muted transition-colors hover:text-strong md:inline-block"
                 >
-                  Fitur
+                  {tx(locale, "Fitur", "Features")}
                 </a>
                 <a
                   href="#isi-laporan"
                   onClick={(event) => handleSectionClick(event, "isi-laporan")}
                   className="hidden rounded-4xl px-3 py-2 text-sm text-muted transition-colors hover:text-strong md:inline-block"
                 >
-                  Isi Laporan
+                  {tx(locale, "Isi Laporan", "Report Contents")}
                 </a>
                 <a
                   href="#faq"
@@ -123,40 +129,60 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                 >
                   FAQ
                 </a>
+              </>
+            )}
 
+            <ThemeToggle />
+            <LocaleToggle />
+
+            {variant === "landing" && (
+              <>
                 {user ? (
                   <Link
                     href="/dashboard"
-                    className="mercury-btn-primary inline-flex h-9 items-center gap-1.5 rounded-4xl px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft"
+                    className="mercury-btn-primary hidden h-9 items-center gap-1.5 rounded-4xl px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:inline-flex"
                   >
-                    <span>Buka Dashboard</span>
+                    <span>{tx(locale, "Buka Dashboard", "Open Dashboard")}</span>
                   </Link>
                 ) : (
                   <>
                     <Link
                       href="/masuk"
-                      className="mercury-btn-frosted inline-flex h-9 items-center rounded-4xl px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft"
+                      className="mercury-btn-frosted hidden h-9 items-center rounded-4xl px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:inline-flex"
                     >
-                      Masuk
+                      {tx(locale, "Masuk", "Sign In")}
                     </Link>
                     <Link
                       href="/daftar"
-                      className="mercury-btn-primary inline-flex h-9 items-center rounded-4xl px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft"
+                      className="mercury-btn-primary hidden h-9 items-center rounded-4xl px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:inline-flex"
                     >
-                      Buat Akun
+                      {tx(locale, "Buat Akun", "Create Account")}
                     </Link>
                   </>
                 )}
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen((v) => !v)}
+                  aria-expanded={mobileMenuOpen}
+                  aria-label={tx(locale, "Buka menu navigasi", "Toggle navigation menu")}
+                  className="mercury-btn-frosted inline-flex h-9 w-9 items-center justify-center rounded-4xl md:hidden"
+                >
+                  {mobileMenuOpen ? (
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Menu className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </button>
               </>
             )}
 
             {variant === "auth" && (
               <Link
                 href="/"
-                className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3.5 text-sm font-medium"
+                className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3 text-sm font-medium sm:px-3.5"
               >
                 <ArrowLeft className="h-4 w-4 text-muted" aria-hidden="true" />
-                <span>Beranda</span>
+                <span className="sr-only sm:not-sr-only">{tx(locale, "Beranda", "Home")}</span>
               </Link>
             )}
 
@@ -182,7 +208,8 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                 )}
                 <Link
                   href="/dashboard"
-                  className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft"
+                  aria-label={tx(locale, "Dashboard", "Dashboard")}
+                  className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:px-3.5"
                 >
                   <LayoutDashboard className="h-4 w-4 text-accent-soft" aria-hidden="true" />
                   <span className="sr-only sm:not-sr-only">Dashboard</span>
@@ -192,7 +219,8 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                     type="button"
                     onClick={handleLogout}
                     disabled={loggingOut}
-                    aria-label="Keluar"
+                    aria-label={tx(locale, "Keluar", "Sign Out")}
+                    title={tx(locale, "Keluar", "Sign Out")}
                     className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3 text-sm font-medium disabled:opacity-60"
                   >
                     <LogOut className="h-4 w-4 text-muted" aria-hidden="true" />
@@ -210,10 +238,13 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                     </Suspense>
                     <Link
                       href="/planning"
-                      className="mercury-btn-primary inline-flex h-9 items-center gap-1.5 rounded-4xl px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft"
+                      aria-label={tx(locale, "Rencana Baru", "New Plan")}
+                      className="mercury-btn-primary inline-flex h-9 items-center gap-1.5 rounded-4xl px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:px-4"
                     >
                       <Plus className="h-4 w-4" aria-hidden="true" />
-                      <span className="sr-only sm:not-sr-only">Rencana Baru</span>
+                      <span className="sr-only sm:not-sr-only">
+                        {tx(locale, "Rencana Baru", "New Plan")}
+                      </span>
                     </Link>
                   </>
                 )}
@@ -240,7 +271,8 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                     type="button"
                     onClick={handleLogout}
                     disabled={loggingOut}
-                    aria-label="Keluar"
+                    aria-label={tx(locale, "Keluar", "Sign Out")}
+                    title={tx(locale, "Keluar", "Sign Out")}
                     className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3 text-sm font-medium disabled:opacity-60"
                   >
                     <LogOut className="h-4 w-4 text-muted" aria-hidden="true" />
@@ -253,24 +285,29 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
               <>
                 <Link
                   href="/dashboard"
-                  className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3.5 text-sm font-medium"
+                  aria-label={tx(locale, "Dashboard", "Dashboard")}
+                  className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3 text-sm font-medium sm:px-3.5"
                 >
                   <ArrowLeft className="h-4 w-4 text-muted" aria-hidden="true" />
                   <span className="sr-only sm:not-sr-only">Dashboard</span>
                 </Link>
                 <Link
                   href="/planning"
+                  aria-label={tx(locale, "Rencana Baru", "New Plan")}
                   className="mercury-btn-primary inline-flex h-9 items-center gap-1.5 rounded-4xl px-3 text-sm font-medium sm:px-4"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
-                  <span className="sr-only sm:not-sr-only">Rencana Baru</span>
+                  <span className="sr-only sm:not-sr-only">
+                    {tx(locale, "Rencana Baru", "New Plan")}
+                  </span>
                 </Link>
                 {user && (
                   <button
                     type="button"
                     onClick={handleLogout}
                     disabled={loggingOut}
-                    aria-label="Keluar"
+                    aria-label={tx(locale, "Keluar", "Sign Out")}
+                    title={tx(locale, "Keluar", "Sign Out")}
                     className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3 text-sm font-medium disabled:opacity-60"
                   >
                     <LogOut className="h-4 w-4 text-muted" aria-hidden="true" />
@@ -280,6 +317,71 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
             )}
           </nav>
         </div>
+
+        {variant === "landing" && mobileMenuOpen && (
+          <div className="border-t border-line/10 bg-surface/95 px-4 py-3 backdrop-blur-2xl md:hidden">
+            <div className="flex flex-col gap-1.5">
+              <a
+                href="#fitur"
+                onClick={(event) => {
+                  handleSectionClick(event, "fitur");
+                  setMobileMenuOpen(false);
+                }}
+                className="rounded-xl px-3 py-2 text-sm text-body hover:bg-line/8 hover:text-strong"
+              >
+                {tx(locale, "Fitur", "Features")}
+              </a>
+              <a
+                href="#isi-laporan"
+                onClick={(event) => {
+                  handleSectionClick(event, "isi-laporan");
+                  setMobileMenuOpen(false);
+                }}
+                className="rounded-xl px-3 py-2 text-sm text-body hover:bg-line/8 hover:text-strong"
+              >
+                {tx(locale, "Isi Laporan", "Report Contents")}
+              </a>
+              <a
+                href="#faq"
+                onClick={(event) => {
+                  handleSectionClick(event, "faq");
+                  setMobileMenuOpen(false);
+                }}
+                className="rounded-xl px-3 py-2 text-sm text-body hover:bg-line/8 hover:text-strong"
+              >
+                FAQ
+              </a>
+              <div className="mt-2 flex flex-wrap gap-2 border-t border-line/10 pt-2.5 sm:hidden">
+                {user ? (
+                  <Link
+                    href="/dashboard"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="mercury-btn-primary inline-flex h-9 flex-1 items-center justify-center rounded-4xl px-4 text-sm font-medium"
+                  >
+                    {tx(locale, "Buka Dashboard", "Open Dashboard")}
+                  </Link>
+                ) : (
+                  <>
+                    <Link
+                      href="/masuk"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="mercury-btn-frosted inline-flex h-9 flex-1 items-center justify-center rounded-4xl px-4 text-sm font-medium"
+                    >
+                      {tx(locale, "Masuk", "Sign In")}
+                    </Link>
+                    <Link
+                      href="/daftar"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="mercury-btn-primary inline-flex h-9 flex-1 items-center justify-center rounded-4xl px-4 text-sm font-medium"
+                    >
+                      {tx(locale, "Buat Akun", "Create Account")}
+                    </Link>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
       </header>
     </ViewTransition>
   );

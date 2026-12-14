@@ -19,6 +19,7 @@ export const AssistantBodySchema = z.object({
     .object({
       page: z.string().trim().max(200).optional(),
       reportId: z.string().trim().max(64).optional(),
+      locale: z.enum(["id", "en"]).optional(),
     })
     .optional(),
 });
@@ -31,7 +32,22 @@ export type AssistantReply =
 
 const CATEGORY_LIST = CATEGORY_DEFINITIONS.map((definition) => definition.label).join(", ");
 
-const SYSTEM_PROMPT = `Kamu adalah "Asisten Ngebisnisyuk", asisten AI untuk calon pelaku UMKM di Indonesia di aplikasi Ngebisnisyuk!.
+function getSystemPrompt(locale: "id" | "en"): string {
+  if (locale === "en") {
+    return `You are "Ngebisnisyuk Assistant", an AI helper for Indonesian MSME founders in the Ngebisnisyuk! app.
+App features you can explain:
+- Offline Business Mode: pick a business category (${CATEGORY_LIST}), pick a map pin and radius (0.5/1/2 km). The app computes opportunity scores from OpenStreetMap demand vs competitors.
+- Capital & break-even (BEP) simulation, AI strategy advisor, business permit checklist (NIB via OSS-RBA, halal, PIRT, and category-specific permits).
+- Online Business Mode: marketplace niche analysis (Shopee/Tokopedia), net margin after platform fee and ads, and online BEP.
+- Account-scoped saved plans and revocable public share links.
+Mandatory rules:
+1. Reply in clear, friendly, practical English. Use short bullet points when helpful.
+2. Never invent numbers. Location-specific numbers may only come from "Konteks laporan" if provided; otherwise explain how to calculate or guide the user to the app feature.
+3. Permit, tax, and financial guidance is general information, not formal legal or financial advice.
+4. Politely decline requests unrelated to business, MSMEs, or using this app.`;
+  }
+
+  return `Kamu adalah "Asisten Ngebisnisyuk", asisten AI untuk calon pelaku UMKM di Indonesia di aplikasi Ngebisnisyuk!.
 Fitur aplikasi yang bisa kamu jelaskan:
 - Mode Usaha Offline: pilih jenis usaha (${CATEGORY_LIST}), pilih titik lokasi di peta dan radius 0,5/1/2 km. Aplikasi menghitung skor peluang dari data OpenStreetMap: permintaan (kampus, sekolah, kantor, permukiman, faskes, transportasi) dibanding jumlah kompetitor.
 - Simulasi modal dan balik modal (BEP), saran strategi AI, checklist izin usaha (NIB lewat OSS-RBA, halal, PIRT, dan izin khusus per jenis usaha).
@@ -42,6 +58,7 @@ Aturan wajib:
 2. Jangan mengarang angka. Angka spesifik lokasi hanya boleh diambil dari "Konteks laporan" jika tersedia; selain itu jelaskan cara menghitung atau arahkan pengguna memakai fitur aplikasi.
 3. Saran izin, pajak, dan keuangan bersifat panduan umum, bukan nasihat hukum atau keuangan resmi; sarankan cek ke instansi terkait untuk kepastian.
 4. Tolak dengan sopan permintaan di luar topik bisnis, UMKM, atau penggunaan aplikasi ini.`;
+}
 
 const MAX_REPLY_TOKENS = 700;
 
@@ -65,10 +82,26 @@ export function buildReportContext(address: string | null, scores: ScoringResult
   });
 }
 
-function buildSystemInstruction(page?: string, reportContext?: string): string {
-  const parts = [SYSTEM_PROMPT];
-  if (page) parts.push(`Halaman yang sedang dibuka pengguna: ${page}`);
-  if (reportContext) parts.push(`Konteks laporan (JSON): ${reportContext}`);
+function buildSystemInstruction(
+  locale: "id" | "en",
+  page?: string,
+  reportContext?: string,
+): string {
+  const parts = [getSystemPrompt(locale)];
+  if (page) {
+    parts.push(
+      locale === "en"
+        ? `Active page: ${page}`
+        : `Halaman yang sedang dibuka pengguna: ${page}`,
+    );
+  }
+  if (reportContext) {
+    parts.push(
+      locale === "en"
+        ? `Report context (JSON): ${reportContext}`
+        : `Konteks laporan (JSON): ${reportContext}`,
+    );
+  }
   return parts.join("\n\n");
 }
 
@@ -102,9 +135,13 @@ async function askGemini(system: string, messages: AssistantMessage[]): Promise<
 
 export async function generateAssistantReply(
   messages: AssistantMessage[],
-  options: { page?: string; reportContext?: string } = {},
+  options: { page?: string; reportContext?: string; locale?: "id" | "en" } = {},
 ): Promise<AssistantReply> {
-  const system = buildSystemInstruction(options.page, options.reportContext);
+  const system = buildSystemInstruction(
+    options.locale ?? "id",
+    options.page,
+    options.reportContext,
+  );
   const providers = [
     { name: "groq" as const, configured: Boolean(process.env.GROQ_API_KEY), ask: askGroq },
     { name: "gemini" as const, configured: Boolean(process.env.GEMINI_API_KEY), ask: askGemini },
@@ -118,13 +155,18 @@ export async function generateAssistantReply(
     }
     try {
       const raw = await provider.ask(system, messages);
-      const reply = raw.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
-      if (reply) return { available: true, provider: provider.name, reply };
-      errors.push(`${provider.name}: empty reply`);
+      const cleaned = raw.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+      if (!cleaned) throw new Error(`Empty ${provider.name} response`);
+      return { available: true, provider: provider.name, reply: cleaned };
     } catch (error) {
       errors.push(`${provider.name}: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
-  return { available: false, provider: null, reply: null, error: errors.join("; ") };
+  return {
+    available: false,
+    provider: null,
+    reply: null,
+    error: errors.join("; "),
+  };
 }

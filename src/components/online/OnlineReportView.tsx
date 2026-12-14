@@ -4,18 +4,23 @@ import {
   AlertTriangle,
   BarChart3,
   Calculator,
-  CheckCircle2,
   ClipboardCheck,
   Database,
   ExternalLink,
-  Lightbulb,
   Loader2,
-  ShieldAlert,
   Sparkles,
   Trash2,
   TrendingUp,
 } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
+import { OnlinePdfDownloadButton } from "@/components/online/OnlinePdfDownloadButton";
+import { AiAdviceCards } from "@/components/report/AiAdviceCards";
+import {
+  buildPresentationSlides,
+  PresentModeButton,
+} from "@/components/report/PresentModeButton";
+import { tx, useLocale } from "@/lib/client/locale";
+import { refreshOnlineCompetitorsAnalysis } from "@/lib/online/refreshCompetitors";
 import { CompetitorForm, CompetitorLinks } from "./CompetitorShop";
 import {
   Bar,
@@ -29,7 +34,7 @@ import {
 } from "recharts";
 import type { AiAdvice } from "@/lib/ai/advisor";
 import { cn, formatNumber, formatRupiah } from "@/lib/client/format";
-import { getOnlineExtras, saveOnlineHistory, updateOnlineExtras } from "@/lib/client/onlineStorage";
+import { getOnlineExtras, updateOnlineExtras } from "@/lib/client/onlineStorage";
 import { useHydrated } from "@/lib/client/useHydrated";
 import type { OnlineAnalysisResult, OnlineBepResult, OnlineCompetitor } from "@/lib/online/types";
 
@@ -85,6 +90,7 @@ function HydratedOnlineReportView({
   reportId,
   onUpdated,
 }: OnlineReportViewProps) {
+  const { locale } = useLocale();
   const isReadonly = mode === "readonly";
   const storageId = reportId ?? analysis.id;
 
@@ -143,33 +149,22 @@ function HydratedOnlineReportView({
     setIsRefreshing(true);
     setRefreshError(null);
     try {
-      const res = await fetch("/api/online/analyze", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          businessIdea: current.businessIdea,
-          nicheId: current.nicheId,
-          platform: current.platform,
-          plannedPrice: current.plannedPrice,
-          hppPerUnit: current.hppPerUnit,
-          packingCostPerUnit: current.packingCostPerUnit,
-          adsPct: current.adsPct,
-          useLiveSerpApi: current.dataSource !== "benchmark",
-          manualCompetitors: customManual,
-        }),
+      const updated = await refreshOnlineCompetitorsAnalysis({
+        current: { ...current, id: storageId },
+        storageId,
+        nextManual: customManual,
+        useLiveSerpApi: current.dataSource !== "benchmark",
       });
-      const json = (await res.json()) as { analysis?: OnlineAnalysisResult; error?: string };
-      if (!res.ok || !json.analysis) {
-        throw new Error(json.error || "Gagal memperbarui analisis online.");
-      }
-      const updated = { ...json.analysis, id: storageId };
       setCurrent(updated);
       setManualCompetitors(updated.competitors.filter((c) => c.isManual));
-      saveOnlineHistory(updated);
       onUpdated?.(updated);
       return true;
     } catch (err) {
-      setRefreshError(err instanceof Error ? err.message : "Gagal memperbarui analisis.");
+      setRefreshError(
+        err instanceof Error
+          ? err.message
+          : tx(locale, "Gagal memperbarui analisis.", "Failed to refresh analysis."),
+      );
       return false;
     } finally {
       setIsRefreshing(false);
@@ -259,10 +254,11 @@ function HydratedOnlineReportView({
 
       const res = await fetch("/api/online/advice", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-locale": locale },
         body: JSON.stringify({
           analysis: current,
           ...(bepPayload ? { bepInput: bepPayload } : {}),
+          locale,
         }),
       });
       const json = (await res.json()) as {
@@ -381,9 +377,56 @@ function HydratedOnlineReportView({
             onClick={() => setActiveTab("advisor")}
             className="mt-3 inline-flex h-8 w-fit items-center rounded-full bg-accent px-3.5 text-xs font-medium text-white hover:bg-accent-hover"
           >
-            Tanya AI Advisor
+            {tx(locale, "Tanya AI Advisor", "Ask AI Advisor")}
           </button>
         </div>
+      </div>
+
+      {/* Action Bar: Present Mode & PDF Export */}
+      <div className="no-print flex flex-wrap items-center justify-end gap-2">
+        <PresentModeButton
+          slides={buildPresentationSlides({
+            locale,
+            mode: "online",
+            title: current.businessIdea,
+            subtitle: `${current.nicheLabel} · ${current.platform}`,
+            score: current.score,
+            scoreLabel: current.label,
+            provenance: `${current.competitors.length} SKU · ${current.dataSource} (${current.diverifikasiPada})`,
+            keyMetrics: [
+              {
+                label: tx(locale, "Harga Rencana", "Planned Price"),
+                value: formatRupiah(current.plannedPrice, locale),
+              },
+              {
+                label: tx(locale, "Margin Bersih", "Net Margin"),
+                value: `${formatRupiah(current.netMarginPerUnit, locale)} (${current.netMarginPct}%)`,
+              },
+              {
+                label: tx(locale, "Median Pasar", "Market Median"),
+                value:
+                  current.hasMarketSample !== false && current.competitors.length > 0
+                    ? formatRupiah(current.priceStats.median, locale)
+                    : "—",
+              },
+              {
+                label: tx(locale, "Balik Modal", "Payback"),
+                value:
+                  bepResult?.bepBulan != null
+                    ? `${formatNumber(bepResult.bepBulan, 1, locale)} ${tx(locale, "bln", "mo")}`
+                    : "—",
+              },
+            ],
+            advice: aiAdvice,
+          })}
+        />
+        <OnlinePdfDownloadButton
+          data={{
+            analysis: current,
+            bepResult,
+            aiAdvice,
+          }}
+        />
       </div>
 
       {/* Tabs */}
@@ -771,7 +814,7 @@ function HydratedOnlineReportView({
             <div className="mercury-card rounded-3xl p-5 sm:p-6">
               <div className="mb-4 flex items-center justify-between">
                 <h4 className="text-base font-medium text-strong">
-                  Strategi Bisnis — {current.businessIdea}
+                  {tx(locale, "Strategi Bisnis", "Business Strategy")} — {current.businessIdea}
                 </h4>
                 {aiProvider && (
                   <span className="rounded-full bg-accent/20 px-2.5 py-0.5 text-[11px] font-medium uppercase text-accent-soft">
@@ -780,43 +823,11 @@ function HydratedOnlineReportView({
                 )}
               </div>
 
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                <div className="rounded-2xl border border-success/30 bg-success-strong/18 p-4">
-                  <div className="flex items-center gap-2 text-sm font-medium text-success">
-                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                    <span>Kelebihan</span>
-                  </div>
-                  <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-body">
-                    {aiAdvice.kelebihan.map((item, idx) => (
-                      <li key={idx}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="rounded-2xl border border-warning/30 bg-warning-strong/18 p-4">
-                  <div className="flex items-center gap-2 text-sm font-medium text-warning">
-                    <ShieldAlert className="h-4 w-4" aria-hidden="true" />
-                    <span>Risiko</span>
-                  </div>
-                  <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-body">
-                    {aiAdvice.risiko.map((item, idx) => (
-                      <li key={idx}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="rounded-2xl border border-accent-soft/30 bg-accent/18 p-4">
-                  <div className="flex items-center gap-2 text-sm font-medium text-accent-soft">
-                    <Lightbulb className="h-4 w-4" aria-hidden="true" />
-                    <span>Strategi Diferensiasi</span>
-                  </div>
-                  <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-body">
-                    {aiAdvice.strategi.map((item, idx) => (
-                      <li key={idx}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
+              <AiAdviceCards
+                advice={aiAdvice}
+                strengthTitleId="Kelebihan"
+                strengthTitleEn="Strengths"
+              />
             </div>
           )}
         </div>

@@ -1,11 +1,13 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Sparkles, Store, Trash2 } from "lucide-react";
+import { FolderKanban, Loader2, Sparkles, Store, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AssistantWidget } from "@/components/assistant/AssistantWidget";
+import { OfflineCompareModal } from "@/components/dashboard/OfflineCompareModal";
+import { PlanManagerDrawer } from "@/components/dashboard/PlanManagerDrawer";
 import {
   deleteUserOnlinePlan,
   fetchCurrentSession,
@@ -13,6 +15,7 @@ import {
   type UserReportSummary,
 } from "@/lib/auth/client";
 import { ApiClientError, deleteReport } from "@/lib/client/api";
+import { tx, useLocale } from "@/lib/client/locale";
 import {
   getOnlineReportById,
   removeOnlineHistoryItem,
@@ -37,11 +40,14 @@ export function DashboardClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
+  const { locale } = useLocale();
   const { plans, isLoading } = usePlanOptions();
   const hydrated = useHydrated();
   const [planToDelete, setPlanToDelete] = useState<PlanOption | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [managerOpen, setManagerOpen] = useState(false);
+  const [compareIds, setCompareIds] = useState<string[]>([]);
 
   const { data: session } = useQuery({
     queryKey: ["auth", "session"],
@@ -216,33 +222,51 @@ export function DashboardClient() {
       {/* Greeting Header */}
       <div className="mb-4">
         <h1 className="text-2xl font-semibold tracking-[-0.02em] text-strong sm:text-[30px]">
-          Halo {firstName},
+          {tx(locale, `Halo ${firstName},`, `Hello ${firstName},`)}
         </h1>
         <p className="mt-0.5 text-base font-medium text-muted sm:text-[19px]">
           {activePlan.model === "offline"
-            ? `Ringkasan analitik rencana ${activePlan.title.toLowerCase()} Anda.`
-            : `Ringkasan analitik rencana toko online ${activePlan.title.toLowerCase()} Anda.`}
+            ? tx(
+                locale,
+                `Ringkasan analitik rencana ${activePlan.title.toLowerCase()} Anda.`,
+                `Analytics summary for your ${activePlan.title.toLowerCase()} plan.`,
+              )
+            : tx(
+                locale,
+                `Ringkasan analitik rencana toko online ${activePlan.title.toLowerCase()} Anda.`,
+                `Analytics summary for your ${activePlan.title.toLowerCase()} online store plan.`,
+              )}
         </p>
       </div>
 
-      <div className="mb-5 flex items-center justify-between gap-3">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold tracking-[-0.01em] text-strong sm:text-[21px]">
           {activePlan.model === "offline"
-            ? "Analitik Mendalam & Komposisi"
-            : "Analitik Niche, Harga & Profit"}
+            ? tx(locale, "Analitik Mendalam & Komposisi", "Deep Analytics & Composition")
+            : tx(locale, "Analitik Niche, Harga & Profit", "Niche, Pricing & Profit Analytics")}
         </h2>
-        <button
-          type="button"
-          onClick={() => {
-            setDeleteError(null);
-            setPlanToDelete(activePlan);
-          }}
-          aria-label={`Hapus rencana ${activePlan.title}`}
-          title={`Hapus rencana ${activePlan.title}`}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted hover:bg-danger-strong/20 hover:text-danger focus-visible:outline-2 focus-visible:outline-danger"
-        >
-          <Trash2 className="h-4 w-4" aria-hidden="true" />
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setManagerOpen(true)}
+            className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3.5 text-xs font-medium"
+          >
+            <FolderKanban className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
+            <span>{tx(locale, "Kelola & Bandingkan", "Manage & Compare")}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setDeleteError(null);
+              setPlanToDelete(activePlan);
+            }}
+            aria-label={tx(locale, `Hapus rencana ${activePlan.title}`, `Delete plan ${activePlan.title}`)}
+            title={tx(locale, `Hapus rencana ${activePlan.title}`, `Delete plan ${activePlan.title}`)}
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted hover:bg-danger-strong/20 hover:text-danger focus-visible:outline-2 focus-visible:outline-danger"
+          >
+            <Trash2 className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       {activePlan.model === "offline" && (
@@ -323,7 +347,7 @@ export function DashboardClient() {
                 onClick={() => setPlanToDelete(null)}
                 className="mercury-btn-frosted inline-flex h-10 items-center rounded-full px-4 text-xs font-medium disabled:opacity-50"
               >
-                Batal
+                {tx(locale, "Batal", "Cancel")}
               </button>
               <button
                 type="button"
@@ -334,18 +358,34 @@ export function DashboardClient() {
                 {isDeleting ? (
                   <>
                     <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                    <span>Menghapus...</span>
+                    <span>{tx(locale, "Menghapus...", "Deleting...")}</span>
                   </>
                 ) : (
                   <>
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Hapus Rencana</span>
+                    <span>{tx(locale, "Hapus Rencana", "Delete Plan")}</span>
                   </>
                 )}
               </button>
             </div>
           </div>
         </div>
+      )}
+
+      <PlanManagerDrawer
+        open={managerOpen}
+        onClose={() => setManagerOpen(false)}
+        activePlanKey={activePlan?.key}
+        onRequestDelete={(plan) => {
+          setDeleteError(null);
+          setPlanToDelete(plan);
+        }}
+        onOpenCompare={(ids) => setCompareIds(ids)}
+        isAuthenticated={session?.status === "authenticated"}
+      />
+
+      {compareIds.length >= 2 && (
+        <OfflineCompareModal reportIds={compareIds} onClose={() => setCompareIds([])} />
       )}
     </main>
   );

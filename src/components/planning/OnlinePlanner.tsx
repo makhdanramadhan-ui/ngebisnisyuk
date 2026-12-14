@@ -20,9 +20,22 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { OnboardingBanner } from "@/components/planning/OnboardingBanner";
+import {
+  PLANNER_SEARCH_EVENT,
+  type PlannerSearchSelectEvent,
+} from "@/components/planning/PlannerSearchDialog";
 import { PlanningPanel } from "@/components/planning/PlanningWorkspace";
 import { saveUserOnlinePlan } from "@/lib/auth/client";
+import {
+  clearDraft,
+  loadDraft,
+  saveDraft,
+  setDraftStatus,
+  type OnlineDraft,
+} from "@/lib/client/drafts";
 import { cn, formatRupiah } from "@/lib/client/format";
+import { tx, useLocale } from "@/lib/client/locale";
 import { saveOnlineHistory } from "@/lib/client/onlineStorage";
 import type { OnlineAnalysisResult, OnlinePlatform } from "@/lib/online/types";
 
@@ -99,8 +112,10 @@ function CostField({
 
 export function OnlinePlanner() {
   const router = useRouter();
+  const { locale } = useLocale();
   const comboboxRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const draftHydratedRef = useRef(false);
 
   const {
     data: benchmarksData,
@@ -118,21 +133,93 @@ export function OnlinePlanner() {
 
   const niches = useMemo(() => benchmarksData?.niches ?? [], [benchmarksData]);
 
+  const [initialDraft] = useState<OnlineDraft | null>(() => loadDraft<OnlineDraft>("online"));
   const [nicheSearch, setNicheSearch] = useState("");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(0);
 
-  const [selectedNicheId, setSelectedNicheId] = useState("fashion-muslim");
-  const [businessIdea, setBusinessIdea] = useState("");
-  const [platform, setPlatform] = useState<OnlinePlatform>("keduanya");
-  const [plannedPrice, setPlannedPrice] = useState("45000");
-  const [hppPerUnit, setHppPerUnit] = useState("20000");
-  const [packingCost, setPackingCost] = useState("2500");
-  const [adsPct, setAdsPct] = useState("5");
-  const [useLiveSerpApi, setUseLiveSerpApi] = useState(false);
+  const [selectedNicheId, setSelectedNicheId] = useState(
+    () => initialDraft?.nicheId || "fashion-muslim",
+  );
+  const [businessIdea, setBusinessIdea] = useState(() => initialDraft?.businessIdea ?? "");
+  const [platform, setPlatform] = useState<OnlinePlatform>(
+    () => initialDraft?.platform ?? "keduanya",
+  );
+  const [plannedPrice, setPlannedPrice] = useState(() => initialDraft?.plannedPrice ?? "45000");
+  const [hppPerUnit, setHppPerUnit] = useState(() => initialDraft?.hppPerUnit ?? "20000");
+  const [packingCost, setPackingCost] = useState(
+    () => initialDraft?.packingCostPerUnit ?? "2500",
+  );
+  const [adsPct, setAdsPct] = useState(() => initialDraft?.adsPct ?? "5");
+  const [useLiveSerpApi, setUseLiveSerpApi] = useState(
+    () => initialDraft?.useLiveSerpApi ?? false,
+  );
 
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analyzeError, setAnalyzeError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!initialDraft) {
+      setDraftStatus("idle", null);
+    }
+    draftHydratedRef.current = true;
+  }, [initialDraft]);
+
+  useEffect(() => {
+    if (!draftHydratedRef.current) return;
+    setDraftStatus("saving");
+    const timer = setTimeout(() => {
+      saveDraft<OnlineDraft>("online", {
+        businessIdea,
+        nicheId: selectedNicheId,
+        platform,
+        plannedPrice,
+        hppPerUnit,
+        packingCostPerUnit: packingCost,
+        adsPct,
+        useLiveSerpApi,
+        savedAt: new Date().toISOString(),
+      });
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [
+    businessIdea,
+    selectedNicheId,
+    platform,
+    plannedPrice,
+    hppPerUnit,
+    packingCost,
+    adsPct,
+    useLiveSerpApi,
+  ]);
+
+  useEffect(() => {
+    function handleSearchEvent(event: Event) {
+      const detail = (event as CustomEvent<PlannerSearchSelectEvent>).detail;
+      if (!detail) return;
+      if (detail.type === "niche") {
+        const matched = niches.find((n) => n.id === detail.nicheId);
+        setSelectedNicheId(detail.nicheId);
+        if (matched) {
+          setNicheSearch(matched.label);
+          setBusinessIdea(matched.contohProduk.split(",")[0]?.trim() || matched.label);
+        }
+      } else if (detail.type === "reset-draft") {
+        clearDraft("online");
+        setSelectedNicheId("fashion-muslim");
+        setBusinessIdea("");
+        setNicheSearch("");
+        setPlatform("keduanya");
+        setPlannedPrice("45000");
+        setHppPerUnit("20000");
+        setPackingCost("2500");
+        setAdsPct("5");
+        setUseLiveSerpApi(false);
+      }
+    }
+    window.addEventListener(PLANNER_SEARCH_EVENT, handleSearchEvent);
+    return () => window.removeEventListener(PLANNER_SEARCH_EVENT, handleSearchEvent);
+  }, [niches]);
 
   const filteredNiches = useMemo(() => {
     const q = nicheSearch.trim().toLowerCase();
@@ -308,6 +395,7 @@ export function OnlinePlanner() {
 
       await saveUserOnlinePlan({ analysis: json.analysis });
       saveOnlineHistory(json.analysis);
+      clearDraft("online");
       router.push(`/dashboard?plan=online:${json.analysis.id}`);
     } catch (err) {
       setAnalyzeError(err instanceof Error ? err.message : "Terjadi kesalahan saat analisis.");
@@ -323,27 +411,47 @@ export function OnlinePlanner() {
   const potentialScore = selectedNicheMeta?.trendScore ?? 0;
   const priceLabel =
     Number.isFinite(Number(plannedPrice)) && Number(plannedPrice) > 0
-      ? formatRupiah(Number(plannedPrice))
-      : "Belum diisi";
+      ? formatRupiah(Number(plannedPrice), locale)
+      : tx(locale, "Belum diisi", "Not set");
   const hppLabel =
     Number.isFinite(Number(hppPerUnit)) && Number(hppPerUnit) >= 0
-      ? formatRupiah(Number(hppPerUnit))
-      : "Belum diisi";
+      ? formatRupiah(Number(hppPerUnit), locale)
+      : tx(locale, "Belum diisi", "Not set");
 
   return (
-    <form
-      onSubmit={handleFormSubmit}
-      className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_390px]"
-    >
-      <PlanningPanel className="min-w-0 p-5 sm:p-6">
-        <div>
-          <h2 className="text-lg font-medium tracking-[-0.01em] text-strong sm:text-xl">
-            Temukan niche yang layak
-          </h2>
-          <p className="mt-1 max-w-[52ch] text-xs leading-relaxed text-muted">
-            Cari ceruk pasar, pilih marketplace, lalu uji harga dan margin.
-          </p>
-        </div>
+    <div>
+      <OnboardingBanner
+        surface="online"
+        titleId="Panduan cepat Mode Online"
+        titleEn="Quick guide for Online Mode"
+        stepsId={[
+          "Pilih atau cari niche produk marketplace",
+          "Tentukan platform (Shopee/Tokopedia/Keduanya) & atur harga jual, HPP, packing, iklan",
+          "Klik Mulai Analisis untuk cek margin bersih, kompetitor & BEP (Ctrl+K untuk cari cepat)",
+        ]}
+        stepsEn={[
+          "Pick or search a marketplace product niche",
+          "Select platform (Shopee/Tokopedia/Both) & enter price, COGS, packing, ads",
+          "Click Start Analysis to check net margin, competitors & BEP (Ctrl+K for quick search)",
+        ]}
+      />
+      <form
+        onSubmit={handleFormSubmit}
+        className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_390px]"
+      >
+        <PlanningPanel className="min-w-0 p-5 sm:p-6">
+          <div>
+            <h2 className="text-lg font-medium tracking-[-0.01em] text-strong sm:text-xl">
+              {tx(locale, "Temukan niche yang layak", "Find a viable niche")}
+            </h2>
+            <p className="mt-1 max-w-[52ch] text-xs leading-relaxed text-muted">
+              {tx(
+                locale,
+                "Cari ceruk pasar, pilih marketplace, lalu uji harga dan margin.",
+                "Search market niches, pick a marketplace, and test price and margin.",
+              )}
+            </p>
+          </div>
 
         <div className="mt-4">
           <label htmlFor="niche-combobox" className="sr-only">
@@ -855,20 +963,21 @@ export function OnlinePlanner() {
             {isAnalyzing ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                <span>Menganalisis pasar online...</span>
+                <span>{tx(locale, "Menganalisis pasar online...", "Analyzing online market...")}</span>
               </>
             ) : (
               <>
-                <span>Mulai Analisis</span>
+                <span>{tx(locale, "Mulai Analisis", "Start Analysis")}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </>
             )}
           </button>
           <p className="text-center text-[10px] text-muted">
-            Simulasi margin akan disimpan sebagai draft
+            {tx(locale, "Simulasi margin disimpan otomatis sebagai draft", "Margin simulation auto-saved as draft")}
           </p>
         </div>
       </div>
     </form>
+    </div>
   );
 }

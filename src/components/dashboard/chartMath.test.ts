@@ -211,9 +211,11 @@ describe("dashboard chartMath helpers", () => {
     };
 
     const donut = buildOnlineUnitDonut(mockOnline);
-    expect(donut).toHaveLength(4);
+    expect(donut).toHaveLength(5);
     expect(donut[1]?.label).toBe("Laba Bersih");
     expect(donut[1]?.pct).toBe(38);
+    expect(donut[2]).toMatchObject({ label: "Potongan Admin", value: 4_000, pct: 8 });
+    expect(donut[3]).toMatchObject({ label: "Packing", value: 2_500, pct: 5 });
 
     const scenarios = buildOnlineSensitivityScenarios(mockOnline, {
       biayaTetapBulanan: 1_000_000,

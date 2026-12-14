@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowRight, ChevronDown, Layers, Search } from "lucide-react";
+import { ArrowRight, ChevronDown, Layers, Search, Star } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { cn, formatDateId } from "@/lib/client/format";
+import { tx, useLocale } from "@/lib/client/locale";
 import {
   parsePlanParam,
   planHref,
@@ -19,11 +20,24 @@ function modelLabel(model: PlanOption["model"]): string {
 export function PlanSwitcher() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { locale } = useLocale();
   const { plans, isLoading } = usePlanOptions();
   const [open, setOpen] = useState(false);
+  const [filterQuery, setFilterQuery] = useState("");
   const [jumpValue, setJumpValue] = useState("");
   const [jumpError, setJumpError] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const filteredPlans = useMemo(() => {
+    const q = filterQuery.trim().toLowerCase();
+    if (!q) return plans;
+    return plans.filter(
+      (p) =>
+        p.title.toLowerCase().includes(q) ||
+        p.subtitle.toLowerCase().includes(q) ||
+        p.id.toLowerCase().includes(q),
+    );
+  }, [filterQuery, plans]);
 
   const activeParam = searchParams.get("plan");
   const activePlan = useMemo(() => {
@@ -79,7 +93,13 @@ export function PlanSwitcher() {
       return;
     }
 
-    setJumpError("Format: offline:<id>, online:<id>, atau ID laporan Offline.");
+    setJumpError(
+      tx(
+        locale,
+        "Format: offline:<id>, online:<id>, atau ID laporan Offline.",
+        "Format: offline:<id>, online:<id>, or Offline report ID.",
+      ),
+    );
   }
 
   return (
@@ -93,7 +113,11 @@ export function PlanSwitcher() {
       >
         <Layers className="h-4 w-4 shrink-0 text-accent-soft" aria-hidden="true" />
         <span className="truncate">
-          {activePlan ? activePlan.title : isLoading ? "Memuat rencana..." : "Pilih Rencana"}
+          {activePlan
+            ? activePlan.title
+            : isLoading
+              ? tx(locale, "Memuat rencana...", "Loading plans...")
+              : tx(locale, "Pilih Rencana", "Select Plan")}
         </span>
         <ChevronDown
           className={cn(
@@ -107,14 +131,30 @@ export function PlanSwitcher() {
       {open && (
         <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-[330px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-line/12 bg-surface shadow-[0_24px_64px_-12px_rgba(0,0,0,0.65)]">
           <div className="border-b border-line/10 px-2 pb-2 pt-2">
-            <p className="px-2 pb-1 text-[10px] font-medium uppercase tracking-[0.06em] text-muted">
-              Rencana Anda ({plans.length})
-            </p>
+            <div className="mb-2 flex items-center justify-between px-2">
+              <p className="text-[10px] font-medium uppercase tracking-[0.06em] text-muted">
+                {tx(locale, `Rencana Anda (${plans.length})`, `Your Plans (${plans.length})`)}
+              </p>
+            </div>
+            {plans.length > 3 && (
+              <div className="mb-2 px-1">
+                <input
+                  type="text"
+                  value={filterQuery}
+                  onChange={(e) => setFilterQuery(e.target.value)}
+                  placeholder={tx(locale, "Filter rencana...", "Filter plans...")}
+                  aria-label={tx(locale, "Filter rencana", "Filter plans")}
+                  className="h-8 w-full rounded-lg border border-line/12 bg-raised px-2.5 text-xs text-strong placeholder:text-muted/70 focus:border-accent focus:outline-none"
+                />
+              </div>
+            )}
             <ul role="listbox" className="max-h-[240px] overflow-y-auto">
-              {plans.length === 0 && (
-                <li className="px-2 py-2 text-xs text-muted">Belum ada rencana tersimpan.</li>
+              {filteredPlans.length === 0 && (
+                <li className="px-2 py-2 text-xs text-muted">
+                  {tx(locale, "Belum ada rencana tersimpan.", "No saved plans yet.")}
+                </li>
               )}
-              {plans.map((plan) => {
+              {filteredPlans.map((plan) => {
                 const active = activePlan?.key === plan.key;
                 return (
                   <li key={plan.key}>
@@ -140,6 +180,9 @@ export function PlanSwitcher() {
                           >
                             {modelLabel(plan.model)}
                           </span>
+                          {plan.isFavorite && (
+                            <Star className="h-3 w-3 shrink-0 fill-warning text-warning" aria-hidden="true" />
+                          )}
                           <span className="truncate font-medium">{plan.title}</span>
                         </span>
                         <span className="mt-0.5 block line-clamp-1 text-[11px] text-muted">
@@ -151,7 +194,7 @@ export function PlanSwitcher() {
                           {plan.score != null ? plan.score : "—"}
                         </span>
                         <span className="block text-[10px] text-muted">
-                          {formatDateId(plan.createdAt)}
+                          {formatDateId(plan.updatedAt ?? plan.createdAt, locale)}
                         </span>
                       </span>
                     </Link>
@@ -172,14 +215,18 @@ export function PlanSwitcher() {
                     setJumpValue(e.target.value);
                     setJumpError(null);
                   }}
-                  placeholder="Buka via ID (offline:... / online:...)"
-                  aria-label="Buka rencana via ID"
+                  placeholder={tx(
+                    locale,
+                    "Buka via ID (offline:... / online:...)",
+                    "Open by ID (offline:... / online:...)",
+                  )}
+                  aria-label={tx(locale, "Buka rencana via ID", "Open plan by ID")}
                   className="w-full bg-transparent text-[11px] text-strong placeholder:text-muted/70 focus:outline-none"
                 />
               </div>
               <button
                 type="submit"
-                aria-label="Buka rencana"
+                aria-label={tx(locale, "Buka rencana", "Open plan")}
                 className="mercury-btn-primary inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
               >
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -189,9 +236,10 @@ export function PlanSwitcher() {
 
             <Link
               href="/planning"
+              onClick={() => setOpen(false)}
               className="mt-2 flex h-9 items-center justify-center gap-1.5 rounded-xl border border-dashed border-line/15 text-xs font-medium text-accent-soft transition-colors hover:border-accent-soft/50 hover:text-white"
             >
-              <span>+ Rencana Baru</span>
+              <span>{tx(locale, "+ Rencana Baru", "+ New Plan")}</span>
             </Link>
           </div>
         </div>

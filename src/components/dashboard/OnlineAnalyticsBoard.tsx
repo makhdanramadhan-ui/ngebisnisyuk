@@ -3,17 +3,26 @@
 import {
   AlertTriangle,
   Calculator,
-  CheckCircle2,
   ExternalLink,
-  Lightbulb,
   Loader2,
-  ShieldAlert,
   Sparkles,
   Trash2,
   TrendingUp,
 } from "lucide-react";
 import Link from "next/link";
 import { CompetitorForm, CompetitorLinks } from "@/components/online/CompetitorShop";
+import { OnlinePdfDownloadButton } from "@/components/online/OnlinePdfDownloadButton";
+import { AnalysisHistoryPanel } from "@/components/report/AnalysisHistoryPanel";
+import { AiAdviceCards } from "@/components/report/AiAdviceCards";
+import {
+  buildPresentationSlides,
+  PresentModeButton,
+} from "@/components/report/PresentModeButton";
+import {
+  appendAnalysisHistory,
+  type AnalysisHistoryEntry,
+} from "@/lib/client/analysisHistory";
+import { patchOnlinePlan } from "@/lib/client/api";
 import { useMemo, useState, type FormEvent } from "react";
 import {
   Bar,
@@ -25,9 +34,12 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { ScenarioAndPricingSummary } from "@/components/finance/ScenarioAndPricingSummary";
 import type { AiAdvice } from "@/lib/ai/advisor";
 import { cn, formatNumber, formatRupiah } from "@/lib/client/format";
-import { getOnlineExtras, saveOnlineHistory, updateOnlineExtras } from "@/lib/client/onlineStorage";
+import { tx, useLocale } from "@/lib/client/locale";
+import { refreshOnlineCompetitorsAnalysis } from "@/lib/online/refreshCompetitors";
+import { getOnlineExtras, updateOnlineExtras } from "@/lib/client/onlineStorage";
 import { useHydrated } from "@/lib/client/useHydrated";
 import type { OnlineAnalysisResult, OnlineBepResult, OnlineCompetitor } from "@/lib/online/types";
 import { ChartPreviewModal, type ChartSectionTab } from "./ChartPreviewModal";
@@ -51,16 +63,6 @@ import {
 
 type OnlinePreviewSection =
   "skor" | "peringkat" | "bep" | "histogram" | "struktur" | "sensitivitas" | "advisor";
-
-const ONLINE_MODAL_TABS: readonly ChartSectionTab[] = [
-  { id: "skor", label: "Skor & Pillar Niche" },
-  { id: "peringkat", label: "Perbandingan Harga" },
-  { id: "bep", label: "Kurva & BEP Online" },
-  { id: "histogram", label: "Daftar & +Kompetitor" },
-  { id: "struktur", label: "Struktur Harga Jual" },
-  { id: "sensitivitas", label: "Sensitivitas Order" },
-  { id: "advisor", label: "AI Advisor & Izin" },
-];
 
 const BAR_COLORS = ["#5266EB", "#77C599", "#FC9B6F", "#77BECF", "#9CB4E8", "#FC92B4"] as const;
 
@@ -97,7 +99,17 @@ function HydratedOnlineAnalyticsBoard({
   reportId?: string;
   onUpdated?: (next: OnlineAnalysisResult) => void;
 }) {
+  const { locale } = useLocale();
   const storageId = reportId ?? analysis.id;
+  const modalTabs: readonly ChartSectionTab[] = [
+    { id: "skor", label: tx(locale, "Skor & Pillar Niche", "Score & Niche Pillars") },
+    { id: "peringkat", label: tx(locale, "Perbandingan Harga", "Price Comparison") },
+    { id: "bep", label: tx(locale, "Kurva & BEP Online", "Cashflow & Online BEP") },
+    { id: "histogram", label: tx(locale, "Daftar & +Kompetitor", "List & +Competitor") },
+    { id: "struktur", label: tx(locale, "Struktur Harga Jual", "Price Structure") },
+    { id: "sensitivitas", label: tx(locale, "Sensitivitas Order", "Order Sensitivity") },
+    { id: "advisor", label: tx(locale, "AI Advisor & Izin", "AI Advisor & Permits") },
+  ];
   const [initialExtras] = useState(() => getOnlineExtras(storageId));
 
   const [current, setCurrent] = useState(analysis);
@@ -138,6 +150,21 @@ function HydratedOnlineAnalyticsBoard({
   const [checkedPermits, setCheckedPermits] = useState<Record<string, boolean>>(
     () => initialExtras.checkedPermits ?? {},
   );
+  const [analysisHistory, setAnalysisHistory] = useState<AnalysisHistoryEntry[]>(
+    () => initialExtras.analysisHistory ?? [],
+  );
+
+  function recordHistory(
+    entry: Omit<AnalysisHistoryEntry, "id" | "timestamp">,
+    extraPatch: Record<string, unknown> = {},
+  ) {
+    const nextHistory = appendAnalysisHistory(analysisHistory, entry);
+    setAnalysisHistory(nextHistory);
+    updateOnlineExtras(storageId, { ...extraPatch, analysisHistory: nextHistory });
+    void patchOnlinePlan(storageId, {
+      extras: { ...getOnlineExtras(storageId), ...extraPatch, analysisHistory: nextHistory },
+    }).catch(() => {});
+  }
 
   const histogramBuckets = useMemo(
     () =>
@@ -149,7 +176,11 @@ function HydratedOnlineAnalyticsBoard({
     [current.competitors, current.plannedPrice, current.priceStats.median],
   );
 
-  const unitDonutSegments = useMemo(() => buildOnlineUnitDonut(current), [current]);
+  const hasMarketSample = current.hasMarketSample !== false && current.competitors.length > 0;
+  const unitDonutSegments = useMemo(
+    () => buildOnlineUnitDonut(current, locale),
+    [current, locale],
+  );
 
   const cashflowSeries = useMemo(() => {
     if (!bepInputSaved || !bepResult) return null;
@@ -177,33 +208,45 @@ function HydratedOnlineAnalyticsBoard({
     setIsRefreshing(true);
     setRefreshError(null);
     try {
-      const res = await fetch("/api/online/analyze", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          businessIdea: current.businessIdea,
-          nicheId: current.nicheId,
-          platform: current.platform,
-          plannedPrice: current.plannedPrice,
-          hppPerUnit: current.hppPerUnit,
-          packingCostPerUnit: current.packingCostPerUnit,
-          adsPct: current.adsPct,
-          useLiveSerpApi: current.dataSource !== "benchmark",
-          manualCompetitors: customManual,
-        }),
+      const updated = await refreshOnlineCompetitorsAnalysis({
+        current: { ...current, id: storageId },
+        storageId,
+        nextManual: customManual,
+        useLiveSerpApi: current.dataSource !== "benchmark",
       });
-      const json = (await res.json()) as { analysis?: OnlineAnalysisResult; error?: string };
-      if (!res.ok || !json.analysis) {
-        throw new Error(json.error || "Gagal memperbarui analisis online.");
-      }
-      const updated = { ...json.analysis, id: storageId };
+      const prevCount = current.competitors.length;
       setCurrent(updated);
       setManualCompetitors(updated.competitors.filter((c) => c.isManual));
-      saveOnlineHistory(updated);
+      recordHistory(
+        {
+          event:
+            updated.competitors.length >= prevCount ? "competitor_added" : "competitor_removed",
+          score: updated.score,
+          price: updated.plannedPrice,
+          competitorCount: updated.competitors.length,
+          detail:
+            updated.competitors.length >= prevCount
+              ? tx(
+                  locale,
+                  `Kompetitor diperbarui (${updated.competitors.length} SKU)`,
+                  `Competitors updated (${updated.competitors.length} SKUs)`,
+                )
+              : tx(
+                  locale,
+                  `Kompetitor dihapus (${updated.competitors.length} SKU)`,
+                  `Competitor removed (${updated.competitors.length} SKUs)`,
+                ),
+        },
+        {},
+      );
       onUpdated?.(updated);
       return true;
     } catch (err) {
-      setRefreshError(err instanceof Error ? err.message : "Gagal memperbarui analisis.");
+      setRefreshError(
+        err instanceof Error
+          ? err.message
+          : tx(locale, "Gagal memperbarui analisis.", "Failed to refresh analysis."),
+      );
       return false;
     } finally {
       setIsRefreshing(false);
@@ -269,10 +312,20 @@ function HydratedOnlineAnalyticsBoard({
     setBepResult(nextResult);
     setBepInputSaved(nextInput);
 
-    updateOnlineExtras(storageId, {
-      bepInput: nextInput,
-      bepResult: nextResult,
-    });
+    recordHistory(
+      {
+        event: "bep_simulated",
+        score: current.score,
+        price: current.plannedPrice,
+        competitorCount: current.competitors.length,
+        detail: tx(
+          locale,
+          `Simulasi BEP: ${qtyDay} unit/hr (${nextResult.bepBulan !== null ? `${nextResult.bepBulan} bln` : "belum BEP"})`,
+          `BEP simulated: ${qtyDay} u/day (${nextResult.bepBulan !== null ? `${nextResult.bepBulan} mo` : "unreached"})`,
+        ),
+      },
+      { bepInput: nextInput, bepResult: nextResult },
+    );
   }
 
   async function handleAskOnlineAi() {
@@ -296,10 +349,11 @@ function HydratedOnlineAnalyticsBoard({
 
       const res = await fetch("/api/online/advice", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-locale": locale },
         body: JSON.stringify({
           analysis: current,
           ...(bepPayload ? { bepInput: bepPayload } : {}),
+          locale,
         }),
       });
       const json = (await res.json()) as {
@@ -317,13 +371,22 @@ function HydratedOnlineAnalyticsBoard({
 
       setAiAdvice(json.advice);
       setAiProvider(json.provider ?? null);
-      updateOnlineExtras(storageId, {
-        advice: {
-          advice: json.advice,
-          provider: json.provider ?? null,
-          updatedAt: new Date().toISOString(),
+      recordHistory(
+        {
+          event: "ai_generated",
+          score: current.score,
+          price: current.plannedPrice,
+          competitorCount: current.competitors.length,
+          detail: tx(locale, "Strategi & rencana 30 hari AI dibuat", "AI strategy & 30-day plan generated"),
         },
-      });
+        {
+          advice: {
+            advice: json.advice,
+            provider: json.provider ?? null,
+            updatedAt: new Date().toISOString(),
+          },
+        },
+      );
     } catch {
       setAiNotice("Gagal menghubungi AI Advisor. Coba lagi beberapa saat.");
     } finally {
@@ -462,13 +525,56 @@ function HydratedOnlineAnalyticsBoard({
         <div className="flex flex-wrap items-center gap-2">
           <SharePlanControl planType="online" sourceId={storageId} />
 
+          <PresentModeButton
+            slides={buildPresentationSlides({
+              locale,
+              mode: "online",
+              title: current.businessIdea,
+              subtitle: `${current.nicheLabel} · ${current.platform}`,
+              score: current.score,
+              scoreLabel: current.label,
+              provenance: `${current.competitors.length} SKU · ${current.dataSource} (${current.diverifikasiPada})`,
+              keyMetrics: [
+                {
+                  label: tx(locale, "Harga Rencana", "Planned Price"),
+                  value: formatRupiah(current.plannedPrice, locale),
+                },
+                {
+                  label: tx(locale, "Margin Bersih", "Net Margin"),
+                  value: `${formatRupiah(current.netMarginPerUnit, locale)} (${current.netMarginPct}%)`,
+                },
+                {
+                  label: tx(locale, "Median Pasar", "Market Median"),
+                  value: hasMarketSample ? formatRupiah(current.priceStats.median, locale) : "—",
+                },
+                {
+                  label: tx(locale, "Balik Modal", "Payback"),
+                  value:
+                    bepResult?.bepBulan != null
+                      ? `${formatNumber(bepResult.bepBulan, 1, locale)} ${tx(locale, "bln", "mo")}`
+                      : "—",
+                },
+              ],
+              advice: aiAdvice,
+            })}
+          />
+
           <Link
             href={`/laporan/online/${storageId}`}
             className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium"
           >
-            <span>Laporan Penuh</span>
+            <span>{tx(locale, "Laporan Penuh", "Full Report")}</span>
             <ExternalLink className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
           </Link>
+
+          <OnlinePdfDownloadButton
+            data={{
+              analysis: current,
+              bepInput: bepInputSaved,
+              bepResult,
+              aiAdvice,
+            }}
+          />
         </div>
       </div>
 
@@ -566,16 +672,34 @@ function HydratedOnlineAnalyticsBoard({
             {/* L4: Market Price Histogram */}
             <div className="min-w-0 md:col-span-5">
               <ChartCardButton
-                title="Histogram Harga Kompetitor"
-                subtitle={`Median pasar ${formatRupiah(current.priceStats.median)}`}
+                title={tx(locale, "Histogram Harga Kompetitor", "Competitor Price Histogram")}
+                subtitle={
+                  hasMarketSample
+                    ? tx(
+                        locale,
+                        `Median pasar ${formatRupiah(current.priceStats.median, locale)}`,
+                        `Market median ${formatRupiah(current.priceStats.median, locale)}`,
+                      )
+                    : tx(locale, "Belum ada sampel harga pasar", "No market price samples yet")
+                }
                 onOpen={() => setPreviewSection("histogram")}
               >
-                <PriceHistogramChart
-                  buckets={histogramBuckets}
-                  totalSkus={current.competitors.length}
-                  plannedLabel={`Anda ${Math.round(current.plannedPrice / 1_000)}rb`}
-                  medianLabel={`Med ${Math.round(current.priceStats.median / 1_000)}rb`}
-                />
+                {hasMarketSample ? (
+                  <PriceHistogramChart
+                    buckets={histogramBuckets}
+                    totalSkus={current.competitors.length}
+                    plannedLabel={`${tx(locale, "Anda", "You")} ${Math.round(current.plannedPrice / 1_000)}rb`}
+                    medianLabel={`Med ${Math.round(current.priceStats.median / 1_000)}rb`}
+                  />
+                ) : (
+                  <div className="flex h-[150px] items-center justify-center rounded-2xl border border-dashed border-line/15 px-4 text-center text-xs text-muted">
+                    {tx(
+                      locale,
+                      "Belum ada sampel kompetitor. Klik kartu ini untuk menambah SKU pembanding.",
+                      "No competitor samples yet. Click this card to add comparable SKUs.",
+                    )}
+                  </div>
+                )}
               </ChartCardButton>
             </div>
           </div>
@@ -671,12 +795,20 @@ function HydratedOnlineAnalyticsBoard({
         </div>
       </div>
 
+      <AnalysisHistoryPanel
+        entries={analysisHistory}
+        createdAt={current.createdAt}
+        initialScore={current.score}
+        initialPrice={current.plannedPrice}
+        initialCompetitorCount={current.competitors.length}
+      />
+
       {/* FULL INTERACTIVE PREVIEW MODAL */}
       <ChartPreviewModal
         open={previewSection !== null}
         title={previewSection ? modalMetaMap[previewSection].title : ""}
         subtitle={previewSection ? modalMetaMap[previewSection].subtitle : ""}
-        tabs={ONLINE_MODAL_TABS}
+        tabs={modalTabs}
         activeTab={previewSection ?? "skor"}
         onSelectTab={(tab) => setPreviewSection(tab as OnlinePreviewSection)}
         onClose={() => setPreviewSection(null)}
@@ -944,12 +1076,25 @@ function HydratedOnlineAnalyticsBoard({
                         </p>
                       </div>
                       <div className="rounded-2xl bg-raised p-3.5">
-                        <p className="text-xs text-muted">Potongan Admin + Iklan / Bln</p>
+                        <p className="text-xs text-muted">
+                          {tx(locale, "Potongan Admin + Iklan / Bln", "Admin + Ad Fees / Mo")}
+                        </p>
                         <p className="mt-1 text-lg font-medium tabular-nums text-warning">
-                          {formatRupiah(bepResult.biayaMarketplaceBulanan)}
+                          {formatRupiah(bepResult.biayaMarketplaceBulanan, locale)}
                         </p>
                       </div>
                     </div>
+
+                    <ScenarioAndPricingSummary
+                      initialCapital={Number(modalAwal) || 0}
+                      sellingPrice={current.plannedPrice}
+                      unitVariableCost={current.hppPerUnit + current.packingCostPerUnit}
+                      fixedMonthlyCost={Number(biayaTetap) || 0}
+                      dailyUnits={Number(penjualanPerHari) || 0}
+                      openDaysPerMonth={Number(hariBuka) || 30}
+                      feeAndAdsPct={current.marketplaceFeePct + current.adsPct}
+                      marketMedianPrice={hasMarketSample ? current.priceStats.median : null}
+                    />
                   </div>
                 )}
               </div>
@@ -961,38 +1106,45 @@ function HydratedOnlineAnalyticsBoard({
           <div className="space-y-5">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div className="mercury-card rounded-2xl p-4">
-                <p className="text-xs text-muted">Harga Minimum</p>
+                <p className="text-xs text-muted">{tx(locale, "Harga Minimum", "Minimum Price")}</p>
                 <p className="mt-1 text-lg font-medium tabular-nums text-strong">
-                  {formatRupiah(current.priceStats.min)}
+                  {hasMarketSample ? formatRupiah(current.priceStats.min, locale) : "—"}
                 </p>
               </div>
               <div className="mercury-card rounded-2xl p-4">
-                <p className="text-xs text-muted">Harga Median</p>
+                <p className="text-xs text-muted">{tx(locale, "Harga Median", "Median Price")}</p>
                 <p className="mt-1 text-lg font-medium tabular-nums text-success">
-                  {formatRupiah(current.priceStats.median)}
+                  {hasMarketSample ? formatRupiah(current.priceStats.median, locale) : "—"}
                 </p>
               </div>
               <div className="mercury-card rounded-2xl p-4">
-                <p className="text-xs text-muted">Harga Rencana Anda</p>
+                <p className="text-xs text-muted">{tx(locale, "Harga Rencana Anda", "Your Planned Price")}</p>
                 <p className="mt-1 text-lg font-medium tabular-nums text-accent-soft">
-                  {formatRupiah(current.plannedPrice)}
+                  {formatRupiah(current.plannedPrice, locale)}
                 </p>
               </div>
               <div className="mercury-card rounded-2xl p-4">
-                <p className="text-xs text-muted">Harga Maksimum</p>
+                <p className="text-xs text-muted">{tx(locale, "Harga Maksimum", "Maximum Price")}</p>
                 <p className="mt-1 text-lg font-medium tabular-nums text-strong">
-                  {formatRupiah(current.priceStats.max)}
+                  {hasMarketSample ? formatRupiah(current.priceStats.max, locale) : "—"}
                 </p>
               </div>
             </div>
 
             <div className="mercury-card rounded-3xl p-5 sm:p-6">
               <h3 className="text-base font-medium text-strong">
-                Daftar Produk Kompetitor ({current.competitors.length})
+                {tx(
+                  locale,
+                  `Daftar Produk Kompetitor (${current.competitors.length})`,
+                  `Competitor Products (${current.competitors.length})`,
+                )}
               </h3>
               <p className="mt-0.5 text-xs text-muted">
-                Tambahkan sampel produk dari Shopee/Tokopedia agar histogram dan median harga
-                terperbarui otomatis.
+                {tx(
+                  locale,
+                  "Tambahkan sampel produk dari Shopee/Tokopedia agar histogram dan median harga terperbarui otomatis.",
+                  "Add Shopee/Tokopedia product samples to update the price histogram and market median automatically.",
+                )}
               </p>
 
               <CompetitorForm
@@ -1023,11 +1175,29 @@ function HydratedOnlineAnalyticsBoard({
                             Manual
                           </span>
                         )}
+                        {comp.provenance?.verificationStatus && (
+                          <span
+                            title={`${comp.provenance.sourceName} · ${comp.provenance.verifiedAt}`}
+                            className={cn(
+                              "rounded-full px-2 py-0.5 text-[10px]",
+                              comp.provenance.verificationStatus === "verified"
+                                ? "bg-success/15 text-success"
+                                : "bg-warning/15 text-warning",
+                            )}
+                          >
+                            {comp.provenance.verificationStatus === "verified"
+                              ? tx(locale, "Terverifikasi", "Verified")
+                              : tx(locale, "Belum terverifikasi", "Unverified")}
+                          </span>
+                        )}
                       </div>
                       <p className="mt-0.5 text-muted">
                         <CompetitorLinks item={comp} reportId={storageId} editable />
                         {comp.monthlySold != null
-                          ? ` · ${formatNumber(comp.monthlySold, 0)} terjual/ulasan`
+                          ? ` · ${formatNumber(comp.monthlySold, 0, locale)} ${tx(locale, "terjual/bln", "sold/mo")}`
+                          : ""}
+                        {comp.reviewCount != null
+                          ? ` · ${formatNumber(comp.reviewCount, 0, locale)} ${tx(locale, "ulasan", "reviews")}`
                           : ""}
                         {comp.rating != null ? ` · ★ ${comp.rating}` : ""}
                       </p>
@@ -1170,7 +1340,7 @@ function HydratedOnlineAnalyticsBoard({
               <div className="mercury-card rounded-3xl p-5 sm:p-6">
                 <div className="mb-4 flex items-center justify-between">
                   <h4 className="text-base font-medium text-strong">
-                    Strategi Bisnis: {current.businessIdea}
+                    {tx(locale, "Strategi Bisnis", "Business Strategy")}: {current.businessIdea}
                   </h4>
                   {aiProvider && (
                     <span className="rounded-full bg-accent/20 px-2.5 py-0.5 text-[11px] font-medium uppercase text-accent-soft">
@@ -1179,43 +1349,11 @@ function HydratedOnlineAnalyticsBoard({
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                  <div className="rounded-2xl border border-success/30 bg-success-strong/18 p-4">
-                    <div className="flex items-center gap-2 text-sm font-medium text-success">
-                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                      <span>Kelebihan</span>
-                    </div>
-                    <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-body">
-                      {aiAdvice.kelebihan.map((item, idx) => (
-                        <li key={idx}>{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="rounded-2xl border border-warning/30 bg-warning-strong/18 p-4">
-                    <div className="flex items-center gap-2 text-sm font-medium text-warning">
-                      <ShieldAlert className="h-4 w-4" aria-hidden="true" />
-                      <span>Risiko</span>
-                    </div>
-                    <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-body">
-                      {aiAdvice.risiko.map((item, idx) => (
-                        <li key={idx}>{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="rounded-2xl border border-accent-soft/30 bg-accent/18 p-4">
-                    <div className="flex items-center gap-2 text-sm font-medium text-accent-soft">
-                      <Lightbulb className="h-4 w-4" aria-hidden="true" />
-                      <span>Strategi Diferensiasi</span>
-                    </div>
-                    <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-body">
-                      {aiAdvice.strategi.map((item, idx) => (
-                        <li key={idx}>{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
+                <AiAdviceCards
+                  advice={aiAdvice}
+                  strengthTitleId="Kelebihan"
+                  strengthTitleEn="Strengths"
+                />
               </div>
             )}
 

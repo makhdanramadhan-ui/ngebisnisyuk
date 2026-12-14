@@ -5,29 +5,15 @@ import { useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { loginUser, registerUser, resolvePostLoginPath, sanitizeNextPath } from "@/lib/auth/client";
 import { ApiClientError } from "@/lib/client/api";
+import { tx, useLocale } from "@/lib/client/locale";
 
-const LoginSchema = z.object({
-  email: z.string().trim().email("Masukkan alamat email yang valid"),
-  password: z.string().min(8, "Kata sandi minimal 8 karakter"),
-});
-
-const RegisterSchema = LoginSchema.extend({
-  name: z.string().trim().min(2, "Nama minimal 2 karakter").max(80, "Nama maksimal 80 karakter"),
-});
-
-type LoginFormValues = z.infer<typeof LoginSchema>;
-type RegisterFormValues = z.infer<typeof RegisterSchema>;
-
-const OAUTH_ERROR_MESSAGES: Record<string, string> = {
-  oauth: "Proses masuk dengan Google tidak selesai. Silakan coba lagi.",
-  google_unavailable:
-    "Masuk dengan Google belum tersedia saat ini. Silakan masuk dengan email dan kata sandi.",
-};
+type LoginFormValues = { email: string; password: string };
+type RegisterFormValues = LoginFormValues & { name: string };
 
 type AuthFormCardProps = {
   mode: "login" | "register";
@@ -37,11 +23,47 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
+  const { locale } = useLocale();
+
+  const schema = useMemo(() => {
+    const loginSchema = z.object({
+      email: z
+        .string()
+        .trim()
+        .email(tx(locale, "Masukkan alamat email yang valid", "Enter a valid email address")),
+      password: z
+        .string()
+        .min(8, tx(locale, "Kata sandi minimal 8 karakter", "Password must be at least 8 characters")),
+    });
+    if (mode === "register") {
+      return loginSchema.extend({
+        name: z
+          .string()
+          .trim()
+          .min(2, tx(locale, "Nama minimal 2 karakter", "Name must be at least 2 characters"))
+          .max(80, tx(locale, "Nama maksimal 80 karakter", "Name must be at most 80 characters")),
+      });
+    }
+    return loginSchema;
+  }, [locale, mode]);
+
+  const oauthMessages: Record<string, string> = {
+    oauth: tx(
+      locale,
+      "Proses masuk dengan Google tidak selesai. Silakan coba lagi.",
+      "Google sign-in did not complete. Please try again.",
+    ),
+    google_unavailable: tx(
+      locale,
+      "Masuk dengan Google belum tersedia saat ini. Silakan masuk dengan email dan kata sandi.",
+      "Google sign-in is currently unavailable. Please sign in with email and password.",
+    ),
+  };
 
   const nextParam = searchParams.get("next");
   const nextPath = sanitizeNextPath(nextParam);
   const nextQuerySuffix = nextParam ? `?next=${encodeURIComponent(nextParam)}` : "";
-  const oauthError = OAUTH_ERROR_MESSAGES[searchParams.get("error") ?? ""] ?? null;
+  const oauthError = oauthMessages[searchParams.get("error") ?? ""] ?? null;
 
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -54,7 +76,7 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
     handleSubmit,
     formState: { errors },
   } = useForm<RegisterFormValues>({
-    resolver: zodResolver(isRegister ? RegisterSchema : LoginSchema) as never,
+    resolver: zodResolver(schema) as never,
     defaultValues: {
       name: "",
       email: "",
@@ -87,7 +109,13 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
       if (err instanceof ApiClientError) {
         setServerError(err.message);
       } else {
-        setServerError("Gagal terhubung ke server autentikasi. Coba lagi beberapa saat.");
+        setServerError(
+          tx(
+            locale,
+            "Gagal terhubung ke server autentikasi. Coba lagi beberapa saat.",
+            "Failed to connect to the authentication server. Please try again shortly.",
+          ),
+        );
       }
       setSubmitting(false);
     }
@@ -98,15 +126,27 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
       <div className="mercury-card w-full max-w-[420px] rounded-3xl p-6 sm:p-8">
         <div className="text-center">
           <span className="inline-block rounded-full bg-accent/20 px-3 py-1 text-xs font-medium text-accent-soft">
-            {isRegister ? "Siap Membantu Bisnis Impianmu" : "Selamat Datang Kembali"}
+            {isRegister
+              ? tx(locale, "Siap Membantu Bisnis Impianmu", "Ready to Build Your Dream Business")
+              : tx(locale, "Selamat Datang Kembali", "Welcome Back")}
           </span>
           <h1 className="mt-3 text-2xl font-medium text-strong">
-            {isRegister ? "Buat akun Ngebisnisyuk!" : "Masuk ke Ngebisnisyuk!"}
+            {isRegister
+              ? tx(locale, "Buat akun Ngebisnisyuk!", "Create a Ngebisnisyuk! account")
+              : tx(locale, "Masuk ke Ngebisnisyuk!", "Sign in to Ngebisnisyuk!")}
           </h1>
           <p className="mt-1.5 text-sm text-muted">
             {isRegister
-              ? "Mulai rancang bisnis Anda—simpan rencana lokasi, simulasi BEP, dan laporan PDF."
-              : "Lanjutkan perencanaan bisnis dan buka laporan Anda."}
+              ? tx(
+                  locale,
+                  "Mulai rancang bisnis Anda—simpan rencana lokasi, simulasi BEP, dan laporan PDF.",
+                  "Start planning your business—save location plans, BEP simulations, and PDF reports.",
+                )
+              : tx(
+                  locale,
+                  "Lanjutkan perencanaan bisnis dan buka laporan Anda.",
+                  "Continue your business planning and open your saved reports.",
+                )}
           </p>
         </div>
 
@@ -114,13 +154,13 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
           {isRegister && (
             <div>
               <label htmlFor="auth-name" className="block text-xs font-medium text-body">
-                Nama Lengkap
+                {tx(locale, "Nama Lengkap", "Full Name")}
               </label>
               <input
                 id="auth-name"
                 type="text"
                 autoComplete="name"
-                placeholder="Contoh: Budi Santoso"
+                placeholder={tx(locale, "Contoh: Budi Santoso", "e.g. Budi Santoso")}
                 {...register("name")}
                 className="mt-1 h-11 w-full rounded-xl border border-line/15 bg-raised px-3.5 text-sm text-strong placeholder:text-muted/50 focus-visible:outline-2 focus-visible:outline-accent-soft"
               />
@@ -136,7 +176,7 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
               id="auth-email"
               type="email"
               autoComplete="email"
-              placeholder="nama@email.com"
+              placeholder={tx(locale, "nama@email.com", "name@email.com")}
               {...register("email")}
               className="mt-1 h-11 w-full rounded-xl border border-line/15 bg-raised px-3.5 text-sm text-strong placeholder:text-muted/50 focus-visible:outline-2 focus-visible:outline-accent-soft"
             />
@@ -145,21 +185,25 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
 
           <div>
             <label htmlFor="auth-password" className="block text-xs font-medium text-body">
-              Kata Sandi
+              {tx(locale, "Kata Sandi", "Password")}
             </label>
             <div className="relative mt-1">
               <input
                 id="auth-password"
                 type={showPassword ? "text" : "password"}
                 autoComplete={isRegister ? "new-password" : "current-password"}
-                placeholder="Minimal 8 karakter"
+                placeholder={tx(locale, "Minimal 8 karakter", "At least 8 characters")}
                 {...register("password")}
                 className="h-11 w-full rounded-xl border border-line/15 bg-raised pl-3.5 pr-11 text-sm text-strong placeholder:text-muted/50 focus-visible:outline-2 focus-visible:outline-accent-soft"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                aria-label={
+                  showPassword
+                    ? tx(locale, "Sembunyikan kata sandi", "Hide password")
+                    : tx(locale, "Tampilkan kata sandi", "Show password")
+                }
                 className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted hover:bg-line/10"
               >
                 {showPassword ? (
@@ -192,11 +236,15 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
             {submitting ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                <span>{isRegister ? "Membuat Akun..." : "Memeriksa Akun..."}</span>
+                <span>
+                  {isRegister
+                    ? tx(locale, "Membuat Akun...", "Creating Account...")
+                    : tx(locale, "Memeriksa Akun...", "Signing In...")}
+                </span>
               </>
             ) : (
               <>
-                <span>{isRegister ? "Buat Akun" : "Masuk"}</span>
+                <span>{isRegister ? tx(locale, "Buat Akun", "Create Account") : tx(locale, "Masuk", "Sign In")}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </>
             )}
@@ -205,7 +253,7 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
 
         <div className="my-5 flex items-center gap-3 text-xs text-muted/70" role="separator">
           <span className="h-px flex-1 bg-line/10" />
-          <span>atau</span>
+          <span>{tx(locale, "atau", "or")}</span>
           <span className="h-px flex-1 bg-line/10" />
         </div>
 
@@ -233,23 +281,27 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
               d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
             />
           </svg>
-          <span>{isRegister ? "Daftar dengan Google" : "Masuk dengan Google"}</span>
+          <span>
+            {isRegister
+              ? tx(locale, "Daftar dengan Google", "Sign up with Google")
+              : tx(locale, "Masuk dengan Google", "Sign in with Google")}
+          </span>
         </a>
 
         <p className="mt-3 text-center text-[11px] leading-relaxed text-muted/75">
-          Dengan melanjutkan, Anda menyetujui{" "}
+          {tx(locale, "Dengan melanjutkan, Anda menyetujui ", "By continuing, you agree to our ")}
           <Link
             href="/ketentuan"
             className="text-accent-soft underline-offset-2 hover:text-strong hover:underline"
           >
-            Syarat &amp; Ketentuan
+            {tx(locale, "Syarat & Ketentuan", "Terms & Conditions")}
           </Link>{" "}
-          serta{" "}
+          {tx(locale, "serta ", "and ")}
           <Link
             href="/privasi"
             className="text-accent-soft underline-offset-2 hover:text-strong hover:underline"
           >
-            Kebijakan Privasi
+            {tx(locale, "Kebijakan Privasi", "Privacy Policy")}
           </Link>
           .
         </p>
@@ -257,22 +309,22 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
         <div className="mt-6 border-t border-line/10 pt-5 text-center text-xs text-muted">
           {isRegister ? (
             <p>
-              Sudah punya akun?{" "}
+              {tx(locale, "Sudah punya akun?", "Already have an account?")}{" "}
               <Link
                 href={`/masuk${nextQuerySuffix}`}
                 className="font-medium text-accent-soft hover:text-strong"
               >
-                Masuk di sini
+                {tx(locale, "Masuk di sini", "Sign in here")}
               </Link>
             </p>
           ) : (
             <p>
-              Belum punya akun?{" "}
+              {tx(locale, "Belum punya akun?", "Don't have an account?")}{" "}
               <Link
                 href={`/daftar${nextQuerySuffix}`}
                 className="font-medium text-accent-soft hover:text-strong"
               >
-                Buat akun gratis
+                {tx(locale, "Buat akun gratis", "Create a free account")}
               </Link>
             </p>
           )}

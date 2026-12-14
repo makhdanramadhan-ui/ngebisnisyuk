@@ -5,21 +5,35 @@ import type { BreakEvenResult } from "@/lib/finance/breakEven";
 import { BreakEvenInputSchema } from "@/lib/finance/breakEven";
 import type { ConfidenceLevel, ScoringResult } from "@/lib/scoring";
 
+export const AdviceLocaleSchema = z.enum(["id", "en"]);
+export type AdviceLocale = z.infer<typeof AdviceLocaleSchema>;
+
 export const AdviceBodySchema = z
   .object({
     jenis: z.string().trim().max(100).optional(),
     modal: z.number().nonnegative().optional(),
     target: z.string().trim().max(100).optional(),
     simulasi: BreakEvenInputSchema.optional(),
+    locale: AdviceLocaleSchema.optional(),
   })
   .optional();
+
+export const ActionWeekSchema = z.object({
+  minggu: z.string().min(1),
+  fokus: z.string().min(1),
+  target: z.string().min(1),
+  langkah: z.array(z.string().min(1)).min(1).max(4),
+});
 
 export const AiAdviceSchema = z.object({
   kelebihan: z.array(z.string().min(1)).min(1).max(6),
   risiko: z.array(z.string().min(1)).min(1).max(6),
   strategi: z.array(z.string().min(1)).min(1).max(6),
+  rencana30Hari: z.array(ActionWeekSchema).min(1).max(4).optional(),
+  locale: AdviceLocaleSchema.optional(),
 });
 
+export type ActionWeekPlan = z.infer<typeof ActionWeekSchema>;
 export type AiAdvice = z.infer<typeof AiAdviceSchema>;
 
 export type BusinessPlanInput = {
@@ -57,14 +71,29 @@ export type AiAdvisorResult =
       error: string;
     };
 
-const SYSTEM_PROMPT = `Kamu adalah konsultan bisnis UMKM di Indonesia.
+function getSystemPrompt(locale: AdviceLocale): string {
+  if (locale === "en") {
+    return `You are an Indonesian MSME business consultant.
+Explain the location analysis results in clear, concise, concrete English.
+Mandatory rules:
+1. ONLY use numbers present in the input JSON (scores, demand, supply, competitor counts, density_per_km2, radius_km, and all numbers in simulasi if provided). Never invent new numbers.
+2. If simulasi is provided, accurately cite break-even numbers (omzetBulanan, labaBersihBulanan, bepBulan, unitImpasPerBulan, status).
+3. Include a grounded 30-day execution plan ("rencana30Hari") with 4 weekly milestones ("Week 1" to "Week 4") tied directly to the location, competitors, permits, and break-even targets in the JSON.
+4. Reply ONLY with valid JSON without markdown or extra text matching:
+{"kelebihan": ["..."], "risiko": ["..."], "strategi": ["..."], "rencana30Hari": [{"minggu": "Week 1", "fokus": "...", "target": "...", "langkah": ["...", "..."]}]}
+Each array kelebihan/risiko/strategi should have 2-4 concise bullets.`;
+  }
+
+  return `Kamu adalah konsultan bisnis UMKM di Indonesia.
 Tugasmu menjelaskan hasil analisis lokasi dalam bahasa Indonesia yang ringkas, jelas, dan konkret.
 Aturan wajib:
 1. HANYA gunakan angka yang ada di JSON input (skor, permintaan, persaingan, jumlah_kompetitor, kepadatan_per_km2, radius_km, serta seluruh angka pada objek simulasi jika tersedia). Jangan pernah mengarang angka baru.
 2. Jika objek simulasi tersedia, sebutkan angka hasil simulasi balik modal (seperti omzetBulanan, labaBersihBulanan, bepBulan, unitImpasPerBulan, status) secara akurat dalam penjelasanmu.
-3. Jawab HANYA dengan JSON valid tanpa markdown atau teks tambahan, sesuai skema:
-{"kelebihan": ["..."], "risiko": ["..."], "strategi": ["..."]}
-Masing-masing berisi 2-4 poin singkat.`;
+3. Sertakan rencana aksi 30 hari ("rencana30Hari") berisi 4 tonggak mingguan ("Minggu 1" s.d. "Minggu 4") yang terhubung langsung ke lokasi, kompetitor, perizinan, dan target BEP di JSON.
+4. Jawab HANYA dengan JSON valid tanpa markdown atau teks tambahan, sesuai skema:
+{"kelebihan": ["..."], "risiko": ["..."], "strategi": ["..."], "rencana30Hari": [{"minggu": "Minggu 1", "fokus": "...", "target": "...", "langkah": ["...", "..."]}]}
+Masing-masing kelebihan/risiko/strategi berisi 2-4 poin singkat.`;
+}
 
 export function buildAiPayload(
   address: string | null,
@@ -98,7 +127,7 @@ function parseAndValidateAdvice(rawText: string): AiAdvice {
   return AiAdviceSchema.parse(parsed);
 }
 
-async function callGroqOnce(userContent: string): Promise<string> {
+async function callGroqOnce(userContent: string, locale: AdviceLocale): Promise<string> {
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
     throw new Error("GROQ_API_KEY not configured");
@@ -110,10 +139,10 @@ async function callGroqOnce(userContent: string): Promise<string> {
   const completion = await client.chat.completions.create({
     model,
     temperature: 0.3,
-    max_tokens: 700,
+    max_tokens: 1100,
     response_format: { type: "json_object" },
     messages: [
-      { role: "system", content: SYSTEM_PROMPT },
+      { role: "system", content: getSystemPrompt(locale) },
       { role: "user", content: userContent },
     ],
   });
@@ -125,7 +154,7 @@ async function callGroqOnce(userContent: string): Promise<string> {
   return text;
 }
 
-async function callGeminiOnce(userContent: string): Promise<string> {
+async function callGeminiOnce(userContent: string, locale: AdviceLocale): Promise<string> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY not configured");
@@ -136,10 +165,10 @@ async function callGeminiOnce(userContent: string): Promise<string> {
 
   const response = await ai.models.generateContent({
     model,
-    contents: `${SYSTEM_PROMPT}\n\nData analisis:\n${userContent}`,
+    contents: `${getSystemPrompt(locale)}\n\nData analisis:\n${userContent}`,
     config: {
       temperature: 0.3,
-      maxOutputTokens: 1500,
+      maxOutputTokens: 1800,
       responseMimeType: "application/json",
     },
   });
@@ -152,26 +181,30 @@ async function callGeminiOnce(userContent: string): Promise<string> {
 }
 
 async function tryProviderWithRetry(
-  caller: (prompt: string) => Promise<string>,
+  caller: (prompt: string, locale: AdviceLocale) => Promise<string>,
   payloadJson: string,
+  locale: AdviceLocale,
 ): Promise<AiAdvice> {
-  const firstRaw = await caller(payloadJson);
+  const firstRaw = await caller(payloadJson, locale);
   try {
     return parseAndValidateAdvice(firstRaw);
   } catch {
-    const retryPrompt = `${payloadJson}\n\nOutput sebelumnya tidak sesuai skema JSON. Kembalikan JSON valid dengan kunci kelebihan, risiko, strategi (masing-masing array string tidak kosong).`;
-    const secondRaw = await caller(retryPrompt);
+    const retryPrompt = `${payloadJson}\n\nPrevious output did not match the required JSON schema. Return valid JSON with keys kelebihan, risiko, strategi (non-empty string arrays) and optional rencana30Hari.`;
+    const secondRaw = await caller(retryPrompt, locale);
     return parseAndValidateAdvice(secondRaw);
   }
 }
 
-export async function generateBusinessAdvice(payload: AiInputPayload): Promise<AiAdvisorResult> {
+export async function generateBusinessAdvice(
+  payload: AiInputPayload,
+  locale: AdviceLocale = "id",
+): Promise<AiAdvisorResult> {
   const payloadJson = JSON.stringify(payload);
   const errors: string[] = [];
 
   if (process.env.GROQ_API_KEY) {
     try {
-      const advice = await tryProviderWithRetry(callGroqOnce, payloadJson);
+      const advice = await tryProviderWithRetry(callGroqOnce, payloadJson, locale);
       return { available: true, provider: "groq", advice };
     } catch (error) {
       errors.push(`Groq: ${error instanceof Error ? error.message : String(error)}`);
@@ -182,7 +215,7 @@ export async function generateBusinessAdvice(payload: AiInputPayload): Promise<A
 
   if (process.env.GEMINI_API_KEY) {
     try {
-      const advice = await tryProviderWithRetry(callGeminiOnce, payloadJson);
+      const advice = await tryProviderWithRetry(callGeminiOnce, payloadJson, locale);
       return { available: true, provider: "gemini", advice };
     } catch (error) {
       errors.push(`Gemini: ${error instanceof Error ? error.message : String(error)}`);

@@ -4,6 +4,7 @@ import { ArrowRight, ChevronDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { tx, useLocale } from "@/lib/client/locale";
 import { LaptopScreenDashboard } from "./LaptopScreenDashboard";
 
 const PHOTO = { width: 1717, height: 916 } as const;
@@ -105,6 +106,7 @@ type HeroLaptopZoomProps = {
 };
 
 export function HeroLaptopZoom({ isAuthenticated }: HeroLaptopZoomProps) {
+  const { locale } = useLocale();
   const trackRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
@@ -231,7 +233,7 @@ export function HeroLaptopZoom({ isAuthenticated }: HeroLaptopZoomProps) {
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_42%_at_50%_30%,rgba(18,16,34,0.5),rgba(18,16,34,0)_72%),linear-gradient(180deg,rgba(18,16,34,0.55)_0%,rgba(18,16,34,0.2)_40%,rgba(18,16,34,0)_58%,rgba(18,16,34,0.35)_100%)]"
         >
           <div className="absolute inset-x-0 bottom-6 flex flex-col items-center gap-1 text-xs font-medium tracking-wide text-white/75 motion-reduce:hidden">
-            <span>Gulir untuk masuk</span>
+            <span>{tx(locale, "Gulir untuk masuk", "Scroll to explore")}</span>
             <ChevronDown className="h-4 w-4 animate-bounce" />
           </div>
         </div>
@@ -254,12 +256,18 @@ export function HeroLaptopZoom({ isAuthenticated }: HeroLaptopZoomProps) {
             id="hero-title"
             className="text-[clamp(32px,4.4vw,56px)] font-medium leading-[1.1] tracking-[-0.02em] [text-shadow:0_2px_20px_rgba(18,16,34,0.5)]"
           >
-            Bangun bisnis Anda <span className="block text-[#d6dbff]">dengan langkah pasti.</span>
+            {tx(locale, "Bangun bisnis Anda ", "Build your business ")}{" "}
+            <span className="block text-[#d6dbff]">
+              {tx(locale, "dengan langkah pasti.", "with clear, measured steps.")}
+            </span>
           </h1>
 
           <p className="mt-4 max-w-2xl text-base leading-[1.55] text-white/90 [text-shadow:0_1px_10px_rgba(18,16,34,0.6)] sm:text-lg">
-            Pilih lokasi, hitung modal dan balik modal, susun strategi AI, sampai siapkan izin
-            usaha. Semua dalam satu rencana bisnis berbasis data.
+            {tx(
+              locale,
+              "Pilih lokasi atau niche marketplace, hitung modal dan balik modal, susun strategi AI, sampai siapkan izin usaha. Semua dalam satu rencana bisnis berbasis data.",
+              "Pick a location or marketplace niche, calculate capital and break-even, build AI strategy, and prepare permits. All in one data-driven business plan.",
+            )}
           </p>
 
           <div className="mt-7 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
@@ -268,7 +276,7 @@ export function HeroLaptopZoom({ isAuthenticated }: HeroLaptopZoomProps) {
                 href="/dashboard"
                 className="mercury-btn-primary inline-flex h-12 w-full items-center justify-center gap-2 rounded-4xl px-7 text-sm font-medium shadow-lg shadow-accent/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:w-auto"
               >
-                <span>Buka Dashboard</span>
+                <span>{tx(locale, "Buka Dashboard", "Open Dashboard")}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             ) : (
@@ -277,14 +285,14 @@ export function HeroLaptopZoom({ isAuthenticated }: HeroLaptopZoomProps) {
                   href="/daftar"
                   className="mercury-btn-primary inline-flex h-12 w-full items-center justify-center gap-2 rounded-4xl px-7 text-sm font-medium shadow-lg shadow-accent/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:w-auto"
                 >
-                  <span>Buat Akun Gratis</span>
+                  <span>{tx(locale, "Buat Akun Gratis", "Create Free Account")}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/masuk"
                   className="inline-flex h-12 w-full items-center justify-center rounded-4xl border border-white/25 bg-white/10 px-7 text-sm font-medium text-white backdrop-blur-[20px] transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:w-auto"
                 >
-                  Masuk
+                  {tx(locale, "Masuk", "Sign In")}
                 </Link>
               </>
             )}

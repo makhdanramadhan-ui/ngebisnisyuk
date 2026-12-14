@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ViewTransition } from "react";
 import { IBM_Plex_Mono, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import { QueryProvider } from "@/components/providers/QueryProvider";
+import { LOCALE_INIT_SCRIPT } from "@/lib/client/locale";
 import { THEME_INIT_SCRIPT } from "@/lib/client/theme";
 import "./globals.css";
 
@@ -59,12 +60,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="id"
+      data-locale="id"
       data-theme="dark"
       suppressHydrationWarning
       className={`${plusJakartaSans.variable} ${newsreader.variable} ${ibmPlexMono.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: LOCALE_INIT_SCRIPT }} />
       </head>
       <body className="min-h-full bg-canvas text-body font-sans selection:bg-accent/30 selection:text-strong">
         <QueryProvider>

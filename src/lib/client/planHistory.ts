@@ -19,6 +19,9 @@ export type PlanOption = {
   subtitle: string;
   score: number | null;
   createdAt: string;
+  updatedAt?: string;
+  isFavorite?: boolean;
+  isArchived?: boolean;
 };
 
 const EMPTY_PLANS: PlanOption[] = [];
@@ -61,6 +64,9 @@ export function getLocalPlansSnapshot(): PlanOption[] {
       subtitle: item.address,
       score: item.topScore,
       createdAt: item.createdAt,
+      updatedAt: item.createdAt,
+      isFavorite: false,
+      isArchived: false,
     });
   }
 
@@ -73,6 +79,9 @@ export function getLocalPlansSnapshot(): PlanOption[] {
       subtitle: `${item.businessIdea} · ${PLATFORM_LABEL[item.platform]}`,
       score: item.score,
       createdAt: item.createdAt,
+      updatedAt: item.createdAt,
+      isFavorite: false,
+      isArchived: false,
     });
   }
 
@@ -92,7 +101,6 @@ function subscribeLocalPlans(listener: () => void): () => void {
 }
 
 export function getServerLocalPlans(): PlanOption[] {
-  // Offline + online histories are browser-only (localStorage), mirror the empty snapshot.
   return EMPTY_PLANS;
 }
 
@@ -100,17 +108,22 @@ export function useLocalPlans(): PlanOption[] {
   return useSyncExternalStore(subscribeLocalPlans, getLocalPlansSnapshot, getServerLocalPlans);
 }
 
-export function usePlanOptions(): { plans: PlanOption[]; hasPlans: boolean; isLoading: boolean } {
+export function usePlanOptions(options: { includeArchived?: boolean } = {}): {
+  plans: PlanOption[];
+  hasPlans: boolean;
+  isLoading: boolean;
+} {
+  const includeArchived = Boolean(options.includeArchived);
   const localPlans = useLocalPlans();
   const { data: remoteReports, isLoading: isLoadingOffline } = useQuery({
-    queryKey: ["reports", "history"],
-    queryFn: fetchUserReports,
+    queryKey: ["reports", "history", includeArchived ? "all" : "active"],
+    queryFn: () => fetchUserReports(includeArchived),
     staleTime: 30_000,
     retry: false,
   });
   const { data: remoteOnlinePlans, isLoading: isLoadingOnline } = useQuery({
-    queryKey: ["online-plans", "history"],
-    queryFn: fetchUserOnlinePlans,
+    queryKey: ["online-plans", "history", includeArchived ? "all" : "active"],
+    queryFn: () => fetchUserOnlinePlans(includeArchived),
     staleTime: 30_000,
     retry: false,
   });
@@ -123,39 +136,50 @@ export function usePlanOptions(): { plans: PlanOption[]; hasPlans: boolean; isLo
     if (remoteReports) {
       for (const report of remoteReports) {
         const key = `offline:${report.id}`;
-        if (map.has(key)) continue;
         const category = resolveCanonicalCategory(report.jenis);
         const meta = category ? CATEGORY_META[category] : null;
+        const fallbackTitle = meta ? meta.label : "Analisis Lokasi";
         map.set(key, {
           key,
           model: "offline",
           id: report.id,
-          title: meta ? meta.label : "Analisis Lokasi",
+          title: report.title?.trim() || fallbackTitle,
           subtitle: report.address || `${report.lat.toFixed(4)}, ${report.lng.toFixed(4)}`,
           score: report.topScore,
           createdAt: report.createdAt,
+          updatedAt: report.updatedAt ?? report.createdAt,
+          isFavorite: Boolean(report.isFavorite),
+          isArchived: Boolean(report.isArchived),
         });
       }
     }
     if (remoteOnlinePlans) {
       for (const online of remoteOnlinePlans) {
         const key = `online:${online.id}`;
-        if (map.has(key)) continue;
         map.set(key, {
           key,
           model: "online",
           id: online.id,
-          title: online.title || online.nicheLabel,
+          title: online.title?.trim() || online.nicheLabel,
           subtitle: `${online.businessIdea} · ${PLATFORM_LABEL[online.platform]}`,
           score: online.score,
           createdAt: online.createdAt,
+          updatedAt: online.updatedAt ?? online.createdAt,
+          isFavorite: Boolean(online.isFavorite),
+          isArchived: Boolean(online.isArchived),
         });
       }
     }
-    return [...map.values()].sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    );
-  }, [localPlans, remoteReports, remoteOnlinePlans]);
+    return [...map.values()]
+      .filter((plan) => (includeArchived ? true : !plan.isArchived))
+      .sort((a, b) => {
+        const favDiff = Number(Boolean(b.isFavorite)) - Number(Boolean(a.isFavorite));
+        if (favDiff !== 0) return favDiff;
+        const bTime = new Date(b.updatedAt ?? b.createdAt).getTime();
+        const aTime = new Date(a.updatedAt ?? a.createdAt).getTime();
+        return bTime - aTime;
+      });
+  }, [includeArchived, localPlans, remoteReports, remoteOnlinePlans]);
 
   return { plans, hasPlans: plans.length > 0, isLoading: isLoadingOffline || isLoadingOnline };
 }

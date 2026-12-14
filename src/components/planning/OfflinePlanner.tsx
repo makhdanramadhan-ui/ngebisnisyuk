@@ -4,10 +4,15 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, ArrowRight, Crosshair, Loader2, MapPin, Search, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { CategoryPicker } from "@/components/home/CategoryPicker";
+import { OnboardingBanner } from "@/components/planning/OnboardingBanner";
+import {
+  PLANNER_SEARCH_EVENT,
+  type PlannerSearchSelectEvent,
+} from "@/components/planning/PlannerSearchDialog";
 import { PlanningPanel } from "@/components/planning/PlanningWorkspace";
 import {
   analyzeLocation,
@@ -16,7 +21,15 @@ import {
   type GeocodeResultItem,
 } from "@/lib/client/api";
 import { ALLOWED_RADII_KM, CATEGORY_META, DEMO_PRESETS } from "@/lib/client/constants";
+import {
+  clearDraft,
+  loadDraft,
+  saveDraft,
+  setDraftStatus,
+  type OfflineDraft,
+} from "@/lib/client/drafts";
 import { cn } from "@/lib/client/format";
+import { tx, useLocale } from "@/lib/client/locale";
 import { saveReportHistoryItem, updateReportExtras } from "@/lib/client/storage";
 import type { BusinessCategory } from "@/lib/scoring/types";
 
@@ -50,6 +63,8 @@ type OptionalPlanForm = z.infer<typeof OptionalPlanSchema>;
 
 export function OfflinePlanner() {
   const router = useRouter();
+  const { locale } = useLocale();
+  const draftHydratedRef = useRef(false);
 
   const [selectedCategory, setSelectedCategory] = useState<BusinessCategory>("kafe");
   const [lat, setLat] = useState<number>(DEMO_PRESETS[0].lat);
@@ -71,6 +86,8 @@ export function OfflinePlanner() {
   const {
     register,
     handleSubmit,
+    watch,
+    reset,
     formState: { errors },
   } = useForm<OptionalPlanForm>({
     resolver: zodResolver(OptionalPlanSchema),
@@ -79,6 +96,79 @@ export function OfflinePlanner() {
       target: "",
     },
   });
+
+  const modalText = watch("modalText");
+  const targetText = watch("target");
+
+  useEffect(() => {
+    const draft = loadDraft<OfflineDraft>("offline");
+    if (draft) {
+      if (draft.category && draft.category in CATEGORY_META) {
+        setSelectedCategory(draft.category);
+      }
+      if (typeof draft.lat === "number" && typeof draft.lng === "number") {
+        setLat(draft.lat);
+        setLng(draft.lng);
+      }
+      if (typeof draft.address === "string" && draft.address) {
+        setAddress(draft.address);
+      }
+      if (draft.radiusKm === 0.5 || draft.radiusKm === 1 || draft.radiusKm === 2) {
+        setRadiusKm(draft.radiusKm);
+      }
+      reset({
+        modalText: draft.modalText ?? "",
+        target: draft.target ?? "",
+      });
+    } else {
+      setDraftStatus("idle", null);
+    }
+    draftHydratedRef.current = true;
+  }, [reset]);
+
+  useEffect(() => {
+    if (!draftHydratedRef.current) return;
+    setDraftStatus("saving");
+    const timer = setTimeout(() => {
+      saveDraft<OfflineDraft>("offline", {
+        category: selectedCategory,
+        lat,
+        lng,
+        address,
+        radiusKm,
+        modalText: modalText ?? "",
+        target: targetText ?? "",
+        savedAt: new Date().toISOString(),
+      });
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [selectedCategory, lat, lng, address, radiusKm, modalText, targetText]);
+
+  useEffect(() => {
+    function handleSearchEvent(event: Event) {
+      const detail = (event as CustomEvent<PlannerSearchSelectEvent>).detail;
+      if (!detail) return;
+      if (detail.type === "category") {
+        setSelectedCategory(detail.category);
+      } else if (detail.type === "preset") {
+        setLat(detail.lat);
+        setLng(detail.lng);
+        setAddress(detail.address);
+        setSearchResults([]);
+        setAnalyzeError(null);
+      } else if (detail.type === "reset-draft") {
+        clearDraft("offline");
+        setSelectedCategory("kafe");
+        setLat(DEMO_PRESETS[0].lat);
+        setLng(DEMO_PRESETS[0].lng);
+        setAddress(DEMO_PRESETS[0].address);
+        setRadiusKm(1);
+        reset({ modalText: "", target: "" });
+      }
+    }
+    window.addEventListener(PLANNER_SEARCH_EVENT, handleSearchEvent);
+    return () => window.removeEventListener(PLANNER_SEARCH_EVENT, handleSearchEvent);
+  }, [reset]);
 
   async function handleGeocodeSearch(e?: FormEvent) {
     e?.preventDefault();
@@ -220,6 +310,7 @@ export function OfflinePlanner() {
         snapshotName: response.snapshotName,
       });
 
+      clearDraft("offline");
       router.push(`/dashboard?plan=offline:${response.reportId}`);
     } catch (err) {
       if (err instanceof ApiClientError && err.status === 401) {
@@ -244,15 +335,35 @@ export function OfflinePlanner() {
   const radiusProgress = ((radiusKm - 0.5) / 1.5) * 100;
 
   return (
-    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_390px]">
+    <div>
+      <OnboardingBanner
+        surface="offline"
+        titleId="Panduan cepat Mode Offline"
+        titleEn="Quick guide for Offline Mode"
+        stepsId={[
+          "Pilih kategori usaha yang ingin dibuka",
+          "Cari kota/alamat atau klik titik langsung di peta & atur radius",
+          "Isi modal opsional lalu klik Analisis Lokasi (Ctrl+K untuk cari cepat)",
+        ]}
+        stepsEn={[
+          "Pick the business category you want to open",
+          "Search a city/address or click the map & choose your radius",
+          "Add optional capital info and click Analyze Location (Ctrl+K for quick search)",
+        ]}
+      />
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_390px]">
       <PlanningPanel className="min-w-0 p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-lg font-medium tracking-[-0.01em] text-strong sm:text-xl">
-              Tentukan area jangkauan
+              {tx(locale, "Tentukan area jangkauan", "Set coverage area")}
             </h2>
             <p className="mt-1 max-w-[52ch] text-xs leading-relaxed text-muted">
-              Pilih kategori, atur radius, lalu baca peluang di sekitar titik usaha.
+              {tx(
+                locale,
+                "Pilih kategori, atur radius, lalu baca peluang di sekitar titik usaha.",
+                "Select a category, adjust the radius, and inspect opportunities around your spot.",
+              )}
             </p>
           </div>
         </div>
@@ -637,20 +748,21 @@ export function OfflinePlanner() {
             {isAnalyzing ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                <span>Menganalisis lokasi...</span>
+                <span>{tx(locale, "Menganalisis lokasi...", "Analyzing location...")}</span>
               </>
             ) : (
               <>
-                <span>Mulai Analisis</span>
+                <span>{tx(locale, "Mulai Analisis", "Start Analysis")}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </>
             )}
           </button>
           <p className="text-center text-[10px] text-muted">
-            Ringkasan akan disimpan sebagai draft
+            {tx(locale, "Ringkasan disimpan otomatis sebagai draft", "Summary auto-saved as draft")}
           </p>
         </div>
       </form>
+      </div>
     </div>
   );
 }

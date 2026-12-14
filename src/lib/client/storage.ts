@@ -1,4 +1,5 @@
 import type { AiAdvice } from "@/lib/ai/advisor";
+import type { AnalysisHistoryEntry } from "@/lib/client/analysisHistory";
 import type { BreakEvenInput, BreakEvenResult } from "@/lib/finance/breakEven";
 import type { BusinessCategory, ConfidenceLevel } from "@/lib/scoring/types";
 import { getStorageAccountScope, subscribeAccountScopeChange } from "./accountScope";
@@ -30,6 +31,7 @@ export type StoredReportExtras = {
     updatedAt: string;
   };
   checkedPermits?: Record<string, boolean>;
+  analysisHistory?: AnalysisHistoryEntry[];
 };
 
 function historyKey(): string {

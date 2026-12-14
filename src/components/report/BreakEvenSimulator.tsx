@@ -5,8 +5,10 @@ import { AlertCircle, AlertTriangle, Calculator, Loader2, TrendingUp } from "luc
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { ScenarioAndPricingSummary } from "@/components/finance/ScenarioAndPricingSummary";
 import { runBreakEvenSimulation } from "@/lib/client/api";
 import { cn, formatNumber, formatRupiah } from "@/lib/client/format";
+import { tx, useLocale } from "@/lib/client/locale";
 import type { BreakEvenInput, BreakEvenResult } from "@/lib/finance/breakEven";
 
 const SimulatorFormSchema = z.object({
@@ -39,6 +41,7 @@ export function BreakEvenSimulator({
   defaultModal,
   onSimulated,
 }: BreakEvenSimulatorProps) {
+  const { locale } = useLocale();
   const [result, setResult] = useState<BreakEvenResult | null>(initialResult ?? null);
   const [isCalculating, setIsCalculating] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
@@ -46,6 +49,7 @@ export function BreakEvenSimulator({
   const {
     register,
     handleSubmit,
+    getValues,
     formState: { errors },
   } = useForm<SimulatorFormValues>({
     resolver: zodResolver(SimulatorFormSchema),
@@ -361,22 +365,35 @@ export function BreakEvenSimulator({
               </div>
 
               <div className="rounded-2xl border border-line/10 bg-raised p-4">
-                <p className="text-xs text-muted">Titik Impas (Unit / Bulan)</p>
+                <p className="text-xs text-muted">
+                  {tx(locale, "Titik Impas (Unit / Bulan)", "Break-Even (Units / Month)")}
+                </p>
                 <p className="mt-1 text-xl font-[480] tabular-nums text-strong">
                   {result.unitImpasPerBulan !== null
-                    ? `${formatNumber(result.unitImpasPerBulan, 0)} unit`
-                    : "Tidak tercapai"}
+                    ? `${formatNumber(result.unitImpasPerBulan, 0, locale)} ${tx(locale, "unit", "units")}`
+                    : tx(locale, "Tidak tercapai", "Unreachable")}
                 </p>
                 <p className="mt-0.5 text-[11px] text-muted">
-                  Minimal penjualan untuk menutup biaya tetap
+                  {tx(locale, "Minimal penjualan untuk menutup biaya tetap", "Minimum sales to cover fixed costs")}
                 </p>
               </div>
             </div>
 
+            <ScenarioAndPricingSummary
+              initialCapital={Number(getValues("modalAwal")) || 0}
+              sellingPrice={Number(getValues("hargaJual")) || 0}
+              unitVariableCost={Number(getValues("hppPerUnit")) || 0}
+              fixedMonthlyCost={Number(getValues("biayaBulanan")) || 0}
+              dailyUnits={Number(getValues("penjualanPerHari")) || 0}
+              openDaysPerMonth={Number(getValues("hariBukaPerBulan")) || 26}
+            />
+
             <p className="rounded-xl bg-accent/18 px-3.5 py-2.5 text-xs text-body">
-              Tip: Hasil simulasi ini otomatis dapat disertakan saat Anda menekan{" "}
-              <strong>Tanya AI Advisor</strong> agar strategi yang diberikan selaras dengan hitungan
-              modal Anda.
+              {tx(
+                locale,
+                "Tip: Hasil simulasi ini otomatis dapat disertakan saat Anda menekan Tanya AI Advisor agar strategi yang diberikan selaras dengan hitungan modal Anda.",
+                "Tip: This simulation can be included when you click Ask AI Advisor so the strategy aligns with your capital numbers.",
+              )}
             </p>
           </div>
         )}

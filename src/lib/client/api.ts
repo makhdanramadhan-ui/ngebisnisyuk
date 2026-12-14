@@ -1,7 +1,9 @@
 import type { AiAdvice, BusinessPlanInput } from "@/lib/ai/advisor";
 import type { BreakEvenInput, BreakEvenResult } from "@/lib/finance/breakEven";
+import type { OnlineAnalysisResult, OnlineBepResult } from "@/lib/online/types";
 import type { PermitItem } from "@/lib/permits/permits";
 import type { BusinessCategory, ScoringResult } from "@/lib/scoring/types";
+import { readLocale, tx } from "./locale";
 import type { DataSourceType } from "./storage";
 
 export class ApiClientError extends Error {
@@ -19,14 +21,23 @@ export class ApiClientError extends Error {
 async function parseJsonResponse<T>(res: Response): Promise<T> {
   const data = (await res.json().catch(() => ({}))) as { error?: string; details?: unknown };
   if (!res.ok) {
+    const locale = readLocale();
     throw new ApiClientError(
-      data.error || `Permintaan gagal (HTTP ${res.status})`,
+      data.error || tx(locale, `Permintaan gagal (HTTP ${res.status})`, `Request failed (HTTP ${res.status})`),
       res.status,
       data.details,
     );
   }
   return data as T;
 }
+
+export type OsmMeta = {
+  dataSource: DataSourceType;
+  snapshotName: string | null;
+  fetchedAt: string | null;
+  expiresAt: string | null;
+  isStale: boolean;
+};
 
 export type GeocodeResultItem = {
   placeId: number;
@@ -55,6 +66,7 @@ export type AnalyzeResponsePayload = {
   reportId: string;
   dataSource: DataSourceType;
   snapshotName: string | null;
+  osmMeta?: OsmMeta;
   scores: ScoringResult;
 };
 
@@ -63,7 +75,7 @@ export async function analyzeLocation(
 ): Promise<AnalyzeResponsePayload> {
   const res = await fetch("/api/analyze", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "x-locale": readLocale() },
     body: JSON.stringify(payload),
   });
   return parseJsonResponse<AnalyzeResponsePayload>(res);
@@ -86,10 +98,17 @@ export type ReportDetailResponse = {
     lng: number;
     radiusKm: number;
     address: string | null;
+    title?: string | null;
+    isFavorite?: boolean;
+    isArchived?: boolean;
+    sourceReportId?: string | null;
+    extras?: Record<string, unknown>;
+    osmMeta?: OsmMeta | null;
     scores: ScoringResult;
     businessPlan: BusinessPlanInput | null;
     aiAdvice: AiAdvice | null;
     createdAt: string;
+    updatedAt?: string | null;
   };
   manualCompetitors: ManualCompetitorItem[];
 };
@@ -97,6 +116,33 @@ export type ReportDetailResponse = {
 export async function fetchReport(reportId: string): Promise<ReportDetailResponse> {
   const res = await fetch(`/api/reports/${encodeURIComponent(reportId)}`);
   return parseJsonResponse<ReportDetailResponse>(res);
+}
+
+export async function patchReport(
+  reportId: string,
+  payload: {
+    title?: string | null;
+    isFavorite?: boolean;
+    isArchived?: boolean;
+    extras?: Record<string, unknown>;
+  },
+): Promise<{ report: ReportDetailResponse["report"] }> {
+  const res = await fetch(`/api/reports/${encodeURIComponent(reportId)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", "x-locale": readLocale() },
+    body: JSON.stringify(payload),
+  });
+  return parseJsonResponse<{ report: ReportDetailResponse["report"] }>(res);
+}
+
+export async function duplicateReport(
+  reportId: string,
+): Promise<{ report: ReportDetailResponse["report"] }> {
+  const res = await fetch(`/api/reports/${encodeURIComponent(reportId)}/duplicate`, {
+    method: "POST",
+    headers: { "x-locale": readLocale() },
+  });
+  return parseJsonResponse<{ report: ReportDetailResponse["report"] }>(res);
 }
 
 export async function deleteReport(reportId: string): Promise<{ deletedId: string }> {
@@ -112,7 +158,7 @@ export async function addManualCompetitor(
 ): Promise<{ competitor: ManualCompetitorItem; scores: ScoringResult }> {
   const res = await fetch(`/api/reports/${encodeURIComponent(reportId)}/competitors`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "x-locale": readLocale() },
     body: JSON.stringify(payload),
   });
   return parseJsonResponse<{ competitor: ManualCompetitorItem; scores: ScoringResult }>(res);
@@ -132,7 +178,7 @@ export async function deleteManualCompetitor(
 export async function runBreakEvenSimulation(payload: BreakEvenInput): Promise<BreakEvenResult> {
   const res = await fetch("/api/simulate", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "x-locale": readLocale() },
     body: JSON.stringify(payload),
   });
   return parseJsonResponse<BreakEvenResult>(res);
@@ -143,11 +189,12 @@ export type AdviceRequestPayload = {
   modal?: number;
   target?: string;
   simulasi?: BreakEvenInput;
+  locale?: "id" | "en";
 };
 
 export type AdviceResponsePayload = {
   available: boolean;
-  provider: "groq" | "gemini" | null;
+  provider: "groq" | "gemini" | "cache" | null;
   cached: boolean;
   advice: AiAdvice | null;
   error?: string;
@@ -157,10 +204,11 @@ export async function requestAiAdvice(
   reportId: string,
   payload: AdviceRequestPayload,
 ): Promise<AdviceResponsePayload> {
+  const locale = payload.locale ?? readLocale();
   const res = await fetch(`/api/reports/${encodeURIComponent(reportId)}/advice`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
+    headers: { "Content-Type": "application/json", "x-locale": locale },
+    body: JSON.stringify({ ...payload, locale }),
   });
   return parseJsonResponse<AdviceResponsePayload>(res);
 }
@@ -178,10 +226,85 @@ export async function askAssistant(
   messages: AssistantChatMessage[],
   context: { page?: string; reportId?: string },
 ): Promise<{ reply: string; provider: "groq" | "gemini" }> {
+  const locale = readLocale();
   const res = await fetch("/api/assistant", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ messages, context }),
+    headers: { "Content-Type": "application/json", "x-locale": locale },
+    body: JSON.stringify({ messages, context: { ...context, locale } }),
   });
   return parseJsonResponse<{ reply: string; provider: "groq" | "gemini" }>(res);
+}
+
+export type OnlinePlanRecord = {
+  id: string;
+  userId: string;
+  title: string | null;
+  businessIdea: string;
+  nicheId: string;
+  nicheLabel: string;
+  platform: string;
+  analysis: OnlineAnalysisResult;
+  extras: Record<string, unknown> & {
+    bepResult?: OnlineBepResult | null;
+  };
+  isFavorite: boolean;
+  isArchived: boolean;
+  sourcePlanId: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export async function fetchOnlinePlans(includeArchived = false): Promise<OnlinePlanRecord[]> {
+  const res = await fetch(`/api/online/plans?includeArchived=${includeArchived ? "true" : "false"}`);
+  const data = await parseJsonResponse<{ plans: OnlinePlanRecord[] }>(res);
+  return data.plans;
+}
+
+export async function saveOnlinePlan(payload: {
+  analysis: OnlineAnalysisResult;
+  title?: string | null;
+  extras?: Record<string, unknown>;
+}): Promise<OnlinePlanRecord> {
+  const res = await fetch("/api/online/plans", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-locale": readLocale() },
+    body: JSON.stringify(payload),
+  });
+  const data = await parseJsonResponse<{ plan: OnlinePlanRecord }>(res);
+  return data.plan;
+}
+
+export async function patchOnlinePlan(
+  planId: string,
+  payload: {
+    title?: string | null;
+    isFavorite?: boolean;
+    isArchived?: boolean;
+    analysis?: OnlineAnalysisResult;
+    extras?: Record<string, unknown>;
+  },
+): Promise<OnlinePlanRecord> {
+  const res = await fetch(`/api/online/plans/${encodeURIComponent(planId)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", "x-locale": readLocale() },
+    body: JSON.stringify(payload),
+  });
+  const data = await parseJsonResponse<{ plan: OnlinePlanRecord }>(res);
+  return data.plan;
+}
+
+export async function duplicateOnlinePlan(planId: string): Promise<OnlinePlanRecord> {
+  const res = await fetch(`/api/online/plans/${encodeURIComponent(planId)}/duplicate`, {
+    method: "POST",
+    headers: { "x-locale": readLocale() },
+  });
+  const data = await parseJsonResponse<{ plan: OnlinePlanRecord }>(res);
+  return data.plan;
+}
+
+export async function deleteOnlinePlan(planId: string): Promise<{ deletedId: string }> {
+  const res = await fetch(`/api/online/plans/${encodeURIComponent(planId)}`, {
+    method: "DELETE",
+  });
+  return parseJsonResponse<{ deletedId: string }>(res);
 }

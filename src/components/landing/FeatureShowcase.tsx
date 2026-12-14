@@ -15,45 +15,68 @@ import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/client/format";
+import { tx, useLocale } from "@/lib/client/locale";
 import styles from "./FeatureShowcase.module.css";
 
 type Feature = {
   id: "map" | "score" | "bep" | "ai" | "report";
   icon: LucideIcon;
-  title: string;
-  desc: string;
+  titleId: string;
+  titleEn: string;
+  descId: string;
+  descEn: string;
 };
 
 const FEATURES: Feature[] = [
   {
     id: "map",
     icon: MapPin,
-    title: "Pemetaan Potensi Lokasi",
-    desc: "Pahami lingkungan sekitar calon tempat usaha Anda—mulai dari pusat keramaian, sumber pelanggan, hingga usaha sejenis di radius 0,5–2 km.",
+    titleId: "Pemetaan Potensi Lokasi",
+    titleEn: "Location Potential Mapping",
+    descId:
+      "Pahami lingkungan sekitar calon tempat usaha Anda—mulai dari pusat keramaian, sumber pelanggan, hingga usaha sejenis di radius 0,5–2 km.",
+    descEn:
+      "Understand the area around your prospective spot—from crowd hubs and customer drivers to nearby competitors within a 0.5–2 km radius.",
   },
   {
     id: "score",
     icon: BarChart3,
-    title: "Skor Peluang & Rekomendasi Usaha",
-    desc: "Dapatkan skor objektif 0–100 dan rekomendasi jenis usaha paling cocok berdasarkan kampus, sekolah, kantor, permukiman, faskes, dan transportasi.",
+    titleId: "Skor Peluang & Rekomendasi Usaha",
+    titleEn: "Opportunity Score & Business Ranking",
+    descId:
+      "Dapatkan skor objektif 0–100 dan rekomendasi jenis usaha paling cocok berdasarkan kampus, sekolah, kantor, permukiman, faskes, dan transportasi.",
+    descEn:
+      "Get an objective 0–100 score and category rankings based on campuses, schools, offices, housing, healthcare, and transit.",
   },
   {
     id: "bep",
     icon: Calculator,
-    title: "Simulasi Modal & Balik Modal (BEP)",
-    desc: "Rencanakan modal awal, harga jual, biaya bulanan, dan estimasi waktu balik modal dari target penjualan harian Anda sendiri.",
+    titleId: "Simulasi Modal & Balik Modal (BEP)",
+    titleEn: "Capital & Break-Even Simulation (BEP)",
+    descId:
+      "Rencanakan modal awal, harga jual, biaya bulanan, dan estimasi waktu balik modal dari target penjualan harian Anda sendiri.",
+    descEn:
+      "Plan initial capital, selling price, monthly expenses, and payback timeline from your own daily sales targets.",
   },
   {
     id: "ai",
     icon: Sparkles,
-    title: "AI Business Advisor + Checklist Izin",
-    desc: "Dapatkan strategi membangun bisnis yang merujuk langsung pada data hitungan Anda, lengkap dengan daftar izin resmi OSS-RBA dan Halal.",
+    titleId: "AI Business Advisor + Checklist Izin",
+    titleEn: "AI Business Advisor + Permit Checklist",
+    descId:
+      "Dapatkan strategi membangun bisnis yang merujuk langsung pada data hitungan Anda, lengkap dengan daftar izin resmi OSS-RBA dan Halal.",
+    descEn:
+      "Get actionable strategy and a 30-day plan grounded directly in your computed metrics, plus official OSS-RBA and Halal permit checklists.",
   },
   {
     id: "report",
     icon: FileText,
-    title: "Laporan Rencana Bisnis & Ekspor PDF",
-    desc: "Simpan seluruh rencana bisnis di akun Anda, bagikan ke rekan atau investor, dan unduh dokumen PDF ringkas siap cetak.",
+    titleId: "Laporan Rencana Bisnis & Ekspor PDF",
+    titleEn: "Business Plan Reports & PDF Export",
+    descId:
+      "Simpan seluruh rencana bisnis di akun Anda, bagikan ke rekan atau investor, dan unduh dokumen PDF ringkas siap cetak.",
+    descEn:
+      "Save every business plan to your account, share revocable read-only links, and download print-ready PDF reports.",
   },
 ];
 
@@ -295,6 +318,7 @@ function FeatureCard({
 }
 
 export function FeatureShowcase({ isAuthenticated }: { isAuthenticated: boolean }) {
+  const { locale } = useLocale();
   const gridRef = useRef<HTMLDivElement | null>(null);
   const [active, setActive] = useState(true);
 
@@ -317,8 +341,8 @@ export function FeatureShowcase({ isAuthenticated }: { isAuthenticated: boolean 
           <FeatureCard
             key={feature.id}
             icon={feature.icon}
-            title={feature.title}
-            desc={feature.desc}
+            title={tx(locale, feature.titleId, feature.titleEn)}
+            desc={tx(locale, feature.descId, feature.descEn)}
             active={active}
           >
             <Visual />
