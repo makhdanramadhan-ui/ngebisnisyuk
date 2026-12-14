@@ -861,7 +861,8 @@ export function SensitivityColumnsChart({
 }) {
   const { locale } = useLocale();
   const resolveYTick =
-    formatYTick ?? ((v: number) => formatCompactIdr(v, locale, { unit: "m", maxFractionDigits: 0 }));
+    formatYTick ??
+    ((v: number) => formatCompactIdr(v, locale, { unit: "m", maxFractionDigits: 0 }));
   const maxVal = Math.max(
     1,
     ...groups.flatMap((g) => [Math.max(0, g.a), Math.max(0, g.b), Math.max(0, g.c)]),
@@ -976,7 +977,12 @@ export function ReadinessAiTallCard({
           const clamped = Number.isFinite(row.pct)
             ? Math.max(0, Math.min(100, Math.round(row.pct)))
             : 0;
-          const target = row.targetPct ?? 80;
+          const markerStyle =
+            clamped <= 0
+              ? { left: "0px" }
+              : clamped >= 100
+                ? { left: "calc(100% - 2px)" }
+                : { left: `${clamped}%`, transform: "translateX(-50%)" };
           return (
             <div key={row.label} className="space-y-1">
               <div className="flex items-center justify-between gap-2 text-[11.5px]">
@@ -988,12 +994,12 @@ export function ReadinessAiTallCard({
               <div className="relative h-2.5 w-full rounded-full bg-raised">
                 <div
                   className="h-full rounded-full transition-all"
-                  style={{ width: `${Math.max(4, clamped)}%`, backgroundColor: row.color }}
+                  style={{ width: `${clamped}%`, backgroundColor: row.color }}
                 />
                 <span
                   aria-hidden="true"
-                  className="absolute -top-0.5 h-3.5 w-[2px] rounded-full bg-strong"
-                  style={{ left: `${target}%` }}
+                  className="absolute -top-0.5 h-3.5 w-[2px] rounded-full bg-strong transition-all"
+                  style={markerStyle}
                 />
               </div>
             </div>
