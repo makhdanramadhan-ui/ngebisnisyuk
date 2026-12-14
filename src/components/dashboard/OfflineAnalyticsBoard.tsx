@@ -21,6 +21,7 @@ import { AnalysisHistoryPanel } from "@/components/report/AnalysisHistoryPanel";
 import { BUSINESS_CATEGORIES, CATEGORY_META } from "@/lib/client/constants";
 import {
   cn,
+  formatCompactIdr,
   formatDateId,
   formatNumber,
   formatRupiah,
@@ -404,7 +405,11 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
         highlight: s.isTarget,
         callout:
           s.isTarget && s.labaBersih !== 0
-            ? `${s.labaBersih > 0 ? "+" : ""}${formatNumber(s.labaBersih / 1_000_000, 1)}jt`
+            ? formatCompactIdr(s.labaBersih, locale, {
+                unit: "m",
+                maxFractionDigits: 1,
+                signed: true,
+              })
             : undefined,
         a: s.omzet,
         b: s.totalBiaya,
@@ -574,8 +579,11 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
           <div className="flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
-              Data OpenStreetMap masih rendah ({scores.totalBusinesses} usaha). Tambahkan kompetitor
-              manual di sekitar lokasi agar akurasi meningkat.
+              {tx(
+                locale,
+                `Data OpenStreetMap masih rendah (${scores.totalBusinesses} usaha). Tambahkan kompetitor manual di sekitar lokasi agar akurasi meningkat.`,
+                `OpenStreetMap data coverage is low (${scores.totalBusinesses} businesses). Add manual competitors nearby to improve accuracy.`,
+              )}
             </span>
           </div>
           <button
@@ -583,7 +591,7 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
             onClick={() => setPreviewSection("peta")}
             className="shrink-0 rounded-full bg-warning-strong px-3 py-1 text-xs font-medium text-white hover:opacity-90"
           >
-            Tambah di Peta
+            {tx(locale, "Tambah di Peta", "Add on Map")}
           </button>
         </div>
       )}
@@ -596,7 +604,7 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
             {/* L1: Radial Gauge */}
             <div className="min-w-0 md:col-span-5">
               <ChartCardButton
-                title="Skor Peluang Lokasi"
+                title={tx(locale, "Skor Peluang Lokasi", "Location Opportunity Score")}
                 subtitle={`${CATEGORY_META[targetCategory].shortLabel} · Radius ${report.radiusKm} km`}
                 badge={{
                   text: targetRank ? `Top #${targetRank}` : targetTone.badgeText,
@@ -611,7 +619,7 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
                 <RadialScoreGaugeChart
                   score={targetCategoryData?.score ?? null}
                   statusLabel={targetTone.badgeText}
-                  miniTitle="Skor 3 Kategori Teratas"
+                  miniTitle={tx(locale, "Skor 3 Kategori Teratas", "Top 3 Category Scores")}
                   miniBars={topThreeMini}
                 />
               </ChartCardButton>
@@ -620,13 +628,24 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
             {/* L2: Horizontal Bar Ranking */}
             <div className="min-w-0 md:col-span-7">
               <ChartCardButton
-                title="Peringkat Skor Kategori"
+                title={tx(locale, "Peringkat Skor Kategori", "Category Score Ranking")}
                 subtitle={
                   hasCalibratedScores
-                    ? "Skor deterministik 0-100 di koordinat aktif"
-                    : "Rasio permintaan vs kompetitor (belum terkalibrasi)"
+                    ? tx(
+                        locale,
+                        "Skor deterministik 0-100 di koordinat aktif",
+                        "Deterministic 0-100 score at active coordinates",
+                      )
+                    : tx(
+                        locale,
+                        "Rasio permintaan vs kompetitor (belum terkalibrasi)",
+                        "Demand vs competitor ratio (uncalibrated)",
+                      )
                 }
-                badge={{ text: `${sortedCategories.length} Kategori`, tone: "accent" }}
+                badge={{
+                  text: `${sortedCategories.length} ${tx(locale, "Kategori", "Categories")}`,
+                  tone: "accent",
+                }}
                 onOpen={() => setPreviewSection("peringkat")}
               >
                 <HorizontalRankingChart
@@ -641,22 +660,26 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
             {/* L3: Cashflow & BEP Curve */}
             <div className="min-w-0 md:col-span-7">
               <ChartCardButton
-                title="Kurva Arus Kas & BEP 12 Bln"
+                title={tx(locale, "Kurva Arus Kas & BEP 12 Bln", "12-Mo Cashflow & BEP Curve")}
                 subtitle={
                   extras.simulationInput && extras.simulationResult
-                    ? `Modal ${formatRupiah(extras.simulationInput.modalAwal)} · Laba ${formatRupiah(extras.simulationResult.labaBersihBulanan)}/bln`
-                    : "Isi target jual harian untuk proyeksi kurva BEP"
+                    ? `${tx(locale, "Modal", "Capital")} ${formatRupiah(extras.simulationInput.modalAwal, locale)} · ${tx(locale, "Laba", "Profit")} ${formatRupiah(extras.simulationResult.labaBersihBulanan, locale)}/${tx(locale, "bln", "mo")}`
+                    : tx(
+                        locale,
+                        "Isi target jual harian untuk proyeksi kurva BEP",
+                        "Enter daily sales target for BEP curve projection",
+                      )
                 }
                 badge={
                   extras.simulationResult
                     ? {
                         text:
                           extras.simulationResult.bepBulan !== null
-                            ? `BEP ${formatNumber(extras.simulationResult.bepBulan, 1)} bln`
-                            : "Belum BEP",
+                            ? `BEP ${formatNumber(extras.simulationResult.bepBulan, 1, locale)} ${tx(locale, "bln", "mo")}`
+                            : tx(locale, "Belum BEP", "Not yet BEP"),
                         tone: extras.simulationResult.bepBulan !== null ? "success" : "warning",
                       }
-                    : { text: "Hitung BEP", tone: "neutral" }
+                    : { text: tx(locale, "Hitung BEP", "Calculate BEP"), tone: "neutral" }
                 }
                 onOpen={() => setPreviewSection("bep")}
               >
@@ -768,7 +791,7 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
                 groups={sensitivityDisplayGroups}
                 formatYTick={
                   sensitivityScenarios
-                    ? (v) => `${formatNumber(v / 1_000_000, 0)}jt`
+                    ? (v) => formatCompactIdr(v, locale, { unit: "m", maxFractionDigits: 0 })
                     : (v) => String(Math.round(v / 10))
                 }
                 seriesConfig={
@@ -844,7 +867,7 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
                   groups={sensitivityDisplayGroups}
                   formatYTick={
                     sensitivityScenarios
-                      ? (v) => `${formatNumber(v / 1_000_000, 0)}jt`
+                      ? (v) => formatCompactIdr(v, locale, { unit: "m", maxFractionDigits: 0 })
                       : (v) => String(Math.round(v / 10))
                   }
                   seriesConfig={

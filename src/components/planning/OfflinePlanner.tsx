@@ -5,7 +5,7 @@ import { AlertCircle, ArrowRight, Crosshair, Loader2, MapPin, Search, X } from "
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { CategoryPicker } from "@/components/home/CategoryPicker";
 import { OnboardingBanner } from "@/components/planning/OnboardingBanner";
@@ -66,11 +66,31 @@ export function OfflinePlanner() {
   const { locale } = useLocale();
   const draftHydratedRef = useRef(false);
 
-  const [selectedCategory, setSelectedCategory] = useState<BusinessCategory>("kafe");
-  const [lat, setLat] = useState<number>(DEMO_PRESETS[0].lat);
-  const [lng, setLng] = useState<number>(DEMO_PRESETS[0].lng);
-  const [address, setAddress] = useState<string>(DEMO_PRESETS[0].address);
-  const [radiusKm, setRadiusKm] = useState<0.5 | 1 | 2>(1);
+  const [initialDraft] = useState<OfflineDraft | null>(() => loadDraft<OfflineDraft>("offline"));
+
+  const [selectedCategory, setSelectedCategory] = useState<BusinessCategory>(() =>
+    initialDraft?.category && initialDraft.category in CATEGORY_META
+      ? initialDraft.category
+      : "kafe",
+  );
+  const [lat, setLat] = useState<number>(() =>
+    typeof initialDraft?.lat === "number" ? initialDraft.lat : DEMO_PRESETS[0].lat,
+  );
+  const [lng, setLng] = useState<number>(() =>
+    typeof initialDraft?.lng === "number" ? initialDraft.lng : DEMO_PRESETS[0].lng,
+  );
+  const [address, setAddress] = useState<string>(() =>
+    typeof initialDraft?.address === "string" && initialDraft.address
+      ? initialDraft.address
+      : DEMO_PRESETS[0].address,
+  );
+  const [radiusKm, setRadiusKm] = useState<0.5 | 1 | 2>(() =>
+    initialDraft?.radiusKm === 0.5 ||
+    initialDraft?.radiusKm === 1 ||
+    initialDraft?.radiusKm === 2
+      ? initialDraft.radiusKm
+      : 1,
+  );
 
   // Explicit geocode search: button click or Enter only, never live autocomplete.
   const [searchMode, setSearchMode] = useState<"city" | "address">("city");
@@ -86,45 +106,26 @@ export function OfflinePlanner() {
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     reset,
     formState: { errors },
   } = useForm<OptionalPlanForm>({
     resolver: zodResolver(OptionalPlanSchema),
     defaultValues: {
-      modalText: "",
-      target: "",
+      modalText: initialDraft?.modalText ?? "",
+      target: initialDraft?.target ?? "",
     },
   });
 
-  const modalText = watch("modalText");
-  const targetText = watch("target");
+  const modalText = useWatch({ control, name: "modalText" });
+  const targetText = useWatch({ control, name: "target" });
 
   useEffect(() => {
-    const draft = loadDraft<OfflineDraft>("offline");
-    if (draft) {
-      if (draft.category && draft.category in CATEGORY_META) {
-        setSelectedCategory(draft.category);
-      }
-      if (typeof draft.lat === "number" && typeof draft.lng === "number") {
-        setLat(draft.lat);
-        setLng(draft.lng);
-      }
-      if (typeof draft.address === "string" && draft.address) {
-        setAddress(draft.address);
-      }
-      if (draft.radiusKm === 0.5 || draft.radiusKm === 1 || draft.radiusKm === 2) {
-        setRadiusKm(draft.radiusKm);
-      }
-      reset({
-        modalText: draft.modalText ?? "",
-        target: draft.target ?? "",
-      });
-    } else {
+    if (!initialDraft) {
       setDraftStatus("idle", null);
     }
     draftHydratedRef.current = true;
-  }, [reset]);
+  }, [initialDraft]);
 
   useEffect(() => {
     if (!draftHydratedRef.current) return;

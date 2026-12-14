@@ -92,7 +92,13 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                 className="h-full w-full object-cover"
               />
             </span>
-            <div className="flex min-w-0 flex-col leading-none">
+            <div
+              className={
+                variant === "dashboard" || variant === "report"
+                  ? "hidden min-w-0 flex-col leading-none sm:flex"
+                  : "flex min-w-0 flex-col leading-none"
+              }
+            >
               <span className="truncate text-[16px] font-medium tracking-tight text-strong sm:text-[17px]">
                 Ngebisnisyuk!
               </span>
@@ -165,7 +171,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                   onClick={() => setMobileMenuOpen((v) => !v)}
                   aria-expanded={mobileMenuOpen}
                   aria-label={tx(locale, "Buka menu navigasi", "Toggle navigation menu")}
-                  className="mercury-btn-frosted inline-flex h-9 w-9 items-center justify-center rounded-4xl md:hidden"
+                  className="mercury-btn-frosted inline-flex h-9 w-9 items-center justify-center rounded-4xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft md:hidden"
                 >
                   {mobileMenuOpen ? (
                     <X className="h-4 w-4" aria-hidden="true" />
@@ -179,7 +185,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
             {variant === "auth" && (
               <Link
                 href="/"
-                className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3 text-sm font-medium sm:px-3.5"
+                className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:px-3.5"
               >
                 <ArrowLeft className="h-4 w-4 text-muted" aria-hidden="true" />
                 <span className="sr-only sm:not-sr-only">{tx(locale, "Beranda", "Home")}</span>
@@ -221,7 +227,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                     disabled={loggingOut}
                     aria-label={tx(locale, "Keluar", "Sign Out")}
                     title={tx(locale, "Keluar", "Sign Out")}
-                    className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3 text-sm font-medium disabled:opacity-60"
+                    className="mercury-btn-frosted inline-flex h-9 w-9 items-center justify-center rounded-4xl text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft disabled:opacity-60 sm:w-auto sm:gap-1.5 sm:px-3"
                   >
                     <LogOut className="h-4 w-4 text-muted" aria-hidden="true" />
                   </button>
@@ -239,7 +245,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                     <Link
                       href="/planning"
                       aria-label={tx(locale, "Rencana Baru", "New Plan")}
-                      className="mercury-btn-primary inline-flex h-9 items-center gap-1.5 rounded-4xl px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:px-4"
+                      className="mercury-btn-primary inline-flex h-9 w-9 items-center justify-center rounded-4xl text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:w-auto sm:gap-1.5 sm:px-4"
                     >
                       <Plus className="h-4 w-4" aria-hidden="true" />
                       <span className="sr-only sm:not-sr-only">
@@ -273,7 +279,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                     disabled={loggingOut}
                     aria-label={tx(locale, "Keluar", "Sign Out")}
                     title={tx(locale, "Keluar", "Sign Out")}
-                    className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3 text-sm font-medium disabled:opacity-60"
+                    className="mercury-btn-frosted inline-flex h-9 w-9 items-center justify-center rounded-4xl text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft disabled:opacity-60 sm:w-auto sm:gap-1.5 sm:px-3"
                   >
                     <LogOut className="h-4 w-4 text-muted" aria-hidden="true" />
                   </button>
@@ -286,7 +292,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                 <Link
                   href="/dashboard"
                   aria-label={tx(locale, "Dashboard", "Dashboard")}
-                  className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3 text-sm font-medium sm:px-3.5"
+                  className="mercury-btn-frosted inline-flex h-9 w-9 items-center justify-center rounded-4xl text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:w-auto sm:gap-1.5 sm:px-3.5"
                 >
                   <ArrowLeft className="h-4 w-4 text-muted" aria-hidden="true" />
                   <span className="sr-only sm:not-sr-only">Dashboard</span>
@@ -294,7 +300,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                 <Link
                   href="/planning"
                   aria-label={tx(locale, "Rencana Baru", "New Plan")}
-                  className="mercury-btn-primary inline-flex h-9 items-center gap-1.5 rounded-4xl px-3 text-sm font-medium sm:px-4"
+                  className="mercury-btn-primary inline-flex h-9 w-9 items-center justify-center rounded-4xl text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:w-auto sm:gap-1.5 sm:px-4"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
                   <span className="sr-only sm:not-sr-only">
@@ -308,7 +314,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                     disabled={loggingOut}
                     aria-label={tx(locale, "Keluar", "Sign Out")}
                     title={tx(locale, "Keluar", "Sign Out")}
-                    className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3 text-sm font-medium disabled:opacity-60"
+                    className="mercury-btn-frosted inline-flex h-9 w-9 items-center justify-center rounded-4xl text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft disabled:opacity-60 sm:w-auto sm:gap-1.5 sm:px-3"
                   >
                     <LogOut className="h-4 w-4 text-muted" aria-hidden="true" />
                   </button>

@@ -77,7 +77,7 @@ export function PublicShareView({ share }: { share: PublicShareRecord }) {
                 `Comparable Competitors (${analysis.competitors.length})`,
               )}
             </h2>
-            <div className="mt-3 divide-y divide-line/60">
+            <div className="mt-3 divide-y divide-line/10">
               {analysis.competitors.map((comp) => (
                 <div
                   key={comp.id}
@@ -153,7 +153,7 @@ export function PublicShareView({ share }: { share: PublicShareRecord }) {
         <h2 className="text-sm font-semibold text-strong">
           {tx(locale, "Peringkat Kategori Teratas", "Top Category Rankings")}
         </h2>
-        <div className="mt-3 divide-y divide-line/60">
+        <div className="mt-3 divide-y divide-line/10">
           {topCategories.map((cat) => {
             const meta = CATEGORY_META[cat.category];
             return (

@@ -40,6 +40,21 @@ export function formatNumber(
   }).format(value);
 }
 
+export function formatCompactIdr(
+  value: number,
+  locale: Locale = "id",
+  options: { maxFractionDigits?: number; unit?: "auto" | "k" | "m"; signed?: boolean } = {},
+): string {
+  const { maxFractionDigits = 1, unit = "auto", signed = false } = options;
+  const useMillions = unit === "m" || (unit === "auto" && Math.abs(value) >= 1_000_000);
+  const divisor = useMillions ? 1_000_000 : 1_000;
+  const suffix = useMillions ? (locale === "en" ? "M" : "jt") : locale === "en" ? "K" : "rb";
+  const scaled = value / divisor;
+  const formatted = formatNumber(scaled, maxFractionDigits, locale);
+  const prefix = signed && value > 0 ? "+" : "";
+  return `${prefix}${formatted}${suffix}`;
+}
+
 export function formatDateId(isoString: string, locale: Locale = "id"): string {
   try {
     return new Intl.DateTimeFormat(INTL_LOCALE[locale], {

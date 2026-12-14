@@ -109,7 +109,7 @@ export function PlanSwitcher() {
         onClick={() => setOpen((value) => !value)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="mercury-btn-frosted inline-flex h-9 max-w-[220px] items-center gap-2 rounded-4xl px-3.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft"
+        className="mercury-btn-frosted inline-flex h-9 max-w-[104px] items-center gap-1.5 rounded-4xl px-2.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:max-w-[220px] sm:gap-2 sm:px-3.5 sm:text-sm"
       >
         <Layers className="h-4 w-4 shrink-0 text-accent-soft" aria-hidden="true" />
         <span className="truncate">
@@ -129,7 +129,7 @@ export function PlanSwitcher() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-[330px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-line/12 bg-surface shadow-[0_24px_64px_-12px_rgba(0,0,0,0.65)]">
+        <div className="fixed left-3 right-3 top-[76px] z-50 overflow-hidden rounded-2xl border border-line/12 bg-surface shadow-[0_24px_64px_-12px_rgba(0,0,0,0.65)] sm:absolute sm:left-auto sm:right-0 sm:top-[calc(100%+8px)] sm:w-[330px] sm:max-w-[calc(100vw-2rem)]">
           <div className="border-b border-line/10 px-2 pb-2 pt-2">
             <div className="mb-2 flex items-center justify-between px-2">
               <p className="text-[10px] font-medium uppercase tracking-[0.06em] text-muted">

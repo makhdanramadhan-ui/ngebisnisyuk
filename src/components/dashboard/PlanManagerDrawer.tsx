@@ -15,7 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   duplicateOnlinePlan,
   duplicateReport,
@@ -55,6 +55,20 @@ export function PlanManagerDrawer({
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [compareIds, setCompareIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      if (editingKey) {
+        setEditingKey(null);
+      } else {
+        onClose();
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [editingKey, onClose, open]);
 
   const filteredPlans = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -311,7 +325,7 @@ export function PlanManagerDrawer({
                       isActive ? "border-accent/40 bg-accent/8" : "border-line/10 bg-raised/70",
                     )}
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           {plan.model === "offline" && (

@@ -234,7 +234,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
     return (
       <main className="mx-auto flex min-h-[60vh] max-w-[1360px] flex-col items-center justify-center gap-3 px-4 text-sm text-muted">
         <Loader2 className="h-6 w-6 animate-spin text-accent-soft" aria-hidden="true" />
-        <span>Memuat laporan analisis lokasi...</span>
+        <span>{tx(locale, "Memuat laporan analisis lokasi...", "Loading location analysis report...")}</span>
       </main>
     );
   }
@@ -245,21 +245,27 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
       <main className="mx-auto max-w-[680px] px-4 py-16 text-center">
         <div className="mercury-card rounded-3xl p-8">
           <h1 className="text-xl font-medium text-strong">
-            {is404 ? "Laporan tidak ditemukan" : "Gagal memuat laporan"}
+            {is404
+              ? tx(locale, "Laporan tidak ditemukan", "Report not found")
+              : tx(locale, "Gagal memuat laporan", "Failed to load report")}
           </h1>
           <p className="mt-2 text-sm text-muted">
             {is404
-              ? `Laporan dengan ID "${reportId}" tidak tersedia di database.`
+              ? tx(
+                  locale,
+                  `Laporan dengan ID "${reportId}" tidak tersedia di database.`,
+                  `Report with ID "${reportId}" is not available in the database.`,
+                )
               : error instanceof Error
                 ? error.message
-                : "Terjadi kesalahan saat mengambil data laporan."}
+                : tx(locale, "Terjadi kesalahan saat mengambil data laporan.", "An error occurred while fetching the report.")}
           </p>
           <div className="mt-6">
             <Link
               href="/dashboard"
               className="mercury-btn-primary inline-flex h-10 items-center rounded-4xl px-5 text-sm font-medium"
             >
-              Kembali ke Dashboard
+              {tx(locale, "Kembali ke Dashboard", "Back to Dashboard")}
             </Link>
           </div>
         </div>
@@ -269,19 +275,27 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
 
   const report = data.report;
   const displayAddress = report.address || `${report.lat.toFixed(4)}, ${report.lng.toFixed(4)}`;
-  const targetTone = getScoreTone(targetCategoryData?.score ?? null, targetCategoryData?.label);
+  const targetTone = getScoreTone(targetCategoryData?.score ?? null, targetCategoryData?.label, locale);
   const confidenceTone =
     scores.confidence.level === "Tinggi"
       ? "bg-success-strong/20 text-success border-success-strong/25"
       : scores.confidence.level === "Sedang"
         ? "bg-warning-strong/20 text-warning border-warning-strong/25"
         : "bg-danger-strong/20 text-danger border-danger-strong/25";
+  const confidenceLabel =
+    locale === "en"
+      ? scores.confidence.level === "Tinggi"
+        ? "High"
+        : scores.confidence.level === "Sedang"
+          ? "Medium"
+          : "Low"
+      : scores.confidence.level;
 
   const tabs: Array<{ key: TabKey; label: string; icon: typeof MapIcon }> = [
-    { key: "peta", label: "Peta & Kompetitor", icon: MapIcon },
-    { key: "skor", label: "Skor & Grafik", icon: BarChart3 },
-    { key: "simulasi", label: "Simulasi BEP", icon: Calculator },
-    { key: "advisor", label: "AI Advisor & Izin", icon: Sparkles },
+    { key: "peta", label: tx(locale, "Peta & Kompetitor", "Map & Competitors"), icon: MapIcon },
+    { key: "skor", label: tx(locale, "Skor & Grafik", "Scores & Charts"), icon: BarChart3 },
+    { key: "simulasi", label: tx(locale, "Simulasi BEP", "BEP Simulation"), icon: Calculator },
+    { key: "advisor", label: tx(locale, "AI Advisor & Izin", "AI Advisor & Permits"), icon: Sparkles },
   ];
 
   return (
@@ -318,12 +332,12 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
 
         <div className="no-print flex flex-wrap items-center gap-2">
           <select
-            aria-label="Ganti kategori usaha fokus"
+            aria-label={tx(locale, "Ganti kategori usaha fokus", "Switch focus business category")}
             value={targetCategory}
             onChange={(e) => setCategoryOverride(e.target.value as BusinessCategory)}
             className="h-9 rounded-full border border-line/12 bg-raised px-3.5 text-xs font-medium text-body focus-visible:outline-2 focus-visible:outline-accent"
           >
-            <CategoryOptions labelPrefix="Fokus: " />
+            <CategoryOptions labelPrefix={tx(locale, "Fokus: ", "Focus: ")} />
           </select>
 
           <button
@@ -334,12 +348,12 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
             {copiedLink ? (
               <>
                 <Check className="h-3.5 w-3.5 text-success" aria-hidden="true" />
-                <span>Tersalin</span>
+                <span>{tx(locale, "Tersalin", "Copied")}</span>
               </>
             ) : (
               <>
                 <Copy className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
-                <span>Salin Link</span>
+                <span>{tx(locale, "Salin Link", "Copy Link")}</span>
               </>
             )}
           </button>
@@ -408,12 +422,18 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <div>
               <p className="font-medium">
-                Kelengkapan data OpenStreetMap di titik ini masih rendah ({scores.totalBusinesses}{" "}
-                bisnis tercatat).
+                {tx(
+                  locale,
+                  `Kelengkapan data OpenStreetMap di titik ini masih rendah (${scores.totalBusinesses} bisnis tercatat).`,
+                  `OpenStreetMap data coverage at this point is still low (${scores.totalBusinesses} businesses recorded).`,
+                )}
               </p>
               <p className="mt-0.5 text-body/80">
-                Tambahkan warung/kios lokal di sekitar lokasi lewat fitur{" "}
-                <strong>Tambah Kompetitor Manual</strong> agar skor lebih akurat.
+                {tx(
+                  locale,
+                  "Tambahkan warung/kios lokal di sekitar lokasi lewat fitur Tambah Kompetitor Manual agar skor lebih akurat.",
+                  "Add nearby local shops using Add Manual Competitor for a more accurate score.",
+                )}
               </p>
             </div>
           </div>
@@ -422,18 +442,18 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
             onClick={() => handleTabChange("peta")}
             className="shrink-0 rounded-full bg-warning-strong px-3.5 py-1.5 text-xs font-medium text-white transition-opacity hover:opacity-90"
           >
-            Tambah Manual
+            {tx(locale, "Tambah Manual", "Add Manually")}
           </button>
         </div>
       )}
 
-      {/* Top Summary Strip (Mekari Pattern: Summary Cards on Top) */}
+      {/* Top Summary Strip */}
       <section className="animate-stagger mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         {/* Card 1: Target Category Score */}
         <div className="mercury-card rounded-2xl p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-muted">
-              Skor {CATEGORY_META[targetCategory].shortLabel}
+              {tx(locale, "Skor", "Score")} {CATEGORY_META[targetCategory].shortLabel}
             </span>
             <span
               className={cn(
@@ -452,56 +472,62 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
               : "—"}
           </p>
           <p className="mt-1 text-xs text-muted tabular-nums">
-            {targetCategoryData?.competitorCount ?? 0} kompetitor ·{" "}
-            {formatNumber(targetCategoryData?.densityPerKm2 ?? 0, 2)}/km²
+            {targetCategoryData?.competitorCount ?? 0} {tx(locale, "kompetitor", "competitors")} ·{" "}
+            {formatNumber(targetCategoryData?.densityPerKm2 ?? 0, 2, locale)}/km²
           </p>
         </div>
 
         {/* Card 2: Data Confidence */}
         <div className="mercury-card rounded-2xl p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-muted">Kelengkapan Data</span>
+            <span className="text-xs font-medium text-muted">
+              {tx(locale, "Kelengkapan Data", "Data Confidence")}
+            </span>
             <span
               className={cn(
                 "rounded-full border px-2 py-0.5 text-[11px] font-medium",
                 confidenceTone,
               )}
             >
-              {scores.confidence.level}
+              {confidenceLabel}
             </span>
           </div>
           <p className="mt-2 text-3xl font-[480] tabular-nums text-strong">
             {scores.totalBusinesses}
           </p>
           <p className="mt-1 text-xs text-muted tabular-nums">
-            Bisnis terdeteksi ({manualCompetitors.length} manual ·{" "}
-            {formatNumber(scores.confidence.scaledCount, 1)}/km²)
+            {tx(locale, "Bisnis terdeteksi", "Businesses detected")} ({manualCompetitors.length}{" "}
+            manual · {formatNumber(scores.confidence.scaledCount, 1, locale)}/km²)
           </p>
         </div>
 
         {/* Card 3: BEP Summary */}
         <div className="mercury-card rounded-2xl p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-muted">Simulasi Balik Modal</span>
+            <span className="text-xs font-medium text-muted">
+              {tx(locale, "Simulasi Balik Modal", "Break-Even Simulation")}
+            </span>
             <button
               type="button"
               onClick={() => handleTabChange("simulasi")}
               className="text-[11px] font-medium text-accent-soft hover:text-strong"
             >
-              {extras.simulationResult ? "Ubah →" : "Hitung →"}
+              {extras.simulationResult
+                ? tx(locale, "Ubah →", "Edit →")
+                : tx(locale, "Hitung →", "Calculate →")}
             </button>
           </div>
           <p className="mt-2 text-3xl font-[480] tabular-nums text-strong">
             {extras.simulationResult
               ? extras.simulationResult.bepBulan !== null
-                ? `${formatNumber(extras.simulationResult.bepBulan, 1)} bln`
-                : "Belum BEP"
-              : "Belum dihitung"}
+                ? `${formatNumber(extras.simulationResult.bepBulan, 1, locale)} ${tx(locale, "bln", "mo")}`
+                : tx(locale, "Belum BEP", "Not yet BEP")
+              : tx(locale, "Belum dihitung", "Not calculated")}
           </p>
           <p className="mt-1 text-xs text-muted tabular-nums">
             {extras.simulationResult
-              ? `Laba/bln: ${formatRupiah(extras.simulationResult.labaBersihBulanan)}`
-              : "Isi modal & target jual harian"}
+              ? `${tx(locale, "Laba/bln:", "Profit/mo:")} ${formatRupiah(extras.simulationResult.labaBersihBulanan, locale)}`
+              : tx(locale, "Isi modal & target jual harian", "Enter capital & daily sales target")}
           </p>
         </div>
 
@@ -512,14 +538,20 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
             <Sparkles className="h-4 w-4 text-accent-soft" aria-hidden="true" />
           </div>
           <p className="mt-2 text-sm font-medium text-strong">
-            {activeAdvice ? "Strategi AI sudah siap dibaca" : "Dapatkan strategi & cek izin usaha"}
+            {activeAdvice
+              ? tx(locale, "Strategi AI sudah siap dibaca", "AI strategy is ready to view")
+              : tx(locale, "Dapatkan strategi & cek izin usaha", "Get strategy & check business permits")}
           </p>
           <button
             type="button"
             onClick={() => handleTabChange("advisor")}
             className="mt-3 inline-flex h-8 w-fit items-center gap-1.5 rounded-full bg-accent px-3.5 text-xs font-medium text-white transition-colors hover:bg-accent-hover"
           >
-            <span>{activeAdvice ? "Lihat Saran AI" : "Tanya AI Advisor"}</span>
+            <span>
+              {activeAdvice
+                ? tx(locale, "Lihat Saran AI", "View AI Advice")
+                : tx(locale, "Tanya AI Advisor", "Ask AI Advisor")}
+            </span>
           </button>
         </div>
       </section>
@@ -528,7 +560,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
         tabs={tabs}
         active={activeTab}
         onChange={handleTabChange}
-        label="Bagian laporan analisis"
+        label={tx(locale, "Bagian laporan analisis", "Analysis report sections")}
         className="mt-7"
       />
 
@@ -544,7 +576,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-xs font-medium text-strong">
                   <Layers className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
-                  <span>Filter Kategori & Layer Peta</span>
+                  <span>{tx(locale, "Filter Kategori & Layer Peta", "Category Filter & Map Layers")}</span>
                 </div>
                 <div className="flex items-center gap-2 text-[11px] text-muted">
                   <span className="inline-flex items-center gap-1">
@@ -599,7 +631,9 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
                       : "border-line/10 bg-raised text-muted",
                   )}
                 >
-                  <span>Sumber Permintaan ({scores.demandPoints.length})</span>
+                  <span>
+                    {tx(locale, "Sumber Permintaan", "Demand Drivers")} ({scores.demandPoints.length})
+                  </span>
                 </button>
               </div>
             </div>

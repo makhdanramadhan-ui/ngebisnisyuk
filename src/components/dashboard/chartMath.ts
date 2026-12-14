@@ -1,4 +1,6 @@
 import { CATEGORY_META } from "@/lib/client/constants";
+import { formatCompactIdr } from "@/lib/client/format";
+import type { Locale } from "@/lib/client/locale";
 import type { BreakEvenInput } from "@/lib/finance/breakEven";
 import type { OnlineAnalysisResult, OnlineCompetitor } from "@/lib/online/types";
 import type { CategoryScoreResult, ScoringResult } from "@/lib/scoring/types";
@@ -50,13 +52,14 @@ export type DonutSegment = {
   color: string;
 };
 
-function formatCompactPriceLabel(value: number): string {
+function formatCompactPriceLabel(value: number, locale: Locale = "id"): string {
   if (value >= 1_000_000) {
-    const millions = value / 1_000_000;
-    return `${Number.isInteger(millions) ? millions : millions.toFixed(1)}jt`;
+    return formatCompactIdr(value, locale, { unit: "m", maxFractionDigits: 1 });
   }
-  const thousands = Math.round(value / 1_000);
-  return `${thousands}rb`;
+  return formatCompactIdr(Math.round(value / 1_000) * 1_000, locale, {
+    unit: "k",
+    maxFractionDigits: 0,
+  });
 }
 
 /** Build a 13-point (B0..B12) cumulative cashflow trajectory for target and conservative scenarios. */
@@ -162,6 +165,7 @@ export function buildPriceHistogramBuckets(
   competitors: OnlineCompetitor[],
   plannedPrice: number,
   medianPrice: number,
+  locale: Locale = "id",
 ): HistogramBucket[] {
   const prices = competitors.map((item) => item.price).filter((p) => Number.isFinite(p) && p > 0);
   const allPrices = [...prices, plannedPrice, medianPrice].filter(
@@ -191,8 +195,8 @@ export function buildPriceHistogramBuckets(
     const midpoint = Math.round((low + high) / 2);
     return {
       index,
-      rangeLabel: `${formatCompactPriceLabel(low)}-${formatCompactPriceLabel(high)}`,
-      shortLabel: formatCompactPriceLabel(midpoint),
+      rangeLabel: `${formatCompactPriceLabel(low, locale)}-${formatCompactPriceLabel(high, locale)}`,
+      shortLabel: formatCompactPriceLabel(midpoint, locale),
       count: 0,
       hasPlanned: false,
       hasMedian: false,

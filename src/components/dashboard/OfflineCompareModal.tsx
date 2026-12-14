@@ -121,7 +121,7 @@ export function OfflineCompareModal({
             type="button"
             onClick={onClose}
             aria-label={tx(locale, "Tutup perbandingan", "Close comparison")}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-line/10 hover:text-strong"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-line/10 hover:text-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -142,7 +142,12 @@ export function OfflineCompareModal({
               )}
             </p>
           ) : (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div
+              className={cn(
+                "grid grid-cols-1 gap-4",
+                entries.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3",
+              )}
+            >
               {entries.map((entry) => {
                 const { report } = entry.data;
                 const isBestScore =

@@ -3,7 +3,8 @@
 import { Maximize2, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import type { AiAdvice } from "@/lib/ai/advisor";
-import { cn, formatNumber } from "@/lib/client/format";
+import { cn, formatCompactIdr, formatNumber } from "@/lib/client/format";
+import { tx, useLocale } from "@/lib/client/locale";
 import type {
   CumulativeCashflowSeries,
   DonutSegment,
@@ -89,7 +90,7 @@ type RadialScoreGaugeProps = {
   score: number | null;
   statusLabel: string;
   miniTitle: string;
-  miniBars: Array<{ label: string; value: number; highlight?: boolean }>;
+  miniBars: Array<{ label: string; value: number | null | undefined; highlight?: boolean }>;
 };
 
 function describeGaugeArc(
@@ -120,22 +121,35 @@ export function RadialScoreGaugeChart({
   miniTitle,
   miniBars,
 }: RadialScoreGaugeProps) {
-  const clamped = score !== null ? Math.max(0, Math.min(100, score)) : 0;
+  const { locale } = useLocale();
+  const safeScore = score !== null && Number.isFinite(score) ? score : null;
+  const clamped = safeScore !== null ? Math.max(0, Math.min(100, safeScore)) : 0;
   const startDeg = 150;
   const totalSweep = 240;
   const trackArc = describeGaugeArc(110, 66, 48, startDeg, startDeg + totalSweep);
   const activeSweep = Math.max(4, (clamped / 100) * totalSweep);
   const activeArc = describeGaugeArc(110, 66, 48, startDeg, startDeg + activeSweep);
-  const maxMini = Math.max(1, ...miniBars.map((item) => item.value));
+  const maxMini = Math.max(
+    1,
+    ...miniBars.map((item) =>
+      typeof item.value === "number" && Number.isFinite(item.value) ? item.value : 0,
+    ),
+  );
 
   const statusTone: BadgeTone =
-    score === null ? "neutral" : score >= 60 ? "success" : score >= 40 ? "warning" : "danger";
+    safeScore === null
+      ? "neutral"
+      : safeScore >= 60
+        ? "success"
+        : safeScore >= 40
+          ? "warning"
+          : "danger";
   const indicatorFill =
-    score === null
+    safeScore === null
       ? "var(--muted)"
-      : score >= 60
+      : safeScore >= 60
         ? "var(--success)"
-        : score >= 40
+        : safeScore >= 40
           ? "var(--warning)"
           : "var(--danger)";
 
@@ -146,7 +160,11 @@ export function RadialScoreGaugeChart({
           viewBox="0 0 220 104"
           className="mx-auto h-[96px] w-full max-w-[200px]"
           role="img"
-          aria-label={`Skor ${score !== null ? `${score} dari 100` : "Belum terkalibrasi"}`}
+          aria-label={
+            safeScore !== null
+              ? tx(locale, `Skor ${safeScore} dari 100`, `Score ${safeScore} out of 100`)
+              : tx(locale, "Belum ada sampel", "No market samples")
+          }
         >
           <path
             d={trackArc.path}
@@ -155,7 +173,7 @@ export function RadialScoreGaugeChart({
             strokeWidth="11"
             strokeLinecap="round"
           />
-          {score !== null && (
+          {safeScore !== null && (
             <>
               <path
                 d={activeArc.path}
@@ -180,7 +198,7 @@ export function RadialScoreGaugeChart({
             textAnchor="middle"
             className="fill-strong text-[27px] font-bold tabular-nums"
           >
-            {score !== null ? score : "-"}
+            {safeScore !== null ? safeScore : "—"}
           </text>
           <text
             x="110"
@@ -188,7 +206,7 @@ export function RadialScoreGaugeChart({
             textAnchor="middle"
             className="fill-muted text-[10.5px] font-medium tabular-nums"
           >
-            {score !== null ? "dari 100" : "N/A"}
+            {safeScore !== null ? tx(locale, "dari 100", "out of 100") : "N/A"}
           </text>
         </svg>
 
@@ -206,7 +224,9 @@ export function RadialScoreGaugeChart({
         <p className="truncate text-[11px] font-semibold text-muted">{miniTitle}</p>
         <div className="mt-2 grid grid-cols-3 items-end gap-2">
           {miniBars.map((bar) => {
-            const pct = Math.max(18, Math.round((bar.value / maxMini) * 100));
+            const hasVal = typeof bar.value === "number" && Number.isFinite(bar.value);
+            const safeVal = hasVal ? (bar.value as number) : 0;
+            const pct = hasVal ? Math.max(18, Math.round((safeVal / maxMini) * 100)) : 18;
             return (
               <div key={bar.label} className="flex min-w-0 flex-col items-center gap-1">
                 <span
@@ -215,7 +235,7 @@ export function RadialScoreGaugeChart({
                     bar.highlight ? "text-accent-soft" : "text-muted",
                   )}
                 >
-                  {formatNumber(bar.value, 0)}
+                  {hasVal ? formatNumber(safeVal, 0, locale) : "—"}
                 </span>
                 <div className="flex h-8 w-full max-w-[40px] items-end justify-center">
                   <div
@@ -326,15 +346,21 @@ export function CumulativeBepAreaChart({
   targetLegend?: string;
   pessimisticLegend?: string;
 }) {
+  const { locale } = useLocale();
   if (!series) {
     return (
       <div className="flex flex-1 flex-col justify-between rounded-2xl border border-line/10 bg-canvas/75 p-3">
         <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-line/12 px-4 py-6 text-center">
           <div className="mb-2 h-[1px] w-full max-w-[220px] border-t border-dashed border-accent-soft/45" />
-          <p className="text-xs font-medium text-strong">Simulasi BEP belum dihitung</p>
+          <p className="text-xs font-medium text-strong">
+            {tx(locale, "Simulasi BEP belum dihitung", "BEP simulation not calculated")}
+          </p>
           <p className="mt-1 max-w-[240px] text-[11px] leading-relaxed text-muted">
-            Klik kartu ini untuk mengisi modal dan target penjualan harian agar kurva 12 bulan
-            tampil akurat.
+            {tx(
+              locale,
+              "Klik kartu ini untuk mengisi modal dan target penjualan harian agar kurva 12 bulan tampil akurat.",
+              "Click this card to enter capital and daily sales target for an accurate 12-month curve.",
+            )}
           </p>
         </div>
         <div className="mt-2 flex items-center justify-between text-[11px] text-muted">
@@ -371,11 +397,12 @@ export function CumulativeBepAreaChart({
 
   const startY = toY(series.points[0]!.target);
   const endY = toY(series.points[12]!.target);
-  const formatCompactJuta = (val: number) => {
-    const jt = val / 1_000_000;
-    const prefix = jt > 0 ? "+" : "";
-    return `${prefix}${formatNumber(jt, Math.abs(jt) < 10 ? 1 : 0)}jt`;
-  };
+  const formatCompactJuta = (val: number) =>
+    formatCompactIdr(val, locale, {
+      unit: "m",
+      maxFractionDigits: Math.abs(val / 1_000_000) < 10 ? 1 : 0,
+      signed: true,
+    });
 
   const deficitPolygon =
     bepX !== null
@@ -518,7 +545,7 @@ export function CumulativeBepAreaChart({
         </span>
         <span className="inline-flex items-center gap-1.5 font-medium text-muted">
           <span className="h-0.5 w-3.5 bg-accent-soft/75" aria-hidden="true" />
-          <span>{pessimisticLegend ?? "Pesimis (60%)"}</span>
+          <span>{pessimisticLegend ?? tx(locale, "Pesimis (60%)", "Pessimistic (60%)")}</span>
         </span>
       </div>
     </div>
@@ -826,12 +853,15 @@ export type GroupedColumnGroup = {
 export function SensitivityColumnsChart({
   groups,
   seriesConfig,
-  formatYTick = (v) => `${formatNumber(v / 1_000_000, 0)}jt`,
+  formatYTick,
 }: {
   groups: GroupedColumnGroup[];
   seriesConfig: readonly [ColumnSeriesConfig, ColumnSeriesConfig, ColumnSeriesConfig];
   formatYTick?: (value: number) => string;
 }) {
+  const { locale } = useLocale();
+  const resolveYTick =
+    formatYTick ?? ((v: number) => formatCompactIdr(v, locale, { unit: "m", maxFractionDigits: 0 }));
   const maxVal = Math.max(
     1,
     ...groups.flatMap((g) => [Math.max(0, g.a), Math.max(0, g.b), Math.max(0, g.c)]),
@@ -844,7 +874,7 @@ export function SensitivityColumnsChart({
         <div className="flex h-[152px] flex-col justify-between text-right text-[10.5px] font-medium tabular-nums text-muted">
           {ticks.map((tick, idx) => (
             <span key={idx} className="truncate">
-              {formatYTick(tick)}
+              {resolveYTick(tick)}
             </span>
           ))}
         </div>
@@ -938,11 +968,14 @@ export function ReadinessAiTallCard({
   advice: AiAdvice | null;
   permitsSummary: string;
 }) {
+  const { locale } = useLocale();
   return (
     <div className="flex flex-1 flex-col gap-3">
       <div className="space-y-3 rounded-2xl border border-line/10 bg-canvas/75 p-3.5">
         {bullets.map((row) => {
-          const clamped = Math.max(0, Math.min(100, Math.round(row.pct)));
+          const clamped = Number.isFinite(row.pct)
+            ? Math.max(0, Math.min(100, Math.round(row.pct)))
+            : 0;
           const target = row.targetPct ?? 80;
           return (
             <div key={row.label} className="space-y-1">
@@ -973,7 +1006,7 @@ export function ReadinessAiTallCard({
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-soft">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Ringkasan AI Advisor</span>
+              <span>{tx(locale, "Ringkasan AI Advisor", "AI Advisor Summary")}</span>
             </span>
             <span className="rounded-full bg-raised px-2 py-0.5 text-[10.5px] font-medium tabular-nums text-muted">
               {permitsSummary}
@@ -989,7 +1022,9 @@ export function ReadinessAiTallCard({
                     aria-hidden="true"
                   />
                   <span className="line-clamp-3">
-                    <strong className="font-semibold text-success">Kelebihan:</strong>{" "}
+                    <strong className="font-semibold text-success">
+                      {tx(locale, "Kelebihan:", "Strengths:")}
+                    </strong>{" "}
                     {advice.kelebihan[0]}
                   </span>
                 </li>
@@ -1001,7 +1036,9 @@ export function ReadinessAiTallCard({
                     aria-hidden="true"
                   />
                   <span className="line-clamp-3">
-                    <strong className="font-semibold text-warning">Risiko:</strong>{" "}
+                    <strong className="font-semibold text-warning">
+                      {tx(locale, "Risiko:", "Risks:")}
+                    </strong>{" "}
                     {advice.risiko[0]}
                   </span>
                 </li>
@@ -1013,7 +1050,9 @@ export function ReadinessAiTallCard({
                     aria-hidden="true"
                   />
                   <span className="line-clamp-3">
-                    <strong className="font-semibold text-accent-soft">Strategi:</strong>{" "}
+                    <strong className="font-semibold text-accent-soft">
+                      {tx(locale, "Strategi:", "Strategy:")}
+                    </strong>{" "}
                     {advice.strategi[0]}
                   </span>
                 </li>
@@ -1022,18 +1061,29 @@ export function ReadinessAiTallCard({
           ) : (
             <div className="mt-3 space-y-2 text-xs leading-relaxed text-muted">
               <p>
-                Belum ada narasi strategi AI yang dibuat untuk rencana ini. AI membaca skor,
-                kompetitor, dan simulasi BEP Anda tanpa mengarang angka baru.
+                {tx(
+                  locale,
+                  "Belum ada narasi strategi AI yang dibuat untuk rencana ini. AI membaca skor, kompetitor, dan simulasi BEP Anda tanpa mengarang angka baru.",
+                  "No AI strategy narrative has been generated for this plan yet. AI reads your scores, competitors, and BEP simulation without inventing new numbers.",
+                )}
               </p>
               <p className="font-medium text-accent-soft">
-                Klik kartu ini untuk konsultasi AI Advisor dan centang checklist izin usaha.
+                {tx(
+                  locale,
+                  "Klik kartu ini untuk konsultasi AI Advisor dan centang checklist izin usaha.",
+                  "Click this card to consult AI Advisor and check off business permits.",
+                )}
               </p>
             </div>
           )}
         </div>
 
         <p className="mt-4 border-t border-line/10 pt-2.5 text-[11px] font-medium text-accent-soft">
-          Buka preview penuh AI Advisor &amp; Checklist Izin &rarr;
+          {tx(
+            locale,
+            "Buka preview penuh AI Advisor & Checklist Izin →",
+            "Open full AI Advisor & Permit Checklist →",
+          )}
         </p>
       </div>
     </div>

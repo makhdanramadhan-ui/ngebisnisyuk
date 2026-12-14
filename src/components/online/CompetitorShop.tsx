@@ -7,9 +7,9 @@ import { getOnlineExtras, updateOnlineExtras } from "@/lib/client/onlineStorage"
 import { isShopUrl, type OnlineCompetitor } from "@/lib/online/types";
 
 const field =
-  "h-10 min-w-0 rounded-xl border border-line/12 bg-surface px-3 text-xs text-strong placeholder:text-muted";
+  "h-10 min-w-0 rounded-xl border border-line/12 bg-surface px-3 text-xs text-strong placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft";
 const linkStyle =
-  "inline-flex items-center gap-1 text-accent-soft underline underline-offset-2 hover:text-strong";
+  "inline-flex items-center gap-1 rounded text-accent-soft underline underline-offset-2 hover:text-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft";
 
 export function CompetitorLinks({
   item,
@@ -70,7 +70,7 @@ export function CompetitorLinks({
           ·{" "}
           <button
             type="button"
-            className="underline underline-offset-2 hover:text-strong"
+            className="rounded underline underline-offset-2 hover:text-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
             aria-label={
               direct
                 ? tx(locale, `Ubah link toko ${shopName}`, `Edit shop link for ${shopName}`)
@@ -95,7 +95,7 @@ export function CompetitorLinks({
           />
           <button
             type="button"
-            className="text-accent-soft"
+            className="inline-flex h-8 items-center rounded-lg bg-accent/15 px-2.5 text-xs font-medium text-accent-soft hover:bg-accent/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
             onClick={() => {
               const input = inputRef.current;
               if (!input) return;
@@ -131,6 +131,7 @@ export function CompetitorLinks({
           </button>
           <button
             type="button"
+            className="inline-flex h-8 items-center rounded-lg border border-line/12 px-2.5 text-xs text-muted hover:text-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
             onClick={() => {
               setError("");
               setEditing(false);

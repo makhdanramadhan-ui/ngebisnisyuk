@@ -36,7 +36,7 @@ import {
 } from "recharts";
 import { ScenarioAndPricingSummary } from "@/components/finance/ScenarioAndPricingSummary";
 import type { AiAdvice } from "@/lib/ai/advisor";
-import { cn, formatNumber, formatRupiah } from "@/lib/client/format";
+import { cn, formatCompactIdr, formatNumber, formatRupiah } from "@/lib/client/format";
 import { tx, useLocale } from "@/lib/client/locale";
 import { refreshOnlineCompetitorsAnalysis } from "@/lib/online/refreshCompetitors";
 import { getOnlineExtras, updateOnlineExtras } from "@/lib/client/onlineStorage";
@@ -63,6 +63,18 @@ import {
 
 type OnlinePreviewSection =
   "skor" | "peringkat" | "bep" | "histogram" | "struktur" | "sensitivitas" | "advisor";
+
+function translateOnlineScoreLabel(label: string | null | undefined, locale: "id" | "en"): string {
+  if (!label) return tx(locale, "Tanpa Sampel", "No Samples");
+  if (locale === "id") return label;
+  const map: Record<string, string> = {
+    Berpeluang: "Promising",
+    "Peluang Menjanjikan": "Promising",
+    Sedang: "Moderate",
+    "Ketat / Berisiko": "Tight / Risky",
+  };
+  return map[label] ?? label;
+}
 
 const BAR_COLORS = ["#5266EB", "#77C599", "#FC9B6F", "#77BECF", "#9CB4E8", "#FC92B4"] as const;
 
@@ -172,8 +184,9 @@ function HydratedOnlineAnalyticsBoard({
         current.competitors,
         current.plannedPrice,
         current.priceStats.median,
+        locale,
       ),
-    [current.competitors, current.plannedPrice, current.priceStats.median],
+    [current.competitors, current.plannedPrice, current.priceStats.median, locale],
   );
 
   const hasMarketSample = current.hasMarketSample !== false && current.competitors.length > 0;
@@ -408,7 +421,7 @@ function HydratedOnlineAnalyticsBoard({
   const rankBarItems = [
     {
       id: "planned-user",
-      label: "Harga Anda",
+      label: tx(locale, "Harga Anda", "Your Price"),
       value: current.plannedPrice,
       maxValue: maxBarPrice,
       color: BAR_COLORS[0],
@@ -442,63 +455,136 @@ function HydratedOnlineAnalyticsBoard({
         highlight: s.isTarget,
         callout:
           s.isTarget && s.labaBersih !== 0
-            ? `${s.labaBersih > 0 ? "+" : ""}${formatNumber(s.labaBersih / 1_000_000, 1)}jt`
+            ? formatCompactIdr(s.labaBersih, locale, {
+                unit: "m",
+                maxFractionDigits: 1,
+                signed: true,
+              })
             : undefined,
         a: s.omzet,
         b: s.totalBiaya,
         c: Math.max(0, s.labaBersih),
       }))
-    : [
-        {
-          label: "Min Pasar",
-          a: current.priceStats.min,
-          b: unitCostPerPcs,
-          c: Math.max(0, current.priceStats.min - unitCostPerPcs),
-        },
-        {
-          label: "Harga Anda",
-          highlight: true,
-          callout: `${current.netMarginPct}%`,
-          a: current.plannedPrice,
-          b: unitCostPerPcs,
-          c: Math.max(0, current.netMarginPerUnit),
-        },
-        {
-          label: "Median",
-          a: current.priceStats.median,
-          b: unitCostPerPcs,
-          c: Math.max(0, current.priceStats.median - unitCostPerPcs),
-        },
-      ];
+    : hasMarketSample
+      ? [
+          {
+            label: tx(locale, "Min Pasar", "Market Min"),
+            a: current.priceStats.min,
+            b: unitCostPerPcs,
+            c: Math.max(0, current.priceStats.min - unitCostPerPcs),
+          },
+          {
+            label: tx(locale, "Harga Anda", "Your Price"),
+            highlight: true,
+            callout: `${current.netMarginPct}%`,
+            a: current.plannedPrice,
+            b: unitCostPerPcs,
+            c: Math.max(0, current.netMarginPerUnit),
+          },
+          {
+            label: "Median",
+            a: current.priceStats.median,
+            b: unitCostPerPcs,
+            c: Math.max(0, current.priceStats.median - unitCostPerPcs),
+          },
+        ]
+      : [
+          {
+            label: tx(locale, "Harga Anda", "Your Price"),
+            highlight: true,
+            callout: `${current.netMarginPct}%`,
+            a: current.plannedPrice,
+            b: unitCostPerPcs,
+            c: Math.max(0, current.netMarginPerUnit),
+          },
+        ];
+
+  const safeMarginScore =
+    typeof current.breakdown?.marginScore === "number" &&
+    Number.isFinite(current.breakdown.marginScore)
+      ? current.breakdown.marginScore
+      : null;
+  const safePriceScore =
+    typeof current.breakdown?.priceScore === "number" &&
+    Number.isFinite(current.breakdown.priceScore)
+      ? current.breakdown.priceScore
+      : null;
+  const safeCompetitionScore =
+    typeof current.breakdown?.competitionScore === "number" &&
+    Number.isFinite(current.breakdown.competitionScore)
+      ? current.breakdown.competitionScore
+      : null;
+  const safeTrendScore =
+    typeof current.breakdown?.trendScore === "number" &&
+    Number.isFinite(current.breakdown.trendScore)
+      ? current.breakdown.trendScore
+      : null;
+  const effectiveScore =
+    hasMarketSample && typeof current.score === "number" && Number.isFinite(current.score)
+      ? current.score
+      : null;
+  const scoreBadgeText = hasMarketSample
+    ? translateOnlineScoreLabel(current.label, locale)
+    : tx(locale, "Tanpa Sampel", "No Samples");
 
   const modalMetaMap: Record<OnlinePreviewSection, { title: string; subtitle: string }> = {
     skor: {
-      title: `Skor Niche Online - ${current.nicheLabel}`,
-      subtitle: `${current.businessIdea} · Net margin ${formatRupiah(current.netMarginPerUnit)}/unit (${current.netMarginPct}%)`,
+      title: `${tx(locale, "Skor Niche Online", "Online Niche Score")} - ${current.nicheLabel}`,
+      subtitle: `${current.businessIdea} · Net margin ${formatRupiah(current.netMarginPerUnit, locale)}/unit (${current.netMarginPct}%)`,
     },
     peringkat: {
-      title: "Perbandingan Harga Jual vs Produk Kompetitor",
-      subtitle: "Membandingkan harga rencana Anda terhadap produk aktif di marketplace",
+      title: tx(
+        locale,
+        "Perbandingan Harga Jual vs Produk Kompetitor",
+        "Selling Price vs Competitor Products",
+      ),
+      subtitle: tx(
+        locale,
+        "Membandingkan harga rencana Anda terhadap produk aktif di marketplace",
+        "Comparing your planned price against active marketplace listings",
+      ),
     },
     bep: {
-      title: "Kurva Arus Kas & Simulasi BEP Online",
-      subtitle: `Potongan admin ${current.marketplaceFeePct}%, iklan ${current.adsPct}%, dan packing ${formatRupiah(current.packingCostPerUnit)}`,
+      title: tx(locale, "Kurva Arus Kas & Simulasi BEP Online", "Online Cashflow & BEP Simulation"),
+      subtitle: tx(
+        locale,
+        `Potongan admin ${current.marketplaceFeePct}%, iklan ${current.adsPct}%, dan packing ${formatRupiah(current.packingCostPerUnit, locale)}`,
+        `Admin fee ${current.marketplaceFeePct}%, ads ${current.adsPct}%, and packing ${formatRupiah(current.packingCostPerUnit, locale)}`,
+      ),
     },
     histogram: {
-      title: "Distribusi Harga Pasar & Daftar Kompetitor",
-      subtitle: `Rentang pasar ${formatRupiah(current.priceStats.min)} s/d ${formatRupiah(current.priceStats.max)} (${current.competitors.length} SKU)`,
+      title: tx(locale, "Distribusi Harga Pasar & Daftar Kompetitor", "Market Price Distribution & Competitors"),
+      subtitle: hasMarketSample
+        ? tx(
+            locale,
+            `Rentang pasar ${formatRupiah(current.priceStats.min, locale)} s/d ${formatRupiah(current.priceStats.max, locale)} (${current.competitors.length} SKU)`,
+            `Market range ${formatRupiah(current.priceStats.min, locale)} to ${formatRupiah(current.priceStats.max, locale)} (${current.competitors.length} SKUs)`,
+          )
+        : tx(locale, "Belum ada sampel kompetitor", "No competitor samples yet"),
     },
     struktur: {
-      title: `Struktur Harga Jual (${formatRupiah(current.plannedPrice)})`,
-      subtitle: "Rincian biaya per unit sebelum fixed cost bulanan",
+      title: `${tx(locale, "Struktur Harga Jual", "Selling Price Structure")} (${formatRupiah(current.plannedPrice, locale)})`,
+      subtitle: tx(
+        locale,
+        "Rincian biaya per unit sebelum fixed cost bulanan",
+        "Unit cost breakdown before monthly fixed costs",
+      ),
     },
     sensitivitas: {
-      title: "Sensitivitas Order & Proyeksi Omzet vs Biaya",
-      subtitle: "Bandingkan skenario volume harian Anda di Shopee / Tokopedia",
+      title: tx(locale, "Sensitivitas Order & Proyeksi Omzet vs Biaya", "Order Sensitivity & Revenue vs Cost"),
+      subtitle: tx(
+        locale,
+        "Bandingkan skenario volume harian Anda di Shopee / Tokopedia",
+        "Compare your daily order volume scenarios on Shopee / Tokopedia",
+      ),
     },
     advisor: {
-      title: "AI Advisor & Checklist Izin Toko Online",
-      subtitle: `Strategi diferensiasi berbasis data dan izin kategori ${current.nicheLabel}`,
+      title: tx(locale, "AI Advisor & Checklist Izin Toko Online", "AI Advisor & Online Store Permits"),
+      subtitle: tx(
+        locale,
+        `Strategi diferensiasi berbasis data dan izin kategori ${current.nicheLabel}`,
+        `Data-driven differentiation strategy and permits for ${current.nicheLabel}`,
+      ),
     },
   };
 
@@ -586,16 +672,16 @@ function HydratedOnlineAnalyticsBoard({
             {/* L1: Radial Gauge */}
             <div className="min-w-0 md:col-span-5">
               <ChartCardButton
-                title="Skor Niche Online"
+                title={tx(locale, "Skor Niche Online", "Online Niche Score")}
                 subtitle={`${current.businessIdea}`}
                 badge={{
-                  text: current.label ?? "Tanpa Sampel",
+                  text: scoreBadgeText,
                   tone:
-                    current.score === null
+                    effectiveScore === null
                       ? "warning"
-                      : current.score >= 60
+                      : effectiveScore >= 60
                         ? "success"
-                        : current.score >= 40
+                        : effectiveScore >= 40
                           ? "warning"
                           : "danger",
                 }}
@@ -603,13 +689,20 @@ function HydratedOnlineAnalyticsBoard({
                 onOpen={() => setPreviewSection("skor")}
               >
                 <RadialScoreGaugeChart
-                  score={current.score ?? 0}
-                  statusLabel={current.label ?? "Belum cukup sampel"}
-                  miniTitle="Skor Pilar Utama"
+                  score={effectiveScore}
+                  statusLabel={
+                    hasMarketSample
+                      ? scoreBadgeText
+                      : tx(locale, "Belum cukup sampel", "Insufficient samples")
+                  }
+                  miniTitle={tx(locale, "Skor Pilar Utama", "Core Pillar Scores")}
                   miniBars={[
-                    { label: "Margin", value: current.breakdown.marginScore, highlight: true },
-                    { label: "Harga", value: current.breakdown.priceScore ?? 0 },
-                    { label: "Tren", value: current.breakdown.trendScore },
+                    { label: "Margin", value: safeMarginScore, highlight: true },
+                    {
+                      label: tx(locale, "Harga", "Price"),
+                      value: hasMarketSample ? safePriceScore : null,
+                    },
+                    { label: tx(locale, "Tren", "Trend"), value: safeTrendScore },
                   ]}
                 />
               </ChartCardButton>
@@ -618,16 +711,35 @@ function HydratedOnlineAnalyticsBoard({
             {/* L2: Horizontal Bar Comparison vs Marketplace Competitors */}
             <div className="min-w-0 md:col-span-7">
               <ChartCardButton
-                title="Peringkat Harga vs Kompetitor"
-                subtitle="Perbandingan harga Anda dengan sampel pasar"
-                badge={{ text: `${current.competitors.length} SKU`, tone: "accent" }}
+                title={tx(locale, "Peringkat Harga vs Kompetitor", "Price Ranking vs Competitors")}
+                subtitle={tx(
+                  locale,
+                  "Perbandingan harga Anda dengan sampel pasar",
+                  "Your planned price compared against market samples",
+                )}
+                badge={{
+                  text: `${current.competitors.length} ${tx(locale, "SKU", "SKUs")}`,
+                  tone: "accent",
+                }}
                 onOpen={() => setPreviewSection("peringkat")}
               >
-                <HorizontalRankingChart
-                  items={rankBarItems}
-                  ticks={[0, Math.round(maxBarPrice * 0.5), maxBarPrice]}
-                  formatValue={(val) => `${Math.round(val / 1_000)}rb`}
-                />
+                {hasMarketSample ? (
+                  <HorizontalRankingChart
+                    items={rankBarItems}
+                    ticks={[0, Math.round(maxBarPrice * 0.5), maxBarPrice]}
+                    formatValue={(val) =>
+                      formatCompactIdr(val, locale, { unit: "k", maxFractionDigits: 0 })
+                    }
+                  />
+                ) : (
+                  <div className="flex h-[150px] items-center justify-center rounded-2xl border border-dashed border-line/15 px-4 text-center text-xs text-muted">
+                    {tx(
+                      locale,
+                      "Belum ada sampel kompetitor untuk dibandingkan.",
+                      "No competitor samples yet to compare.",
+                    )}
+                  </div>
+                )}
               </ChartCardButton>
             </div>
           </div>
@@ -636,33 +748,39 @@ function HydratedOnlineAnalyticsBoard({
             {/* L3: Cashflow & BEP Online Curve */}
             <div className="min-w-0 md:col-span-7">
               <ChartCardButton
-                title="Kurva Arus Kas & BEP Online"
+                title={tx(locale, "Kurva Arus Kas & BEP Online", "Online Cashflow & BEP Curve")}
                 subtitle={
                   bepInputSaved && bepResult
-                    ? `Modal ${formatRupiah(bepInputSaved.modalAwal)} · Laba ${formatRupiah(bepResult.labaBersihBulanan)}/bln`
-                    : "Klik untuk hitung target order & BEP toko"
+                    ? `${tx(locale, "Modal", "Capital")} ${formatRupiah(bepInputSaved.modalAwal, locale)} · ${tx(locale, "Laba", "Profit")} ${formatRupiah(bepResult.labaBersihBulanan, locale)}/${tx(locale, "bln", "mo")}`
+                    : tx(
+                        locale,
+                        "Klik untuk hitung target order & BEP toko",
+                        "Click to calculate order target & store BEP",
+                      )
                 }
                 badge={
                   bepResult
                     ? {
                         text:
                           bepResult.bepBulan !== null
-                            ? `BEP ${formatNumber(bepResult.bepBulan, 1)} bln`
-                            : "Belum BEP",
+                            ? `BEP ${formatNumber(bepResult.bepBulan, 1, locale)} ${tx(locale, "bln", "mo")}`
+                            : tx(locale, "Belum BEP", "Not yet BEP"),
                         tone: bepResult.bepBulan !== null ? "success" : "warning",
                       }
-                    : { text: "Hitung BEP", tone: "neutral" }
+                    : { text: tx(locale, "Hitung BEP", "Calculate BEP"), tone: "neutral" }
                 }
                 onOpen={() => setPreviewSection("bep")}
               >
                 <CumulativeBepAreaChart
                   series={cashflowSeries}
                   targetLegend={
-                    bepInputSaved ? `Target ${bepInputSaved.penjualanPerHari} pcs/hr` : undefined
+                    bepInputSaved
+                      ? `Target ${bepInputSaved.penjualanPerHari} ${tx(locale, "pcs/hr", "pcs/day")}`
+                      : undefined
                   }
                   pessimisticLegend={
                     bepInputSaved
-                      ? `Pesimis ${Math.round(bepInputSaved.penjualanPerHari * 0.6)} pcs/hr`
+                      ? `${tx(locale, "Pesimis", "Pessimistic")} ${Math.round(bepInputSaved.penjualanPerHari * 0.6)} ${tx(locale, "pcs/hr", "pcs/day")}`
                       : undefined
                   }
                 />
@@ -688,8 +806,8 @@ function HydratedOnlineAnalyticsBoard({
                   <PriceHistogramChart
                     buckets={histogramBuckets}
                     totalSkus={current.competitors.length}
-                    plannedLabel={`${tx(locale, "Anda", "You")} ${Math.round(current.plannedPrice / 1_000)}rb`}
-                    medianLabel={`Med ${Math.round(current.priceStats.median / 1_000)}rb`}
+                    plannedLabel={`${tx(locale, "Anda", "You")} ${formatCompactIdr(current.plannedPrice, locale, { unit: "k", maxFractionDigits: 0 })}`}
+                    medianLabel={`Med ${formatCompactIdr(current.priceStats.median, locale, { unit: "k", maxFractionDigits: 0 })}`}
                   />
                 ) : (
                   <div className="flex h-[150px] items-center justify-center rounded-2xl border border-dashed border-line/15 px-4 text-center text-xs text-muted">
@@ -709,8 +827,12 @@ function HydratedOnlineAnalyticsBoard({
         <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:col-span-5">
           <div className="min-w-0">
             <ChartCardButton
-              title={`Struktur Harga (${Math.round(current.plannedPrice / 1_000)} rb)`}
-              subtitle="Rasio HPP, admin, iklan & net margin"
+              title={`${tx(locale, "Struktur Harga", "Price Structure")} (${formatCompactIdr(current.plannedPrice, locale, { unit: "k", maxFractionDigits: 0 })})`}
+              subtitle={tx(
+                locale,
+                "Rasio HPP, admin, packing, iklan & net margin",
+                "COGS, admin, packing, ads & net margin ratio",
+              )}
               onOpen={() => setPreviewSection("struktur")}
             >
               <DonutCompositionChart
@@ -723,33 +845,37 @@ function HydratedOnlineAnalyticsBoard({
 
           <div className="min-w-0 md:col-start-2 md:row-span-2 md:row-start-1">
             <ChartCardButton
-              title="Kesiapan Toko & Evaluasi AI"
-              subtitle="Daya saing harga, margin & izin toko"
+              title={tx(locale, "Kesiapan Toko & Evaluasi AI", "Store Readiness & AI Review")}
+              subtitle={tx(
+                locale,
+                "Daya saing harga, margin & izin toko",
+                "Price competitiveness, margin & store permits",
+              )}
               className="h-full"
               onOpen={() => setPreviewSection("advisor")}
             >
               <ReadinessAiTallCard
                 advice={aiAdvice}
-                permitsSummary={`${completedPermits}/${current.permits.length} izin`}
+                permitsSummary={`${completedPermits}/${current.permits.length} ${tx(locale, "izin", "permits")}`}
                 bullets={[
                   {
-                    label: "Daya Saing Harga",
-                    pct: current.breakdown.priceScore ?? 0,
+                    label: tx(locale, "Daya Saing Harga", "Price Competitiveness"),
+                    pct: safePriceScore ?? 0,
                     color: "#77C599",
                   },
                   {
-                    label: "Kesehatan Margin",
-                    pct: current.breakdown.marginScore,
+                    label: tx(locale, "Kesehatan Margin", "Margin Health"),
+                    pct: safeMarginScore ?? 0,
                     color: "#5266EB",
                   },
                   {
-                    label: "Izin Toko Online",
+                    label: tx(locale, "Izin Toko Online", "Online Store Permits"),
                     pct: permitPct,
                     color: "#77BECF",
                   },
                   {
-                    label: "Ruang Persaingan",
-                    pct: current.breakdown.competitionScore ?? 0,
+                    label: tx(locale, "Ruang Persaingan", "Competition Room"),
+                    pct: safeCompetitionScore ?? 0,
                     color: "#FC9B6F",
                   },
                 ]}
@@ -760,12 +886,24 @@ function HydratedOnlineAnalyticsBoard({
           <div className="min-w-0 md:col-start-1 md:row-start-2">
             <ChartCardButton
               title={
-                sensitivityScenarios ? "Sensitivitas Omzet vs Biaya" : "Ekonomi per Unit vs Pasar"
+                sensitivityScenarios
+                  ? tx(locale, "Sensitivitas Omzet vs Biaya", "Revenue vs Cost Sensitivity")
+                  : hasMarketSample
+                    ? tx(locale, "Ekonomi per Unit vs Pasar", "Unit Economics vs Market")
+                    : tx(locale, "Ekonomi per Unit Anda", "Your Unit Economics")
               }
               subtitle={
                 sensitivityScenarios
-                  ? `Termasuk admin ${current.marketplaceFeePct}%, iklan ${current.adsPct}%`
-                  : "Klik untuk proyeksi volume bulanan (BEP)"
+                  ? tx(
+                      locale,
+                      `Termasuk admin ${current.marketplaceFeePct}%, iklan ${current.adsPct}%`,
+                      `Includes ${current.marketplaceFeePct}% admin, ${current.adsPct}% ads`,
+                    )
+                  : tx(
+                      locale,
+                      "Klik untuk proyeksi volume bulanan (BEP)",
+                      "Click for monthly volume projection (BEP)",
+                    )
               }
               onOpen={() => setPreviewSection("sensitivitas")}
             >
@@ -773,21 +911,25 @@ function HydratedOnlineAnalyticsBoard({
                 groups={sensitivityDisplayGroups}
                 formatYTick={
                   sensitivityScenarios
-                    ? (v) => `${formatNumber(v / 1_000_000, 0)}jt`
-                    : (v) => `${Math.round(v / 1_000)}rb`
+                    ? (v) => formatCompactIdr(v, locale, { unit: "m", maxFractionDigits: 0 })
+                    : (v) => formatCompactIdr(v, locale, { unit: "k", maxFractionDigits: 0 })
                 }
                 seriesConfig={[
                   {
                     key: "a",
-                    label: sensitivityScenarios ? "Omzet" : "Harga Jual",
+                    label: sensitivityScenarios
+                      ? tx(locale, "Omzet", "Revenue")
+                      : tx(locale, "Harga Jual", "Selling Price"),
                     color: "#5266EB",
                   },
                   {
                     key: "b",
-                    label: sensitivityScenarios ? "Biaya" : "Total Biaya",
+                    label: sensitivityScenarios
+                      ? tx(locale, "Biaya", "Costs")
+                      : tx(locale, "Total Biaya", "Total Cost"),
                     color: "#FC9B6F",
                   },
-                  { key: "c", label: "Laba Bersih", color: "#77C599" },
+                  { key: "c", label: tx(locale, "Laba Bersih", "Net Profit"), color: "#77C599" },
                 ]}
               />
             </ChartCardButton>
@@ -861,7 +1003,9 @@ function HydratedOnlineAnalyticsBoard({
                     <XAxis
                       type="number"
                       tick={{ fill: "var(--muted)", fontSize: 11 }}
-                      tickFormatter={(v) => `${Math.round(Number(v) / 1000)}rb`}
+                      tickFormatter={(v) =>
+                        formatCompactIdr(Number(v), locale, { unit: "k", maxFractionDigits: 0 })
+                      }
                     />
                     <YAxis
                       type="category"
@@ -914,21 +1058,25 @@ function HydratedOnlineAnalyticsBoard({
                   groups={sensitivityDisplayGroups}
                   formatYTick={
                     sensitivityScenarios
-                      ? (v) => `${formatNumber(v / 1_000_000, 0)}jt`
-                      : (v) => `${Math.round(v / 1_000)}rb`
+                      ? (v) => formatCompactIdr(v, locale, { unit: "m", maxFractionDigits: 0 })
+                      : (v) => formatCompactIdr(v, locale, { unit: "k", maxFractionDigits: 0 })
                   }
                   seriesConfig={[
                     {
                       key: "a",
-                      label: sensitivityScenarios ? "Omzet" : "Harga Jual",
+                      label: sensitivityScenarios
+                        ? tx(locale, "Omzet", "Revenue")
+                        : tx(locale, "Harga Jual", "Selling Price"),
                       color: "#5266EB",
                     },
                     {
                       key: "b",
-                      label: sensitivityScenarios ? "Biaya" : "Total Biaya",
+                      label: sensitivityScenarios
+                        ? tx(locale, "Biaya", "Costs")
+                        : tx(locale, "Total Biaya", "Total Cost"),
                       color: "#FC9B6F",
                     },
-                    { key: "c", label: "Laba Bersih", color: "#77C599" },
+                    { key: "c", label: tx(locale, "Laba Bersih", "Net Profit"), color: "#77C599" },
                   ]}
                 />
               </div>

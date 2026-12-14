@@ -230,4 +230,18 @@ describe("dashboard chartMath helpers", () => {
       isTarget: true,
     });
   });
+
+  it("formats compact price histogram labels using rb/jt in ID and K/M in EN", () => {
+    const comps = [
+      { id: "p1", name: "X", shopName: "Shop X", platform: "Shopee", price: 500_000, isManual: false },
+      { id: "p2", name: "Y", shopName: "Shop Y", platform: "Shopee", price: 2_500_000, isManual: false },
+    ];
+    const idBuckets = buildPriceHistogramBuckets(comps, 1_500_000, 1_500_000, "id");
+    const enBuckets = buildPriceHistogramBuckets(comps, 1_500_000, 1_500_000, "en");
+
+    expect(idBuckets[0]?.rangeLabel).toBe("500rb-900rb");
+    expect(enBuckets[0]?.rangeLabel).toBe("500K-900K");
+    expect(idBuckets[4]?.shortLabel).toBe("2,3jt");
+    expect(enBuckets[4]?.shortLabel).toBe("2.3M");
+  });
 });

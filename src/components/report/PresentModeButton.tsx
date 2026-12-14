@@ -2,6 +2,7 @@
 
 import { ChevronLeft, ChevronRight, Presentation, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import type { AiAdvice } from "@/lib/ai/advisor";
 import { cn, formatNumber, formatRupiah } from "@/lib/client/format";
 import { tx, useLocale } from "@/lib/client/locale";
@@ -115,7 +116,7 @@ export function PresentModeButton({
           setOpen(true);
         }}
         className={cn(
-          "mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium",
+          "mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
           className,
         )}
       >
@@ -123,13 +124,16 @@ export function PresentModeButton({
         <span>{tx(locale, "Presentasi", "Present")}</span>
       </button>
 
-      {open && slide && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={tx(locale, "Mode Presentasi", "Presentation Mode")}
-          className="no-print fixed inset-0 z-[70] flex flex-col justify-between bg-canvas/95 p-6 backdrop-blur-2xl sm:p-10"
-        >
+      {open &&
+        slide &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={tx(locale, "Mode Presentasi", "Presentation Mode")}
+            className="no-print fixed inset-0 z-[70] flex flex-col justify-between gap-6 overflow-y-auto bg-canvas/95 p-6 backdrop-blur-2xl sm:p-10"
+          >
           <div className="mx-auto flex w-full max-w-[1040px] items-center justify-between">
             <span className="font-mono text-xs text-muted">
               {index + 1} / {slides.length}
@@ -138,7 +142,7 @@ export function PresentModeButton({
               type="button"
               onClick={() => setOpen(false)}
               aria-label={tx(locale, "Keluar dari mode presentasi", "Exit presentation mode")}
-              className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium"
+              className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
             >
               <X className="h-4 w-4" aria-hidden="true" />
               <span>{tx(locale, "Tutup (Esc)", "Close (Esc)")}</span>
@@ -209,8 +213,9 @@ export function PresentModeButton({
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </>
   );
 }

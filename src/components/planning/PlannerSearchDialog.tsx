@@ -3,6 +3,7 @@
 import { Compass, Layers, MapPin, RotateCcw, Search, Store, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { createPortal } from "react-dom";
 import { CATEGORY_META, DEMO_PRESETS } from "@/lib/client/constants";
 import { cn } from "@/lib/client/format";
 import { tx, useLocale } from "@/lib/client/locale";
@@ -188,7 +189,7 @@ export function PlannerSearchDialog({
     return list;
   }, [locale, mode, onClose, onlineNiches, query, router]);
 
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === "Escape") {
@@ -216,7 +217,7 @@ export function PlannerSearchDialog({
     onClose();
   }
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 px-4 pt-[12vh] backdrop-blur-sm"
       onClick={closeDialog}
@@ -325,6 +326,7 @@ export function PlannerSearchDialog({
           <span className="font-mono">Ctrl/⌘ + K</span>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

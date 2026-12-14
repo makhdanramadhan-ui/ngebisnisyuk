@@ -111,7 +111,7 @@ export function CategoryPicker({ selected, onSelect }: CategoryPickerProps) {
         </div>
       ) : (
         <p className="py-3 text-center text-sm text-muted">
-          Kategori tidak ditemukan.{" "}
+          {tx(locale, "Kategori tidak ditemukan. ", "No matching categories found. ")}
           <button
             type="button"
             className="text-accent-soft underline"
@@ -120,7 +120,7 @@ export function CategoryPicker({ selected, onSelect }: CategoryPickerProps) {
               setSector("");
             }}
           >
-            Tampilkan semua
+            {tx(locale, "Tampilkan semua", "Show all")}
           </button>
         </p>
       )}

@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Copy, Link2, Loader2, Share2, Trash2, X } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   createReportShare,
   listReportShares,
@@ -25,6 +25,25 @@ export function SharePlanControl({ planType, sourceId }: SharePlanControlProps) 
   const [revokingToken, setRevokingToken] = useState<string | null>(null);
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function handlePointerDown(event: PointerEvent) {
+      if (!containerRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
 
   const loadShares = useCallback(async () => {
     setLoading(true);
@@ -93,11 +112,12 @@ export function SharePlanControl({ planType, sourceId }: SharePlanControlProps) 
   }
 
   return (
-    <div className="relative">
+    <div ref={containerRef} className="relative">
       <button
         type="button"
         onClick={handleToggle}
-        className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium"
+        aria-expanded={open}
+        className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
       >
         <Share2 className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
         <span>{tx(locale, "Bagikan Link", "Share Link")}</span>
@@ -107,7 +127,7 @@ export function SharePlanControl({ planType, sourceId }: SharePlanControlProps) 
         <div
           role="dialog"
           aria-label={tx(locale, "Kelola tautan berbagi", "Manage share links")}
-          className="mercury-card absolute right-0 top-11 z-40 w-80 rounded-2xl border border-line bg-surface p-4 shadow-xl"
+          className="mercury-card absolute left-0 top-11 z-40 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-line/14 bg-surface p-4 shadow-xl sm:left-auto sm:right-0"
         >
           <div className="flex items-center justify-between gap-2">
             <div>
