@@ -23,6 +23,7 @@ type PlanningWorkspaceProps = {
 
 type PlanningHeaderProps = {
   title: string;
+  titleEn?: string;
 };
 
 export function PlanningWorkspace({ mode, children }: PlanningWorkspaceProps) {
@@ -37,11 +38,12 @@ export function PlanningWorkspace({ mode, children }: PlanningWorkspaceProps) {
   );
 }
 
-export function PlanningHeader({ title }: PlanningHeaderProps) {
+export function PlanningHeader({ title, titleEn }: PlanningHeaderProps) {
+  const { locale } = useLocale();
   return (
     <div className="mb-4">
       <h1 className="text-balance text-2xl font-medium tracking-[-0.02em] text-strong sm:text-[28px]">
-        {title}
+        {tx(locale, title, titleEn ?? title)}
       </h1>
     </div>
   );

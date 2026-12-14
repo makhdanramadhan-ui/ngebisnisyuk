@@ -54,11 +54,11 @@ type BenchmarksResponse = {
   niches: NicheOption[];
 };
 
-const PLATFORM_LABEL: Record<OnlinePlatform, string> = {
-  shopee: "Shopee",
-  tokopedia: "Tokopedia",
-  keduanya: "Keduanya",
-};
+function getPlatformLabel(platform: OnlinePlatform, locale: "id" | "en"): string {
+  if (platform === "shopee") return "Shopee";
+  if (platform === "tokopedia") return "Tokopedia";
+  return tx(locale, "Keduanya", "Both");
+}
 
 const NICHE_ICONS: LucideIcon[] = [CakeSlice, Coffee, Leaf, Shirt, Gift, Smartphone];
 const NICHE_ACCENTS = ["#FC9B6F", "#9CB4E8", "#77C599", "#A89CE8", "#F2B880", "#77BECF"] as const;
@@ -455,7 +455,7 @@ export function OnlinePlanner() {
 
         <div className="mt-4">
           <label htmlFor="niche-combobox" className="sr-only">
-            Cari niche atau produk
+            {tx(locale, "Cari niche atau produk", "Search niche or product")}
           </label>
           <div ref={comboboxRef} className="relative">
             <div
@@ -489,13 +489,17 @@ export function OnlinePlanner() {
                   setHighlightedIndex(0);
                 }}
                 onKeyDown={handleComboboxKeyDown}
-                placeholder="Cari niche, produk, atau kata kunci..."
+                placeholder={tx(
+                  locale,
+                  "Cari niche, produk, atau kata kunci...",
+                  "Search niche, product, or keyword...",
+                )}
                 className="h-full min-w-0 flex-1 bg-transparent text-sm text-strong placeholder:text-muted/60 focus:outline-none"
               />
               {nicheSearch && (
                 <button
                   type="button"
-                  aria-label="Hapus kata kunci pencarian"
+                  aria-label={tx(locale, "Hapus kata kunci pencarian", "Clear search keyword")}
                   onClick={() => {
                     setNicheSearch("");
                     setHighlightedIndex(0);
@@ -514,7 +518,7 @@ export function OnlinePlanner() {
                 }}
                 className="mercury-btn-primary inline-flex h-9 shrink-0 items-center rounded-full px-4 text-xs font-medium"
               >
-                Riset
+                {tx(locale, "Riset", "Search")}
               </button>
             </div>
 
@@ -522,7 +526,7 @@ export function OnlinePlanner() {
               <div
                 id="niche-suggestions-listbox"
                 role="listbox"
-                aria-label="Saran niche usaha online"
+                aria-label={tx(locale, "Saran niche usaha online", "Online business niche suggestions")}
                 className="absolute left-0 right-0 z-30 mt-1.5 overflow-hidden rounded-[16px] border border-line/10 bg-surface/95 shadow-[0_18px_44px_rgba(0,0,0,0.3)] backdrop-blur-2xl"
               >
                 {isLoadingBenchmarks ? (
@@ -531,7 +535,7 @@ export function OnlinePlanner() {
                       className="h-3.5 w-3.5 animate-spin text-accent-soft"
                       aria-hidden="true"
                     />
-                    <span>Memuat saran...</span>
+                    <span>{tx(locale, "Memuat saran...", "Loading suggestions...")}</span>
                   </div>
                 ) : (
                   <div className="max-h-64 overflow-y-auto py-1">
@@ -574,7 +578,7 @@ export function OnlinePlanner() {
                             </p>
                           </div>
                           <span className="shrink-0 rounded-full border border-line/10 bg-line/[0.04] px-2 py-0.5 font-mono text-[10px] tabular-nums text-accent-soft">
-                            Tren {niche.trendScore}
+                            {tx(locale, "Tren", "Trend")} {niche.trendScore}
                           </span>
                         </button>
                       );
@@ -604,11 +608,17 @@ export function OnlinePlanner() {
                         />
                         <span className="truncate text-xs font-medium text-accent-soft">
                           {nicheSearch.trim()
-                            ? `Gunakan "${nicheSearch.trim()}" sebagai produk custom`
-                            : "Lainnya / produk custom"}
+                            ? tx(
+                                locale,
+                                `Gunakan "${nicheSearch.trim()}" sebagai produk custom`,
+                                `Use "${nicheSearch.trim()}" as custom product`,
+                              )
+                            : tx(locale, "Lainnya / produk custom", "Other / custom product")}
                         </span>
                       </div>
-                      <span className="shrink-0 text-[11px] text-muted">Cek SerpAPI</span>
+                      <span className="shrink-0 text-[11px] text-muted">
+                        {tx(locale, "Cek SerpAPI", "Check SerpAPI")}
+                      </span>
                     </button>
                   </div>
                 )}
@@ -621,13 +631,19 @@ export function OnlinePlanner() {
               role="alert"
               className="mt-2 rounded-xl border border-danger/30 bg-danger-strong/15 px-3.5 py-2.5 text-xs text-danger"
             >
-              Gagal memuat daftar saran niche. Anda tetap bisa mengetik produk custom.
+              {tx(
+                locale,
+                "Gagal memuat daftar saran niche. Anda tetap bisa mengetik produk custom.",
+                "Failed to load niche suggestions. You can still enter a custom product.",
+              )}
             </div>
           )}
         </div>
 
         <div className="mt-5 flex items-center justify-between gap-3">
-          <span className="text-xs font-medium text-strong">Niche populer</span>
+          <span className="text-xs font-medium text-strong">
+            {tx(locale, "Niche populer", "Popular niches")}
+          </span>
           <button
             type="button"
             onClick={() => {
@@ -638,7 +654,7 @@ export function OnlinePlanner() {
             }}
             className="text-xs font-medium text-accent-soft transition-colors hover:text-strong"
           >
-            Lihat semua
+            {tx(locale, "Lihat semua", "View all")}
           </button>
         </div>
 
@@ -708,7 +724,11 @@ export function OnlinePlanner() {
               })}
           {!isLoadingBenchmarks && niches.length === 0 && (
             <div className="col-span-full rounded-[16px] border border-line/10 bg-line/[0.03] px-4 py-5 text-center text-xs text-muted">
-              Belum ada niche yang bisa ditampilkan. Tulis produk custom untuk melanjutkan.
+              {tx(
+                locale,
+                "Belum ada niche yang bisa ditampilkan. Tulis produk custom untuk melanjutkan.",
+                "No niches to display yet. Enter a custom product to continue.",
+              )}
             </div>
           )}
         </div>
@@ -717,7 +737,7 @@ export function OnlinePlanner() {
           <div className="flex items-center justify-between gap-3">
             <legend className="text-xs font-medium text-strong">Marketplace</legend>
             <span className="font-mono text-[10px] text-muted tabular-nums">
-              Admin {marketplaceFeePct}%
+              {tx(locale, "Admin", "Fee")} {marketplaceFeePct}%
             </span>
           </div>
           <div className="mt-2.5 grid grid-cols-3 gap-1 rounded-full border border-line/10 bg-line/[0.03] p-1">
@@ -734,17 +754,19 @@ export function OnlinePlanner() {
                     : "text-muted hover:bg-line/[0.05] hover:text-strong",
                 )}
               >
-                {PLATFORM_LABEL[p]}
+                {getPlatformLabel(p, locale)}
               </button>
             ))}
           </div>
         </fieldset>
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-medium text-strong">Asumsi biaya</span>
+          <span className="text-xs font-medium text-strong">
+            {tx(locale, "Asumsi biaya", "Cost assumptions")}
+          </span>
           <label
             className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-medium text-muted"
-            title="Perkaya dengan harga live SerpAPI"
+            title={tx(locale, "Perkaya dengan harga live SerpAPI", "Enrich with live SerpAPI prices")}
           >
             <input
               type="checkbox"
@@ -753,13 +775,13 @@ export function OnlinePlanner() {
               onChange={(e) => setUseLiveSerpApi(e.target.checked)}
               className="h-3.5 w-3.5 rounded accent-accent"
             />
-            Harga live SerpAPI
+            {tx(locale, "Harga live SerpAPI", "Live SerpAPI prices")}
           </label>
         </div>
         <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <CostField
             id="online-price"
-            label="Harga jual"
+            label={tx(locale, "Harga jual", "Selling price")}
             value={plannedPrice}
             onChange={setPlannedPrice}
             prefix="Rp"
@@ -767,7 +789,7 @@ export function OnlinePlanner() {
           />
           <CostField
             id="online-hpp"
-            label="HPP"
+            label={tx(locale, "HPP", "COGS")}
             value={hppPerUnit}
             onChange={setHppPerUnit}
             prefix="Rp"
@@ -781,7 +803,7 @@ export function OnlinePlanner() {
           />
           <CostField
             id="online-ads"
-            label="Iklan / order"
+            label={tx(locale, "Iklan / order", "Ads / order")}
             value={adsPct}
             onChange={setAdsPct}
             suffix="%"
@@ -795,19 +817,22 @@ export function OnlinePlanner() {
         <PlanningPanel className="p-5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h3 className="text-base font-medium text-strong">Potensi</h3>
+              <h3 className="text-base font-medium text-strong">
+                {tx(locale, "Potensi", "Potential")}
+              </h3>
               <p className="mt-0.5 truncate text-[11px] text-muted">
-                {selectedNicheMeta?.label ?? "Produk custom"} · {PLATFORM_LABEL[platform]}
+                {selectedNicheMeta?.label ?? tx(locale, "Produk custom", "Custom product")} ·{" "}
+                {getPlatformLabel(platform, locale)}
               </p>
             </div>
             <span className="inline-flex shrink-0 items-center rounded-full border border-success/20 bg-success/10 px-2.5 py-1 font-mono text-[10px] text-success tabular-nums">
-              Skor {selectedNicheMeta ? selectedNicheMeta.trendScore : "-"}
+              {tx(locale, "Skor", "Score")} {selectedNicheMeta ? selectedNicheMeta.trendScore : "-"}
             </span>
           </div>
 
           <div className="mt-3">
             <div className="flex items-center justify-between text-[11px] text-muted">
-              <span>Peluang pasar</span>
+              <span>{tx(locale, "Peluang pasar", "Market potential")}</span>
               <span className="font-mono font-medium text-strong tabular-nums">
                 {potentialScore}%
               </span>
@@ -822,13 +847,13 @@ export function OnlinePlanner() {
 
           <dl className="mt-3 space-y-1.5 text-xs">
             <div className="flex items-center justify-between gap-3">
-              <dt className="text-muted">Biaya admin</dt>
+              <dt className="text-muted">{tx(locale, "Biaya admin", "Admin fee")}</dt>
               <dd className="font-mono font-medium text-strong tabular-nums">
                 {marketplaceFeePct}%
               </dd>
             </div>
             <div className="flex items-center justify-between gap-3">
-              <dt className="text-muted">Acuan harga</dt>
+              <dt className="text-muted">{tx(locale, "Acuan harga", "Price reference")}</dt>
               <dd className="font-medium text-strong">
                 {useLiveSerpApi || selectedNicheId === "lainnya" ? "SerpAPI Live" : "Benchmark"}
               </dd>
@@ -838,7 +863,9 @@ export function OnlinePlanner() {
 
         <PlanningPanel className="p-5">
           <div className="flex items-center justify-between gap-3">
-            <h3 className="text-base font-medium text-strong">Simulasi margin</h3>
+            <h3 className="text-base font-medium text-strong">
+              {tx(locale, "Simulasi margin", "Margin simulation")}
+            </h3>
             {liveMarginPreview && (
               <span
                 className={cn(
@@ -855,7 +882,9 @@ export function OnlinePlanner() {
 
           <div className="mt-2 flex items-baseline gap-1">
             <p className="text-2xl font-medium tracking-[-0.03em] text-strong tabular-nums">
-              {liveMarginPreview ? formatRupiah(liveMarginPreview.netUnit) : "Belum diisi"}
+              {liveMarginPreview
+                ? formatRupiah(liveMarginPreview.netUnit, locale)
+                : tx(locale, "Belum diisi", "Not set")}
             </p>
             <span className="text-[11px] text-muted">/ unit</span>
           </div>
@@ -875,17 +904,19 @@ export function OnlinePlanner() {
 
           <dl className="mt-3 space-y-1.5 text-[11px]">
             <div className="flex items-center justify-between gap-3">
-              <dt className="text-muted">HPP</dt>
+              <dt className="text-muted">{tx(locale, "HPP", "COGS")}</dt>
               <dd className="font-mono font-medium text-strong tabular-nums">{hppLabel}</dd>
             </div>
             <div className="flex items-center justify-between gap-3">
-              <dt className="text-muted">Biaya lain</dt>
+              <dt className="text-muted">{tx(locale, "Biaya lain", "Other costs")}</dt>
               <dd className="font-mono font-medium text-strong tabular-nums">
-                {marginParts ? formatRupiah(marginParts.otherCost) : "Belum diisi"}
+                {marginParts
+                  ? formatRupiah(marginParts.otherCost, locale)
+                  : tx(locale, "Belum diisi", "Not set")}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-3 border-t border-line/10 pt-1.5">
-              <dt className="text-muted">Margin bersih</dt>
+              <dt className="text-muted">{tx(locale, "Margin bersih", "Net margin")}</dt>
               <dd
                 className={cn(
                   "font-mono font-medium tabular-nums",
@@ -894,7 +925,9 @@ export function OnlinePlanner() {
                     : "text-success",
                 )}
               >
-                {liveMarginPreview ? formatRupiah(liveMarginPreview.netUnit) : "Belum diisi"}
+                {liveMarginPreview
+                  ? formatRupiah(liveMarginPreview.netUnit, locale)
+                  : tx(locale, "Belum diisi", "Not set")}
               </dd>
             </div>
           </dl>
@@ -902,8 +935,12 @@ export function OnlinePlanner() {
 
         <PlanningPanel className="p-5">
           <div className="flex items-center justify-between gap-3">
-            <h3 className="text-base font-medium text-strong">Rencana produk</h3>
-            <span className="text-[10px] font-medium text-accent-soft">Ubah</span>
+            <h3 className="text-base font-medium text-strong">
+              {tx(locale, "Rencana produk", "Product plan")}
+            </h3>
+            <span className="text-[10px] font-medium text-accent-soft">
+              {tx(locale, "Ubah", "Edit")}
+            </span>
           </div>
 
           <div className="mt-3 space-y-2.5">
@@ -912,7 +949,7 @@ export function OnlinePlanner() {
                 htmlFor="online-idea"
                 className="block text-[9px] font-medium uppercase tracking-[0.12em] text-muted"
               >
-                Produk
+                {tx(locale, "Produk", "Product")}
               </label>
               <input
                 id="online-idea"
@@ -922,7 +959,7 @@ export function OnlinePlanner() {
                 placeholder={
                   selectedNicheMeta
                     ? selectedNicheMeta.contohProduk.split(",")[0]
-                    : "Tulis nama produk..."
+                    : tx(locale, "Tulis nama produk...", "Enter product name...")
                 }
                 className="mt-1 h-9 w-full rounded-xl border border-line/10 bg-line/[0.04] px-3 text-xs font-medium text-strong placeholder:text-muted/55 focus-visible:outline-2 focus-visible:outline-accent-soft"
               />
@@ -932,11 +969,11 @@ export function OnlinePlanner() {
               <div className="flex items-center justify-between gap-3 py-1.5">
                 <dt className="text-muted">Niche</dt>
                 <dd className="max-w-[58%] truncate text-right font-medium text-strong">
-                  {selectedNicheMeta?.label ?? "Produk custom"}
+                  {selectedNicheMeta?.label ?? tx(locale, "Produk custom", "Custom product")}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-3 py-1.5">
-                <dt className="text-muted">Harga jual</dt>
+                <dt className="text-muted">{tx(locale, "Harga jual", "Selling price")}</dt>
                 <dd className="font-mono font-medium text-strong tabular-nums">{priceLabel}</dd>
               </div>
             </dl>

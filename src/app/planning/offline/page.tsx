@@ -12,7 +12,7 @@ export default function PlanningOfflinePage() {
   return (
     <AuthGuard>
       <PlanningWorkspace mode="offline">
-        <PlanningHeader title="Rencana lokasi offline" />
+        <PlanningHeader title="Rencana lokasi offline" titleEn="Offline location plan" />
         <OfflinePlanner />
       </PlanningWorkspace>
     </AuthGuard>
