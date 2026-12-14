@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
+import { AuthLookupError } from "@/lib/auth/server";
 import { MissingSupabaseConfigError } from "@/lib/supabase/server";
 
 export function handleApiError(error: unknown): NextResponse {
@@ -25,6 +26,16 @@ export function handleApiError(error: unknown): NextResponse {
       {
         error: "Database belum dikonfigurasi",
         code: "SUPABASE_NOT_CONFIGURED",
+      },
+      { status: 503 },
+    );
+  }
+
+  if (error instanceof AuthLookupError) {
+    return NextResponse.json(
+      {
+        error: "Gagal memverifikasi sesi autentikasi",
+        code: "AUTH_UNAVAILABLE",
       },
       { status: 503 },
     );

@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useSyncExternalStore } from "react";
-import { fetchUserReports } from "@/lib/auth/client";
+import { fetchUserOnlinePlans, fetchUserReports } from "@/lib/auth/client";
 import { CATEGORY_META } from "@/lib/client/constants";
 import { resolveCanonicalCategory } from "@/lib/client/format";
 import { loadOnlineHistory, subscribeOnlineStorage } from "@/lib/client/onlineStorage";
@@ -102,9 +102,15 @@ export function useLocalPlans(): PlanOption[] {
 
 export function usePlanOptions(): { plans: PlanOption[]; hasPlans: boolean; isLoading: boolean } {
   const localPlans = useLocalPlans();
-  const { data: remoteReports, isLoading } = useQuery({
+  const { data: remoteReports, isLoading: isLoadingOffline } = useQuery({
     queryKey: ["reports", "history"],
     queryFn: fetchUserReports,
+    staleTime: 30_000,
+    retry: false,
+  });
+  const { data: remoteOnlinePlans, isLoading: isLoadingOnline } = useQuery({
+    queryKey: ["online-plans", "history"],
+    queryFn: fetchUserOnlinePlans,
     staleTime: 30_000,
     retry: false,
   });
@@ -131,12 +137,27 @@ export function usePlanOptions(): { plans: PlanOption[]; hasPlans: boolean; isLo
         });
       }
     }
+    if (remoteOnlinePlans) {
+      for (const online of remoteOnlinePlans) {
+        const key = `online:${online.id}`;
+        if (map.has(key)) continue;
+        map.set(key, {
+          key,
+          model: "online",
+          id: online.id,
+          title: online.title || online.nicheLabel,
+          subtitle: `${online.businessIdea} · ${PLATFORM_LABEL[online.platform]}`,
+          score: online.score,
+          createdAt: online.createdAt,
+        });
+      }
+    }
     return [...map.values()].sort(
       (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
     );
-  }, [localPlans, remoteReports]);
+  }, [localPlans, remoteReports, remoteOnlinePlans]);
 
-  return { plans, hasPlans: plans.length > 0, isLoading };
+  return { plans, hasPlans: plans.length > 0, isLoading: isLoadingOffline || isLoadingOnline };
 }
 
 export function parsePlanParam(

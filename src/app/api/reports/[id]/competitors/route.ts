@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { handleApiError } from "@/lib/api/http";
+import { getSessionUser } from "@/lib/auth/server";
 import { BUSINESS_CATEGORIES, isWithinIndonesia } from "@/lib/scoring";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 import {
+  checkReportAccess,
   getReportWithCompetitors,
   rescoreAndSaveReport,
   type ManualCompetitorRow,
@@ -28,6 +30,18 @@ export async function GET(
       return NextResponse.json({ error: "Laporan tidak ditemukan" }, { status: 404 });
     }
 
+    const { user } = await getSessionUser();
+    const access = checkReportAccess(data.report, user?.id ?? null);
+    if (access === "unauthorized") {
+      return NextResponse.json({ error: "Autentikasi diperlukan." }, { status: 401 });
+    }
+    if (access === "forbidden") {
+      return NextResponse.json(
+        { error: "Anda tidak memiliki izin untuk mengakses laporan ini" },
+        { status: 403 },
+      );
+    }
+
     return NextResponse.json({ manualCompetitors: data.manualCompetitors });
   } catch (error) {
     return handleApiError(error);
@@ -50,6 +64,18 @@ export async function POST(
     const existing = await getReportWithCompetitors(id);
     if (!existing) {
       return NextResponse.json({ error: "Laporan tidak ditemukan" }, { status: 404 });
+    }
+
+    const { user } = await getSessionUser();
+    const access = checkReportAccess(existing.report, user?.id ?? null);
+    if (access === "unauthorized") {
+      return NextResponse.json({ error: "Autentikasi diperlukan." }, { status: 401 });
+    }
+    if (access === "forbidden") {
+      return NextResponse.json(
+        { error: "Anda tidak memiliki izin untuk mengubah laporan ini" },
+        { status: 403 },
+      );
     }
 
     const supabase = getSupabaseAdmin();

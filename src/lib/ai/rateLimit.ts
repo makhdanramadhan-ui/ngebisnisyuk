@@ -26,27 +26,23 @@ function hashIp(ip: string, scope: QuotaScope): string {
 export async function tryConsumeQuota(request: Request, scope: QuotaScope): Promise<boolean> {
   const supabase = getSupabaseAdmin();
   const ipHash = hashIp(getClientIp(request), scope);
+  const limit = QUOTA_LIMITS[scope]();
 
-  const { count, error: countError } = await supabase
-    .from("ai_usage")
-    .select("*", { count: "exact", head: true })
-    .eq("ip_hash", ipHash)
-    .gte("created_at", new Date(Date.now() - WINDOW_MS).toISOString());
-
-  if (countError) {
-    throw new Error(`Failed to check ${scope} rate limit: ${countError.message}`);
-  }
-
-  if ((count ?? 0) >= QUOTA_LIMITS[scope]()) {
+  if (!Number.isFinite(limit) || limit <= 0) {
     return false;
   }
 
-  const { error: usageError } = await supabase.from("ai_usage").insert({ ip_hash: ipHash });
-  if (usageError) {
-    throw new Error(`Failed to record ${scope} usage: ${usageError.message}`);
+  const { data, error } = await supabase.rpc("consume_quota", {
+    p_ip_hash: ipHash,
+    p_limit: Math.floor(limit),
+    p_window_seconds: Math.floor(WINDOW_MS / 1000),
+  });
+
+  if (error) {
+    throw new Error(`Failed to consume ${scope} rate limit: ${error.message}`);
   }
 
-  return true;
+  return Boolean(data);
 }
 
 export async function consumeAiQuota(

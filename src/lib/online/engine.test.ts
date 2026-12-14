@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { computeOnlineBreakEven, getOnlineNiche, scoreOnlineBusiness } from "./engine";
+import {
+  computeOnlineBreakEven,
+  getOnlineNiche,
+  loadOnlineBenchmarks,
+  scoreOnlineBusiness,
+} from "./engine";
 
 describe("online business deterministic engine", () => {
   it("computes deterministic online score and marketplace fee deductions", () => {
@@ -82,5 +87,42 @@ describe("online business deterministic engine", () => {
     expect(loss.status).toBe("rugi");
     expect(loss.bepBulan).toBeNull();
     expect(loss.unitImpasPerBulan).toBeNull();
+  });
+
+  it("suppresses misleading score and label when no competitor samples exist", () => {
+    const customNiche = getOnlineNiche("lainnya");
+    const result = scoreOnlineBusiness({
+      rawInput: {
+        businessIdea: "Produk Custom Unik",
+        nicheId: "lainnya",
+        platform: "shopee",
+        plannedPrice: 50000,
+        hppPerUnit: 20000,
+        packingCostPerUnit: 2500,
+        adsPct: 5,
+      },
+      niche: customNiche,
+      diverifikasiPada: "2026-12-09",
+      liveCompetitors: [],
+    });
+
+    expect(result.hasMarketSample).toBe(false);
+    expect(result.score).toBeNull();
+    expect(result.label).toBeNull();
+    expect(result.breakdown.priceScore).toBeNull();
+    expect(result.breakdown.competitionScore).toBeNull();
+  });
+
+  it("keeps reviewCount separate from monthlySold and annotates all 84 benchmark samples", () => {
+    const benchmarks = loadOnlineBenchmarks();
+    const samples = benchmarks.niches.flatMap((n) => n.sampleCompetitors);
+    expect(samples).toHaveLength(84);
+    for (const sample of samples) {
+      expect(sample.dataSource).toBe("benchmark");
+      expect(sample.provenance?.verificationStatus).toBe("unverified");
+      expect(sample.provenance?.sourceUrl).toBeNull();
+      expect(sample.provenance?.verifiedAt).toBeNull();
+    }
+    expect(benchmarks.diverifikasiPada).toBe("2026-12-09");
   });
 });

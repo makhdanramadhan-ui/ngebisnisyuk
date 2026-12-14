@@ -7,9 +7,14 @@ import {
 } from "@/lib/ai/advisor";
 import { consumeAiQuota } from "@/lib/ai/rateLimit";
 import { handleApiError } from "@/lib/api/http";
+import { getSessionUser } from "@/lib/auth/server";
 import { computeBreakEven } from "@/lib/finance/breakEven";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
-import { getReportWithCompetitors, stripRawPois } from "@/lib/supabase/reports";
+import {
+  checkReportAccess,
+  getReportWithCompetitors,
+  stripRawPois,
+} from "@/lib/supabase/reports";
 
 function sameBusinessPlan(a: BusinessPlanInput | null, b: BusinessPlanInput | undefined): boolean {
   if (!b) return true;
@@ -52,6 +57,18 @@ export async function POST(
     const existing = await getReportWithCompetitors(id);
     if (!existing) {
       return NextResponse.json({ error: "Laporan tidak ditemukan" }, { status: 404 });
+    }
+
+    const { user } = await getSessionUser();
+    const access = checkReportAccess(existing.report, user?.id ?? null);
+    if (access === "unauthorized") {
+      return NextResponse.json({ error: "Autentikasi diperlukan." }, { status: 401 });
+    }
+    if (access === "forbidden") {
+      return NextResponse.json(
+        { error: "Anda tidak memiliki izin untuk mengakses laporan ini" },
+        { status: 403 },
+      );
     }
 
     const { report } = existing;

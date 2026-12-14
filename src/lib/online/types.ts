@@ -19,6 +19,18 @@ export function isShopUrl(value: string, platform: string): boolean {
   );
 }
 
+export const COMPETITOR_DATA_SOURCES = ["benchmark", "live", "manual"] as const;
+export type CompetitorDataSource = (typeof COMPETITOR_DATA_SOURCES)[number];
+
+export const CompetitorProvenanceSchema = z.object({
+  sourceName: z.string().trim().min(1).max(120),
+  verifiedAt: z.string().trim().min(1).max(40).nullable(),
+  sourceUrl: z.url({ protocol: /^https?$/ }).nullable(),
+  verificationStatus: z.enum(["verified", "unverified"]),
+});
+
+export type CompetitorProvenance = z.infer<typeof CompetitorProvenanceSchema>;
+
 export const OnlineCompetitorSchema = z
   .object({
     id: z.string().min(1),
@@ -27,10 +39,13 @@ export const OnlineCompetitorSchema = z
     platform: z.string().trim().min(1).max(40),
     price: z.number().finite().positive(),
     monthlySold: z.number().finite().nonnegative().nullable().optional(),
+    reviewCount: z.number().finite().nonnegative().nullable().optional(),
     rating: z.number().finite().min(0).max(5).nullable().optional(),
     link: z.url({ protocol: /^https?$/ }).optional(),
     shopUrl: z.string().trim().max(2048).optional(),
     isManual: z.boolean().default(false),
+    dataSource: z.enum(COMPETITOR_DATA_SOURCES).optional(),
+    provenance: CompetitorProvenanceSchema.optional(),
   })
   .refine((item) => item.shopUrl === undefined || isShopUrl(item.shopUrl, item.platform), {
     path: ["shopUrl"],
@@ -108,12 +123,13 @@ export type OnlineAnalysisResult = {
     max: number;
     position: PricePosition;
   };
-  score: number;
-  label: OnlineScoreLabel;
+  hasMarketSample?: boolean;
+  score: number | null;
+  label: OnlineScoreLabel | null;
   breakdown: {
     marginScore: number;
-    priceScore: number;
-    competitionScore: number;
+    priceScore: number | null;
+    competitionScore: number | null;
     trendScore: number;
   };
   competitors: OnlineCompetitor[];

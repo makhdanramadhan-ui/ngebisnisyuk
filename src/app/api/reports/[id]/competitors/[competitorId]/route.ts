@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { handleApiError } from "@/lib/api/http";
+import { getSessionUser } from "@/lib/auth/server";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
-import { getReportWithCompetitors, rescoreAndSaveReport } from "@/lib/supabase/reports";
+import {
+  checkReportAccess,
+  getReportWithCompetitors,
+  rescoreAndSaveReport,
+} from "@/lib/supabase/reports";
 
 const UuidSchema = z.string().uuid("ID kompetitor tidak valid");
 
@@ -17,6 +22,18 @@ export async function DELETE(
     const existing = await getReportWithCompetitors(id);
     if (!existing) {
       return NextResponse.json({ error: "Laporan tidak ditemukan" }, { status: 404 });
+    }
+
+    const { user } = await getSessionUser();
+    const access = checkReportAccess(existing.report, user?.id ?? null);
+    if (access === "unauthorized") {
+      return NextResponse.json({ error: "Autentikasi diperlukan." }, { status: 401 });
+    }
+    if (access === "forbidden") {
+      return NextResponse.json(
+        { error: "Anda tidak memiliki izin untuk mengubah laporan ini" },
+        { status: 403 },
+      );
     }
 
     const existsInReport = existing.manualCompetitors.some((c) => c.id === validCompetitorId);

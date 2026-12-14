@@ -3,6 +3,13 @@ import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
 
+export class AuthLookupError extends Error {
+  constructor(message = "Gagal memverifikasi sesi autentikasi") {
+    super(message);
+    this.name = "AuthLookupError";
+  }
+}
+
 export type SupabaseAuthEnv = {
   url: string;
   anonKey: string;
@@ -125,7 +132,14 @@ export async function getSessionUser(): Promise<{
 
   const supabase = await createAuthCookieClient(env);
   const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) {
+  if (error) {
+    const status = (error as { status?: number }).status;
+    if (status === 401 || status === 403 || error.name === "AuthSessionMissingError") {
+      return { user: null, supabase, configured: true };
+    }
+    throw new AuthLookupError(`Gagal memverifikasi sesi: ${error.message}`);
+  }
+  if (!data.user) {
     return { user: null, supabase, configured: true };
   }
 

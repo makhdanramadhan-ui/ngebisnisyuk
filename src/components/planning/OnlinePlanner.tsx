@@ -21,6 +21,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { PlanningPanel } from "@/components/planning/PlanningWorkspace";
+import { saveUserOnlinePlan } from "@/lib/auth/client";
 import { cn, formatRupiah } from "@/lib/client/format";
 import { saveOnlineHistory } from "@/lib/client/onlineStorage";
 import type { OnlineAnalysisResult, OnlinePlatform } from "@/lib/online/types";
@@ -305,6 +306,7 @@ export function OnlinePlanner() {
         throw new Error(json.error || "Gagal menganalisis peluang usaha online.");
       }
 
+      await saveUserOnlinePlan({ analysis: json.analysis });
       saveOnlineHistory(json.analysis);
       router.push(`/dashboard?plan=online:${json.analysis.id}`);
     } catch (err) {

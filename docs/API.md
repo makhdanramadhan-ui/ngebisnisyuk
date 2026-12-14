@@ -251,3 +251,28 @@ Endpoint saran AI mode online (`POST /api/online/advice`) memakai kuota yang sam
 - **Sumber data:** benchmark niche di `data/online-benchmarks.json`. Harga live Google Shopping via SerpAPI dipakai jika niche `lainnya` atau `useLiveSerpApi: true`, `SERPAPI_API_KEY` terisi, dan kuota IP belum habis (default 5 kali/jam per IP hash, `SERPAPI_RATE_LIMIT_PER_HOUR`).
 - **Saat kuota habis atau SerpAPI gagal:** tidak error; analisis tetap jalan dengan benchmark (`dataSource: "benchmark"`).
 - **Status fitur:** `GET /api/online/benchmarks` mengembalikan `serpApiEnabled`.
+
+
+## 8. Rencana Usaha Online (Account-Scoped)
+
+- `GET /api/online/plans?includeArchived=true|false` — Daftar rencana online milik user terautentikasi (`401` jika belum login).
+- `POST /api/online/plans` — Simpan atau perbarui rencana online `{ analysis, title?, extras? }` ke tabel `online_plans` milik user (`201`).
+- `GET /api/online/plans/[id]` — Ambil detail rencana online milik owner (`401`/`403`/`404`).
+- `PATCH /api/online/plans/[id]` — Perbarui `{ title?, isFavorite?, isArchived?, analysis?, extras? }` milik owner.
+- `DELETE /api/online/plans/[id]` — Hapus rencana online milik owner.
+- `POST /api/online/plans/[id]/duplicate` — Duplikasi rencana online dengan `source_plan_id`.
+
+## 9. Lifecycle Laporan Offline & Metadata OSM
+
+- `GET /api/reports?includeArchived=true|false` — Daftar laporan offline milik user (`user_id = auth.uid()`).
+- `GET /api/reports/[id]` — Privat by default untuk laporan berpemilik (`401`/`403` untuk non-owner); laporan lama tanpa `user_id` tetap dapat diakses. Menyertakan `osmMeta: { dataSource, snapshotName, fetchedAt, expiresAt, isStale }`, `title`, `isFavorite`, `isArchived`, `sourceReportId`, `extras`, `updatedAt`.
+- `PATCH /api/reports/[id]` — Perbarui `{ title?, isFavorite?, isArchived?, extras? }` milik owner.
+- `POST /api/reports/[id]/duplicate` — Duplikasi laporan offline beserta `manual_competitors` dengan `source_report_id`.
+
+## 10. Tautan Berbagi Publik (Revocable Immutable Snapshot)
+
+- `GET /api/shares?planType=offline|online&sourceId=...` — Daftar tautan berbagi milik owner.
+- `POST /api/shares` — Buat snapshot baca-saja minimal & immutable `{ planType: "offline" | "online", sourceId }` (`201`, `{ share: { token, planType, sourceId, url, createdAt, revokedAt } }`).
+- `GET /api/shares/[token]` — Ambil snapshot publik anonim (`200`), `404` jika tidak ada, `410` jika sudah dicabut.
+- `DELETE /api/shares/[token]` — Cabut tautan berbagi oleh owner (`200`, `{ revokedToken }`).
+- Halaman anonim: `GET /share/[token]`.

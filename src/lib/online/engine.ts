@@ -90,11 +90,21 @@ export function scoreOnlineBusiness(params: {
   liveCompetitors: OnlineCompetitor[];
 }): OnlineAnalysisResult {
   const input = OnlineAnalyzeInputSchema.parse(params.rawInput);
-  const manual = input.manualCompetitors ?? [];
+  const manual = (input.manualCompetitors ?? []).map((c) => ({
+    ...c,
+    isManual: true,
+    dataSource: c.dataSource ?? ("manual" as const),
+  }));
 
   const hasLive = params.liveCompetitors.length > 0;
-  const baseCompetitors = hasLive ? params.liveCompetitors : params.niche.sampleCompetitors;
+  const baseCompetitors = (
+    hasLive ? params.liveCompetitors : params.niche.sampleCompetitors
+  ).map((c) => ({
+    ...c,
+    dataSource: c.dataSource ?? (hasLive ? ("live" as const) : ("benchmark" as const)),
+  }));
   const competitors: OnlineCompetitor[] = [...manual, ...baseCompetitors];
+  const hasMarketSample = competitors.length > 0;
 
   const dataSource: OnlineAnalysisResult["dataSource"] = hasLive
     ? manual.length > 0
@@ -131,7 +141,9 @@ export function scoreOnlineBusiness(params: {
 
   // 2. Price competitiveness vs market median (0-100): sweet spot 0.85x - 1.15x median
   const deviation = Math.abs(priceRatio - 1);
-  const priceScore = Math.round(clamp(100 - Math.max(0, deviation - 0.1) * 130, 20, 100));
+  const priceScore = hasMarketSample
+    ? Math.round(clamp(100 - Math.max(0, deviation - 0.1) * 130, 20, 100))
+    : null;
 
   // 3. Competition intensity (0-100): fewer ultra-dominant high-volume competitors = higher room
   const highVolumeCount = competitors.filter((c) => (c.monthlySold ?? 0) >= 2000).length;
@@ -139,20 +151,31 @@ export function scoreOnlineBusiness(params: {
     competitors.reduce((acc, c) => acc + (c.rating ?? 4.7), 0) / Math.max(competitors.length, 1);
   const competitionPenalty =
     highVolumeCount * 10 + Math.max(0, competitors.length - 5) * 2.5 + (avgRating >= 4.85 ? 8 : 0);
-  const competitionScore = Math.round(clamp(92 - competitionPenalty, 20, 95));
+  const competitionScore = hasMarketSample
+    ? Math.round(clamp(92 - competitionPenalty, 20, 95))
+    : null;
 
   // 4. Niche demand trend score (from curated benchmark)
   const trendScore = Math.round(clamp(params.niche.trendScore, 0, 100));
 
-  // Deterministic weighted score (0-100)
+  // Deterministic weighted score (0-100); suppressed to null when zero competitor samples exist
   const rawScore =
-    marginScore * 0.35 + priceScore * 0.25 + competitionScore * 0.2 + trendScore * 0.2;
-  const score = Math.round(
-    clamp(netMarginPerUnit <= 0 ? Math.min(rawScore, 28) : rawScore, 0, 100),
-  );
+    priceScore !== null && competitionScore !== null
+      ? marginScore * 0.35 + priceScore * 0.25 + competitionScore * 0.2 + trendScore * 0.2
+      : null;
+  const score =
+    rawScore !== null
+      ? Math.round(clamp(netMarginPerUnit <= 0 ? Math.min(rawScore, 28) : rawScore, 0, 100))
+      : null;
 
-  const label: OnlineScoreLabel =
-    score >= 60 ? "Berpeluang" : score >= 40 ? "Sedang" : "Ketat / Berisiko";
+  const label: OnlineScoreLabel | null =
+    score === null
+      ? null
+      : score >= 60
+        ? "Berpeluang"
+        : score >= 40
+          ? "Sedang"
+          : "Ketat / Berisiko";
 
   return {
     id: randomUUID().slice(0, 12),
@@ -178,6 +201,7 @@ export function scoreOnlineBusiness(params: {
       max,
       position,
     },
+    hasMarketSample,
     score,
     label,
     breakdown: {

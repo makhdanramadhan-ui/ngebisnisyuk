@@ -83,17 +83,28 @@ export async function fetchSerpApiShopping(
     const normalized: OnlineCompetitor[] = results
       .filter((item) => typeof item.extracted_price === "number" && item.extracted_price > 0)
       .slice(0, 8)
-      .map((item, idx) => ({
-        id: `serp-${idx}-${Date.now()}`,
-        name: (item.title ?? query).slice(0, 140),
-        shopName: (item.source ?? "Toko Online").slice(0, 80),
-        platform: detectPlatform(item.source),
-        price: Math.round(item.extracted_price as number),
-        monthlySold: typeof item.reviews === "number" ? item.reviews : null,
-        rating: typeof item.rating === "number" ? Number(item.rating.toFixed(1)) : null,
-        link: item.link ?? item.product_link,
-        isManual: false,
-      }));
+      .map((item, idx) => {
+        const itemLink = item.link ?? item.product_link;
+        return {
+          id: `serp-${idx}-${Date.now()}`,
+          name: (item.title ?? query).slice(0, 140),
+          shopName: (item.source ?? "Toko Online").slice(0, 80),
+          platform: detectPlatform(item.source),
+          price: Math.round(item.extracted_price as number),
+          monthlySold: null,
+          reviewCount: typeof item.reviews === "number" ? item.reviews : null,
+          rating: typeof item.rating === "number" ? Number(item.rating.toFixed(1)) : null,
+          link: itemLink,
+          isManual: false,
+          dataSource: "live" as const,
+          provenance: {
+            sourceName: "SerpAPI Google Shopping",
+            verifiedAt: new Date().toISOString().slice(0, 10),
+            sourceUrl: itemLink ?? null,
+            verificationStatus: itemLink ? ("verified" as const) : ("unverified" as const),
+          },
+        };
+      });
 
     if (normalized.length > 0) {
       shoppingCache.set(cacheKey, {

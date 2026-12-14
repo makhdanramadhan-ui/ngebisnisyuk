@@ -11,7 +11,7 @@ import {
 } from "@/lib/osm";
 import { isWithinIndonesia, loadCalibration, scoreLocation, type RawPoi } from "@/lib/scoring";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
-import { stripRawPois, type StoredScoresPayload } from "@/lib/supabase/reports";
+import { stripRawPois, type OsmMeta, type StoredScoresPayload } from "@/lib/supabase/reports";
 
 const AnalyzeBodySchema = z.object({
   lat: z.number().min(-90).max(90),
@@ -49,31 +49,54 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     let pois: RawPoi[] = [];
     let dataSource: "cache" | "overpass" | "snapshot" = "overpass";
     let snapshotName: string | undefined;
+    let osmMeta: OsmMeta = {
+      dataSource: "overpass",
+      snapshotName: null,
+      fetchedAt: nowIso,
+      expiresAt: null,
+      isStale: false,
+    };
 
     const { data: cached } = await supabase
       .from("overpass_cache")
-      .select("payload, expires_at")
+      .select("payload, expires_at, created_at")
       .eq("key", cacheKey)
-      .maybeSingle<{ payload: RawPoi[]; expires_at: string }>();
+      .maybeSingle<{ payload: RawPoi[]; expires_at: string; created_at: string }>();
     const cachedPois = cached && Array.isArray(cached.payload) ? cached.payload : null;
     const cacheIsFresh = cached !== null && cached.expires_at > nowIso;
 
     if (cachedPois && cacheIsFresh) {
       pois = cachedPois;
       dataSource = "cache";
+      osmMeta = {
+        dataSource: "cache",
+        snapshotName: null,
+        fetchedAt: cached.created_at,
+        expiresAt: cached.expires_at,
+        isStale: false,
+      };
     } else {
       try {
         const overpass = await fetchOverpassPois(input.lat, input.lng, input.radiusKm);
         pois = overpass.pois;
         dataSource = "overpass";
 
+        const fetchedAt = new Date().toISOString();
         const expiresAt = new Date(Date.now() + CACHE_TTL_DAYS * 24 * 60 * 60 * 1000).toISOString();
+        osmMeta = {
+          dataSource: "overpass",
+          snapshotName: null,
+          fetchedAt,
+          expiresAt,
+          isStale: false,
+        };
 
         await supabase.from("overpass_cache").upsert(
           {
             key: cacheKey,
             payload: pois,
             expires_at: expiresAt,
+            created_at: fetchedAt,
           },
           { onConflict: "key" },
         );
@@ -83,13 +106,27 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         }
 
         const snapshot = cachedPois ? null : loadDemoSnapshot(input.lat, input.lng, input.radiusKm);
-        if (cachedPois) {
+        if (cachedPois && cached) {
           pois = cachedPois;
           dataSource = "cache";
+          osmMeta = {
+            dataSource: "cache",
+            snapshotName: null,
+            fetchedAt: cached.created_at,
+            expiresAt: cached.expires_at,
+            isStale: true,
+          };
         } else if (snapshot) {
           pois = snapshot.pois;
           dataSource = "snapshot";
           snapshotName = snapshot.snapshotName;
+          osmMeta = {
+            dataSource: "snapshot",
+            snapshotName: snapshot.snapshotName,
+            fetchedAt: nowIso,
+            expiresAt: null,
+            isStale: true,
+          };
         } else {
           return NextResponse.json(
             {
@@ -115,7 +152,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       rawPois: pois,
     };
 
-    const { user } = await getSessionUser().catch(() => ({ user: null }));
+    const { user } = await getSessionUser();
 
     const { error: insertError } = await supabase.from("reports").insert({
       id: reportId,
@@ -127,6 +164,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       scores: storedScores,
       business_plan: input.businessPlan ?? null,
       ai_advice: null,
+      osm_meta: osmMeta,
     });
 
     if (insertError) {
@@ -138,6 +176,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         reportId,
         dataSource,
         snapshotName: snapshotName ?? null,
+        osmMeta,
         scores: stripRawPois(storedScores),
       },
       { status: 201 },

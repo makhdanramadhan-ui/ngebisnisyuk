@@ -137,7 +137,7 @@ function HydratedOnlineReportView({
     return [{ name: "Harga Rencana Anda", price: current.plannedPrice, isUser: true }, ...compBars];
   }, [current]);
 
-  const scoreTone = getOnlineScoreTone(current.score);
+  const scoreTone = getOnlineScoreTone(current.score ?? 0);
 
   async function refreshAnalysis(customManual: OnlineCompetitor[]) {
     setIsRefreshing(true);

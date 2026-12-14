@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Check, Copy, ExternalLink, Layers, Loader2 } from "lucide-react";
+import { AlertTriangle, ExternalLink, Layers, Loader2 } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
@@ -33,6 +33,7 @@ import { AiAdvisorPanel } from "@/components/report/AiAdvisorPanel";
 import { BreakEvenSimulator } from "@/components/report/BreakEvenSimulator";
 import type { SelectedCompetitor } from "@/components/report/CompetitorMap";
 import { ManualCompetitorPanel } from "@/components/report/ManualCompetitorPanel";
+import { SharePlanControl } from "@/components/share/SharePlanControl";
 import { PermitChecklist } from "@/components/report/PermitChecklist";
 import { ScoreChartsAndRanking } from "@/components/report/ScoreChartsAndRanking";
 import { CategoryOptions } from "@/components/ui/CategoryOptions";
@@ -105,7 +106,6 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
   const [manualOverride, setManualOverride] = useState<ManualCompetitorItem[] | null>(null);
   const [categoryOverride, setCategoryOverride] = useState<BusinessCategory | null>(null);
   const [previewSection, setPreviewSection] = useState<OfflinePreviewSection | null>(null);
-  const [copiedLink, setCopiedLink] = useState(false);
 
   const [activeCategories, setActiveCategories] = useState<Set<BusinessCategory>>(
     () => new Set(BUSINESS_CATEGORIES),
@@ -217,17 +217,6 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
       else next.add(cat);
       return next;
     });
-  }
-
-  async function handleCopyShareLink() {
-    const url = `${window.location.origin}/laporan/${reportId}`;
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopiedLink(true);
-      window.setTimeout(() => setCopiedLink(false), 1800);
-    } catch {
-      window.prompt("Salin tautan laporan:", url);
-    }
   }
 
   function handleManualCompetitorsUpdated(
@@ -430,18 +419,7 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
             <CategoryOptions labelPrefix="Fokus: " />
           </select>
 
-          <button
-            type="button"
-            onClick={handleCopyShareLink}
-            className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium"
-          >
-            {copiedLink ? (
-              <Check className="h-3.5 w-3.5 text-success" aria-hidden="true" />
-            ) : (
-              <Copy className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
-            )}
-            <span>{copiedLink ? "Tersalin" : "Bagikan Link"}</span>
-          </button>
+          <SharePlanControl planType="offline" sourceId={reportId} />
 
           <Link
             href={`/laporan/${reportId}`}

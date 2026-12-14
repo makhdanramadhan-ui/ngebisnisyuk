@@ -3,9 +3,7 @@
 import {
   AlertTriangle,
   Calculator,
-  Check,
   CheckCircle2,
-  Copy,
   ExternalLink,
   Lightbulb,
   Loader2,
@@ -33,6 +31,7 @@ import { getOnlineExtras, saveOnlineHistory, updateOnlineExtras } from "@/lib/cl
 import { useHydrated } from "@/lib/client/useHydrated";
 import type { OnlineAnalysisResult, OnlineBepResult, OnlineCompetitor } from "@/lib/online/types";
 import { ChartPreviewModal, type ChartSectionTab } from "./ChartPreviewModal";
+import { SharePlanControl } from "@/components/share/SharePlanControl";
 import {
   ChartCardButton,
   CumulativeBepAreaChart,
@@ -103,7 +102,6 @@ function HydratedOnlineAnalyticsBoard({
 
   const [current, setCurrent] = useState(analysis);
   const [previewSection, setPreviewSection] = useState<OnlinePreviewSection | null>(null);
-  const [copiedLink, setCopiedLink] = useState(false);
 
   const [manualCompetitors, setManualCompetitors] = useState<OnlineCompetitor[]>(() =>
     analysis.competitors.filter((c) => c.isManual),
@@ -339,17 +337,6 @@ function HydratedOnlineAnalyticsBoard({
     updateOnlineExtras(storageId, { checkedPermits: nextState });
   }
 
-  async function handleCopyShareLink() {
-    const url = `${window.location.origin}/laporan/online/${storageId}`;
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopiedLink(true);
-      window.setTimeout(() => setCopiedLink(false), 1800);
-    } catch {
-      window.prompt("Salin tautan laporan online:", url);
-    }
-  }
-
   const maxBarPrice = Math.max(
     current.plannedPrice,
     ...current.competitors.slice(0, 5).map((c) => c.price),
@@ -473,18 +460,7 @@ function HydratedOnlineAnalyticsBoard({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={handleCopyShareLink}
-            className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium"
-          >
-            {copiedLink ? (
-              <Check className="h-3.5 w-3.5 text-success" aria-hidden="true" />
-            ) : (
-              <Copy className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
-            )}
-            <span>{copiedLink ? "Tersalin" : "Bagikan Link"}</span>
-          </button>
+          <SharePlanControl planType="online" sourceId={storageId} />
 
           <Link
             href={`/laporan/online/${storageId}`}
@@ -507,20 +483,26 @@ function HydratedOnlineAnalyticsBoard({
                 title="Skor Niche Online"
                 subtitle={`${current.businessIdea}`}
                 badge={{
-                  text: current.label,
+                  text: current.label ?? "Tanpa Sampel",
                   tone:
-                    current.score >= 60 ? "success" : current.score >= 40 ? "warning" : "danger",
+                    current.score === null
+                      ? "warning"
+                      : current.score >= 60
+                        ? "success"
+                        : current.score >= 40
+                          ? "warning"
+                          : "danger",
                 }}
                 highlighted
                 onOpen={() => setPreviewSection("skor")}
               >
                 <RadialScoreGaugeChart
-                  score={current.score}
-                  statusLabel={current.label}
+                  score={current.score ?? 0}
+                  statusLabel={current.label ?? "Belum cukup sampel"}
                   miniTitle="Skor Pilar Utama"
                   miniBars={[
                     { label: "Margin", value: current.breakdown.marginScore, highlight: true },
-                    { label: "Harga", value: current.breakdown.priceScore },
+                    { label: "Harga", value: current.breakdown.priceScore ?? 0 },
                     { label: "Tren", value: current.breakdown.trendScore },
                   ]}
                 />
@@ -628,7 +610,7 @@ function HydratedOnlineAnalyticsBoard({
                 bullets={[
                   {
                     label: "Daya Saing Harga",
-                    pct: current.breakdown.priceScore,
+                    pct: current.breakdown.priceScore ?? 0,
                     color: "#77C599",
                   },
                   {
@@ -643,7 +625,7 @@ function HydratedOnlineAnalyticsBoard({
                   },
                   {
                     label: "Ruang Persaingan",
-                    pct: current.breakdown.competitionScore,
+                    pct: current.breakdown.competitionScore ?? 0,
                     color: "#FC9B6F",
                   },
                 ]}

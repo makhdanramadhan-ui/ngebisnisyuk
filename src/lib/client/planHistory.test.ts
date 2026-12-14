@@ -1,11 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { ONLINE_HISTORY_KEY } from "@/lib/client/onlineStorage";
+import { setStorageAccountScope } from "@/lib/client/accountScope";
+import { saveOnlineHistory } from "@/lib/client/onlineStorage";
 import {
   getLocalPlansSnapshot,
   getServerLocalPlans,
   parsePlanParam,
   planHref,
 } from "@/lib/client/planHistory";
+import { saveReportHistoryItem } from "@/lib/client/storage";
+import type { OnlineAnalysisResult } from "@/lib/online/types";
 
 class MemoryStorage implements Storage {
   private store = new Map<string, string>();
@@ -39,6 +42,7 @@ describe("planHistory", () => {
   const originalWindow = globalThis.window;
 
   beforeEach(() => {
+    setStorageAccountScope(null);
     const localStorage = new MemoryStorage();
     Object.defineProperty(globalThis, "window", {
       value: {
@@ -72,23 +76,18 @@ describe("planHistory", () => {
     expect(Object.is(first, getServerLocalPlans())).toBe(true);
   });
 
-  it("caches non-empty snapshots until localStorage changes", () => {
-    window.localStorage.setItem(
-      "radiusaha:history:v1",
-      JSON.stringify([
-        {
-          reportId: "rep-1",
-          address: "Jl. Sudirman No. 1",
-          lat: -6.2,
-          lng: 106.8,
-          radiusKm: 1,
-          category: "kafe",
-          topScore: 78,
-          confidenceLevel: "Tinggi",
-          createdAt: "2026-12-10T10:00:00.000Z",
-        },
-      ]),
-    );
+  it("caches non-empty snapshots until localStorage changes and isolates account scopes", () => {
+    saveReportHistoryItem({
+      reportId: "rep-1",
+      address: "Jl. Sudirman No. 1",
+      lat: -6.2,
+      lng: 106.8,
+      radiusKm: 1,
+      category: "kafe",
+      topScore: 78,
+      confidenceLevel: "Tinggi",
+      createdAt: "2026-12-10T10:00:00.000Z",
+    });
 
     const first = getLocalPlansSnapshot();
     const second = getLocalPlansSnapshot();
@@ -97,20 +96,15 @@ describe("planHistory", () => {
     expect(first[0]?.key).toBe("offline:rep-1");
     expect(Object.is(first, second)).toBe(true);
 
-    window.localStorage.setItem(
-      ONLINE_HISTORY_KEY,
-      JSON.stringify([
-        {
-          id: "onl-1",
-          nicheId: "fashion-muslim",
-          nicheLabel: "Fashion Muslim",
-          businessIdea: "Hijab Voal",
-          platform: "shopee",
-          score: 72,
-          createdAt: "2026-12-10T12:00:00.000Z",
-        },
-      ]),
-    );
+    saveOnlineHistory({
+      id: "onl-1",
+      nicheId: "fashion-muslim",
+      nicheLabel: "Fashion Muslim",
+      businessIdea: "Hijab Voal",
+      platform: "shopee",
+      score: 72,
+      createdAt: "2026-12-10T12:00:00.000Z",
+    } as OnlineAnalysisResult);
 
     const third = getLocalPlansSnapshot();
     const fourth = getLocalPlansSnapshot();
@@ -120,6 +114,11 @@ describe("planHistory", () => {
     expect(third[1]?.key).toBe("offline:rep-1");
     expect(Object.is(third, first)).toBe(false);
     expect(Object.is(third, fourth)).toBe(true);
+
+    setStorageAccountScope("user-a");
+    expect(getLocalPlansSnapshot()).toHaveLength(0);
+    setStorageAccountScope(null);
+    expect(getLocalPlansSnapshot()).toHaveLength(2);
   });
 
   it("parses and formats plan query params", () => {

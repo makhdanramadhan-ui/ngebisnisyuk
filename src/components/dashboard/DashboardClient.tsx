@@ -6,12 +6,20 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AssistantWidget } from "@/components/assistant/AssistantWidget";
-import { fetchCurrentSession, type UserReportSummary } from "@/lib/auth/client";
+import {
+  deleteUserOnlinePlan,
+  fetchCurrentSession,
+  fetchUserOnlinePlanById,
+  type UserReportSummary,
+} from "@/lib/auth/client";
 import { ApiClientError, deleteReport } from "@/lib/client/api";
 import {
   getOnlineReportById,
   removeOnlineHistoryItem,
+  saveOnlineHistory,
   subscribeOnlineStorage,
+  updateOnlineExtras,
+  type OnlineStoredExtras,
 } from "@/lib/client/onlineStorage";
 import {
   parsePlanParam,
@@ -64,8 +72,27 @@ export function DashboardClient() {
     () => (activePlan?.model === "online" ? getOnlineReportById(activePlan.id) : null),
     [activePlan],
   );
-  const online = useSyncExternalStore(subscribeOnlineStorage, getOnlineSnapshot, () => null);
-  const onlineMissing = hydrated && activePlan?.model === "online" && online === null && !isLoading;
+  const localOnline = useSyncExternalStore(subscribeOnlineStorage, getOnlineSnapshot, () => null);
+
+  const { data: remoteOnlineData, isLoading: isLoadingRemoteOnline } = useQuery({
+    queryKey: ["online-plan", activePlan?.id],
+    queryFn: () => fetchUserOnlinePlanById(activePlan!.id),
+    enabled: Boolean(activePlan?.model === "online" && !localOnline && session?.status === "authenticated"),
+    staleTime: 30_000,
+    retry: false,
+  });
+
+  useEffect(() => {
+    if (!remoteOnlineData?.analysis) return;
+    saveOnlineHistory(remoteOnlineData.analysis);
+    if (remoteOnlineData.extras && Object.keys(remoteOnlineData.extras).length > 0) {
+      updateOnlineExtras(remoteOnlineData.analysis.id, remoteOnlineData.extras as Partial<OnlineStoredExtras>);
+    }
+  }, [remoteOnlineData]);
+
+  const online = localOnline ?? remoteOnlineData?.analysis ?? null;
+  const onlineMissing =
+    hydrated && activePlan?.model === "online" && online === null && !isLoading && !isLoadingRemoteOnline;
 
   useEffect(() => {
     if (isLoading || !activePlan) return;
@@ -119,7 +146,9 @@ export function DashboardClient() {
         );
         void queryClient.invalidateQueries({ queryKey: ["reports", "history"] });
       } else {
+        await deleteUserOnlinePlan(target.id);
         removeOnlineHistoryItem(target.id);
+        void queryClient.invalidateQueries({ queryKey: ["online-plans", "history"] });
       }
 
       setPlanToDelete(null);

@@ -67,6 +67,7 @@ describe("GET /api/reports", () => {
     expect(body.reports).toEqual([
       {
         id: "rep-1",
+        title: null,
         address: "Jl. Sudirman, Jakarta",
         lat: -6.2,
         lng: 106.8,
@@ -74,7 +75,12 @@ describe("GET /api/reports", () => {
         jenis: "kuliner",
         topScore: 88,
         confidenceLevel: "Tinggi",
+        isFavorite: false,
+        isArchived: false,
+        sourceReportId: null,
+        osmMeta: null,
         createdAt: "2026-12-08T15:00:00.000Z",
+        updatedAt: "2026-12-08T15:00:00.000Z",
       },
     ]);
     expect(mockListReportsForUser).toHaveBeenCalledWith("user-123");
