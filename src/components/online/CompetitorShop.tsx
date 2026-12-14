@@ -4,7 +4,7 @@ import { ExternalLink, Plus } from "lucide-react";
 import { useRef, useState, type SubmitEvent } from "react";
 import { tx, useLocale } from "@/lib/client/locale";
 import { getOnlineExtras, updateOnlineExtras } from "@/lib/client/onlineStorage";
-import { isShopUrl, type OnlineCompetitor } from "@/lib/online/types";
+import { isSafeHttpUrl, isShopUrl, type OnlineCompetitor } from "@/lib/online/types";
 
 const field =
   "h-10 min-w-0 rounded-xl border border-line/12 bg-surface px-3 text-xs text-strong placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft";
@@ -146,7 +146,7 @@ export function CompetitorLinks({
           )}
         </span>
       )}
-      {link && /^https?:\/\//i.test(link) && URL.canParse(link) && (
+      {link && isSafeHttpUrl(link) && (
         <>
           {" "}
           ·{" "}

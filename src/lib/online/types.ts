@@ -3,20 +3,105 @@ import { z } from "zod";
 export const ONLINE_PLATFORMS = ["shopee", "tokopedia", "keduanya"] as const;
 export type OnlinePlatform = (typeof ONLINE_PLATFORMS)[number];
 
-export function isShopUrl(value: string, platform: string): boolean {
+const NON_SHOP_SEGMENTS = new Set([
+  "search",
+  "find",
+  "cari",
+  "product",
+  "p",
+  "cart",
+  "checkout",
+  "buyer",
+  "user",
+  "mall",
+  "flash_sale",
+  "daily_discover",
+  "discovery",
+  "promo",
+  "official-store",
+  "tokopedia-play",
+  "kategori",
+  "category",
+  "blog",
+  "help",
+]);
+
+export function isSafeHttpUrl(value: string): boolean {
   if (!URL.canParse(value)) return false;
+  const url = new URL(value);
+  return (
+    (url.protocol === "https:" || url.protocol === "http:") &&
+    !url.username &&
+    !url.password
+  );
+}
+
+export function isShopUrl(value: string, platform: string): boolean {
+  if (!isSafeHttpUrl(value)) return false;
   const url = new URL(value);
   const domain =
     platform === "Shopee" ? "shopee.co.id" : platform === "Tokopedia" ? "tokopedia.com" : null;
-  return (
-    domain !== null &&
-    url.protocol === "https:" &&
-    !url.username &&
-    !url.password &&
-    !url.port &&
-    (url.hostname === domain || url.hostname === `www.${domain}`) &&
-    url.pathname !== "/"
-  );
+  if (
+    domain === null ||
+    url.protocol !== "https:" ||
+    Boolean(url.port) ||
+    (url.hostname !== domain && url.hostname !== `www.${domain}`)
+  ) {
+    return false;
+  }
+
+  const segments = url.pathname.split("/").filter(Boolean);
+  if (segments.length === 0) return false;
+  const first = segments[0].toLowerCase();
+  if (NON_SHOP_SEGMENTS.has(first)) {
+    if (domain === "shopee.co.id" && first === "shop" && segments.length === 2) {
+      return true;
+    }
+    return false;
+  }
+
+  if (domain === "shopee.co.id") {
+    if (first === "shop" && segments.length === 2) {
+      return /^\d+$/.test(segments[1]);
+    }
+    return segments.length === 1 && !/-i\.\d+\.\d+$/i.test(segments[0]);
+  }
+
+  return segments.length === 1;
+}
+
+export type CompetitorUrlKind = "shop" | "product" | "aggregator" | "search" | "none";
+
+export function classifyCompetitorUrl(
+  value: string | null | undefined,
+  platform: string,
+): CompetitorUrlKind {
+  if (!value || !isSafeHttpUrl(value)) return "none";
+  if (isShopUrl(value, platform)) return "shop";
+  const url = new URL(value);
+  const host = url.hostname.toLowerCase();
+  const path = url.pathname.toLowerCase();
+  if (
+    host === "google.com" ||
+    host.endsWith(".google.com") ||
+    host === "google.co.id" ||
+    host.endsWith(".google.co.id")
+  ) {
+    return "aggregator";
+  }
+  const firstSeg = path.split("/").filter(Boolean)[0] ?? "";
+  if (firstSeg === "search" || firstSeg === "find" || firstSeg === "cari") {
+    return "search";
+  }
+  if (
+    host.includes("shopee.co.id") ||
+    host.includes("tokopedia.com") ||
+    host.includes("blibli.com") ||
+    host.includes("lazada.co.id")
+  ) {
+    return "product";
+  }
+  return "aggregator";
 }
 
 export const COMPETITOR_DATA_SOURCES = ["benchmark", "live", "manual"] as const;
@@ -68,6 +153,7 @@ export const OnlineAnalyzeInputSchema = z.object({
   adsPct: z.number().finite().min(0).max(60).default(5),
   useLiveSerpApi: z.boolean().default(false),
   manualCompetitors: z.array(OnlineCompetitorSchema).max(20).optional(),
+  preservedLiveCompetitors: z.array(OnlineCompetitorSchema).max(20).optional(),
 });
 
 export type OnlineAnalyzeInput = z.input<typeof OnlineAnalyzeInputSchema>;
@@ -98,6 +184,20 @@ export type OnlineBenchmarksFile = {
 
 export type OnlineScoreLabel = "Berpeluang" | "Sedang" | "Ketat / Berisiko";
 export type PricePosition = "di-bawah-pasar" | "kompetitif" | "premium";
+export type OnlineLiveStatus =
+  | "ok"
+  | "unconfigured"
+  | "quota-exceeded"
+  | "empty"
+  | "error"
+  | "not-requested";
+export type OnlineSourceQuality =
+  | "live-verified"
+  | "manual-only"
+  | "mixed"
+  | "illustrative-benchmark"
+  | "none";
+export type OnlineMeasuredConfidence = "measured" | "partial" | "illustrative" | "none";
 
 export type OnlineAnalysisResult = {
   id: string;
@@ -106,6 +206,13 @@ export type OnlineAnalysisResult = {
   nicheLabel: string;
   platform: OnlinePlatform;
   dataSource: "serpapi" | "hybrid" | "benchmark";
+  sourceQuality?: OnlineSourceQuality;
+  measuredConfidence?: OnlineMeasuredConfidence;
+  verifiedCompetitorCount?: number;
+  illustrativeCompetitorCount?: number;
+  liveRequested?: boolean;
+  liveStatus?: OnlineLiveStatus;
+  retrievedAt?: string | null;
   diverifikasiPada: string;
   plannedPrice: number;
   hppPerUnit: number;

@@ -6,8 +6,19 @@ export async function refreshOnlineCompetitorsAnalysis(params: {
   storageId: string;
   nextManual: OnlineCompetitor[];
   useLiveSerpApi?: boolean;
+  forceLiveRefresh?: boolean;
 }): Promise<OnlineAnalysisResult> {
-  const { current, storageId, nextManual, useLiveSerpApi = false } = params;
+  const {
+    current,
+    storageId,
+    nextManual,
+    useLiveSerpApi = false,
+    forceLiveRefresh = false,
+  } = params;
+  const preservedLiveCompetitors = forceLiveRefresh
+    ? []
+    : current.competitors.filter((c) => !c.isManual && c.dataSource === "live");
+
   const res = await fetch("/api/online/analyze", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -20,12 +31,21 @@ export async function refreshOnlineCompetitorsAnalysis(params: {
       packingCostPerUnit: current.packingCostPerUnit,
       adsPct: current.adsPct,
       manualCompetitors: nextManual.map((c) => ({
+        id: c.id,
         name: c.name,
         shopName: c.shopName,
         price: c.price,
         platform: c.platform,
-        url: c.link,
+        monthlySold: c.monthlySold ?? null,
+        reviewCount: c.reviewCount ?? null,
+        rating: c.rating ?? null,
+        link: c.link,
+        shopUrl: c.shopUrl,
+        isManual: true,
+        dataSource: "manual" as const,
+        provenance: c.provenance,
       })),
+      ...(preservedLiveCompetitors.length > 0 ? { preservedLiveCompetitors } : {}),
       useLiveSerpApi,
     }),
   });

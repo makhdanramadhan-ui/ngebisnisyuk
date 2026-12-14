@@ -392,7 +392,7 @@ function HydratedOnlineReportView({
             subtitle: `${current.nicheLabel} · ${current.platform}`,
             score: current.score,
             scoreLabel: current.label,
-            provenance: `${current.competitors.length} SKU · ${current.dataSource} (${current.diverifikasiPada})`,
+            provenance: `${current.competitors.length} SKU · ${current.dataSource}${current.measuredConfidence ? ` (${current.measuredConfidence})` : ""} · ${current.retrievedAt ?? current.diverifikasiPada}`,
             keyMetrics: [
               {
                 label: tx(locale, "Harga Rencana", "Planned Price"),
@@ -536,13 +536,53 @@ function HydratedOnlineReportView({
 
           <div className="mercury-card rounded-3xl p-5 sm:p-6">
             <h3 className="text-base font-medium text-strong">
-              Daftar Produk Kompetitor ({current.competitors.length})
+              {tx(
+                locale,
+                `Daftar Produk Kompetitor (${current.competitors.length})`,
+                `Competitor Product List (${current.competitors.length})`,
+              )}
             </h3>
             <p className="mt-0.5 text-xs text-muted">
               {isReadonly
-                ? "Data kompetitor dari analisis yang dibagikan. Buka di dashboard untuk menambah sampel manual."
-                : "Tambahkan sampel produk dari Shopee/Tokopedia yang Anda amati agar skor dan median harga makin akurat."}
+                ? tx(
+                    locale,
+                    "Data kompetitor dari analisis yang dibagikan. Buka di dashboard untuk menambah sampel manual.",
+                    "Competitor data from shared analysis. Open in dashboard to add manual samples.",
+                  )
+                : tx(
+                    locale,
+                    "Tambahkan sampel produk dari Shopee/Tokopedia yang Anda amati agar skor dan median harga makin akurat.",
+                    "Add Shopee/Tokopedia product samples you observed to make the score and market median more accurate.",
+                  )}
             </p>
+            {(current.liveStatus && current.liveStatus !== "ok" && current.liveStatus !== "not-requested") ||
+            current.measuredConfidence === "illustrative" ? (
+              <p className="mt-2 rounded-xl border border-warning/30 bg-warning-strong/15 px-3 py-2 text-[11px] text-warning">
+                {current.liveStatus === "quota-exceeded"
+                  ? tx(
+                      locale,
+                      "Kuota pencarian live SerpAPI sedang penuh; analisis memakai sampel acuan ilustratif (bukan pengukuran live).",
+                      "SerpAPI live search quota reached; analysis uses illustrative benchmark samples (not live measurements).",
+                    )
+                  : current.liveStatus === "unconfigured"
+                    ? tx(
+                        locale,
+                        "Pencarian live SerpAPI belum aktif; analisis memakai sampel acuan ilustratif.",
+                        "SerpAPI live search is not configured; analysis uses illustrative benchmark samples.",
+                      )
+                    : current.liveStatus === "empty" || current.liveStatus === "error"
+                      ? tx(
+                          locale,
+                          "Pencarian live SerpAPI tidak mengembalikan hasil; menampilkan sampel acuan ilustratif.",
+                          "SerpAPI live search returned no results; showing illustrative benchmark samples.",
+                        )
+                      : tx(
+                          locale,
+                          "Sampel benchmark bersifat acuan ilustratif (belum terverifikasi live). Aktifkan SerpAPI live atau tambah kompetitor manual untuk kepercayaan terukur.",
+                          "Benchmark samples are illustrative references (unverified live). Enable live SerpAPI or add manual competitors for measured confidence.",
+                        )}
+              </p>
+            ) : null}
 
             {!isReadonly && (
               <CompetitorForm
@@ -574,11 +614,31 @@ function HydratedOnlineReportView({
                           Manual
                         </span>
                       )}
+                      {comp.provenance?.verificationStatus && (
+                        <span
+                          title={`${comp.provenance.sourceName}${comp.provenance.verifiedAt ? ` · ${comp.provenance.verifiedAt}` : ""}`}
+                          className={cn(
+                            "rounded-full px-2 py-0.5 text-[10px]",
+                            comp.provenance.verificationStatus === "verified"
+                              ? "bg-success/15 text-success"
+                              : "bg-warning/15 text-warning",
+                          )}
+                        >
+                          {comp.dataSource === "live" && comp.provenance.verificationStatus === "verified"
+                            ? tx(locale, "Sumber Live", "Live Source")
+                            : comp.provenance.sourceName.includes("Salinan klien")
+                              ? tx(locale, "Salinan klien", "Client-retained")
+                              : tx(locale, "Acuan ilustrasi", "Illustrative")}
+                        </span>
+                      )}
                     </div>
                     <p className="mt-0.5 text-muted">
                       <CompetitorLinks item={comp} reportId={storageId} editable={!isReadonly} />
                       {comp.monthlySold != null
-                        ? ` · ${formatNumber(comp.monthlySold, 0)} terjual/ulasan`
+                        ? ` · ${formatNumber(comp.monthlySold, 0, locale)} ${tx(locale, "terjual/bln", "sold/mo")}`
+                        : ""}
+                      {comp.reviewCount != null
+                        ? ` · ${formatNumber(comp.reviewCount, 0, locale)} ${tx(locale, "ulasan", "reviews")}`
                         : ""}
                       {comp.rating != null ? ` · ★ ${comp.rating}` : ""}
                     </p>

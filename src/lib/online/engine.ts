@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import {
+  isSafeHttpUrl,
+  isShopUrl,
   OnlineAnalyzeInputSchema,
   OnlineBepInputSchema,
   type OnlineAnalysisResult,
@@ -10,9 +12,12 @@ import {
   type OnlineBepInput,
   type OnlineBepResult,
   type OnlineCompetitor,
+  type OnlineLiveStatus,
+  type OnlineMeasuredConfidence,
   type OnlineNicheBenchmark,
   type OnlinePlatform,
   type OnlineScoreLabel,
+  type OnlineSourceQuality,
   type PricePosition,
 } from "./types";
 
@@ -88,29 +93,101 @@ export function scoreOnlineBusiness(params: {
   niche: OnlineNicheBenchmark;
   diverifikasiPada: string;
   liveCompetitors: OnlineCompetitor[];
+  liveStatus?: OnlineLiveStatus;
+  liveRequested?: boolean;
+  retrievedAt?: string | null;
 }): OnlineAnalysisResult {
   const input = OnlineAnalyzeInputSchema.parse(params.rawInput);
-  const manual = (input.manualCompetitors ?? []).map((c) => ({
-    ...c,
-    isManual: true,
-    dataSource: c.dataSource ?? ("manual" as const),
-  }));
+  const manual: OnlineCompetitor[] = (input.manualCompetitors ?? []).map((c) => {
+    const validShop = c.shopUrl && isShopUrl(c.shopUrl, c.platform) ? c.shopUrl : undefined;
+    const validLink = c.link && isSafeHttpUrl(c.link) ? c.link : undefined;
+    const sourceUrl = validShop ?? validLink ?? null;
+    return {
+      ...c,
+      shopUrl: validShop,
+      link: validLink,
+      isManual: true,
+      dataSource: "manual" as const,
+      provenance: {
+        sourceName: "Input manual pengguna (belum diverifikasi independen)",
+        verifiedAt: null,
+        sourceUrl,
+        verificationStatus: "unverified" as const,
+      },
+    };
+  });
 
-  const hasLive = params.liveCompetitors.length > 0;
-  const baseCompetitors = (
-    hasLive ? params.liveCompetitors : params.niche.sampleCompetitors
-  ).map((c) => ({
-    ...c,
-    dataSource: c.dataSource ?? (hasLive ? ("live" as const) : ("benchmark" as const)),
-  }));
+  const hasFreshLive = params.liveCompetitors.length > 0;
+  const retainedFromClient: OnlineCompetitor[] = !hasFreshLive
+    ? (input.preservedLiveCompetitors ?? []).map((c) => {
+        const validShop = c.shopUrl && isShopUrl(c.shopUrl, c.platform) ? c.shopUrl : undefined;
+        const validLink = c.link && isSafeHttpUrl(c.link) ? c.link : undefined;
+        return {
+          ...c,
+          shopUrl: validShop,
+          link: validLink,
+          isManual: false,
+          dataSource: "benchmark" as const,
+          provenance: {
+            sourceName: "Salinan klien (bukan live terkini; perlu verifikasi ulang server)",
+            verifiedAt: null,
+            sourceUrl: validShop ?? validLink ?? null,
+            verificationStatus: "unverified" as const,
+          },
+        };
+      })
+    : [];
+
+  const hasRetainedClient = retainedFromClient.length > 0;
+  const baseCompetitors: OnlineCompetitor[] = hasFreshLive
+    ? params.liveCompetitors.map((c) => ({ ...c, dataSource: "live" as const }))
+    : hasRetainedClient
+      ? retainedFromClient
+      : params.niche.sampleCompetitors.map((c) => ({ ...c, dataSource: "benchmark" as const }));
+
   const competitors: OnlineCompetitor[] = [...manual, ...baseCompetitors];
   const hasMarketSample = competitors.length > 0;
 
-  const dataSource: OnlineAnalysisResult["dataSource"] = hasLive
+  const dataSource: OnlineAnalysisResult["dataSource"] = hasFreshLive
     ? manual.length > 0
       ? "hybrid"
       : "serpapi"
     : "benchmark";
+
+  const verifiedCompetitorCount = hasFreshLive
+    ? competitors.filter(
+        (c) => c.dataSource === "live" && c.provenance?.verificationStatus === "verified",
+      ).length
+    : 0;
+  const illustrativeCompetitorCount = competitors.length - verifiedCompetitorCount;
+
+  const sourceQuality: OnlineSourceQuality =
+    hasFreshLive && manual.length > 0
+      ? "mixed"
+      : hasFreshLive
+        ? "live-verified"
+        : manual.length > 0 && !hasRetainedClient && params.niche.sampleCompetitors.length === 0
+          ? "manual-only"
+          : manual.length > 0
+            ? "mixed"
+            : competitors.length > 0
+              ? "illustrative-benchmark"
+              : "none";
+
+  const measuredConfidence: OnlineMeasuredConfidence =
+    hasFreshLive && illustrativeCompetitorCount === 0
+      ? "measured"
+      : hasFreshLive && illustrativeCompetitorCount > 0
+        ? "partial"
+        : competitors.length > 0
+          ? "illustrative"
+          : "none";
+
+  const retrievedAt = hasFreshLive
+    ? (params.retrievedAt ??
+        params.liveCompetitors.find((c) => c.provenance?.verifiedAt)?.provenance?.verifiedAt ??
+        null)
+    : null;
 
   const marketplaceFeePct = computeMarketplaceFeePct(params.niche, input.platform);
   const marketplaceFeePerUnit = Math.round((input.plannedPrice * marketplaceFeePct) / 100);
@@ -184,6 +261,13 @@ export function scoreOnlineBusiness(params: {
     nicheLabel: params.niche.label,
     platform: input.platform,
     dataSource,
+    sourceQuality,
+    measuredConfidence,
+    verifiedCompetitorCount,
+    illustrativeCompetitorCount,
+    liveRequested: params.liveRequested ?? input.useLiveSerpApi,
+    liveStatus: params.liveStatus ?? (hasFreshLive ? "ok" : "not-requested"),
+    retrievedAt,
     diverifikasiPada: params.diverifikasiPada,
     plannedPrice: input.plannedPrice,
     hppPerUnit: input.hppPerUnit,

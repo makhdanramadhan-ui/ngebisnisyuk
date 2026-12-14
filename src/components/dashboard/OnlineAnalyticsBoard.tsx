@@ -604,7 +604,18 @@ function HydratedOnlineAnalyticsBoard({
               ? "Live SerpAPI"
               : current.dataSource === "hybrid"
                 ? "Hybrid Live + Manual"
-                : "Benchmark"}
+                : tx(locale, "Acuan Benchmark", "Benchmark Reference")}
+            {current.measuredConfidence
+              ? ` · ${
+                  current.measuredConfidence === "measured"
+                    ? tx(locale, "Terukur", "Measured")
+                    : current.measuredConfidence === "partial"
+                      ? tx(locale, "Sebagian terukur", "Partially measured")
+                      : current.measuredConfidence === "illustrative"
+                        ? tx(locale, "Ilustratif", "Illustrative")
+                        : tx(locale, "Tanpa sampel", "No samples")
+                }`
+              : ""}
           </span>
         </div>
 
@@ -619,7 +630,7 @@ function HydratedOnlineAnalyticsBoard({
               subtitle: `${current.nicheLabel} · ${current.platform}`,
               score: current.score,
               scoreLabel: current.label,
-              provenance: `${current.competitors.length} SKU · ${current.dataSource} (${current.diverifikasiPada})`,
+              provenance: `${current.competitors.length} SKU · ${current.dataSource}${current.measuredConfidence ? ` (${current.measuredConfidence})` : ""} · ${current.retrievedAt ?? current.diverifikasiPada}`,
               keyMetrics: [
                 {
                   label: tx(locale, "Harga Rencana", "Planned Price"),
@@ -1325,7 +1336,7 @@ function HydratedOnlineAnalyticsBoard({
                         )}
                         {comp.provenance?.verificationStatus && (
                           <span
-                            title={`${comp.provenance.sourceName} · ${comp.provenance.verifiedAt}`}
+                            title={`${comp.provenance.sourceName}${comp.provenance.verifiedAt ? ` · ${comp.provenance.verifiedAt}` : ""}`}
                             className={cn(
                               "rounded-full px-2 py-0.5 text-[10px]",
                               comp.provenance.verificationStatus === "verified"
@@ -1333,9 +1344,11 @@ function HydratedOnlineAnalyticsBoard({
                                 : "bg-warning/15 text-warning",
                             )}
                           >
-                            {comp.provenance.verificationStatus === "verified"
-                              ? tx(locale, "Terverifikasi", "Verified")
-                              : tx(locale, "Belum terverifikasi", "Unverified")}
+                            {comp.dataSource === "live" && comp.provenance.verificationStatus === "verified"
+                              ? tx(locale, "Sumber Live", "Live Source")
+                              : comp.provenance.sourceName.includes("Salinan klien")
+                                ? tx(locale, "Salinan klien", "Client-retained")
+                                : tx(locale, "Acuan ilustrasi", "Illustrative")}
                           </span>
                         )}
                       </div>

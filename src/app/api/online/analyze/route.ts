@@ -2,8 +2,12 @@ import { NextResponse } from "next/server";
 import { tryConsumeQuota } from "@/lib/ai/rateLimit";
 import { handleApiError } from "@/lib/api/http";
 import { getOnlineNiche, loadOnlineBenchmarks, scoreOnlineBusiness } from "@/lib/online/engine";
-import { fetchSerpApiShopping, isSerpApiConfigured } from "@/lib/online/serpapi";
-import { OnlineAnalyzeInputSchema } from "@/lib/online/types";
+import { fetchSerpApiShoppingWithMeta, isSerpApiConfigured } from "@/lib/online/serpapi";
+import {
+  OnlineAnalyzeInputSchema,
+  type OnlineCompetitor,
+  type OnlineLiveStatus,
+} from "@/lib/online/types";
 
 export async function POST(request: Request) {
   try {
@@ -13,19 +17,34 @@ export async function POST(request: Request) {
     const benchmarks = loadOnlineBenchmarks();
     const niche = getOnlineNiche(parsed.nicheId);
 
-    const shouldQuerySerpApi =
-      (parsed.nicheId === "lainnya" || parsed.useLiveSerpApi) &&
-      isSerpApiConfigured() &&
-      (await tryConsumeQuota(request, "serpapi"));
-    const liveCompetitors = shouldQuerySerpApi
-      ? await fetchSerpApiShopping(parsed.businessIdea, parsed.platform)
-      : [];
+    const wantsLive = parsed.nicheId === "lainnya" || parsed.useLiveSerpApi;
+    const hasPreservedLive = (parsed.preservedLiveCompetitors?.length ?? 0) > 0;
+
+    let liveCompetitors: OnlineCompetitor[] = [];
+    let liveStatus: OnlineLiveStatus = "not-requested";
+    let retrievedAt: string | null = null;
+
+    if (wantsLive && !hasPreservedLive) {
+      if (!isSerpApiConfigured()) {
+        liveStatus = "unconfigured";
+      } else if (!(await tryConsumeQuota(request, "serpapi"))) {
+        liveStatus = "quota-exceeded";
+      } else {
+        const result = await fetchSerpApiShoppingWithMeta(parsed.businessIdea, parsed.platform);
+        liveCompetitors = result.items;
+        liveStatus = result.status;
+        retrievedAt = result.retrievedAt;
+      }
+    }
 
     const analysis = scoreOnlineBusiness({
       rawInput: parsed,
       niche,
       diverifikasiPada: benchmarks.diverifikasiPada,
       liveCompetitors,
+      liveStatus,
+      liveRequested: wantsLive,
+      retrievedAt,
     });
 
     return NextResponse.json({ analysis }, { status: 200 });

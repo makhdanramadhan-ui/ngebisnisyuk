@@ -15,6 +15,17 @@ const OnlineAdviceBodySchema = z.object({
     nicheLabel: z.string(),
     platform: z.enum(["shopee", "tokopedia", "keduanya"]),
     dataSource: z.enum(["serpapi", "hybrid", "benchmark"]),
+    sourceQuality: z
+      .enum(["live-verified", "manual-only", "mixed", "illustrative-benchmark", "none"])
+      .optional(),
+    measuredConfidence: z.enum(["measured", "partial", "illustrative", "none"]).optional(),
+    verifiedCompetitorCount: z.number().int().nonnegative().optional(),
+    illustrativeCompetitorCount: z.number().int().nonnegative().optional(),
+    liveRequested: z.boolean().optional(),
+    liveStatus: z
+      .enum(["ok", "unconfigured", "quota-exceeded", "empty", "error", "not-requested"])
+      .optional(),
+    retrievedAt: z.string().max(40).nullable().optional(),
     diverifikasiPada: z.string(),
     plannedPrice: z.number(),
     hppPerUnit: z.number(),

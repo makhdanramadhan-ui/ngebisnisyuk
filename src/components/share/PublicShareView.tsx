@@ -4,6 +4,7 @@ import { AiAdviceCards } from "@/components/report/AiAdviceCards";
 import { CATEGORY_META } from "@/lib/client/constants";
 import { formatNumber, formatRupiah } from "@/lib/client/format";
 import { tx, useLocale } from "@/lib/client/locale";
+import { isSafeHttpUrl } from "@/lib/online/types";
 import type { PublicShareRecord } from "@/lib/supabase/shares";
 
 export function PublicShareView({ share }: { share: PublicShareRecord }) {
@@ -27,6 +28,8 @@ export function PublicShareView({ share }: { share: PublicShareRecord }) {
           <p className="mt-1 text-sm text-muted">
             {analysis.businessIdea} · Platform: {analysis.platform} ·{" "}
             {tx(locale, "Sumber", "Source")}: {analysis.dataSource}
+            {analysis.measuredConfidence ? ` (${analysis.measuredConfidence})` : ""} ·{" "}
+            {analysis.retrievedAt ?? analysis.diverifikasiPada}
           </p>
         </div>
 
@@ -87,10 +90,27 @@ export function PublicShareView({ share }: { share: PublicShareRecord }) {
                     <p className="font-medium text-strong">{comp.name}</p>
                     <p className="text-muted">
                       {comp.shopName} · {comp.platform} · {tx(locale, "Sumber", "Source")}:{" "}
-                      {comp.dataSource ?? "benchmark"}
-                      {comp.provenance?.verificationStatus === "unverified"
-                        ? tx(locale, " (acuan)", " (reference)")
-                        : ""}
+                      {comp.dataSource ?? "benchmark"} ·{" "}
+                      {comp.dataSource === "live" && comp.provenance?.verificationStatus === "verified"
+                        ? tx(locale, "Sumber Live", "Live Source")
+                        : comp.isManual
+                          ? tx(locale, "Manual (belum diverifikasi)", "Manual (unverified)")
+                          : comp.provenance?.sourceName?.includes("Salinan klien")
+                            ? tx(locale, "Salinan klien", "Client-retained")
+                            : tx(locale, "Acuan ilustrasi", "Illustrative")}
+                      {comp.link && isSafeHttpUrl(comp.link) && (
+                        <>
+                          {" · "}
+                          <a
+                            href={comp.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-accent-soft underline underline-offset-2"
+                          >
+                            {tx(locale, "Lihat produk", "View product")}
+                          </a>
+                        </>
+                      )}
                     </p>
                   </div>
                   <div className="text-right">

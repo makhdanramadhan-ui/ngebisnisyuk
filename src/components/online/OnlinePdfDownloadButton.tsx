@@ -138,7 +138,9 @@ function OnlineReportPdfDocument({ data, locale }: { data: OnlinePdfData; locale
               <Text style={styles.label}>{tx(locale, "Platform & Sumber Data", "Platform & Source")}</Text>
               <Text style={styles.value}>
                 {analysis.platform === "keduanya" ? "Shopee & Tokopedia" : analysis.platform} ·{" "}
-                {analysis.dataSource} ({analysis.diverifikasiPada})
+                {analysis.dataSource}
+                {analysis.measuredConfidence ? ` [${analysis.measuredConfidence}]` : ""} (
+                {analysis.retrievedAt ?? analysis.diverifikasiPada})
               </Text>
             </View>
             <View style={styles.metaBlock}>
@@ -220,7 +222,13 @@ function OnlineReportPdfDocument({ data, locale }: { data: OnlinePdfData; locale
                       : "—"}
                 </Text>
                 <Text style={styles.colStatus}>
-                  {comp.provenance?.verificationStatus ?? (comp.isManual ? "manual" : comp.dataSource ?? "benchmark")}
+                  {comp.dataSource === "live" && comp.provenance?.verificationStatus === "verified"
+                    ? tx(locale, "Live", "Live")
+                    : comp.isManual
+                      ? "Manual"
+                      : comp.provenance?.sourceName?.includes("Salinan klien")
+                        ? tx(locale, "Salinan", "Retained")
+                        : tx(locale, "Ilustratif", "Illustrative")}
                 </Text>
               </View>
             ))}
