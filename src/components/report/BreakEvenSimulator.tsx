@@ -2,31 +2,47 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, AlertTriangle, Calculator, Loader2, TrendingUp } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { ScenarioAndPricingSummary } from "@/components/finance/ScenarioAndPricingSummary";
 import { runBreakEvenSimulation } from "@/lib/client/api";
 import { cn, formatNumber, formatRupiah } from "@/lib/client/format";
-import { tx, useLocale } from "@/lib/client/locale";
+import { tx, useLocale, type Locale } from "@/lib/client/locale";
 import type { BreakEvenInput, BreakEvenResult } from "@/lib/finance/breakEven";
 
-const SimulatorFormSchema = z.object({
-  modalAwal: z.number({ message: "Masukkan angka modal awal" }).positive("Harus lebih dari 0"),
-  hargaJual: z.number({ message: "Masukkan harga jual" }).positive("Harus lebih dari 0"),
-  hppPerUnit: z.number({ message: "Masukkan HPP per unit" }).min(0, "Tidak boleh negatif"),
-  biayaBulanan: z.number({ message: "Masukkan biaya tetap bulanan" }).min(0, "Tidak boleh negatif"),
-  penjualanPerHari: z
-    .number({ message: "Wajib diisi sesuai perkiraan Anda" })
-    .min(0, "Tidak boleh negatif"),
-  hariBukaPerBulan: z
-    .number({ message: "Masukkan hari buka" })
-    .int("Harus bilangan bulat")
-    .min(1, "Minimal 1 hari")
-    .max(31, "Maksimal 31 hari"),
-});
+function buildSimulatorFormSchema(locale: Locale) {
+  return z.object({
+    modalAwal: z
+      .number({
+        message: tx(locale, "Masukkan angka modal awal", "Enter the initial capital amount"),
+      })
+      .positive(tx(locale, "Harus lebih dari 0", "Must be greater than 0")),
+    hargaJual: z
+      .number({ message: tx(locale, "Masukkan harga jual", "Enter the selling price") })
+      .positive(tx(locale, "Harus lebih dari 0", "Must be greater than 0")),
+    hppPerUnit: z
+      .number({ message: tx(locale, "Masukkan HPP per unit", "Enter the cost per unit") })
+      .min(0, tx(locale, "Tidak boleh negatif", "Cannot be negative")),
+    biayaBulanan: z
+      .number({
+        message: tx(locale, "Masukkan biaya tetap bulanan", "Enter the monthly fixed cost"),
+      })
+      .min(0, tx(locale, "Tidak boleh negatif", "Cannot be negative")),
+    penjualanPerHari: z
+      .number({
+        message: tx(locale, "Wajib diisi sesuai perkiraan Anda", "Required based on your estimate"),
+      })
+      .min(0, tx(locale, "Tidak boleh negatif", "Cannot be negative")),
+    hariBukaPerBulan: z
+      .number({ message: tx(locale, "Masukkan hari buka", "Enter the open days") })
+      .int(tx(locale, "Harus bilangan bulat", "Must be a whole number"))
+      .min(1, tx(locale, "Minimal 1 hari", "At least 1 day"))
+      .max(31, tx(locale, "Maksimal 31 hari", "At most 31 days")),
+  });
+}
 
-type SimulatorFormValues = z.infer<typeof SimulatorFormSchema>;
+type SimulatorFormValues = z.infer<ReturnType<typeof buildSimulatorFormSchema>>;
 
 type BreakEvenSimulatorProps = {
   initialInput?: BreakEvenInput;
@@ -45,6 +61,7 @@ export function BreakEvenSimulator({
   const [result, setResult] = useState<BreakEvenResult | null>(initialResult ?? null);
   const [isCalculating, setIsCalculating] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
+  const formSchema = useMemo(() => buildSimulatorFormSchema(locale), [locale]);
 
   const {
     register,
@@ -52,7 +69,7 @@ export function BreakEvenSimulator({
     getValues,
     formState: { errors },
   } = useForm<SimulatorFormValues>({
-    resolver: zodResolver(SimulatorFormSchema),
+    resolver: zodResolver(formSchema),
     defaultValues: {
       modalAwal: initialInput?.modalAwal ?? defaultModal ?? undefined,
       hargaJual: initialInput?.hargaJual ?? undefined,
@@ -71,7 +88,15 @@ export function BreakEvenSimulator({
       setResult(simResult);
       onSimulated(values, simResult);
     } catch (err) {
-      setApiError(err instanceof Error ? err.message : "Gagal menghitung simulasi balik modal.");
+      setApiError(
+        err instanceof Error
+          ? err.message
+          : tx(
+              locale,
+              "Gagal menghitung simulasi balik modal.",
+              "Failed to calculate the break-even simulation.",
+            ),
+      );
     } finally {
       setIsCalculating(false);
     }
@@ -80,20 +105,20 @@ export function BreakEvenSimulator({
   const statusConfig = result
     ? result.status === "untung"
       ? {
-          label: "Untung",
+          label: tx(locale, "Untung", "Profitable"),
           bg: "bg-success-strong/20",
           text: "text-success",
           border: "border-success-strong/25",
         }
       : result.status === "impas"
         ? {
-            label: "Impas",
+            label: tx(locale, "Impas", "Break-even"),
             bg: "bg-warning-strong/20",
             text: "text-warning",
             border: "border-warning-strong/25",
           }
         : {
-            label: "Rugi",
+            label: tx(locale, "Rugi", "Loss"),
             bg: "bg-danger-strong/20",
             text: "text-danger",
             border: "border-danger-strong/25",
@@ -106,20 +131,29 @@ export function BreakEvenSimulator({
       <form onSubmit={onSubmit} className="mercury-card rounded-3xl p-5 sm:p-6 lg:col-span-6">
         <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.06em] text-accent-soft">
           <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Simulasi Keuangan Deterministik</span>
+          <span>
+            {tx(locale, "Simulasi Keuangan Deterministik", "Deterministic Financial Simulation")}
+          </span>
         </div>
         <h3 className="mt-1 text-lg font-[480] text-strong sm:text-xl">
-          Simulasi Modal & Balik Modal (BEP)
+          {tx(
+            locale,
+            "Simulasi Modal & Balik Modal (BEP)",
+            "Capital & Break-Even Simulation (BEP)",
+          )}
         </h3>
         <p className="mt-1 text-xs text-muted">
-          Seluruh angka penjualan harian diisi langsung oleh Anda — sistem tidak pernah mengarang
-          estimasi omzet.
+          {tx(
+            locale,
+            "Seluruh angka penjualan harian diisi langsung oleh Anda — sistem tidak pernah mengarang estimasi omzet.",
+            "All daily sales numbers are entered directly by you — the system never invents revenue estimates.",
+          )}
         </p>
 
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="modalAwal" className="block text-xs font-medium text-body">
-              Modal Awal (Rp)
+              {tx(locale, "Modal Awal (Rp)", "Initial Capital (IDR)")}
             </label>
             <input
               id="modalAwal"
@@ -136,7 +170,7 @@ export function BreakEvenSimulator({
 
           <div>
             <label htmlFor="biayaBulanan" className="block text-xs font-medium text-body">
-              Biaya Tetap Bulanan (Rp)
+              {tx(locale, "Biaya Tetap Bulanan (Rp)", "Monthly Fixed Costs (IDR)")}
             </label>
             <input
               id="biayaBulanan"
@@ -146,7 +180,9 @@ export function BreakEvenSimulator({
               {...register("biayaBulanan", { valueAsNumber: true })}
               className="mt-1 h-11 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-body focus-visible:outline-2 focus-visible:outline-accent"
             />
-            <p className="mt-0.5 text-[11px] text-muted">Sewa, listrik, gaji, internet</p>
+            <p className="mt-0.5 text-[11px] text-muted">
+              {tx(locale, "Sewa, listrik, gaji, internet", "Rent, electricity, salaries, internet")}
+            </p>
             {errors.biayaBulanan && (
               <p className="mt-1 text-xs text-danger">{errors.biayaBulanan.message}</p>
             )}
@@ -154,7 +190,7 @@ export function BreakEvenSimulator({
 
           <div>
             <label htmlFor="hargaJual" className="block text-xs font-medium text-body">
-              Harga Jual per Unit (Rp)
+              {tx(locale, "Harga Jual per Unit (Rp)", "Selling Price per Unit (IDR)")}
             </label>
             <input
               id="hargaJual"
@@ -171,7 +207,7 @@ export function BreakEvenSimulator({
 
           <div>
             <label htmlFor="hppPerUnit" className="block text-xs font-medium text-body">
-              HPP / Biaya Bahan per Unit (Rp)
+              {tx(locale, "HPP / Biaya Bahan per Unit (Rp)", "COGS / Material Cost per Unit (IDR)")}
             </label>
             <input
               id="hppPerUnit"
@@ -188,7 +224,7 @@ export function BreakEvenSimulator({
 
           <div>
             <label htmlFor="penjualanPerHari" className="block text-xs font-medium text-body">
-              Target Penjualan per Hari (Unit)
+              {tx(locale, "Target Penjualan per Hari (Unit)", "Daily Sales Target (Units)")}
             </label>
             <input
               id="penjualanPerHari"
@@ -198,7 +234,9 @@ export function BreakEvenSimulator({
               {...register("penjualanPerHari", { valueAsNumber: true })}
               className="mt-1 h-11 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-body focus-visible:outline-2 focus-visible:outline-accent"
             />
-            <p className="mt-0.5 text-[11px] text-muted">Asumsi pribadi Anda (unit/hari)</p>
+            <p className="mt-0.5 text-[11px] text-muted">
+              {tx(locale, "Asumsi pribadi Anda (unit/hari)", "Your own assumption (units/day)")}
+            </p>
             {errors.penjualanPerHari && (
               <p className="mt-1 text-xs text-danger">{errors.penjualanPerHari.message}</p>
             )}
@@ -206,7 +244,7 @@ export function BreakEvenSimulator({
 
           <div>
             <label htmlFor="hariBukaPerBulan" className="block text-xs font-medium text-body">
-              Hari Buka per Bulan
+              {tx(locale, "Hari Buka per Bulan", "Open Days per Month")}
             </label>
             <input
               id="hariBukaPerBulan"
@@ -216,7 +254,9 @@ export function BreakEvenSimulator({
               {...register("hariBukaPerBulan", { valueAsNumber: true })}
               className="mt-1 h-11 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-body focus-visible:outline-2 focus-visible:outline-accent"
             />
-            <p className="mt-0.5 text-[11px] text-muted">Default 26 hari (1–31)</p>
+            <p className="mt-0.5 text-[11px] text-muted">
+              {tx(locale, "Default 26 hari (1–31)", "Default 26 days (1–31)")}
+            </p>
             {errors.hariBukaPerBulan && (
               <p className="mt-1 text-xs text-danger">{errors.hariBukaPerBulan.message}</p>
             )}
@@ -242,12 +282,12 @@ export function BreakEvenSimulator({
             {isCalculating ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                <span>Menghitung...</span>
+                <span>{tx(locale, "Menghitung...", "Calculating...")}</span>
               </>
             ) : (
               <>
                 <TrendingUp className="h-4 w-4" aria-hidden="true" />
-                <span>Hitung Simulasi BEP</span>
+                <span>{tx(locale, "Hitung Simulasi BEP", "Calculate BEP Simulation")}</span>
               </>
             )}
           </button>
@@ -261,10 +301,15 @@ export function BreakEvenSimulator({
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/20 text-accent-soft">
               <Calculator className="h-6 w-6" aria-hidden="true" />
             </span>
-            <h4 className="mt-4 text-base font-medium text-strong">Belum ada hasil simulasi</h4>
+            <h4 className="mt-4 text-base font-medium text-strong">
+              {tx(locale, "Belum ada hasil simulasi", "No simulation results yet")}
+            </h4>
             <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted">
-              Isi modal awal, harga jual, HPP, biaya bulanan, dan target penjualan harian Anda di
-              samping untuk melihat omzet, laba bersih, titik impas, dan estimasi balik modal.
+              {tx(
+                locale,
+                "Isi modal awal, harga jual, HPP, biaya bulanan, dan target penjualan harian Anda di samping untuk melihat omzet, laba bersih, titik impas, dan estimasi balik modal.",
+                "Fill in your initial capital, selling price, COGS, monthly costs, and daily sales target on the left to see revenue, net profit, break-even point, and payback estimate.",
+              )}
             </p>
           </div>
         ) : (
@@ -272,9 +317,11 @@ export function BreakEvenSimulator({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-xs font-medium uppercase tracking-[0.05em] text-muted">
-                  Hasil Proyeksi Bulanan
+                  {tx(locale, "Hasil Proyeksi Bulanan", "Monthly Projection Results")}
                 </p>
-                <h4 className="mt-0.5 text-lg font-[480] text-strong">Ringkasan Kelayakan</h4>
+                <h4 className="mt-0.5 text-lg font-[480] text-strong">
+                  {tx(locale, "Ringkasan Kelayakan", "Feasibility Summary")}
+                </h4>
               </div>
 
               {statusConfig && (
@@ -286,7 +333,7 @@ export function BreakEvenSimulator({
                     statusConfig.border,
                   )}
                 >
-                  Status: {statusConfig.label}
+                  {tx(locale, "Status", "Status")}: {statusConfig.label}
                 </span>
               )}
             </div>
@@ -296,10 +343,15 @@ export function BreakEvenSimulator({
               <div className="flex items-start gap-2.5 rounded-2xl border border-danger/30 bg-danger-strong/20 p-3.5 text-xs text-danger">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <div>
-                  <p className="font-medium">Margin kotor per unit ≤ Rp 0</p>
+                  <p className="font-medium">
+                    {tx(locale, "Margin kotor per unit ≤ Rp 0", "Gross margin per unit ≤ Rp 0")}
+                  </p>
                   <p className="mt-0.5">
-                    Harga jual lebih kecil atau sama dengan HPP per unit. Naikkan harga jual atau
-                    tekan HPP agar usaha bisa mencapai titik impas.
+                    {tx(
+                      locale,
+                      "Harga jual lebih kecil atau sama dengan HPP per unit. Naikkan harga jual atau tekan HPP agar usaha bisa mencapai titik impas.",
+                      "The selling price is less than or equal to the COGS per unit. Raise the selling price or reduce COGS so the business can reach break-even.",
+                    )}
                   </p>
                 </div>
               </div>
@@ -309,13 +361,28 @@ export function BreakEvenSimulator({
               <div className="flex items-start gap-2.5 rounded-2xl border border-warning/30 bg-warning-strong/20 p-3.5 text-xs text-warning">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <div>
-                  <p className="font-medium">Belum balik modal dengan asumsi saat ini</p>
+                  <p className="font-medium">
+                    {tx(
+                      locale,
+                      "Belum balik modal dengan asumsi saat ini",
+                      "Not yet profitable under the current assumptions",
+                    )}
+                  </p>
                   <p className="mt-0.5">
-                    Laba bersih bulanan masih ≤ Rp 0. Anda perlu menjual minimal{" "}
+                    {tx(
+                      locale,
+                      "Laba bersih bulanan masih ≤ Rp 0. Anda perlu menjual minimal",
+                      "Monthly net profit is still ≤ Rp 0. You need to sell at least",
+                    )}{" "}
                     <strong className="tabular-nums">
-                      {formatNumber(result.unitImpasPerBulan, 0)} unit/bulan
+                      {formatNumber(result.unitImpasPerBulan, 0, locale)}{" "}
+                      {tx(locale, "unit/bulan", "units/month")}
                     </strong>{" "}
-                    untuk menutup biaya tetap bulanan.
+                    {tx(
+                      locale,
+                      "untuk menutup biaya tetap bulanan.",
+                      "to cover monthly fixed costs.",
+                    )}
                   </p>
                 </div>
               </div>
@@ -324,19 +391,29 @@ export function BreakEvenSimulator({
             {/* Key Metrics Grid */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="rounded-2xl border border-line/10 bg-raised p-4">
-                <p className="text-xs text-muted">Estimasi Balik Modal (BEP)</p>
+                <p className="text-xs text-muted">
+                  {tx(locale, "Estimasi Balik Modal (BEP)", "Payback Estimate (BEP)")}
+                </p>
                 <p className="mt-1 text-2xl font-[480] tabular-nums text-strong">
-                  {result.bepBulan !== null ? `${formatNumber(result.bepBulan, 1)} bulan` : "—"}
+                  {result.bepBulan !== null
+                    ? `${formatNumber(result.bepBulan, 1, locale)} ${tx(locale, "bulan", "months")}`
+                    : "—"}
                 </p>
                 <p className="mt-0.5 text-[11px] text-muted">
                   {result.bepBulan !== null
-                    ? "Dari modal awal ÷ laba bersih bulanan"
-                    : "Perlu laba bersih positif"}
+                    ? tx(
+                        locale,
+                        "Dari modal awal ÷ laba bersih bulanan",
+                        "From initial capital ÷ monthly net profit",
+                      )
+                    : tx(locale, "Perlu laba bersih positif", "Requires positive net profit")}
                 </p>
               </div>
 
               <div className="rounded-2xl border border-line/10 bg-raised p-4">
-                <p className="text-xs text-muted">Laba Bersih Bulanan</p>
+                <p className="text-xs text-muted">
+                  {tx(locale, "Laba Bersih Bulanan", "Monthly Net Profit")}
+                </p>
                 <p
                   className={cn(
                     "mt-1 text-2xl font-[480] tabular-nums",
@@ -347,20 +424,24 @@ export function BreakEvenSimulator({
                         : "text-danger",
                   )}
                 >
-                  {formatRupiah(result.labaBersihBulanan)}
+                  {formatRupiah(result.labaBersihBulanan, locale)}
                 </p>
                 <p className="mt-0.5 text-[11px] text-muted tabular-nums">
-                  Laba kotor/unit: {formatRupiah(result.labaKotorPerUnit)}
+                  {tx(locale, "Laba kotor/unit", "Gross profit/unit")}:{" "}
+                  {formatRupiah(result.labaKotorPerUnit, locale)}
                 </p>
               </div>
 
               <div className="rounded-2xl border border-line/10 bg-raised p-4">
-                <p className="text-xs text-muted">Omzet Bulanan</p>
+                <p className="text-xs text-muted">
+                  {tx(locale, "Omzet Bulanan", "Monthly Revenue")}
+                </p>
                 <p className="mt-1 text-xl font-[480] tabular-nums text-strong">
-                  {formatRupiah(result.omzetBulanan)}
+                  {formatRupiah(result.omzetBulanan, locale)}
                 </p>
                 <p className="mt-0.5 text-[11px] text-muted tabular-nums">
-                  Total {formatNumber(result.unitPerBulan, 0)} unit / bulan
+                  {tx(locale, "Total", "Total")} {formatNumber(result.unitPerBulan, 0, locale)}{" "}
+                  {tx(locale, "unit / bulan", "units / month")}
                 </p>
               </div>
 
@@ -374,7 +455,11 @@ export function BreakEvenSimulator({
                     : tx(locale, "Tidak tercapai", "Unreachable")}
                 </p>
                 <p className="mt-0.5 text-[11px] text-muted">
-                  {tx(locale, "Minimal penjualan untuk menutup biaya tetap", "Minimum sales to cover fixed costs")}
+                  {tx(
+                    locale,
+                    "Minimal penjualan untuk menutup biaya tetap",
+                    "Minimum sales to cover fixed costs",
+                  )}
                 </p>
               </div>
             </div>

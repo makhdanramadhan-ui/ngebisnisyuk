@@ -83,12 +83,15 @@ export function OnlineAnalyticsBoard({
   reportId?: string;
   onUpdated?: (next: OnlineAnalysisResult) => void;
 }) {
+  const { locale } = useLocale();
   const hydrated = useHydrated();
   if (!hydrated) {
     return (
       <div className="flex min-h-[380px] flex-col items-center justify-center gap-3 text-sm text-muted">
         <Loader2 className="h-6 w-6 animate-spin text-accent-soft" aria-hidden="true" />
-        <span>Menyiapkan grafik toko online...</span>
+        <span>
+          {tx(locale, "Menyiapkan grafik toko online...", "Preparing online store charts...")}
+        </span>
       </div>
     );
   }
@@ -178,10 +181,7 @@ function HydratedOnlineAnalyticsBoard({
   );
 
   const hasMarketSample = current.hasMarketSample !== false && current.competitors.length > 0;
-  const unitDonutSegments = useMemo(
-    () => buildOnlineUnitDonut(current, locale),
-    [current, locale],
-  );
+  const unitDonutSegments = useMemo(() => buildOnlineUnitDonut(current, locale), [current, locale]);
 
   const cashflowSeries = useMemo(() => {
     if (!bepInputSaved || !bepResult) return null;
@@ -193,8 +193,8 @@ function HydratedOnlineAnalyticsBoard({
 
   const sensitivityScenarios = useMemo(() => {
     if (!bepInputSaved) return null;
-    return buildOnlineSensitivityScenarios(current, bepInputSaved);
-  }, [current, bepInputSaved]);
+    return buildOnlineSensitivityScenarios(current, bepInputSaved, locale);
+  }, [current, bepInputSaved, locale]);
 
   const fullChartData = useMemo(() => {
     const compBars = current.competitors.slice(0, 7).map((c) => ({
@@ -202,8 +202,15 @@ function HydratedOnlineAnalyticsBoard({
       price: c.price,
       isUser: false,
     }));
-    return [{ name: "Harga Rencana Anda", price: current.plannedPrice, isUser: true }, ...compBars];
-  }, [current]);
+    return [
+      {
+        name: tx(locale, "Harga Rencana Anda", "Your Planned Price"),
+        price: current.plannedPrice,
+        isUser: true,
+      },
+      ...compBars,
+    ];
+  }, [current, locale]);
 
   async function refreshAnalysis(customManual: OnlineCompetitor[]) {
     setIsRefreshing(true);
@@ -329,7 +336,11 @@ function HydratedOnlineAnalyticsBoard({
 
       if (!json.available || !json.advice) {
         setAiNotice(
-          "AI Advisor sedang tidak tersedia sementara. Seluruh skor, analisis harga, BEP, dan izin tetap dapat digunakan penuh.",
+          tx(
+            locale,
+            "AI Advisor sedang tidak tersedia sementara. Seluruh skor, analisis harga, BEP, dan izin tetap dapat digunakan penuh.",
+            "AI Advisor is temporarily unavailable. All scores, price analysis, BEP, and permits remain fully usable.",
+          ),
         );
         return;
       }
@@ -344,7 +355,13 @@ function HydratedOnlineAnalyticsBoard({
         },
       });
     } catch {
-      setAiNotice("Gagal menghubungi AI Advisor. Coba lagi beberapa saat.");
+      setAiNotice(
+        tx(
+          locale,
+          "Gagal menghubungi AI Advisor. Coba lagi beberapa saat.",
+          "Failed to reach AI Advisor. Try again in a moment.",
+        ),
+      );
     } finally {
       setAiLoading(false);
     }
@@ -473,7 +490,11 @@ function HydratedOnlineAnalyticsBoard({
   const modalMetaMap: Record<OnlinePreviewSection, { title: string; subtitle: string }> = {
     skor: {
       title: `${tx(locale, "Skor Niche Online", "Online Niche Score")} - ${current.nicheLabel}`,
-      subtitle: `${current.businessIdea} · Net margin ${formatRupiah(current.netMarginPerUnit, locale)}/unit (${current.netMarginPct}%)`,
+      subtitle: tx(
+        locale,
+        `${current.businessIdea} · Net margin ${formatRupiah(current.netMarginPerUnit, locale)}/unit (${current.netMarginPct}%)`,
+        `${current.businessIdea} · Net margin ${formatRupiah(current.netMarginPerUnit, locale)}/unit (${current.netMarginPct}%)`,
+      ),
     },
     peringkat: {
       title: tx(
@@ -496,7 +517,11 @@ function HydratedOnlineAnalyticsBoard({
       ),
     },
     histogram: {
-      title: tx(locale, "Distribusi Harga Pasar & Daftar Kompetitor", "Market Price Distribution & Competitors"),
+      title: tx(
+        locale,
+        "Distribusi Harga Pasar & Daftar Kompetitor",
+        "Market Price Distribution & Competitors",
+      ),
       subtitle: hasMarketSample
         ? tx(
             locale,
@@ -514,7 +539,11 @@ function HydratedOnlineAnalyticsBoard({
       ),
     },
     sensitivitas: {
-      title: tx(locale, "Sensitivitas Order & Proyeksi Omzet vs Biaya", "Order Sensitivity & Revenue vs Cost"),
+      title: tx(
+        locale,
+        "Sensitivitas Order & Proyeksi Omzet vs Biaya",
+        "Order Sensitivity & Revenue vs Cost",
+      ),
       subtitle: tx(
         locale,
         "Bandingkan skenario volume harian Anda di Shopee / Tokopedia",
@@ -522,7 +551,11 @@ function HydratedOnlineAnalyticsBoard({
       ),
     },
     advisor: {
-      title: tx(locale, "AI Advisor & Checklist Izin Toko Online", "AI Advisor & Online Store Permits"),
+      title: tx(
+        locale,
+        "AI Advisor & Checklist Izin Toko Online",
+        "AI Advisor & Online Store Permits",
+      ),
       subtitle: tx(
         locale,
         `Strategi diferensiasi berbasis data dan izin kategori ${current.nicheLabel}`,
@@ -542,11 +575,12 @@ function HydratedOnlineAnalyticsBoard({
             {current.platform === "keduanya" ? "Shopee & Tokopedia" : current.platform}
           </span>
           <span className="rounded-full border border-line/12 bg-surface px-3 py-1 tabular-nums">
-            {current.competitors.length} SKU ·{" "}
+            {tx(locale, `${current.competitors.length} SKU`, `${current.competitors.length} SKUs`)}{" "}
+            ·{" "}
             {current.dataSource === "serpapi"
               ? "Live SerpAPI"
               : current.dataSource === "hybrid"
-                ? "Hybrid Live + Manual"
+                ? tx(locale, "Hybrid Live + Manual", "Hybrid Live + Manual")
                 : tx(locale, "Acuan Benchmark", "Benchmark Reference")}
             {current.measuredConfidence
               ? ` · ${
@@ -638,7 +672,11 @@ function HydratedOnlineAnalyticsBoard({
                   "Your planned price compared against market samples",
                 )}
                 badge={{
-                  text: `${current.competitors.length} ${tx(locale, "SKU", "SKUs")}`,
+                  text: tx(
+                    locale,
+                    `${current.competitors.length} SKU`,
+                    `${current.competitors.length} SKUs`,
+                  ),
                   tone: "accent",
                 }}
                 onOpen={() => setPreviewSection("peringkat")}
@@ -695,7 +733,7 @@ function HydratedOnlineAnalyticsBoard({
                   series={cashflowSeries}
                   targetLegend={
                     bepInputSaved
-                      ? `Target ${bepInputSaved.penjualanPerHari} ${tx(locale, "pcs/hr", "pcs/day")}`
+                      ? `${tx(locale, "Target", "Target")} ${bepInputSaved.penjualanPerHari} ${tx(locale, "pcs/hr", "pcs/day")}`
                       : undefined
                   }
                   pessimisticLegend={
@@ -849,7 +887,11 @@ function HydratedOnlineAnalyticsBoard({
                       : tx(locale, "Total Biaya", "Total Cost"),
                     color: DASHBOARD_SERIES_COLORS.tertiary,
                   },
-                  { key: "c", label: tx(locale, "Laba Bersih", "Net Profit"), color: DASHBOARD_SERIES_COLORS.secondary },
+                  {
+                    key: "c",
+                    label: tx(locale, "Laba Bersih", "Net Profit"),
+                    color: DASHBOARD_SERIES_COLORS.secondary,
+                  },
                 ]}
               />
             </ChartCardButton>
@@ -871,19 +913,33 @@ function HydratedOnlineAnalyticsBoard({
           <div className="space-y-5">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {[
-                { label: "Kesehatan Margin", val: current.breakdown.marginScore, weight: "35%" },
-                { label: "Daya Saing Harga", val: current.breakdown.priceScore, weight: "25%" },
                 {
-                  label: "Ruang Persaingan",
+                  label: tx(locale, "Kesehatan Margin", "Margin Health"),
+                  val: current.breakdown.marginScore,
+                  weight: "35%",
+                },
+                {
+                  label: tx(locale, "Daya Saing Harga", "Price Competitiveness"),
+                  val: current.breakdown.priceScore,
+                  weight: "25%",
+                },
+                {
+                  label: tx(locale, "Ruang Persaingan", "Competition Room"),
                   val: current.breakdown.competitionScore,
                   weight: "20%",
                 },
-                { label: "Indeks Tren Niche", val: current.breakdown.trendScore, weight: "20%" },
+                {
+                  label: tx(locale, "Indeks Tren Niche", "Niche Trend Index"),
+                  val: current.breakdown.trendScore,
+                  weight: "20%",
+                },
               ].map((item) => (
                 <div key={item.label} className="mercury-card rounded-2xl p-4">
                   <div className="flex items-center justify-between text-[11px] text-muted">
                     <span>{item.label}</span>
-                    <span>Bobot {item.weight}</span>
+                    <span>
+                      {tx(locale, "Bobot", "Weight")} {item.weight}
+                    </span>
                   </div>
                   <p className="mt-1.5 text-2xl font-medium tabular-nums text-strong">
                     {item.val}/100
@@ -894,10 +950,18 @@ function HydratedOnlineAnalyticsBoard({
 
             <div className="mercury-card rounded-3xl p-5 sm:p-6">
               <h3 className="text-base font-medium text-strong">
-                Perbandingan Harga Anda vs Produk Kompetitor
+                {tx(
+                  locale,
+                  "Perbandingan Harga Anda vs Produk Kompetitor",
+                  "Your Price vs Competitor Products",
+                )}
               </h3>
               <p className="mt-0.5 text-xs text-muted">
-                Batang indigo menunjukkan harga jual rencana Anda dibandingkan produk pasar.
+                {tx(
+                  locale,
+                  "Batang indigo menunjukkan harga jual rencana Anda dibandingkan produk pasar.",
+                  "The indigo bar shows your planned selling price against market products.",
+                )}
               </p>
 
               <div className="mt-4 h-[290px] w-full">
@@ -934,7 +998,10 @@ function HydratedOnlineAnalyticsBoard({
                         border: "1px solid color-mix(in oklab, var(--line) 14%, transparent)",
                         fontSize: 12,
                       }}
-                      formatter={(value) => [formatRupiah(Number(value)), "Harga"]}
+                      formatter={(value) => [
+                        formatRupiah(Number(value), locale),
+                        tx(locale, "Harga", "Price"),
+                      ]}
                     />
                     <Bar dataKey="price" radius={[0, 6, 6, 0]} barSize={18}>
                       {fullChartData.map((entry, idx) => (
@@ -953,18 +1020,32 @@ function HydratedOnlineAnalyticsBoard({
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <div className="mercury-card rounded-3xl p-5">
                 <h3 className="text-base font-medium text-strong">
-                  Kurva Arus Kas Online (12 Bulan)
+                  {tx(
+                    locale,
+                    "Kurva Arus Kas Online (12 Bulan)",
+                    "Online Cashflow Curve (12 Months)",
+                  )}
                 </h3>
                 <p className="mb-3 mt-0.5 text-xs text-muted">
-                  Terhitung dari laba bersih unit setelah potongan marketplace dan iklan.
+                  {tx(
+                    locale,
+                    "Terhitung dari laba bersih unit setelah potongan marketplace dan iklan.",
+                    "Calculated from unit net profit after marketplace fees and ads.",
+                  )}
                 </p>
                 <CumulativeBepAreaChart series={cashflowSeries} />
               </div>
 
               <div className="mercury-card rounded-3xl p-5">
-                <h3 className="text-base font-medium text-strong">Sensitivitas Volume Penjualan</h3>
+                <h3 className="text-base font-medium text-strong">
+                  {tx(locale, "Sensitivitas Volume Penjualan", "Sales Volume Sensitivity")}
+                </h3>
                 <p className="mb-3 mt-0.5 text-xs text-muted">
-                  Skor biaya dan laba bersih untuk skenario pesimis, target Anda, dan optimis.
+                  {tx(
+                    locale,
+                    "Skor biaya dan laba bersih untuk skenario pesimis, target Anda, dan optimis.",
+                    "Cost and net profit for pessimistic, target, and optimistic scenarios.",
+                  )}
                 </p>
                 <SensitivityColumnsChart
                   groups={sensitivityDisplayGroups}
@@ -988,7 +1069,11 @@ function HydratedOnlineAnalyticsBoard({
                         : tx(locale, "Total Biaya", "Total Cost"),
                       color: DASHBOARD_SERIES_COLORS.tertiary,
                     },
-                    { key: "c", label: tx(locale, "Laba Bersih", "Net Profit"), color: DASHBOARD_SERIES_COLORS.secondary },
+                    {
+                      key: "c",
+                      label: tx(locale, "Laba Bersih", "Net Profit"),
+                      color: DASHBOARD_SERIES_COLORS.secondary,
+                    },
                   ]}
                 />
               </div>
@@ -1000,18 +1085,28 @@ function HydratedOnlineAnalyticsBoard({
                 className="mercury-card rounded-3xl p-5 sm:p-6 lg:col-span-6"
               >
                 <h3 className="text-lg font-medium text-strong">
-                  Simulasi Balik Modal Toko Online
+                  {tx(
+                    locale,
+                    "Simulasi Balik Modal Toko Online",
+                    "Online Store Payback Simulation",
+                  )}
                 </h3>
                 <p className="mt-1 text-xs text-muted">
-                  Otomatis memotong biaya admin marketplace ({current.marketplaceFeePct}%), iklan (
-                  {current.adsPct}%), dan packing ({formatRupiah(current.packingCostPerUnit)}).
-                  Target penjualan harian wajib diisi sendiri.
+                  {tx(
+                    locale,
+                    `Otomatis memotong biaya admin marketplace (${current.marketplaceFeePct}%), iklan (${current.adsPct}%), dan packing (${formatRupiah(current.packingCostPerUnit, locale)}). Target penjualan harian wajib diisi sendiri.`,
+                    `Automatically deducts marketplace admin fees (${current.marketplaceFeePct}%), ads (${current.adsPct}%), and packing (${formatRupiah(current.packingCostPerUnit, locale)}). You must enter the daily sales target yourself.`,
+                  )}
                 </p>
 
                 <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                   <div>
                     <label className="block text-xs font-medium text-body">
-                      Modal Awal (Stok, Foto, Branding) (Rp)
+                      {tx(
+                        locale,
+                        "Modal Awal (Stok, Foto, Branding) (Rp)",
+                        "Initial Capital (Stock, Photos, Branding) (IDR)",
+                      )}
                     </label>
                     <input
                       type="number"
@@ -1024,7 +1119,11 @@ function HydratedOnlineAnalyticsBoard({
 
                   <div>
                     <label className="block text-xs font-medium text-body">
-                      Biaya Tetap Bulanan (Internet, Admin) (Rp)
+                      {tx(
+                        locale,
+                        "Biaya Tetap Bulanan (Internet, Admin) (Rp)",
+                        "Monthly Fixed Costs (Internet, Admin) (IDR)",
+                      )}
                     </label>
                     <input
                       type="number"
@@ -1037,13 +1136,13 @@ function HydratedOnlineAnalyticsBoard({
 
                   <div>
                     <label className="block text-xs font-medium text-body">
-                      Target Penjualan per Hari (Unit)
+                      {tx(locale, "Target Penjualan per Hari (Unit)", "Daily Sales Target (Units)")}
                     </label>
                     <input
                       type="number"
                       min={0}
                       required
-                      placeholder="Contoh: 15"
+                      placeholder={tx(locale, "Contoh: 15", "Example: 15")}
                       value={penjualanPerHari}
                       onChange={(e) => setPenjualanPerHari(e.target.value)}
                       className="mt-1 h-10 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-strong"
@@ -1052,7 +1151,7 @@ function HydratedOnlineAnalyticsBoard({
 
                   <div>
                     <label className="block text-xs font-medium text-body">
-                      Hari Operasional / Bulan
+                      {tx(locale, "Hari Operasional / Bulan", "Operating Days / Month")}
                     </label>
                     <input
                       type="number"
@@ -1070,7 +1169,7 @@ function HydratedOnlineAnalyticsBoard({
                   className="mercury-btn-primary mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-4xl px-6 text-sm font-medium sm:w-auto"
                 >
                   <TrendingUp className="h-4 w-4" aria-hidden="true" />
-                  <span>Hitung BEP Online</span>
+                  <span>{tx(locale, "Hitung BEP Online", "Calculate Online BEP")}</span>
                 </button>
               </form>
 
@@ -1079,14 +1178,19 @@ function HydratedOnlineAnalyticsBoard({
                   <div className="flex h-full flex-col items-center justify-center py-10 text-center text-xs text-muted">
                     <Calculator className="h-8 w-8 text-accent-soft" aria-hidden="true" />
                     <p className="mt-3 max-w-xs">
-                      Isi target penjualan harian Anda untuk melihat proyeksi omzet, potongan biaya
-                      marketplace, laba bersih, dan estimasi balik modal.
+                      {tx(
+                        locale,
+                        "Isi target penjualan harian Anda untuk melihat proyeksi omzet, potongan biaya marketplace, laba bersih, dan estimasi balik modal.",
+                        "Enter your daily sales target to see revenue projections, marketplace fee deductions, net profit, and estimated payback.",
+                      )}
                     </p>
                   </div>
                 ) : (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <h4 className="text-base font-medium text-strong">Hasil Proyeksi Online</h4>
+                      <h4 className="text-base font-medium text-strong">
+                        {tx(locale, "Hasil Proyeksi Online", "Online Projection Results")}
+                      </h4>
                       <span
                         className={cn(
                           "rounded-full border px-3 py-0.5 text-xs font-medium uppercase",
@@ -1097,7 +1201,11 @@ function HydratedOnlineAnalyticsBoard({
                               : "border-danger/30 bg-danger-strong/20 text-danger",
                         )}
                       >
-                        {bepResult.status}
+                        {bepResult.status === "untung"
+                          ? tx(locale, "untung", "profitable")
+                          : bepResult.status === "impas"
+                            ? tx(locale, "impas", "break-even")
+                            : tx(locale, "rugi", "loss")}
                       </span>
                     </div>
 
@@ -1105,34 +1213,45 @@ function HydratedOnlineAnalyticsBoard({
                       <div className="flex items-start gap-2 rounded-2xl border border-warning/30 bg-warning-strong/20 p-3 text-xs text-warning">
                         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                         <span>
-                          Belum balik modal dengan asumsi saat ini. Naikkan harga jual, tekan HPP /
-                          iklan, atau tingkatkan target penjualan harian.
+                          {tx(
+                            locale,
+                            "Belum balik modal dengan asumsi saat ini. Naikkan harga jual, tekan HPP / iklan, atau tingkatkan target penjualan harian.",
+                            "Payback has not been reached with the current assumptions. Raise the selling price, reduce COGS / ads, or increase the daily sales target.",
+                          )}
                         </span>
                       </div>
                     )}
 
                     <div className="grid grid-cols-2 gap-3">
                       <div className="rounded-2xl bg-raised p-3.5">
-                        <p className="text-xs text-muted">Estimasi Balik Modal</p>
+                        <p className="text-xs text-muted">
+                          {tx(locale, "Estimasi Balik Modal", "Estimated Payback")}
+                        </p>
                         <p className="mt-1 text-xl font-medium tabular-nums text-strong">
-                          {bepResult.bepBulan !== null ? `${bepResult.bepBulan} bulan` : "-"}
+                          {bepResult.bepBulan !== null
+                            ? `${formatNumber(bepResult.bepBulan, 1, locale)} ${tx(locale, "bulan", "months")}`
+                            : "-"}
                         </p>
                       </div>
                       <div className="rounded-2xl bg-raised p-3.5">
-                        <p className="text-xs text-muted">Laba Bersih / Bulan</p>
+                        <p className="text-xs text-muted">
+                          {tx(locale, "Laba Bersih / Bulan", "Net Profit / Month")}
+                        </p>
                         <p
                           className={cn(
                             "mt-1 text-xl font-medium tabular-nums",
                             bepResult.labaBersihBulanan > 0 ? "text-success" : "text-danger",
                           )}
                         >
-                          {formatRupiah(bepResult.labaBersihBulanan)}
+                          {formatRupiah(bepResult.labaBersihBulanan, locale)}
                         </p>
                       </div>
                       <div className="rounded-2xl bg-raised p-3.5">
-                        <p className="text-xs text-muted">Omzet Bulanan</p>
+                        <p className="text-xs text-muted">
+                          {tx(locale, "Omzet Bulanan", "Monthly Revenue")}
+                        </p>
                         <p className="mt-1 text-lg font-medium tabular-nums text-strong">
-                          {formatRupiah(bepResult.omzetBulanan)}
+                          {formatRupiah(bepResult.omzetBulanan, locale)}
                         </p>
                       </div>
                       <div className="rounded-2xl bg-raised p-3.5">
@@ -1178,13 +1297,17 @@ function HydratedOnlineAnalyticsBoard({
                 </p>
               </div>
               <div className="mercury-card rounded-2xl p-4">
-                <p className="text-xs text-muted">{tx(locale, "Harga Rencana Anda", "Your Planned Price")}</p>
+                <p className="text-xs text-muted">
+                  {tx(locale, "Harga Rencana Anda", "Your Planned Price")}
+                </p>
                 <p className="mt-1 text-lg font-medium tabular-nums text-accent-soft">
                   {formatRupiah(current.plannedPrice, locale)}
                 </p>
               </div>
               <div className="mercury-card rounded-2xl p-4">
-                <p className="text-xs text-muted">{tx(locale, "Harga Maksimum", "Maximum Price")}</p>
+                <p className="text-xs text-muted">
+                  {tx(locale, "Harga Maksimum", "Maximum Price")}
+                </p>
                 <p className="mt-1 text-lg font-medium tabular-nums text-strong">
                   {hasMarketSample ? formatRupiah(current.priceStats.max, locale) : "—"}
                 </p>
@@ -1245,7 +1368,8 @@ function HydratedOnlineAnalyticsBoard({
                                 : "bg-warning/15 text-warning",
                             )}
                           >
-                            {comp.dataSource === "live" && comp.provenance.verificationStatus === "verified"
+                            {comp.dataSource === "live" &&
+                            comp.provenance.verificationStatus === "verified"
                               ? tx(locale, "Sumber Live", "Live Source")
                               : comp.provenance.sourceName.includes("Salinan klien")
                                 ? tx(locale, "Salinan klien", "Client-retained")
@@ -1267,14 +1391,14 @@ function HydratedOnlineAnalyticsBoard({
 
                     <div className="flex items-center gap-3">
                       <span className="font-mono text-sm font-medium tabular-nums text-strong">
-                        {formatRupiah(comp.price)}
+                        {formatRupiah(comp.price, locale)}
                       </span>
                       {comp.isManual && (
                         <button
                           type="button"
                           disabled={isRefreshing}
                           onClick={() => handleDeleteManualCompetitor(comp.id)}
-                          aria-label={`Hapus ${comp.name}`}
+                          aria-label={tx(locale, `Hapus ${comp.name}`, `Delete ${comp.name}`)}
                           className="rounded-lg p-1 text-muted hover:bg-danger-strong/20 hover:text-danger"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1291,43 +1415,75 @@ function HydratedOnlineAnalyticsBoard({
         {previewSection === "struktur" && (
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             <div className="mercury-card rounded-3xl p-5 lg:col-span-5">
-              <h3 className="text-base font-medium text-strong">Komposisi Harga per Unit</h3>
+              <h3 className="text-base font-medium text-strong">
+                {tx(locale, "Komposisi Harga per Unit", "Price Composition per Unit")}
+              </h3>
               <p className="mb-4 mt-0.5 text-xs text-muted">
-                Proporsi biaya terhadap harga jual {formatRupiah(current.plannedPrice)}.
+                {tx(
+                  locale,
+                  `Proporsi biaya terhadap harga jual ${formatRupiah(current.plannedPrice, locale)}.`,
+                  `Cost proportion against the selling price of ${formatRupiah(current.plannedPrice, locale)}.`,
+                )}
               </p>
               <DonutCompositionChart
                 segments={unitDonutSegments}
                 centerValue={`${current.netMarginPct}%`}
-                centerLabel="Net Margin"
+                centerLabel={tx(locale, "Margin Bersih", "Net Margin")}
               />
             </div>
 
             <div className="mercury-card rounded-3xl p-5 lg:col-span-7">
-              <h3 className="text-base font-medium text-strong">Rincian Unit Economics</h3>
+              <h3 className="text-base font-medium text-strong">
+                {tx(locale, "Rincian Unit Economics", "Unit Economics Breakdown")}
+              </h3>
               <p className="mb-4 mt-0.5 text-xs text-muted">
-                Dihitung langsung dari parameter biaya marketplace Anda.
+                {tx(
+                  locale,
+                  "Dihitung langsung dari parameter biaya marketplace Anda.",
+                  "Calculated directly from your marketplace cost parameters.",
+                )}
               </p>
               <div className="space-y-2.5 text-sm">
                 {[
-                  { label: "Harga Jual Rencana", val: current.plannedPrice, tone: "text-strong" },
-                  { label: "HPP / Modal Produk", val: -current.hppPerUnit, tone: "text-warning" },
                   {
-                    label: `Biaya Admin Marketplace (${current.marketplaceFeePct}%)`,
+                    label: tx(locale, "Harga Jual Rencana", "Planned Selling Price"),
+                    val: current.plannedPrice,
+                    tone: "text-strong",
+                  },
+                  {
+                    label: tx(locale, "HPP / Modal Produk", "COGS / Product Cost"),
+                    val: -current.hppPerUnit,
+                    tone: "text-warning",
+                  },
+                  {
+                    label: tx(
+                      locale,
+                      `Biaya Admin Marketplace (${current.marketplaceFeePct}%)`,
+                      `Marketplace Admin Fee (${current.marketplaceFeePct}%)`,
+                    ),
                     val: -current.marketplaceFeePerUnit,
                     tone: "text-warning",
                   },
                   {
-                    label: "Biaya Packing per Pesanan",
+                    label: tx(locale, "Biaya Packing per Pesanan", "Packing Cost per Order"),
                     val: -current.packingCostPerUnit,
                     tone: "text-muted",
                   },
                   {
-                    label: `Anggaran Iklan (${current.adsPct}%)`,
+                    label: tx(
+                      locale,
+                      `Anggaran Iklan (${current.adsPct}%)`,
+                      `Ad Budget (${current.adsPct}%)`,
+                    ),
                     val: -current.adsCostPerUnit,
                     tone: "text-muted",
                   },
                   {
-                    label: `Laba Bersih per Unit (${current.netMarginPct}%)`,
+                    label: tx(
+                      locale,
+                      `Laba Bersih per Unit (${current.netMarginPct}%)`,
+                      `Net Profit per Unit (${current.netMarginPct}%)`,
+                    ),
                     val: current.netMarginPerUnit,
                     tone:
                       current.netMarginPerUnit > 0
@@ -1341,7 +1497,7 @@ function HydratedOnlineAnalyticsBoard({
                   >
                     <span className="text-xs text-body">{row.label}</span>
                     <span className={cn("font-mono text-sm tabular-nums", row.tone)}>
-                      {formatRupiah(row.val)}
+                      {formatRupiah(row.val, locale)}
                     </span>
                   </div>
                 ))}
@@ -1357,16 +1513,27 @@ function HydratedOnlineAnalyticsBoard({
                 <div className="max-w-2xl">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft/15 px-3 py-1 text-xs font-medium text-accent-soft">
                     <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>AI Business Advisor · Mode Online</span>
+                    <span>
+                      {tx(
+                        locale,
+                        "AI Business Advisor · Mode Online",
+                        "AI Business Advisor · Online Mode",
+                      )}
+                    </span>
                   </span>
                   <h3 className="mt-2.5 text-xl font-medium text-strong">
-                    Konsultasikan strategi toko online Anda berbasis data
+                    {tx(
+                      locale,
+                      "Konsultasikan strategi toko online Anda berbasis data",
+                      "Consult a data-driven strategy for your online store",
+                    )}
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-muted sm:text-sm">
-                    AI membaca skor peluang online ({current.score}/100), margin bersih setelah
-                    potongan admin ({formatRupiah(current.netMarginPerUnit)}/unit), median harga
-                    pasar ({formatRupiah(current.priceStats.median)})
-                    {bepResult ? ", serta hasil simulasi BEP Online Anda" : ""}.
+                    {tx(
+                      locale,
+                      `AI membaca skor peluang online (${current.score}/100), margin bersih setelah potongan admin (${formatRupiah(current.netMarginPerUnit, locale)}/unit), median harga pasar (${formatRupiah(current.priceStats.median, locale)})${bepResult ? ", serta hasil simulasi BEP Online Anda" : ""}.`,
+                      `AI reads your online opportunity score (${current.score}/100), net margin after admin fees (${formatRupiah(current.netMarginPerUnit, locale)}/unit), market median price (${formatRupiah(current.priceStats.median, locale)})${bepResult ? ", and your Online BEP simulation results" : ""}.`,
+                    )}
                   </p>
                 </div>
 
@@ -1379,12 +1546,16 @@ function HydratedOnlineAnalyticsBoard({
                   {aiLoading ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                      <span>Menyusun Strategi...</span>
+                      <span>{tx(locale, "Menyusun Strategi...", "Building Strategy...")}</span>
                     </>
                   ) : (
                     <>
                       <Sparkles className="h-4 w-4" aria-hidden="true" />
-                      <span>{aiAdvice ? "Perbarui Saran AI" : "Konsultasi AI Advisor"}</span>
+                      <span>
+                        {aiAdvice
+                          ? tx(locale, "Perbarui Saran AI", "Update AI Advice")
+                          : tx(locale, "Konsultasi AI Advisor", "Consult AI Advisor")}
+                      </span>
                     </>
                   )}
                 </button>
@@ -1421,10 +1592,18 @@ function HydratedOnlineAnalyticsBoard({
 
             <div className="mercury-card rounded-3xl p-5 sm:p-6">
               <h3 className="text-lg font-medium text-strong">
-                Checklist Izin &amp; Persiapan Toko Online ({current.nicheLabel})
+                {tx(
+                  locale,
+                  `Checklist Izin & Persiapan Toko Online (${current.nicheLabel})`,
+                  `Online Store Permits & Preparation Checklist (${current.nicheLabel})`,
+                )}
               </h3>
               <p className="mt-0.5 text-xs text-muted">
-                Diverifikasi pada {current.diverifikasiPada}. Centang poin yang sudah Anda siapkan.
+                {tx(
+                  locale,
+                  `Diverifikasi pada ${current.diverifikasiPada}. Centang poin yang sudah Anda siapkan.`,
+                  `Verified on ${current.diverifikasiPada}. Check off the items you have prepared.`,
+                )}
               </p>
 
               <div className="mt-4 space-y-3">
@@ -1468,19 +1647,23 @@ function HydratedOnlineAnalyticsBoard({
                                   : "bg-line/10 text-muted",
                               )}
                             >
-                              {item.wajib ? "Wajib" : "Opsional"}
+                              {item.wajib
+                                ? tx(locale, "Wajib", "Required")
+                                : tx(locale, "Opsional", "Optional")}
                             </span>
                           </div>
                           <p className="mt-1 text-xs text-muted">{item.keterangan}</p>
                           <div className="mt-2 flex flex-wrap items-center gap-4 text-[11px] text-muted">
-                            <span>Instansi: {item.instansi}</span>
+                            <span>
+                              {tx(locale, "Instansi", "Agency")}: {item.instansi}
+                            </span>
                             <a
                               href={item.sumber}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1 font-medium text-accent-soft hover:text-strong"
                             >
-                              <span>Sumber resmi</span>
+                              <span>{tx(locale, "Sumber resmi", "Official source")}</span>
                               <ExternalLink className="h-3 w-3" aria-hidden="true" />
                             </a>
                           </div>

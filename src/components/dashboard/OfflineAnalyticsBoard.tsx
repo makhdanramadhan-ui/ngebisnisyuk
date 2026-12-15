@@ -23,7 +23,7 @@ import {
   getScoreTone,
   resolveCanonicalCategory,
 } from "@/lib/client/format";
-import { tx, useLocale } from "@/lib/client/locale";
+import { tx, useLocale, type Locale } from "@/lib/client/locale";
 import {
   getReportExtras,
   getServerReportExtras,
@@ -59,15 +59,20 @@ import {
 } from "./chartMath";
 import { DASHBOARD_CHART_COLORS, DASHBOARD_SERIES_COLORS } from "./dashboardPalette";
 
+function MapLoading() {
+  const { locale } = useLocale();
+  return (
+    <div className="flex h-[380px] w-full items-center justify-center rounded-2xl border border-line/12 bg-raised text-sm text-muted sm:h-[460px]">
+      {tx(locale, "Memuat peta persaingan...", "Loading competition map...")}
+    </div>
+  );
+}
+
 const CompetitorMap = dynamic(
   () => import("@/components/report/CompetitorMap").then((mod) => mod.CompetitorMap),
   {
     ssr: false,
-    loading: () => (
-      <div className="flex h-[380px] w-full items-center justify-center rounded-2xl border border-line/12 bg-raised text-sm text-muted sm:h-[460px]">
-        Memuat peta persaingan...
-      </div>
-    ),
+    loading: () => <MapLoading />,
   },
 );
 
@@ -87,20 +92,29 @@ const ReportPdfDownloadButton = dynamic(
 type OfflinePreviewSection =
   "skor" | "peringkat" | "bep" | "peta" | "komposisi" | "sensitivitas" | "advisor";
 
-const OFFLINE_MODAL_TABS: readonly ChartSectionTab[] = [
-  { id: "skor", label: "Skor Lokasi" },
-  { id: "peringkat", label: "Peringkat Kategori" },
-  { id: "bep", label: "Kurva & Simulator BEP" },
-  { id: "peta", label: "Peta & +Kompetitor" },
-  { id: "komposisi", label: "Komposisi Pasar POI" },
-  { id: "sensitivitas", label: "Sensitivitas Arus Kas" },
-  { id: "advisor", label: "AI Advisor & Izin" },
-];
-
 const BAR_COLORS = DASHBOARD_CHART_COLORS;
+
+function translateConfidenceLevel(level: string, locale: Locale): string {
+  if (locale === "id") return level;
+  const map: Record<string, string> = {
+    Rendah: "Low",
+    Sedang: "Medium",
+    Tinggi: "High",
+  };
+  return map[level] ?? level;
+}
 
 export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
   const { locale } = useLocale();
+  const offlineModalTabs: readonly ChartSectionTab[] = [
+    { id: "skor", label: tx(locale, "Skor Lokasi", "Location Score") },
+    { id: "peringkat", label: tx(locale, "Peringkat Kategori", "Category Ranking") },
+    { id: "bep", label: tx(locale, "Kurva & Simulator BEP", "BEP Curve & Simulator") },
+    { id: "peta", label: tx(locale, "Peta & +Kompetitor", "Map & +Competitor") },
+    { id: "komposisi", label: tx(locale, "Komposisi Pasar POI", "POI Market Composition") },
+    { id: "sensitivitas", label: tx(locale, "Sensitivitas Arus Kas", "Cashflow Sensitivity") },
+    { id: "advisor", label: tx(locale, "AI Advisor & Izin", "AI Advisor & Permits") },
+  ];
   const queryClient = useQueryClient();
   const { data, isLoading, error } = useQuery({
     queryKey: ["report", reportId],
@@ -195,8 +209,8 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
 
   const sensitivityScenarios = useMemo(() => {
     if (!extras.simulationInput) return null;
-    return buildOfflineSensitivityScenarios(extras.simulationInput);
-  }, [extras.simulationInput]);
+    return buildOfflineSensitivityScenarios(extras.simulationInput, locale);
+  }, [extras.simulationInput, locale]);
 
   const spatialPoints = useMemo(() => {
     if (!scores) return [];
@@ -210,8 +224,8 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
 
   const donutSegments = useMemo(() => {
     if (!scores) return [];
-    return buildOfflineMarketDonut(scores.categories, scores.totalBusinesses);
-  }, [scores]);
+    return buildOfflineMarketDonut(scores.categories, scores.totalBusinesses, locale);
+  }, [scores, locale]);
 
   function toggleCategoryFilter(cat: BusinessCategory) {
     setActiveCategories((prev) => {
@@ -289,7 +303,9 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
     return (
       <div className="flex min-h-[380px] flex-col items-center justify-center gap-3 text-sm text-muted">
         <Loader2 className="h-6 w-6 animate-spin text-accent-soft" aria-hidden="true" />
-        <span>Memuat grafik analitik lokasi...</span>
+        <span>
+          {tx(locale, "Memuat grafik analitik lokasi...", "Loading location analytics charts...")}
+        </span>
       </div>
     );
   }
@@ -299,16 +315,24 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
     return (
       <div className="mercury-card rounded-3xl p-8 text-center">
         <h2 className="text-lg font-medium text-strong">
-          {is404 ? "Laporan tidak ditemukan" : "Gagal memuat analisis lokasi"}
+          {is404
+            ? tx(locale, "Laporan tidak ditemukan", "Report not found")
+            : tx(locale, "Gagal memuat analisis lokasi", "Failed to load location analysis")}
         </h2>
         <p className="mt-2 text-sm text-muted">
-          {error instanceof Error ? error.message : "Terjadi kesalahan saat membaca data."}
+          {error instanceof Error
+            ? error.message
+            : tx(
+                locale,
+                "Terjadi kesalahan saat membaca data.",
+                "An error occurred while reading data.",
+              )}
         </p>
         <Link
           href="/planning/offline"
           className="mercury-btn-primary mt-5 inline-flex h-10 items-center rounded-4xl px-5 text-sm font-medium"
         >
-          Analisis Lokasi Baru
+          {tx(locale, "Analisis Lokasi Baru", "New Location Analysis")}
         </Link>
       </div>
     );
@@ -316,7 +340,11 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
 
   const report = data.report;
   const displayAddress = report.address || `${report.lat.toFixed(4)}, ${report.lng.toFixed(4)}`;
-  const targetTone = getScoreTone(targetCategoryData?.score ?? null, targetCategoryData?.label);
+  const targetTone = getScoreTone(
+    targetCategoryData?.score ?? null,
+    targetCategoryData?.label,
+    locale,
+  );
   const topThreeMini = sortedCategories.slice(0, 3).map((cat) => ({
     label: CATEGORY_META[cat.category].shortLabel,
     value: cat.score !== null ? cat.score : Math.round(cat.ratio * 10),
@@ -385,33 +413,88 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
 
   const modalTitleMap: Record<OfflinePreviewSection, { title: string; subtitle: string }> = {
     skor: {
-      title: `Skor Peluang - ${CATEGORY_META[targetCategory].label}`,
-      subtitle: `${displayAddress} · Radius ${report.radiusKm} km`,
+      title: tx(
+        locale,
+        `Skor Peluang - ${CATEGORY_META[targetCategory].label}`,
+        `Opportunity Score - ${CATEGORY_META[targetCategory].label}`,
+      ),
+      subtitle: tx(
+        locale,
+        `${displayAddress} · Radius ${report.radiusKm} km`,
+        `${displayAddress} · Radius ${report.radiusKm} km`,
+      ),
     },
     peringkat: {
-      title: "Peringkat Kategori & Penjelasan Skor",
-      subtitle: "Bandingkan 8 kategori UMKM di koordinat yang dipilih beserta rumus skoringnya",
+      title: tx(
+        locale,
+        "Peringkat Kategori & Penjelasan Skor",
+        "Category Ranking & Score Explanation",
+      ),
+      subtitle: tx(
+        locale,
+        "Bandingkan 8 kategori UMKM di koordinat yang dipilih beserta rumus skoringnya",
+        "Compare 8 MSME categories at the selected coordinates and their scoring formula",
+      ),
     },
     bep: {
-      title: "Kurva Arus Kas 12 Bulan & Simulator BEP",
-      subtitle:
+      title: tx(
+        locale,
+        "Kurva Arus Kas 12 Bulan & Simulator BEP",
+        "12-Month Cashflow Curve & BEP Simulator",
+      ),
+      subtitle: tx(
+        locale,
         "Masukkan modal dan target penjualan harian Anda untuk menghitung titik impas nyata",
+        "Enter your capital and daily sales target to calculate the real break-even point",
+      ),
     },
     peta: {
-      title: `Peta Persaingan & 3D Spotlight (Radius ${report.radiusKm} km)`,
-      subtitle: `${scores.totalBusinesses} bisnis terdeteksi (${osmCount} OSM, ${manualCount} Manual)`,
+      title: tx(
+        locale,
+        `Peta Persaingan & 3D Spotlight (Radius ${report.radiusKm} km)`,
+        `Competition Map & 3D Spotlight (Radius ${report.radiusKm} km)`,
+      ),
+      subtitle: tx(
+        locale,
+        `${scores.totalBusinesses} bisnis terdeteksi (${osmCount} OSM, ${manualCount} Manual)`,
+        `${scores.totalBusinesses} businesses detected (${osmCount} OSM, ${manualCount} Manual)`,
+      ),
     },
     komposisi: {
-      title: "Distribusi Porsi Pasar & Faktor Permintaan",
-      subtitle: `Total ${scores.totalBusinesses} pelaku usaha dan ${scores.demandPoints.length} fasilitas pendorong`,
+      title: tx(
+        locale,
+        "Distribusi Porsi Pasar & Faktor Permintaan",
+        "Market Share Distribution & Demand Factors",
+      ),
+      subtitle: tx(
+        locale,
+        `Total ${scores.totalBusinesses} pelaku usaha dan ${scores.demandPoints.length} fasilitas pendorong`,
+        `${scores.totalBusinesses} businesses and ${scores.demandPoints.length} demand drivers in total`,
+      ),
     },
     sensitivitas: {
-      title: "Sensitivitas Arus Kas & Proyeksi Laba",
-      subtitle: "Perbandingan skenario pesimis, target, dan optimis berdasarkan data BEP Anda",
+      title: tx(
+        locale,
+        "Sensitivitas Arus Kas & Proyeksi Laba",
+        "Cashflow Sensitivity & Profit Projection",
+      ),
+      subtitle: tx(
+        locale,
+        "Perbandingan skenario pesimis, target, dan optimis berdasarkan data BEP Anda",
+        "Pessimistic, target, and optimistic scenario comparison based on your BEP data",
+      ),
     },
     advisor: {
-      title: "AI Business Advisor & Checklist Izin Usaha",
-      subtitle: `Strategi berbasis angka terhitung dan persiapan legalitas ${CATEGORY_META[targetCategory].label}`,
+      title: tx(
+        locale,
+        "AI Business Advisor & Checklist Izin Usaha",
+        "AI Business Advisor & Business Permit Checklist",
+      ),
+      subtitle: tx(
+        locale,
+        `Strategi berbasis angka terhitung dan persiapan legalitas ${CATEGORY_META[targetCategory].label}`,
+        `Strategy based on calculated numbers and ${CATEGORY_META[targetCategory].label} legal preparation`,
+      ),
     },
   };
 
@@ -426,13 +509,14 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
           <span
             title={tx(
               locale,
-              `Keyakinan data ${scores.confidence.level}: ${scores.totalBusinesses} POI terdeteksi pada radius ${report.radiusKm} km (${formatNumber(scores.confidence.scaledCount, 1, locale)}/km²). Tinggi ≥25, Sedang 8–24, Rendah <8.`,
-              `Data confidence ${scores.confidence.level}: ${scores.totalBusinesses} POIs detected within ${report.radiusKm} km (${formatNumber(scores.confidence.scaledCount, 1, locale)}/km²). High ≥25, Medium 8–24, Low <8.`,
+              `Keyakinan data ${translateConfidenceLevel(scores.confidence.level, locale)}: ${scores.totalBusinesses} POI terdeteksi pada radius ${report.radiusKm} km (${formatNumber(scores.confidence.scaledCount, 1, locale)}/km²). Tinggi ≥25, Sedang 8–24, Rendah <8.`,
+              `Data confidence ${translateConfidenceLevel(scores.confidence.level, locale)}: ${scores.totalBusinesses} POIs detected within ${report.radiusKm} km (${formatNumber(scores.confidence.scaledCount, 1, locale)}/km²). High ≥25, Medium 8–24, Low <8.`,
             )}
             className="rounded-full border border-line/12 bg-surface px-3 py-1 tabular-nums"
           >
             Radius {report.radiusKm} km · {scores.totalBusinesses} POI ·{" "}
-            {tx(locale, "Keyakinan", "Confidence")}: {scores.confidence.level}
+            {tx(locale, "Keyakinan", "Confidence")}:{" "}
+            {translateConfidenceLevel(scores.confidence.level, locale)}
           </span>
           {report.osmMeta && (
             <span
@@ -601,12 +685,12 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
                   series={cashflowSeries}
                   targetLegend={
                     extras.simulationInput
-                      ? `Target ${extras.simulationInput.penjualanPerHari} unit/hr`
+                      ? `${tx(locale, "Target", "Target")} ${extras.simulationInput.penjualanPerHari} ${tx(locale, "unit/hr", "units/day")}`
                       : undefined
                   }
                   pessimisticLegend={
                     extras.simulationInput
-                      ? `Pesimis ${Math.round(extras.simulationInput.penjualanPerHari * 0.6)} unit/hr`
+                      ? `${tx(locale, "Pesimis", "Pessimistic")} ${Math.round(extras.simulationInput.penjualanPerHari * 0.6)} ${tx(locale, "unit/hr", "units/day")}`
                       : undefined
                   }
                 />
@@ -616,8 +700,16 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
             {/* L4: Spatial Scatter Plot */}
             <div className="min-w-0 md:col-span-5">
               <ChartCardButton
-                title={`Peta Sebaran Radius ${report.radiusKm} km`}
-                subtitle={`${scores.totalBusinesses} usaha · ${formatNumber(targetCategoryData?.densityPerKm2 ?? 0, 1)}/km²`}
+                title={tx(
+                  locale,
+                  `Peta Sebaran Radius ${report.radiusKm} km`,
+                  `Radius Distribution Map ${report.radiusKm} km`,
+                )}
+                subtitle={tx(
+                  locale,
+                  `${scores.totalBusinesses} usaha · ${formatNumber(targetCategoryData?.densityPerKm2 ?? 0, 1, locale)}/km²`,
+                  `${scores.totalBusinesses} businesses · ${formatNumber(targetCategoryData?.densityPerKm2 ?? 0, 1, locale)}/km²`,
+                )}
                 onOpen={() => setPreviewSection("peta")}
               >
                 <SpatialRadiusScatterChart
@@ -637,14 +729,18 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
           {/* R-Top: Market Composition Donut */}
           <div className="min-w-0">
             <ChartCardButton
-              title="Distribusi Porsi Pasar POI"
-              subtitle={`${scores.totalBusinesses} usaha aktif di radius ${report.radiusKm} km`}
+              title={tx(locale, "Distribusi Porsi Pasar POI", "POI Market Share Distribution")}
+              subtitle={tx(
+                locale,
+                `${scores.totalBusinesses} usaha aktif di radius ${report.radiusKm} km`,
+                `${scores.totalBusinesses} active businesses within ${report.radiusKm} km`,
+              )}
               onOpen={() => setPreviewSection("komposisi")}
             >
               <DonutCompositionChart
                 segments={donutSegments}
                 centerValue={String(scores.totalBusinesses)}
-                centerLabel="Total POI"
+                centerLabel={tx(locale, "Total POI", "Total POI")}
               />
             </ChartCardButton>
           </div>
@@ -652,34 +748,40 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
           {/* R-Tall: Bullets + AI Advisor (Spans 2 rows on md+) */}
           <div className="min-w-0 md:col-start-2 md:row-span-2 md:row-start-1">
             <ChartCardButton
-              title="AI Advisor & Indeks Kesiapan"
-              subtitle="Kelayakan lokasi, izin & ringkasan strategi"
+              title={tx(locale, "AI Advisor & Indeks Kesiapan", "AI Advisor & Readiness Index")}
+              subtitle={tx(
+                locale,
+                "Kelayakan lokasi, izin & ringkasan strategi",
+                "Location feasibility, permits & strategy summary",
+              )}
               className="h-full"
               onOpen={() => setPreviewSection("advisor")}
             >
               <ReadinessAiTallCard
                 advice={activeAdvice}
                 permitsSummary={
-                  permitItems.length > 0 ? `${completedPermits}/${permitItems.length} izin` : "Izin"
+                  permitItems.length > 0
+                    ? `${completedPermits}/${permitItems.length} ${tx(locale, "izin", "permits")}`
+                    : tx(locale, "Izin", "Permits")
                 }
                 bullets={[
                   {
-                    label: "Peluang Kategori",
+                    label: tx(locale, "Peluang Kategori", "Category Opportunity"),
                     pct: targetCategoryData?.score ?? Math.min(100, demandCoveragePct),
                     color: DASHBOARD_SERIES_COLORS.primary,
                   },
                   {
-                    label: "Kelengkapan Data",
+                    label: tx(locale, "Kelengkapan Data", "Data Completeness"),
                     pct: confidencePct,
                     color: DASHBOARD_SERIES_COLORS.secondary,
                   },
                   {
-                    label: "Kesiapan Izin",
+                    label: tx(locale, "Kesiapan Izin", "Permit Readiness"),
                     pct: permitPct,
                     color: DASHBOARD_SERIES_COLORS.tertiary,
                   },
                   {
-                    label: "Proyeksi BEP",
+                    label: tx(locale, "Proyeksi BEP", "BEP Projection"),
                     pct: bepHealthPct,
                     color: DASHBOARD_SERIES_COLORS.quaternary,
                   },
@@ -692,12 +794,22 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
           <div className="min-w-0 md:col-start-1 md:row-start-2">
             <ChartCardButton
               title={
-                sensitivityScenarios ? "Sensitivitas Omzet vs Biaya" : "Permintaan vs Kompetitor"
+                sensitivityScenarios
+                  ? tx(locale, "Sensitivitas Omzet vs Biaya", "Revenue vs Cost Sensitivity")
+                  : tx(locale, "Permintaan vs Kompetitor", "Demand vs Competitors")
               }
               subtitle={
                 sensitivityScenarios
-                  ? "Proyeksi bulanan 3 skenario penjualan"
-                  : "Perbandingan 3 kategori teratas (klik untuk BEP)"
+                  ? tx(
+                      locale,
+                      "Proyeksi bulanan 3 skenario penjualan",
+                      "Monthly projection for 3 sales scenarios",
+                    )
+                  : tx(
+                      locale,
+                      "Perbandingan 3 kategori teratas (klik untuk BEP)",
+                      "Comparison of the top 3 categories (click for BEP)",
+                    )
               }
               onOpen={() => setPreviewSection("sensitivitas")}
             >
@@ -711,14 +823,38 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
                 seriesConfig={
                   sensitivityScenarios
                     ? [
-                        { key: "a", label: "Omzet", color: DASHBOARD_SERIES_COLORS.primary },
-                        { key: "b", label: "Biaya", color: DASHBOARD_SERIES_COLORS.tertiary },
-                        { key: "c", label: "Laba Bersih", color: DASHBOARD_SERIES_COLORS.secondary },
+                        {
+                          key: "a",
+                          label: tx(locale, "Omzet", "Revenue"),
+                          color: DASHBOARD_SERIES_COLORS.primary,
+                        },
+                        {
+                          key: "b",
+                          label: tx(locale, "Biaya", "Costs"),
+                          color: DASHBOARD_SERIES_COLORS.tertiary,
+                        },
+                        {
+                          key: "c",
+                          label: tx(locale, "Laba Bersih", "Net Profit"),
+                          color: DASHBOARD_SERIES_COLORS.secondary,
+                        },
                       ]
                     : [
-                        { key: "a", label: "Permintaan", color: DASHBOARD_SERIES_COLORS.primary },
-                        { key: "b", label: "Kompetitor", color: DASHBOARD_SERIES_COLORS.tertiary },
-                        { key: "c", label: "Skor", color: DASHBOARD_SERIES_COLORS.secondary },
+                        {
+                          key: "a",
+                          label: tx(locale, "Permintaan", "Demand"),
+                          color: DASHBOARD_SERIES_COLORS.primary,
+                        },
+                        {
+                          key: "b",
+                          label: tx(locale, "Kompetitor", "Competitors"),
+                          color: DASHBOARD_SERIES_COLORS.tertiary,
+                        },
+                        {
+                          key: "c",
+                          label: tx(locale, "Skor", "Score"),
+                          color: DASHBOARD_SERIES_COLORS.secondary,
+                        },
                       ]
                 }
               />
@@ -732,7 +868,7 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
         open={previewSection !== null}
         title={previewSection ? modalTitleMap[previewSection].title : ""}
         subtitle={previewSection ? modalTitleMap[previewSection].subtitle : ""}
-        tabs={OFFLINE_MODAL_TABS}
+        tabs={offlineModalTabs}
         activeTab={previewSection ?? "skor"}
         onSelectTab={(tab) => setPreviewSection(tab as OfflinePreviewSection)}
         onClose={() => setPreviewSection(null)}
@@ -746,20 +882,36 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <div className="mercury-card rounded-3xl p-5">
                 <h3 className="text-base font-medium text-strong">
-                  Kurva Arus Kas Kumulatif (12 Bulan)
+                  {tx(
+                    locale,
+                    "Kurva Arus Kas Kumulatif (12 Bulan)",
+                    "Cumulative Cashflow Curve (12 Months)",
+                  )}
                 </h3>
                 <p className="mb-3 mt-0.5 text-xs text-muted">
-                  Diperbarui otomatis setiap kali Anda menghitung simulasi BEP di bawah ini.
+                  {tx(
+                    locale,
+                    "Diperbarui otomatis setiap kali Anda menghitung simulasi BEP di bawah ini.",
+                    "Updated automatically whenever you calculate the BEP simulation below.",
+                  )}
                 </p>
                 <CumulativeBepAreaChart series={cashflowSeries} />
               </div>
 
               <div className="mercury-card rounded-3xl p-5">
                 <h3 className="text-base font-medium text-strong">
-                  Perbandingan Skenario Volume Penjualan
+                  {tx(
+                    locale,
+                    "Perbandingan Skenario Volume Penjualan",
+                    "Sales Volume Scenario Comparison",
+                  )}
                 </h3>
                 <p className="mb-3 mt-0.5 text-xs text-muted">
-                  Membandingkan 60% (pesimis), 100% (target Anda), dan 140% (optimis).
+                  {tx(
+                    locale,
+                    "Membandingkan 60% (pesimis), 100% (target Anda), dan 140% (optimis).",
+                    "Comparing 60% (pessimistic), 100% (your target), and 140% (optimistic).",
+                  )}
                 </p>
                 <SensitivityColumnsChart
                   groups={sensitivityDisplayGroups}
@@ -771,14 +923,38 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
                   seriesConfig={
                     sensitivityScenarios
                       ? [
-                          { key: "a", label: "Omzet", color: DASHBOARD_SERIES_COLORS.primary },
-                          { key: "b", label: "Biaya", color: DASHBOARD_SERIES_COLORS.tertiary },
-                          { key: "c", label: "Laba Bersih", color: DASHBOARD_SERIES_COLORS.secondary },
+                          {
+                            key: "a",
+                            label: tx(locale, "Omzet", "Revenue"),
+                            color: DASHBOARD_SERIES_COLORS.primary,
+                          },
+                          {
+                            key: "b",
+                            label: tx(locale, "Biaya", "Costs"),
+                            color: DASHBOARD_SERIES_COLORS.tertiary,
+                          },
+                          {
+                            key: "c",
+                            label: tx(locale, "Laba Bersih", "Net Profit"),
+                            color: DASHBOARD_SERIES_COLORS.secondary,
+                          },
                         ]
                       : [
-                          { key: "a", label: "Permintaan", color: DASHBOARD_SERIES_COLORS.primary },
-                          { key: "b", label: "Kompetitor", color: DASHBOARD_SERIES_COLORS.tertiary },
-                          { key: "c", label: "Skor", color: DASHBOARD_SERIES_COLORS.secondary },
+                          {
+                            key: "a",
+                            label: tx(locale, "Permintaan", "Demand"),
+                            color: DASHBOARD_SERIES_COLORS.primary,
+                          },
+                          {
+                            key: "b",
+                            label: tx(locale, "Kompetitor", "Competitors"),
+                            color: DASHBOARD_SERIES_COLORS.tertiary,
+                          },
+                          {
+                            key: "c",
+                            label: tx(locale, "Skor", "Score"),
+                            color: DASHBOARD_SERIES_COLORS.secondary,
+                          },
                         ]
                   }
                 />
@@ -800,10 +976,16 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-xs font-medium text-strong">
                   <Layers className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
-                  <span>Filter Kategori &amp; Layer Peta</span>
+                  <span>
+                    {tx(locale, "Filter Kategori & Layer Peta", "Filter Categories & Map Layers")}
+                  </span>
                 </div>
                 <span className="text-[11px] text-muted">
-                  Klik marker pada peta untuk membuka pratinjau 3D kompetitor
+                  {tx(
+                    locale,
+                    "Klik marker pada peta untuk membuka pratinjau 3D kompetitor",
+                    "Click a map marker to open the competitor 3D preview",
+                  )}
                 </span>
               </div>
 
@@ -848,7 +1030,10 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
                       : "border-line/10 bg-raised text-muted",
                   )}
                 >
-                  <span>Sumber Permintaan ({scores.demandPoints.length})</span>
+                  <span>
+                    {tx(locale, "Sumber Permintaan", "Demand Sources")} (
+                    {scores.demandPoints.length})
+                  </span>
                 </button>
               </div>
             </div>
@@ -892,24 +1077,40 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
               <div className="mercury-card rounded-3xl p-5 lg:col-span-5">
                 <h3 className="text-base font-medium text-strong">
-                  Porsi Kategori di Sekitar Lokasi
+                  {tx(
+                    locale,
+                    "Porsi Kategori di Sekitar Lokasi",
+                    "Category Share Around the Location",
+                  )}
                 </h3>
                 <p className="mb-4 mt-0.5 text-xs text-muted">
-                  Persentase pelaku usaha dalam radius {report.radiusKm} km.
+                  {tx(
+                    locale,
+                    `Persentase pelaku usaha dalam radius ${report.radiusKm} km.`,
+                    `Percentage of businesses within a ${report.radiusKm} km radius.`,
+                  )}
                 </p>
                 <DonutCompositionChart
                   segments={donutSegments}
                   centerValue={String(scores.totalBusinesses)}
-                  centerLabel="Total POI"
+                  centerLabel={tx(locale, "Total POI", "Total POI")}
                 />
               </div>
 
               <div className="mercury-card rounded-3xl p-5 lg:col-span-7">
                 <h3 className="text-base font-medium text-strong">
-                  Rincian 6 Faktor Permintaan ({CATEGORY_META[targetCategory].label})
+                  {tx(
+                    locale,
+                    `Rincian 6 Faktor Permintaan (${CATEGORY_META[targetCategory].label})`,
+                    `6 Demand Factor Details (${CATEGORY_META[targetCategory].label})`,
+                  )}
                 </h3>
                 <p className="mb-4 mt-0.5 text-xs text-muted">
-                  Jumlah fasilitas pendorong terdekat beserta bobot kontribusinya.
+                  {tx(
+                    locale,
+                    "Jumlah fasilitas pendorong terdekat beserta bobot kontribusinya.",
+                    "Number of nearby demand drivers and their contribution weight.",
+                  )}
                 </p>
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   {(targetCategoryData?.factors ?? []).map((factor) => (
@@ -920,11 +1121,15 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
                       <div>
                         <p className="font-medium text-strong">{factor.label}</p>
                         <p className="mt-0.5 text-[11px] text-muted tabular-nums">
-                          {factor.count} titik · bobot {factor.weight}
+                          {tx(
+                            locale,
+                            `${factor.count} titik · bobot ${factor.weight}`,
+                            `${factor.count} points · weight ${factor.weight}`,
+                          )}
                         </p>
                       </div>
                       <span className="font-mono text-sm font-semibold tabular-nums text-accent-soft">
-                        +{formatNumber(factor.contribution, 1)}
+                        +{formatNumber(factor.contribution, 1, locale)}
                       </span>
                     </div>
                   ))}

@@ -67,7 +67,11 @@ export function AiAdvisorPanel({
 
       if (!res.available || !res.advice) {
         setNotice(
-          "AI Advisor sedang tidak tersedia sementara. Skor lokasi, peta, simulasi BEP, dan checklist izin tetap dapat digunakan penuh.",
+          tx(
+            locale,
+            "AI Advisor sedang tidak tersedia sementara. Skor lokasi, peta, simulasi BEP, dan checklist izin tetap dapat digunakan penuh.",
+            "AI Advisor is temporarily unavailable. Location scores, maps, BEP simulation, and the permit checklist remain fully usable.",
+          ),
         );
         return;
       }
@@ -85,13 +89,21 @@ export function AiAdvisorPanel({
     } catch (err) {
       if (err instanceof ApiClientError && err.status === 429) {
         setNotice(
-          "Batas permintaan AI tercapai (maks. 10 permintaan/jam per IP). Coba lagi nanti — seluruh data skor dan simulasi tetap tersedia.",
+          tx(
+            locale,
+            "Batas permintaan AI tercapai (maks. 10 permintaan/jam per IP). Coba lagi nanti — seluruh data skor dan simulasi tetap tersedia.",
+            "AI request limit reached (max. 10 requests/hour per IP). Try again later — all score and simulation data remains available.",
+          ),
         );
       } else {
         setNotice(
           err instanceof Error
             ? err.message
-            : "Gagal menghubungi AI Advisor. Silakan coba lagi beberapa saat.",
+            : tx(
+                locale,
+                "Gagal menghubungi AI Advisor. Silakan coba lagi beberapa saat.",
+                "Failed to contact AI Advisor. Please try again in a moment.",
+              ),
         );
       }
     } finally {
@@ -107,14 +119,21 @@ export function AiAdvisorPanel({
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft/15 px-3 py-1 text-xs font-medium text-accent-soft">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>AI Business Advisor</span>
+              <span>{tx(locale, "AI Business Advisor", "AI Business Advisor")}</span>
             </div>
             <h3 className="mt-3 text-xl font-[480] text-strong sm:text-2xl">
-              Ubah angka skor & simulasi menjadi strategi konkret
+              {tx(
+                locale,
+                "Ubah angka skor & simulasi menjadi strategi konkret",
+                "Turn score and simulation numbers into concrete strategy",
+              )}
             </h3>
             <p className="mt-1.5 text-sm leading-relaxed text-muted">
-              AI hanya membaca JSON hasil hitungan lokasi dan simulasi BEP Anda untuk menyusun
-              kelebihan, risiko, dan strategi diferensiasi tanpa mengarang angka baru.
+              {tx(
+                locale,
+                "AI hanya membaca JSON hasil hitungan lokasi dan simulasi BEP Anda untuk menyusun kelebihan, risiko, dan strategi diferensiasi tanpa mengarang angka baru.",
+                "AI only reads the JSON from your location calculation and BEP simulation to compose strengths, risks, and differentiation strategy without inventing new numbers.",
+              )}
             </p>
           </div>
 
@@ -127,12 +146,16 @@ export function AiAdvisorPanel({
             {loading ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                <span>Menyusun Saran AI...</span>
+                <span>{tx(locale, "Menyusun Saran AI...", "Building AI Advice...")}</span>
               </>
             ) : (
               <>
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
-                <span>{advice ? "Perbarui Saran AI" : "Tanya AI Advisor"}</span>
+                <span>
+                  {advice
+                    ? tx(locale, "Perbarui Saran AI", "Update AI Advice")
+                    : tx(locale, "Tanya AI Advisor", "Ask AI Advisor")}
+                </span>
               </>
             )}
           </button>
@@ -142,7 +165,7 @@ export function AiAdvisorPanel({
         <div className="mt-5 grid grid-cols-1 gap-3 border-t border-line/10 pt-5 sm:grid-cols-3">
           <div>
             <label htmlFor="ai-modal" className="block text-xs text-muted">
-              Modal Awal (Opsional, Rp)
+              {tx(locale, "Modal Awal (Opsional, Rp)", "Initial Capital (Optional, IDR)")}
             </label>
             <input
               id="ai-modal"
@@ -150,21 +173,21 @@ export function AiAdvisorPanel({
               inputMode="numeric"
               value={modalText}
               onChange={(e) => setModalText(e.target.value)}
-              placeholder="Contoh: 15000000"
+              placeholder={tx(locale, "Contoh: 15000000", "Example: 15000000")}
               className="mt-1 h-10 w-full rounded-xl border border-line/15 bg-raised px-3 text-sm tabular-nums text-strong placeholder:text-muted/50 focus-visible:outline-2 focus-visible:outline-accent-soft"
             />
           </div>
 
           <div>
             <label htmlFor="ai-target" className="block text-xs text-muted">
-              Target Pembeli (Opsional)
+              {tx(locale, "Target Pembeli (Opsional)", "Target Buyers (Optional)")}
             </label>
             <input
               id="ai-target"
               type="text"
               value={targetMarket}
               onChange={(e) => setTargetMarket(e.target.value)}
-              placeholder="Contoh: Mahasiswa & pekerja"
+              placeholder={tx(locale, "Contoh: Mahasiswa & pekerja", "Example: Students & workers")}
               className="mt-1 h-10 w-full rounded-xl border border-line/15 bg-raised px-3 text-sm text-strong placeholder:text-muted/50 focus-visible:outline-2 focus-visible:outline-accent-soft"
             />
           </div>
@@ -180,8 +203,12 @@ export function AiAdvisorPanel({
               />
               <span className={!simulationInput ? "text-muted/60" : ""}>
                 {simulationInput
-                  ? "Sertakan hasil simulasi BEP"
-                  : "Hitung BEP dulu untuk ikutkan simulasi"}
+                  ? tx(locale, "Sertakan hasil simulasi BEP", "Include BEP simulation results")
+                  : tx(
+                      locale,
+                      "Hitung BEP dulu untuk ikutkan simulasi",
+                      "Calculate BEP first to include the simulation",
+                    )}
               </span>
             </label>
           </div>

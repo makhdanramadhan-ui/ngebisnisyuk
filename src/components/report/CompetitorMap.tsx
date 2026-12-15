@@ -4,6 +4,7 @@ import "leaflet/dist/leaflet.css";
 import { Circle, CircleMarker, MapContainer, Popup, TileLayer, useMapEvents } from "react-leaflet";
 import { CATEGORY_META, DEMAND_META } from "@/lib/client/constants";
 import { formatNumber } from "@/lib/client/format";
+import { tx, useLocale } from "@/lib/client/locale";
 import { useRemountKey } from "@/lib/client/useRemountKey";
 import type { BusinessCategory, ScoringResult } from "@/lib/scoring/types";
 
@@ -50,6 +51,7 @@ export function CompetitorMap({
   onMapPick,
   onSelectCompetitor,
 }: CompetitorMapProps) {
+  const { locale } = useLocale();
   const zoom = radiusKm <= 0.5 ? 15 : radiusKm <= 1 ? 14 : 13;
   const visibleCompetitors = competitors.filter((c) => activeCategories.has(c.category));
   const remountKey = useRemountKey();
@@ -99,11 +101,15 @@ export function CompetitorMap({
         >
           <Popup>
             <div className="text-xs">
-              <p className="font-semibold text-strong">Titik Lokasi Target</p>
+              <p className="font-semibold text-strong">
+                {tx(locale, "Titik Lokasi Target", "Target Location Point")}
+              </p>
               <p className="mt-0.5 font-mono text-[11px] text-muted">
                 {center.lat.toFixed(5)}, {center.lng.toFixed(5)}
               </p>
-              <p className="mt-0.5 text-muted">Radius analisis: {radiusKm} km</p>
+              <p className="mt-0.5 text-muted">
+                {tx(locale, "Radius analisis", "Analysis radius")}: {radiusKm} km
+              </p>
             </div>
           </Popup>
         </CircleMarker>
@@ -130,13 +136,13 @@ export function CompetitorMap({
                       className="inline-block rounded-full px-2 py-0.5 text-[10px] font-medium text-white"
                       style={{ backgroundColor: meta.color }}
                     >
-                      Sumber Permintaan · {meta.label}
+                      {tx(locale, "Sumber Permintaan", "Demand Source")} · {meta.label}
                     </span>
                     <p className="mt-1 font-medium text-strong">
                       {dp.name || `${meta.label} (OSM)`}
                     </p>
                     <p className="mt-0.5 text-muted tabular-nums">
-                      Jarak: {formatNumber(dp.distanceKm, 2)} km
+                      {tx(locale, "Jarak", "Distance")}: {formatNumber(dp.distanceKm, 2, locale)} km
                     </p>
                   </div>
                 </Popup>
@@ -185,14 +191,15 @@ export function CompetitorMap({
                         comp.isManual ? "bg-accent text-white" : "bg-raised text-muted"
                       }`}
                     >
-                      {comp.isManual ? "Manual" : "OSM"}
+                      {comp.isManual ? tx(locale, "Manual", "Manual") : "OSM"}
                     </span>
                   </div>
                   <p className="mt-1.5 font-semibold text-strong">
-                    {comp.name || `${meta.label} tanpa nama`}
+                    {comp.name || tx(locale, `${meta.label} tanpa nama`, `${meta.label} (unnamed)`)}
                   </p>
                   <p className="mt-0.5 text-muted tabular-nums">
-                    Jarak: {formatNumber(comp.distanceKm, 2)} km dari titik target
+                    {tx(locale, "Jarak", "Distance")}: {formatNumber(comp.distanceKm, 2, locale)} km{" "}
+                    {tx(locale, "dari titik target", "from the target point")}
                   </p>
                 </div>
               </Popup>
@@ -218,7 +225,11 @@ export function CompetitorMap({
 
       {pickMode && (
         <div className="pointer-events-none absolute left-3 top-3 z-[400] rounded-full bg-surface px-3.5 py-1.5 text-xs font-medium text-strong shadow-md">
-          Mode Pilih Titik Aktif — Klik peta untuk mengisi koordinat kompetitor
+          {tx(
+            locale,
+            "Mode Pilih Titik Aktif — Klik peta untuk mengisi koordinat kompetitor",
+            "Point Picking Mode Active — Click the map to fill competitor coordinates",
+          )}
         </div>
       )}
     </div>

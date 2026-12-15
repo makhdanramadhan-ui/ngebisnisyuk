@@ -1,11 +1,15 @@
+"use client";
+
 import { Loader2 } from "lucide-react";
 import { Suspense } from "react";
 import { AuthGuard } from "@/components/auth/AuthGuard";
 import { DashboardClient } from "@/components/dashboard/DashboardClient";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
+import { tx, useLocale } from "@/lib/client/locale";
 
 export default function DashboardPage() {
+  const { locale } = useLocale();
   return (
     <div className="dashboard-blue planning-canvas relative flex min-h-screen flex-col overflow-x-clip text-body">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
@@ -36,7 +40,7 @@ export default function DashboardPage() {
             fallback={
               <main className="mx-auto flex min-h-[60vh] max-w-[1440px] flex-col items-center justify-center gap-3 px-4 text-sm text-muted">
                 <Loader2 className="h-6 w-6 animate-spin text-accent-soft" aria-hidden="true" />
-                <span>Memuat workspace...</span>
+                <span>{tx(locale, "Memuat workspace...", "Loading workspace...")}</span>
               </main>
             }
           >

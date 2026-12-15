@@ -73,7 +73,7 @@ export function SharePlanControl({ planType, sourceId }: SharePlanControlProps) 
       setCopiedToken(token);
       setTimeout(() => setCopiedToken((prev) => (prev === token ? null : prev)), 2000);
     } catch {
-      window.prompt("Salin tautan berbagi:", fullUrl);
+      window.prompt(tx(locale, "Salin tautan berbagi:", "Copy share link:"), fullUrl);
     }
   }
 
@@ -105,7 +105,11 @@ export function SharePlanControl({ planType, sourceId }: SharePlanControlProps) 
       }
       setShares((prev) => prev.filter((item) => item.token !== token));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal mencabut tautan berbagi.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : tx(locale, "Gagal mencabut tautan berbagi.", "Failed to revoke share link."),
+      );
     } finally {
       setRevokingToken(null);
     }

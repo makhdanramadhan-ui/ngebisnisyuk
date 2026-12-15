@@ -7,6 +7,7 @@ import type { SelectedCompetitor } from "@/components/report/CompetitorMap";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { CATEGORY_META } from "@/lib/client/constants";
 import { formatNumber } from "@/lib/client/format";
+import { tx, useLocale } from "@/lib/client/locale";
 import { buildStorefrontGroup, disposeObject3D } from "./storefrontGeometry";
 
 type CompetitorSpotlight3DProps = {
@@ -20,6 +21,7 @@ export function CompetitorSpotlight3D({
   radiusKm,
   onClose,
 }: CompetitorSpotlight3DProps) {
+  const { locale } = useLocale();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [webglFallback, setWebglFallback] = useState(false);
 
@@ -182,14 +184,16 @@ export function CompetitorSpotlight3D({
               competitor.isManual ? "bg-accent text-white" : "bg-raised text-muted"
             }`}
           >
-            {competitor.isManual ? "Kompetitor Manual" : "Data OSM"}
+            {competitor.isManual
+              ? tx(locale, "Kompetitor Manual", "Manual Competitor")
+              : tx(locale, "Data OSM", "OSM Data")}
           </span>
         </div>
 
         <button
           type="button"
           onClick={onClose}
-          aria-label="Tutup spotlight kompetitor"
+          aria-label={tx(locale, "Tutup spotlight kompetitor", "Close competitor spotlight")}
           className="rounded-full p-1 text-muted hover:bg-line/10"
         >
           <X className="h-4 w-4" aria-hidden="true" />
@@ -214,7 +218,7 @@ export function CompetitorSpotlight3D({
 
         <div className="space-y-2 sm:col-span-7">
           <h4 className="text-base font-medium text-strong">
-            {competitor.name || `${meta.label} tanpa nama`}
+            {competitor.name || tx(locale, `${meta.label} tanpa nama`, `${meta.label} (unnamed)`)}
           </h4>
           <p className="font-mono text-xs text-muted tabular-nums">
             {competitor.lat.toFixed(5)}, {competitor.lng.toFixed(5)}
@@ -222,15 +226,19 @@ export function CompetitorSpotlight3D({
 
           <div className="grid grid-cols-2 gap-2 pt-1">
             <div className="rounded-xl bg-raised px-3 py-2">
-              <p className="text-[11px] text-muted">Jarak Haversine</p>
+              <p className="text-[11px] text-muted">
+                {tx(locale, "Jarak Haversine", "Haversine Distance")}
+              </p>
               <p className="text-sm font-medium tabular-nums text-strong">
-                {formatNumber(competitor.distanceKm, 2)} km
+                {formatNumber(competitor.distanceKm, 2, locale)} km
               </p>
             </div>
             <div className="rounded-xl bg-raised px-3 py-2">
-              <p className="text-[11px] text-muted">Bobot Persaingan f(d)</p>
+              <p className="text-[11px] text-muted">
+                {tx(locale, "Bobot Persaingan f(d)", "Competition Weight f(d)")}
+              </p>
               <p className="text-sm font-medium tabular-nums text-accent-soft">
-                {formatNumber(distanceFactor, 2)}
+                {formatNumber(distanceFactor, 2, locale)}
               </p>
             </div>
           </div>

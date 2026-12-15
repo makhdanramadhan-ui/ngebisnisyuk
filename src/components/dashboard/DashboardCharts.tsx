@@ -439,7 +439,11 @@ export function CumulativeBepAreaChart({
         viewBox="0 0 320 176"
         className="h-[176px] w-full"
         role="img"
-        aria-label="Kurva arus kas dan titik impas BEP 12 bulan"
+        aria-label={tx(
+          locale,
+          "Kurva arus kas dan titik impas BEP 12 bulan",
+          "12-month cumulative cashflow and BEP break-even curve",
+        )}
       >
         <line
           x1={x0}
@@ -539,7 +543,8 @@ export function CumulativeBepAreaChart({
               textAnchor="middle"
               className="fill-success text-[10.5px] font-bold tabular-nums"
             >
-              Impas {formatNumber(series.bepMonth, 1)} bln
+              {tx(locale, "Impas", "Break-even")} {formatNumber(series.bepMonth, 1, locale)}{" "}
+              {tx(locale, "bln", "mo")}
             </text>
           </g>
         )}
@@ -585,6 +590,7 @@ export function SpatialRadiusScatterChart({
   manualCount: number;
   demandCount: number;
 }) {
+  const { locale } = useLocale();
   const cx = 120;
   const cy = 96;
   const maxR = 70;
@@ -593,13 +599,17 @@ export function SpatialRadiusScatterChart({
     <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
       <div className="relative overflow-hidden rounded-2xl border border-line/10 bg-canvas/85 p-2">
         <span className="absolute left-2.5 top-2 text-[10.5px] font-bold tabular-nums text-accent-soft">
-          {formatNumber(radiusKm * 0.5, 1)} · {formatNumber(radiusKm, 1)} km
+          {formatNumber(radiusKm * 0.5, 1, locale)} · {formatNumber(radiusKm, 1, locale)} km
         </span>
         <svg
           viewBox="0 0 240 184"
           className="mx-auto h-[176px] w-full"
           role="img"
-          aria-label="Peta sebaran titik kompetitor dan pendorong permintaan"
+          aria-label={tx(
+            locale,
+            "Peta sebaran titik kompetitor dan pendorong permintaan",
+            "Competitor and demand driver distribution map",
+          )}
         >
           <line x1={cx} y1="6" x2={cx} y2="178" stroke="var(--line)" strokeOpacity="0.08" />
           <line x1="12" y1={cy} x2="228" y2={cy} stroke="var(--line)" strokeOpacity="0.08" />
@@ -661,7 +671,9 @@ export function SpatialRadiusScatterChart({
         </span>
         <span className="inline-flex items-center gap-1.5 font-semibold text-success">
           <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
-          <span>{demandCount} Pendorong</span>
+          <span>
+            {demandCount} {tx(locale, "Pendorong", "Drivers")}
+          </span>
         </span>
       </div>
     </div>

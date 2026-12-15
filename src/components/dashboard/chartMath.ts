@@ -106,7 +106,10 @@ export function buildCumulativeCashflowSeries(params: {
 }
 
 /** Compute 3 deterministic monthly scenarios (0.6x, 1.0x, 1.4x user volume) for Offline BEP. */
-export function buildOfflineSensitivityScenarios(input: BreakEvenInput): SensitivityScenario[] {
+export function buildOfflineSensitivityScenarios(
+  input: BreakEvenInput,
+  locale: Locale = "id",
+): SensitivityScenario[] {
   const days = input.hariBukaPerBulan ?? 26;
   const multipliers = [
     { factor: 0.6, tag: "Pesimis", isTarget: false },
@@ -121,7 +124,7 @@ export function buildOfflineSensitivityScenarios(input: BreakEvenInput): Sensiti
     const totalBiaya = Math.round(unitPerBulan * input.hppPerUnit + input.biayaBulanan);
     const labaBersih = omzet - totalBiaya;
     return {
-      label: `${dailyUnits}/hr`,
+      label: `${dailyUnits}${locale === "en" ? "/day" : "/hr"}`,
       omzet,
       totalBiaya,
       labaBersih,
@@ -134,6 +137,7 @@ export function buildOfflineSensitivityScenarios(input: BreakEvenInput): Sensiti
 export function buildOnlineSensitivityScenarios(
   analysis: OnlineAnalysisResult,
   bepInput: { biayaTetapBulanan: number; penjualanPerHari: number; hariBukaPerBulan: number },
+  locale: Locale = "id",
 ): SensitivityScenario[] {
   const days = bepInput.hariBukaPerBulan;
   const variableCostPerUnit =
@@ -152,7 +156,7 @@ export function buildOnlineSensitivityScenarios(
     const totalBiaya = Math.round(variableCostPerUnit * unitPerBulan + bepInput.biayaTetapBulanan);
     const labaBersih = omzet - totalBiaya;
     return {
-      label: `${dailyUnits}/hr`,
+      label: `${dailyUnits}${locale === "en" ? "/day" : "/hr"}`,
       omzet,
       totalBiaya,
       labaBersih,
@@ -280,9 +284,17 @@ const DONUT_PALETTE = DASHBOARD_CHART_COLORS;
 export function buildOfflineMarketDonut(
   categories: CategoryScoreResult[],
   totalBusinesses: number,
+  locale: Locale = "id",
 ): DonutSegment[] {
   if (totalBusinesses <= 0) {
-      return [{ label: "Belum ada data", value: 0, pct: 0, color: DASHBOARD_CHART_COLORS[0] }];
+    return [
+      {
+        label: locale === "en" ? "No data" : "Belum ada data",
+        value: 0,
+        pct: 0,
+        color: DASHBOARD_CHART_COLORS[0],
+      },
+    ];
   }
 
   const nonZero = [...categories]
@@ -290,7 +302,14 @@ export function buildOfflineMarketDonut(
     .sort((a, b) => b.competitorCount - a.competitorCount);
 
   if (nonZero.length === 0) {
-      return [{ label: "Belum ada data", value: 0, pct: 0, color: DASHBOARD_CHART_COLORS[0] }];
+    return [
+      {
+        label: locale === "en" ? "No data" : "Belum ada data",
+        value: 0,
+        pct: 0,
+        color: DASHBOARD_CHART_COLORS[0],
+      },
+    ];
   }
 
   const topThree = nonZero.slice(0, 3);
@@ -307,7 +326,7 @@ export function buildOfflineMarketDonut(
     ...(restCount > 0
       ? [
           {
-            label: "Lainnya",
+            label: locale === "en" ? "Others" : "Lainnya",
             value: restCount,
             color: DONUT_PALETTE[3],
           },

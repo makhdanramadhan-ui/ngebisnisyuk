@@ -57,9 +57,9 @@ export function DashboardClient() {
   const firstName = useMemo(() => {
     const raw = session?.status === "authenticated" ? session.user?.name : null;
     const trimmed = raw?.trim();
-    if (!trimmed) return "Wirausaha";
-    return trimmed.split(/\s+/)[0] || "Wirausaha";
-  }, [session]);
+    if (!trimmed) return tx(locale, "Wirausaha", "Entrepreneur");
+    return trimmed.split(/\s+/)[0] || tx(locale, "Wirausaha", "Entrepreneur");
+  }, [locale, session]);
 
   const activeParam = searchParams.get("plan");
 
@@ -81,7 +81,9 @@ export function DashboardClient() {
   const { data: remoteOnlineData, isLoading: isLoadingRemoteOnline } = useQuery({
     queryKey: ["online-plan", activePlan?.id],
     queryFn: () => fetchUserOnlinePlanById(activePlan!.id),
-    enabled: Boolean(activePlan?.model === "online" && !localOnline && session?.status === "authenticated"),
+    enabled: Boolean(
+      activePlan?.model === "online" && !localOnline && session?.status === "authenticated",
+    ),
     staleTime: 30_000,
     retry: false,
   });
@@ -90,13 +92,20 @@ export function DashboardClient() {
     if (!remoteOnlineData?.analysis) return;
     saveOnlineHistory(remoteOnlineData.analysis);
     if (remoteOnlineData.extras && Object.keys(remoteOnlineData.extras).length > 0) {
-      updateOnlineExtras(remoteOnlineData.analysis.id, remoteOnlineData.extras as Partial<OnlineStoredExtras>);
+      updateOnlineExtras(
+        remoteOnlineData.analysis.id,
+        remoteOnlineData.extras as Partial<OnlineStoredExtras>,
+      );
     }
   }, [remoteOnlineData]);
 
   const online = localOnline ?? remoteOnlineData?.analysis ?? null;
   const onlineMissing =
-    hydrated && activePlan?.model === "online" && online === null && !isLoading && !isLoadingRemoteOnline;
+    hydrated &&
+    activePlan?.model === "online" &&
+    online === null &&
+    !isLoading &&
+    !isLoadingRemoteOnline;
 
   useEffect(() => {
     if (isLoading || !activePlan) return;
@@ -166,7 +175,13 @@ export function DashboardClient() {
       }
     } catch (err) {
       setDeleteError(
-        err instanceof Error ? err.message : "Gagal menghapus rencana bisnis. Silakan coba lagi.",
+        err instanceof Error
+          ? err.message
+          : tx(
+              locale,
+              "Gagal menghapus rencana bisnis. Silakan coba lagi.",
+              "Failed to delete the business plan. Please try again.",
+            ),
       );
     } finally {
       setIsDeleting(false);
@@ -177,7 +192,7 @@ export function DashboardClient() {
     return (
       <main className="mx-auto flex min-h-[60vh] max-w-[1440px] flex-col items-center justify-center gap-3 px-4 text-sm text-muted">
         <Loader2 className="h-6 w-6 animate-spin text-accent-soft" aria-hidden="true" />
-        <span>Memuat rencana Anda...</span>
+        <span>{tx(locale, "Memuat rencana Anda...", "Loading your plans...")}</span>
       </main>
     );
   }
@@ -189,10 +204,15 @@ export function DashboardClient() {
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent/20 text-accent-soft">
             <Store className="h-6 w-6" aria-hidden="true" />
           </span>
-          <h1 className="mt-5 text-2xl font-[480] text-strong">Belum ada rencana aktif</h1>
+          <h1 className="mt-5 text-2xl font-[480] text-strong">
+            {tx(locale, "Belum ada rencana aktif", "No active plans yet")}
+          </h1>
           <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
-            Mulai dengan merancang usaha offline berbasis peta atau usaha online berbasis niche
-            marketplace. Hasil analisis akan tampil dalam visualisasi grafik di sini.
+            {tx(
+              locale,
+              "Mulai dengan merancang usaha offline berbasis peta atau usaha online berbasis niche marketplace. Hasil analisis akan tampil dalam visualisasi grafik di sini.",
+              "Start by designing a map-based offline business or a marketplace niche-based online business. The analysis results will appear here as charts.",
+            )}
           </p>
           <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
             <Link
@@ -200,14 +220,14 @@ export function DashboardClient() {
               className="mercury-btn-frosted inline-flex h-11 items-center justify-center gap-2 rounded-4xl px-5 text-sm font-medium"
             >
               <Store className="h-4 w-4 text-accent-soft" aria-hidden="true" />
-              <span>Rancang Usaha Offline</span>
+              <span>{tx(locale, "Rancang Usaha Offline", "Design Offline Business")}</span>
             </Link>
             <Link
               href="/planning/online"
               className="mercury-btn-primary inline-flex h-11 items-center justify-center gap-2 rounded-4xl px-5 text-sm font-medium"
             >
               <Sparkles className="h-4 w-4" aria-hidden="true" />
-              <span>Rancang Usaha Online</span>
+              <span>{tx(locale, "Rancang Usaha Online", "Design Online Business")}</span>
             </Link>
           </div>
         </div>
@@ -258,8 +278,16 @@ export function DashboardClient() {
               setDeleteError(null);
               setPlanToDelete(activePlan);
             }}
-            aria-label={tx(locale, `Hapus rencana ${activePlan.title}`, `Delete plan ${activePlan.title}`)}
-            title={tx(locale, `Hapus rencana ${activePlan.title}`, `Delete plan ${activePlan.title}`)}
+            aria-label={tx(
+              locale,
+              `Hapus rencana ${activePlan.title}`,
+              `Delete plan ${activePlan.title}`,
+            )}
+            title={tx(
+              locale,
+              `Hapus rencana ${activePlan.title}`,
+              `Delete plan ${activePlan.title}`,
+            )}
             className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted hover:bg-danger-strong/20 hover:text-danger focus-visible:outline-2 focus-visible:outline-danger"
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -282,16 +310,21 @@ export function DashboardClient() {
 
       {activePlan.model === "online" && onlineMissing && (
         <div className="mercury-card rounded-3xl p-8 text-center text-sm text-muted">
-          <p className="font-medium text-strong">Data analisis online tidak ditemukan.</p>
+          <p className="font-medium text-strong">
+            {tx(locale, "Data analisis online tidak ditemukan.", "Online analysis data not found.")}
+          </p>
           <p className="mt-1">
-            Rencana ini tersimpan di perangkat lain atau sudah terhapus. Rancang ulang di mode
-            online untuk melihat grafiknya.
+            {tx(
+              locale,
+              "Rencana ini tersimpan di perangkat lain atau sudah terhapus. Rancang ulang di mode online untuk melihat grafiknya.",
+              "This plan is stored on another device or has been deleted. Recreate it in online mode to view its charts.",
+            )}
           </p>
           <Link
             href="/planning/online"
             className="mercury-btn-primary mt-4 inline-flex h-10 items-center rounded-4xl px-4 text-sm font-medium"
           >
-            Rancang Usaha Online
+            {tx(locale, "Rancang Usaha Online", "Design Online Business")}
           </Link>
         </div>
       )}
@@ -318,13 +351,16 @@ export function DashboardClient() {
               </span>
               <div className="min-w-0 flex-1">
                 <h3 id="delete-plan-title" className="text-base font-semibold text-strong">
-                  Hapus rencana bisnis?
+                  {tx(locale, "Hapus rencana bisnis?", "Delete business plan?")}
                 </h3>
                 <p className="mt-1 text-sm leading-relaxed text-muted">
-                  Rencana{" "}
-                  <strong className="font-semibold text-strong">{planToDelete.title}</strong> (
-                  {planToDelete.model === "offline" ? "Bisnis Offline" : "Bisnis Online"}) beserta
-                  hasil simulasinya akan dihapus permanen.
+                  {tx(locale, "Rencana ", "The plan ")}
+                  <strong className="font-semibold text-strong">{planToDelete.title}</strong>
+                  {tx(
+                    locale,
+                    ` (${planToDelete.model === "offline" ? "Bisnis Offline" : "Bisnis Online"}) beserta hasil simulasinya akan dihapus permanen.`,
+                    ` (${planToDelete.model === "offline" ? "Offline Business" : "Online Business"}) and its simulation results will be permanently deleted.`,
+                  )}
                 </p>
               </div>
             </div>

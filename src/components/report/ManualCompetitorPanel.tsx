@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, Crosshair, Loader2, Plus, Trash2, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import {
@@ -13,20 +13,34 @@ import {
 } from "@/lib/client/api";
 import { BUSINESS_CATEGORIES, CATEGORY_META } from "@/lib/client/constants";
 import { CategoryOptions } from "@/components/ui/CategoryOptions";
+import { tx, useLocale, type Locale } from "@/lib/client/locale";
 import type { BusinessCategory, ScoringResult } from "@/lib/scoring/types";
 
-const AddCompetitorSchema = z.object({
-  name: z.string().trim().min(2, "Nama usaha minimal 2 karakter").max(100, "Maksimal 100 karakter"),
-  category: z.enum(BUSINESS_CATEGORIES as [BusinessCategory, ...BusinessCategory[]]),
-  lat: z
-    .number()
-    .finite()
-    .min(-11, "Lintang di luar Indonesia")
-    .max(6, "Lintang di luar Indonesia"),
-  lng: z.number().finite().min(95, "Bujur di luar Indonesia").max(141, "Bujur di luar Indonesia"),
-});
+function buildAddCompetitorSchema(locale: Locale) {
+  return z.object({
+    name: z
+      .string()
+      .trim()
+      .min(
+        2,
+        tx(locale, "Nama usaha minimal 2 karakter", "Business name must be at least 2 characters"),
+      )
+      .max(100, tx(locale, "Maksimal 100 karakter", "Maximum 100 characters")),
+    category: z.enum(BUSINESS_CATEGORIES as [BusinessCategory, ...BusinessCategory[]]),
+    lat: z
+      .number()
+      .finite()
+      .min(-11, tx(locale, "Lintang di luar Indonesia", "Latitude outside Indonesia"))
+      .max(6, tx(locale, "Lintang di luar Indonesia", "Latitude outside Indonesia")),
+    lng: z
+      .number()
+      .finite()
+      .min(95, tx(locale, "Bujur di luar Indonesia", "Longitude outside Indonesia"))
+      .max(141, tx(locale, "Bujur di luar Indonesia", "Longitude outside Indonesia")),
+  });
+}
 
-type AddCompetitorForm = z.infer<typeof AddCompetitorSchema>;
+type AddCompetitorForm = z.infer<ReturnType<typeof buildAddCompetitorSchema>>;
 
 type ManualCompetitorPanelProps = {
   reportId: string;
@@ -49,10 +63,12 @@ export function ManualCompetitorPanel({
   onTogglePickMode,
   onUpdated,
 }: ManualCompetitorPanelProps) {
+  const { locale } = useLocale();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
+  const formSchema = useMemo(() => buildAddCompetitorSchema(locale), [locale]);
 
   const {
     register,
@@ -61,7 +77,7 @@ export function ManualCompetitorPanel({
     reset,
     formState: { errors },
   } = useForm<AddCompetitorForm>({
-    resolver: zodResolver(AddCompetitorSchema),
+    resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",
       category: defaultCategory,
@@ -93,9 +109,23 @@ export function ManualCompetitorPanel({
       setIsDrawerOpen(false);
     } catch (err) {
       if (err instanceof ApiClientError && err.status === 422) {
-        setServerError("Lokasi di luar wilayah Indonesia. Pilih titik di dalam wilayah Indonesia.");
+        setServerError(
+          tx(
+            locale,
+            "Lokasi di luar wilayah Indonesia. Pilih titik di dalam wilayah Indonesia.",
+            "The location is outside Indonesia. Choose a point within Indonesia.",
+          ),
+        );
       } else {
-        setServerError(err instanceof Error ? err.message : "Gagal menambahkan kompetitor manual.");
+        setServerError(
+          err instanceof Error
+            ? err.message
+            : tx(
+                locale,
+                "Gagal menambahkan kompetitor manual.",
+                "Failed to add a manual competitor.",
+              ),
+        );
       }
     } finally {
       setSubmitting(false);
@@ -112,7 +142,15 @@ export function ManualCompetitorPanel({
         manualCompetitors.filter((c) => c.id !== competitorId),
       );
     } catch (err) {
-      setServerError(err instanceof Error ? err.message : "Gagal menghapus kompetitor manual.");
+      setServerError(
+        err instanceof Error
+          ? err.message
+          : tx(
+              locale,
+              "Gagal menghapus kompetitor manual.",
+              "Failed to delete the manual competitor.",
+            ),
+      );
     } finally {
       setDeletingId(null);
     }
@@ -123,11 +161,18 @@ export function ManualCompetitorPanel({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-base font-medium text-strong">
-            Kompetitor Manual ({manualCompetitors.length})
+            {tx(
+              locale,
+              `Kompetitor Manual (${manualCompetitors.length})`,
+              `Manual Competitors (${manualCompetitors.length})`,
+            )}
           </h3>
           <p className="mt-0.5 text-xs text-muted">
-            Tambahkan warung/kios lokal yang belum tercatat di OpenStreetMap — skor dihitung ulang
-            otomatis.
+            {tx(
+              locale,
+              "Tambahkan warung/kios lokal yang belum tercatat di OpenStreetMap — skor dihitung ulang otomatis.",
+              "Add local stalls/kiosks not yet recorded in OpenStreetMap — scores are recalculated automatically.",
+            )}
           </p>
         </div>
 
@@ -145,12 +190,12 @@ export function ManualCompetitorPanel({
           {isDrawerOpen ? (
             <>
               <X className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Tutup Form</span>
+              <span>{tx(locale, "Tutup Form", "Close Form")}</span>
             </>
           ) : (
             <>
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Tambah Kompetitor</span>
+              <span>{tx(locale, "Tambah Kompetitor", "Add Competitor")}</span>
             </>
           )}
         </button>
@@ -162,7 +207,9 @@ export function ManualCompetitorPanel({
           className="mt-4 space-y-3 rounded-2xl border border-line/12 bg-raised/80 p-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-medium text-strong">Form Tambah Kompetitor Lokal</p>
+            <p className="text-xs font-medium text-strong">
+              {tx(locale, "Form Tambah Kompetitor Lokal", "Add Local Competitor Form")}
+            </p>
             <button
               type="button"
               onClick={() => onTogglePickMode(!pickMode)}
@@ -173,19 +220,27 @@ export function ManualCompetitorPanel({
               }`}
             >
               <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{pickMode ? "Sedang Memilih di Peta..." : "Pilih Titik dari Peta"}</span>
+              <span>
+                {pickMode
+                  ? tx(locale, "Sedang Memilih di Peta...", "Selecting on the Map...")
+                  : tx(locale, "Pilih Titik dari Peta", "Pick a Point on the Map")}
+              </span>
             </button>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label htmlFor="comp-name" className="block text-xs font-medium text-body">
-                Nama Usaha
+                {tx(locale, "Nama Usaha", "Business Name")}
               </label>
               <input
                 id="comp-name"
                 type="text"
-                placeholder="Contoh: Warung Kopi Pak Budi"
+                placeholder={tx(
+                  locale,
+                  "Contoh: Warung Kopi Pak Budi",
+                  "Example: Pak Budi Coffee Stall",
+                )}
                 {...register("name")}
                 className="mt-1 h-10 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm text-body focus-visible:outline-2 focus-visible:outline-accent"
               />
@@ -194,7 +249,7 @@ export function ManualCompetitorPanel({
 
             <div>
               <label htmlFor="comp-category" className="block text-xs font-medium text-body">
-                Kategori Usaha
+                {tx(locale, "Kategori Usaha", "Business Category")}
               </label>
               <select
                 id="comp-category"
@@ -207,7 +262,7 @@ export function ManualCompetitorPanel({
 
             <div>
               <label htmlFor="comp-lat" className="block text-xs font-medium text-body">
-                Latitude (Lintang)
+                {tx(locale, "Latitude (Lintang)", "Latitude")}
               </label>
               <input
                 id="comp-lat"
@@ -221,7 +276,7 @@ export function ManualCompetitorPanel({
 
             <div>
               <label htmlFor="comp-lng" className="block text-xs font-medium text-body">
-                Longitude (Bujur)
+                {tx(locale, "Longitude (Bujur)", "Longitude")}
               </label>
               <input
                 id="comp-lng"
@@ -253,10 +308,12 @@ export function ManualCompetitorPanel({
               {submitting ? (
                 <>
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                  <span>Menyimpan & Hitung Ulang...</span>
+                  <span>
+                    {tx(locale, "Menyimpan & Hitung Ulang...", "Saving & Recalculating...")}
+                  </span>
                 </>
               ) : (
-                <span>Simpan Kompetitor</span>
+                <span>{tx(locale, "Simpan Kompetitor", "Save Competitor")}</span>
               )}
             </button>
           </div>
@@ -292,7 +349,7 @@ export function ManualCompetitorPanel({
                   type="button"
                   disabled={deletingId === item.id}
                   onClick={() => handleDelete(item.id)}
-                  aria-label={`Hapus ${item.name}`}
+                  aria-label={tx(locale, `Hapus ${item.name}`, `Delete ${item.name}`)}
                   className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-danger-strong/20 hover:text-danger disabled:opacity-50"
                 >
                   {deletingId === item.id ? (
@@ -308,7 +365,11 @@ export function ManualCompetitorPanel({
       ) : (
         !isDrawerOpen && (
           <p className="mt-3 text-xs text-muted">
-            Belum ada kompetitor manual yang ditambahkan pada laporan ini.
+            {tx(
+              locale,
+              "Belum ada kompetitor manual yang ditambahkan pada laporan ini.",
+              "No manual competitors have been added to this report yet.",
+            )}
           </p>
         )
       )}
