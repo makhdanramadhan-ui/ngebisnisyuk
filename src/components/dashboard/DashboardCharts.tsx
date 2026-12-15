@@ -49,7 +49,7 @@ export function ChartCardButton({
       className={cn(
         "group mercury-card mercury-card-hover relative flex h-full w-full min-w-0 flex-col justify-between overflow-hidden rounded-3xl p-4 text-left transition-colors sm:p-5",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
-        highlighted && "border-accent-soft/65 ring-1 ring-accent-soft/25",
+        highlighted && "dashboard-peak-card",
         className,
       )}
     >
@@ -135,6 +135,12 @@ export function RadialScoreGaugeChart({
       typeof item.value === "number" && Number.isFinite(item.value) ? item.value : 0,
     ),
   );
+  const peakMini = Math.max(
+    0,
+    ...miniBars.map((item) =>
+      typeof item.value === "number" && Number.isFinite(item.value) ? item.value : 0,
+    ),
+  );
 
   const statusTone: BadgeTone =
     safeScore === null
@@ -181,6 +187,7 @@ export function RadialScoreGaugeChart({
                 stroke="var(--accent)"
                 strokeWidth="11"
                 strokeLinecap="round"
+                style={{ filter: "drop-shadow(0 0 6px var(--accent))" }}
               />
               <circle
                 cx={activeArc.endX}
@@ -227,12 +234,14 @@ export function RadialScoreGaugeChart({
             const hasVal = typeof bar.value === "number" && Number.isFinite(bar.value);
             const safeVal = hasVal ? (bar.value as number) : 0;
             const pct = hasVal ? Math.max(18, Math.round((safeVal / maxMini) * 100)) : 18;
+            const isPeak = hasVal && safeVal > 0 && safeVal === peakMini;
+            const emphasized = bar.highlight || isPeak;
             return (
               <div key={bar.label} className="flex min-w-0 flex-col items-center gap-1">
                 <span
                   className={cn(
                     "text-[11px] font-bold tabular-nums",
-                    bar.highlight ? "text-accent-soft" : "text-muted",
+                    emphasized ? "text-accent-soft" : "text-muted",
                   )}
                 >
                   {hasVal ? formatNumber(safeVal, 0, locale) : "—"}
@@ -241,7 +250,8 @@ export function RadialScoreGaugeChart({
                   <div
                     className={cn(
                       "w-full rounded-t-md rounded-b-[2px] transition-all",
-                      bar.highlight ? "bg-accent" : "bg-raised-hover",
+                      emphasized ? "bg-accent" : "bg-raised-hover",
+                      isPeak && "dashboard-peak-bar",
                     )}
                     style={{ height: `${Math.round((pct / 100) * 30)}px` }}
                   />
@@ -250,7 +260,7 @@ export function RadialScoreGaugeChart({
                   title={bar.label}
                   className={cn(
                     "w-full truncate text-center text-[10.5px]",
-                    bar.highlight ? "font-bold text-strong" : "font-medium text-muted",
+                    emphasized ? "font-bold text-strong" : "font-medium text-muted",
                   )}
                 >
                   {bar.label}
@@ -284,12 +294,15 @@ export function HorizontalRankingChart({
   formatValue?: (value: number) => string;
 }) {
   const maxVal = Math.max(1, ...items.map((item) => item.maxValue ?? 100));
+  const peakValue = Math.max(0, ...items.map((item) => item.value));
 
   return (
     <div className="flex min-w-0 flex-1 flex-col justify-between rounded-2xl border border-line/10 bg-canvas/75 p-3">
       <div className="relative space-y-2.5">
         {items.map((item) => {
           const widthPct = Math.max(4, Math.min(100, (item.value / maxVal) * 100));
+          const isPeak = item.value > 0 && item.value === peakValue;
+          const emphasized = item.highlight || isPeak;
           return (
             <div
               key={item.id}
@@ -299,21 +312,27 @@ export function HorizontalRankingChart({
                 title={item.label}
                 className={cn(
                   "truncate text-[11.5px]",
-                  item.highlight ? "font-bold text-strong" : "font-medium text-body",
+                  emphasized ? "font-bold text-strong" : "font-medium text-body",
                 )}
               >
                 {item.label}
               </span>
-              <div className="relative h-4 overflow-hidden rounded-full bg-raised">
+              <div className="relative h-4 rounded-full bg-raised">
                 <div
-                  className="h-full rounded-full transition-all"
-                  style={{ width: `${widthPct}%`, backgroundColor: item.color }}
+                  className={cn(
+                    "h-full rounded-full transition-all",
+                    isPeak && "dashboard-peak-bar",
+                  )}
+                  style={{
+                    width: `${widthPct}%`,
+                    backgroundColor: isPeak ? "var(--accent)" : item.color,
+                  }}
                 />
               </div>
               <span
                 className={cn(
                   "text-right text-[11.5px] tabular-nums",
-                  item.highlight ? "font-bold text-accent-soft" : "font-semibold text-muted",
+                  emphasized ? "font-bold text-accent-soft" : "font-semibold text-muted",
                 )}
               >
                 {formatValue(item.value)}
@@ -662,6 +681,7 @@ export function PriceHistogramChart({
   medianLabel: string;
 }) {
   const maxCount = Math.max(1, ...buckets.map((b) => b.count));
+  const peakCount = Math.max(0, ...buckets.map((b) => b.count));
 
   return (
     <div className="flex flex-1 flex-col justify-between gap-2">
@@ -670,6 +690,7 @@ export function PriceHistogramChart({
           {buckets.map((bucket) => {
             const heightPx =
               bucket.count === 0 ? 6 : Math.max(16, Math.round((bucket.count / maxCount) * 96));
+            const isPeak = bucket.count > 0 && bucket.count === peakCount;
             const barClass = bucket.hasPlanned
               ? "bg-accent border border-accent-soft"
               : bucket.hasMedian
@@ -680,17 +701,24 @@ export function PriceHistogramChart({
                 <span
                   className={cn(
                     "text-[11px] font-bold tabular-nums",
-                    bucket.hasPlanned
+                    isPeak
                       ? "text-accent-soft"
-                      : bucket.hasMedian
-                        ? "text-success"
-                        : "text-muted",
+                      : bucket.hasPlanned
+                        ? "text-accent-soft"
+                        : bucket.hasMedian
+                          ? "text-success"
+                          : "text-muted",
                   )}
                 >
                   {bucket.count > 0 ? `${bucket.count} SKU` : ""}
                 </span>
                 <div
-                  className={cn("w-full max-w-[30px] rounded-t-md rounded-b-[2px]", barClass)}
+                  className={cn(
+                    "w-full max-w-[30px] rounded-t-md rounded-b-[2px]",
+                    barClass,
+                    isPeak && !bucket.hasPlanned && !bucket.hasMedian && "bg-accent",
+                    isPeak && "dashboard-peak-bar",
+                  )}
                   style={{ height: `${heightPx}px` }}
                 />
               </div>
@@ -698,21 +726,26 @@ export function PriceHistogramChart({
           })}
         </div>
         <div className="mt-2 grid grid-cols-5 gap-1 text-center text-[11px] tabular-nums">
-          {buckets.map((bucket) => (
-            <span
-              key={bucket.index}
-              className={cn(
-                "truncate",
-                bucket.hasPlanned
-                  ? "font-bold text-strong"
-                  : bucket.hasMedian
-                    ? "font-bold text-success"
-                    : "text-muted",
-              )}
-            >
-              {bucket.shortLabel}
-            </span>
-          ))}
+          {buckets.map((bucket) => {
+            const isPeak = bucket.count > 0 && bucket.count === peakCount;
+            return (
+              <span
+                key={bucket.index}
+                className={cn(
+                  "truncate",
+                  isPeak
+                    ? "font-bold text-strong"
+                    : bucket.hasPlanned
+                      ? "font-bold text-strong"
+                      : bucket.hasMedian
+                        ? "font-bold text-success"
+                        : "text-muted",
+                )}
+              >
+                {bucket.shortLabel}
+              </span>
+            );
+          })}
         </div>
       </div>
 
@@ -752,6 +785,7 @@ export function DonutCompositionChart({
       color: seg.color,
       dashLen: (pct / 100) * circumference,
       offset: -(priorPct / 100) * circumference,
+      isPeak: seg.pct === maxPct,
     };
   });
 
@@ -786,6 +820,7 @@ export function DonutCompositionChart({
                   strokeWidth="15"
                   strokeDasharray={`${arc.dashLen} ${circumference}`}
                   strokeDashoffset={arc.offset}
+                  style={arc.isPeak ? { filter: "drop-shadow(0 0 5px var(--accent))" } : undefined}
                 />
               );
             })}
@@ -801,12 +836,16 @@ export function DonutCompositionChart({
         <div className="min-w-0 space-y-2">
           {segments.map((seg) => {
             const barPct = Math.max(8, Math.round((seg.pct / maxPct) * 100));
+            const isPeak = seg.pct === maxPct;
             return (
               <div key={seg.label} className="min-w-0 space-y-1">
                 <div className="flex min-w-0 items-center justify-between gap-2 text-[11px]">
                   <span
                     title={seg.label}
-                    className="inline-flex min-w-0 flex-1 items-center gap-1.5 font-medium text-body"
+                    className={cn(
+                      "inline-flex min-w-0 flex-1 items-center gap-1.5 text-body",
+                      isPeak ? "font-semibold" : "font-medium",
+                    )}
                   >
                     <span
                       className="h-2 w-2 shrink-0 rounded-full"
@@ -815,13 +854,16 @@ export function DonutCompositionChart({
                     />
                     <span className="truncate">{seg.label}</span>
                   </span>
-                  <span className="shrink-0 font-bold tabular-nums" style={{ color: seg.color }}>
+                  <span
+                    className="shrink-0 font-bold tabular-nums"
+                    style={{ color: isPeak ? "var(--accent-soft)" : seg.color }}
+                  >
                     {seg.pct}%
                   </span>
                 </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-raised">
+                <div className="h-1.5 w-full rounded-full bg-raised">
                   <div
-                    className="h-full rounded-full"
+                    className={cn("h-full rounded-full", isPeak && "dashboard-peak-bar")}
                     style={{ width: `${barPct}%`, backgroundColor: seg.color }}
                   />
                 </div>
@@ -867,6 +909,10 @@ export function SensitivityColumnsChart({
     1,
     ...groups.flatMap((g) => [Math.max(0, g.a), Math.max(0, g.b), Math.max(0, g.c)]),
   );
+  const peakValue = Math.max(
+    0,
+    ...groups.flatMap((g) => [Math.max(0, g.a), Math.max(0, g.b), Math.max(0, g.c)]),
+  );
   const ticks = [maxVal, Math.round(maxVal * 0.66), Math.round(maxVal * 0.33), 0];
 
   return (
@@ -906,10 +952,15 @@ export function SensitivityColumnsChart({
                 <div className="flex h-[108px] w-full items-end justify-center gap-1">
                   {values.map((bar, idx) => {
                     const heightPx = Math.max(4, Math.round((Math.max(0, bar.val) / maxVal) * 100));
+                    const isPeak = bar.val > 0 && bar.val === peakValue;
                     return (
                       <div
                         key={idx}
-                        className="w-2 flex-1 max-w-[11px] rounded-t-[4px] rounded-b-[2px]"
+                        title={resolveYTick(bar.val)}
+                        className={cn(
+                          "w-2 flex-1 max-w-[11px] rounded-t-[4px] rounded-b-[2px]",
+                          isPeak && "dashboard-peak-bar",
+                        )}
                         style={{ height: `${heightPx}px`, backgroundColor: bar.color }}
                       />
                     );
@@ -970,6 +1021,12 @@ export function ReadinessAiTallCard({
   permitsSummary: string;
 }) {
   const { locale } = useLocale();
+  const peakPct = Math.max(
+    0,
+    ...bullets.map((row) =>
+      Number.isFinite(row.pct) ? Math.max(0, Math.min(100, Math.round(row.pct))) : 0,
+    ),
+  );
   return (
     <div className="flex flex-1 flex-col gap-3">
       <div className="space-y-3 rounded-2xl border border-line/10 bg-canvas/75 p-3.5">
@@ -977,6 +1034,7 @@ export function ReadinessAiTallCard({
           const clamped = Number.isFinite(row.pct)
             ? Math.max(0, Math.min(100, Math.round(row.pct)))
             : 0;
+          const isPeak = clamped > 0 && clamped === peakPct;
           const markerStyle =
             clamped <= 0
               ? { left: "0px" }
@@ -986,14 +1044,27 @@ export function ReadinessAiTallCard({
           return (
             <div key={row.label} className="space-y-1">
               <div className="flex items-center justify-between gap-2 text-[11.5px]">
-                <span className="truncate font-medium text-body">{row.label}</span>
-                <span className="shrink-0 font-bold tabular-nums" style={{ color: row.color }}>
+                <span
+                  className={cn(
+                    "truncate",
+                    isPeak ? "font-semibold text-strong" : "font-medium text-body",
+                  )}
+                >
+                  {row.label}
+                </span>
+                <span
+                  className="shrink-0 font-bold tabular-nums"
+                  style={{ color: isPeak ? "var(--accent-soft)" : row.color }}
+                >
                   {clamped}%
                 </span>
               </div>
               <div className="relative h-2.5 w-full rounded-full bg-raised">
                 <div
-                  className="h-full rounded-full transition-all"
+                  className={cn(
+                    "h-full rounded-full transition-all",
+                    isPeak && "dashboard-peak-bar",
+                  )}
                   style={{ width: `${clamped}%`, backgroundColor: row.color }}
                 />
                 <span

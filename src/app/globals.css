@@ -226,6 +226,12 @@
   background-color: var(--canvas);
 }
 
+.dashboard-peak-bar {
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--accent-soft) 55%, transparent),
+    0 0 16px 2px color-mix(in oklab, var(--accent) 55%, transparent);
+}
+
 :root[data-theme="dark"] .planning-map .leaflet-tile-pane {
   filter: invert(1) hue-rotate(180deg) brightness(0.62) contrast(1.08) saturate(0.6);
 }
@@ -273,6 +279,14 @@
   background-color: var(--surface);
   border: 1px solid color-mix(in oklab, var(--line) 10%, transparent);
   box-shadow: var(--shadow-card);
+}
+
+.mercury-card.dashboard-peak-card {
+  border-color: color-mix(in oklab, var(--accent-soft) 48%, transparent);
+  box-shadow:
+    var(--shadow-card),
+    0 0 0 1px color-mix(in oklab, var(--accent-soft) 30%, transparent),
+    0 0 38px -10px color-mix(in oklab, var(--accent) 60%, transparent);
 }
 
 .mercury-card-elevated {
