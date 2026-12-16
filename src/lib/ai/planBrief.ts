@@ -14,6 +14,45 @@ import type { PlanRef } from "./assistant";
 
 export type PlanBrief = { title: string; note: string };
 
+const MAX_LISTED_COMPETITORS = 60;
+const MAX_LISTED_DEMAND_POINTS = 15;
+const MAX_LISTED_ONLINE_COMPETITORS = 25;
+
+function nearestFirst<T extends { distanceKm: number }>(items: T[], limit: number): T[] {
+  return [...items].sort((a, b) => a.distanceKm - b.distanceKm).slice(0, limit);
+}
+
+function offlineCompetitorDigest(competitors: ReportRow["scores"]["competitors"]) {
+  return nearestFirst(competitors, MAX_LISTED_COMPETITORS).map((item) => ({
+    nama: item.name?.trim() || "Tanpa nama di OSM",
+    jarak_km: Number(item.distanceKm.toFixed(2)),
+    sumber: item.isManual ? "manual" : "OSM",
+    koordinat: `${item.lat.toFixed(5)}, ${item.lng.toFixed(5)}`,
+  }));
+}
+
+function demandPointDigest(points: ReportRow["scores"]["demandPoints"]) {
+  return nearestFirst(points, MAX_LISTED_DEMAND_POINTS).map((item) => ({
+    nama: item.name?.trim() || "Tanpa nama di OSM",
+    jenis: item.source,
+    jarak_km: Number(item.distanceKm.toFixed(2)),
+  }));
+}
+
+function onlineCompetitorDigest(competitors: OnlineAnalysisResult["competitors"]) {
+  return competitors.slice(0, MAX_LISTED_ONLINE_COMPETITORS).map((item) => ({
+    produk: item.name,
+    toko: item.shopName,
+    platform: item.platform,
+    harga: item.price,
+    terjual_per_bulan: item.monthlySold ?? null,
+    rating: item.rating ?? null,
+    ulasan: item.reviewCount ?? null,
+    sumber: item.isManual ? "manual" : (item.dataSource ?? "marketplace"),
+    link: item.link ?? item.shopUrl ?? null,
+  }));
+}
+
 function adviceDigest(advice: AiAdvice | null | undefined) {
   if (!advice) return undefined;
   return {
@@ -38,6 +77,7 @@ export function buildOfflinePlanBrief(report: ReportRow): PlanBrief {
     simulationResult?: BreakEvenResult;
   };
   const title = report.title?.trim() || CATEGORY_LABELS[category];
+  const sameCategoryCompetitors = scores.competitors.filter((item) => item.category === category);
 
   const note = {
     mode: "usaha offline berbasis lokasi",
@@ -62,6 +102,13 @@ export function buildOfflinePlanBrief(report: ReportRow): PlanBrief {
           permintaan: Number(focus.demand.toFixed(2)),
         }
       : null,
+    daftar_kompetitor_sejenis: {
+      total: sameCategoryCompetitors.length,
+      ditampilkan: Math.min(sameCategoryCompetitors.length, MAX_LISTED_COMPETITORS),
+      urutan: "terdekat dulu",
+      kompetitor: offlineCompetitorDigest(sameCategoryCompetitors),
+    },
+    sumber_permintaan_terdekat: demandPointDigest(scores.demandPoints),
     kategori_alternatif_teratas: ranked.slice(0, 3).map((item) => ({
       kategori: item.name,
       skor: item.score,
@@ -105,6 +152,7 @@ export function buildOnlinePlanBrief(row: OnlinePlanRow): PlanBrief {
     margin_bersih_pct: analysis.netMarginPct,
     harga_pasar: analysis.priceStats,
     jumlah_sampel_kompetitor: analysis.competitors.length,
+    daftar_kompetitor: onlineCompetitorDigest(analysis.competitors),
     simulasi_bep:
       extras.bepInput && extras.bepResult
         ? { input: extras.bepInput, hasil: extras.bepResult }
