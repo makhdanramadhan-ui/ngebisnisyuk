@@ -1,0 +1,354 @@
+﻿.radiusChip {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in oklab, var(--line) 14%, transparent);
+  background: color-mix(in oklab, var(--surface) 82%, transparent);
+  padding: 3px 8px;
+  font-size: 9px;
+  color: var(--muted);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.legend {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in oklab, var(--line) 10%, transparent);
+  background: color-mix(in oklab, var(--surface) 78%, transparent);
+  padding: 5px 8px;
+  font-size: 9px;
+  color: var(--muted);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.legendDot {
+  height: 5px;
+  width: 5px;
+  border-radius: 9999px;
+}
+
+.legendDanger {
+  background: #ef6b7a;
+}
+
+.legendSuccess {
+  background: #31c48d;
+}
+
+.poiAccent {
+  background: #ef6b7a;
+  box-shadow: 0 0 8px rgba(239, 107, 122, 0.7);
+}
+
+.poiSoft {
+  background: #4f7df0;
+  box-shadow: 0 0 8px rgba(79, 125, 240, 0.65);
+}
+
+/* Online */
+.online {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 10px;
+  padding: 6px 8px;
+}
+
+@media (max-width: 639px) {
+  .stageTall.stageTall {
+    aspect-ratio: 16 / 12.5;
+  }
+
+  .online {
+    gap: 6px;
+    padding: 2px 4px;
+  }
+
+  .priceChart {
+    min-height: 56px;
+  }
+}
+
+.productRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: productRise 6s ease-in-out infinite;
+}
+
+.thumb {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  width: 36px;
+  flex: none;
+  border-radius: 10px;
+  border: 1px solid color-mix(in oklab, var(--accent) 35%, transparent);
+  background: color-mix(in oklab, var(--accent) 18%, var(--surface));
+  color: var(--accent-soft);
+}
+
+.productCopy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.productLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.productPrice {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--strong);
+}
+
+.marginChip {
+  flex: none;
+  border-radius: 9999px;
+  border: 1px solid rgba(119, 197, 153, 0.35);
+  background: rgba(24, 133, 84, 0.18);
+  padding: 3px 8px;
+  font-size: 9px;
+  color: #31c48d;
+  animation: chipPop 6s ease-in-out infinite;
+}
+
+.chartHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+  font-size: 9.5px;
+  color: var(--muted);
+}
+
+.chartHead span:last-child {
+  color: var(--muted);
+}
+
+.pauseHit::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 9999px;
+}
+
+.priceChart {
+  display: flex;
+  min-height: 110px;
+  flex: 1;
+  align-items: flex-end;
+  gap: 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in oklab, var(--line) 10%, transparent);
+  background: color-mix(in oklab, var(--surface) 70%, transparent);
+  padding: 10px 12px 8px;
+}
+
+.priceCol {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  height: 100%;
+}
+
+.priceBar {
+  width: 100%;
+  max-width: 44px;
+  border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(180deg, #6e92e0, #4f7df0);
+  transform-origin: bottom;
+  animation: priceGrow 6s ease-in-out infinite;
+}
+
+.priceCol:nth-child(2) .priceBar {
+  background: linear-gradient(180deg, #8f7cf0, #6c5ce0);
+}
+
+.priceCol:nth-child(3) .priceBar {
+  background: linear-gradient(180deg, #31c48d, #1f9f70);
+}
+
+.priceLabel {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 9.5px;
+  color: var(--muted);
+}
+
+.breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.feeRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.feeRow > span:first-child {
+  flex: none;
+  width: 74px;
+}
+
+.feeTrack {
+  display: block;
+  height: 6px;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--chart-track);
+}
+
+.feeFill {
+  display: block;
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #4f7df0, #6e92e0);
+  transform-origin: left;
+  animation: feeGrow 6s ease-in-out infinite;
+}
+
+.netRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  color: var(--body);
+}
+
+.netRow > span:first-child {
+  flex: none;
+  width: 74px;
+}
+
+.netTrack {
+  display: block;
+  height: 6px;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--chart-track);
+}
+
+.netFill {
+  display: block;
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #1f9f70, #31c48d);
+  transform-origin: left;
+  animation: netGrow 6s ease-in-out infinite;
+}
+
+@keyframes productRise {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  14%,
+  86% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes chipPop {
+  0%,
+  16% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  30%,
+  82% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+
+@keyframes priceGrow {
+  0% {
+    transform: scaleY(0.18);
+    opacity: 0.5;
+  }
+  28%,
+  82% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(0.18);
+    opacity: 0.5;
+  }
+}
+
+@keyframes feeGrow {
+  0% {
+    transform: scaleX(0);
+  }
+  36%,
+  82% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes netGrow {
+  0% {
+    transform: scaleX(0);
+  }
+  48%,
+  86% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0);
+  }
+}

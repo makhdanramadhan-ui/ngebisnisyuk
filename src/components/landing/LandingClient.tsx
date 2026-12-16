@@ -8,8 +8,6 @@ import {
   ChevronDown,
   ClipboardCheck,
   MapPin,
-  ShoppingBag,
-  Store,
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -19,6 +17,7 @@ import { cn } from "@/lib/client/format";
 import { tx, useLocale } from "@/lib/client/locale";
 import { FeatureShowcase } from "./FeatureShowcase";
 import { HeroLaptopZoom } from "./HeroLaptopZoom";
+import { ModeShowcase } from "./ModeShowcase";
 import { WarungTransactionScene } from "./WarungTransactionScene";
 
 export function LandingClient() {
@@ -184,75 +183,7 @@ export function LandingClient() {
           <FeatureShowcase isAuthenticated={isAuthenticated} />
 
           {/* Dual Mode Introduction: Offline & Online */}
-          <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="mercury-card rounded-3xl p-6 sm:p-7">
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent/20 text-accent-soft">
-                  <Store className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div>
-                  <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-accent-soft">
-                    {tx(locale, "Mode Usaha Offline", "Offline Business Mode")}
-                  </span>
-                  <h3 className="text-lg font-medium text-strong">
-                    {tx(
-                      locale,
-                      "Pemetaan Lokasi & Persaingan Fisik",
-                      "Location Mapping & Local Competition",
-                    )}
-                  </h3>
-                </div>
-              </div>
-              <p className="mt-3 text-sm leading-relaxed text-muted">
-                {tx(
-                  locale,
-                  "Pilih titik di peta, atur radius 0,5–2 km, lalu evaluasi 32 kategori usaha dari data OpenStreetMap, dan cek daftar izin usaha.",
-                  "Drop a pin on the map, set a 0.5–2 km radius, evaluate 32 business categories from OpenStreetMap data, and review required permits.",
-                )}
-              </p>
-              <Link
-                href="/planning/offline"
-                className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent-soft hover:text-strong"
-              >
-                <span>{tx(locale, "Rancang Usaha Offline", "Plan Offline Business")}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-
-            <div className="mercury-card rounded-3xl p-6 sm:p-7">
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-info/20 text-info">
-                  <ShoppingBag className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div>
-                  <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-info">
-                    {tx(locale, "Mode Usaha Online", "Online Business Mode")}
-                  </span>
-                  <h3 className="text-lg font-medium text-strong">
-                    {tx(
-                      locale,
-                      "Riset Niche Marketplace & Margin Bersih",
-                      "Marketplace Niche & Net Margin Analysis",
-                    )}
-                  </h3>
-                </div>
-              </div>
-              <p className="mt-3 text-sm leading-relaxed text-muted">
-                {tx(
-                  locale,
-                  "Uji ide produk Shopee & Tokopedia, hitung margin bersih setelah potongan admin, biaya packing, dan iklan, bandingkan harga pasar dengan sumber terverifikasi, serta simulasi BEP online.",
-                  "Test Shopee & Tokopedia product ideas, compute net margin after platform fees, packing, and ads, benchmark against verified market prices, and run online BEP simulations.",
-                )}
-              </p>
-              <Link
-                href="/planning/online"
-                className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-info hover:text-strong"
-              >
-                <span>{tx(locale, "Rancang Usaha Online", "Plan Online Business")}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
+          <ModeShowcase />
         </section>
 
         {/* Section 3: Report Contents */}
