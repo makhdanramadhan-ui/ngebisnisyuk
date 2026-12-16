@@ -79,7 +79,7 @@ const MAP_DOTS = [
 
 const CHIP = "rounded-full border border-line/10 bg-raised/70 px-2 py-0.5 text-[10px] text-muted";
 const CARD =
-  "flex min-h-0 flex-col overflow-hidden rounded-2xl border border-line/10 bg-surface p-3 sm:p-4";
+  "flex min-h-0 flex-col overflow-hidden rounded-2xl border border-line/10 bg-surface p-3.5";
 const CARD_TITLE = "truncate text-[12px] font-semibold leading-tight text-strong sm:text-[13px]";
 const CARD_SUB = "mt-0.5 truncate text-[10px] leading-tight text-muted";
 
@@ -135,11 +135,11 @@ function ConicDonut() {
 
   return (
     <div
-      className="grid h-[118px] w-[118px] shrink-0 place-items-center rounded-full"
+      className="grid aspect-square h-full max-h-[118px] w-auto place-items-center rounded-full"
       style={{ background: `conic-gradient(${stops})` }}
     >
-      <div className="grid h-[84px] w-[84px] place-items-center rounded-full bg-surface text-center">
-        <span className="text-[26px] font-semibold leading-none text-strong">58</span>
+      <div className="grid aspect-square h-[72%] place-items-center rounded-full bg-surface text-center">
+        <span className="text-[20px] font-semibold leading-none text-strong">58</span>
         <span className="text-[8px] uppercase tracking-[0.08em] text-muted">Total POI</span>
       </div>
     </div>
@@ -297,64 +297,91 @@ export function LaptopScreenDashboard() {
                 badge="Top #1"
                 badgeTone="accent"
               />
-              <div className="relative grid min-h-0 flex-1 place-items-center py-2">
-                <div className="relative w-full max-w-[300px]">
-                  <svg viewBox="0 0 120 72" className="w-full" aria-hidden="true">
-                    <path
-                      d="M10 64 A50 50 0 0 1 110 64"
-                      fill="none"
-                      stroke="var(--chart-track)"
-                      strokeWidth="9"
-                      strokeLinecap="round"
-                      pathLength={100}
-                    />
-                    <path
-                      d="M10 64 A50 50 0 0 1 110 64"
-                      fill="none"
-                      stroke="var(--accent)"
-                      strokeWidth="9"
-                      strokeLinecap="round"
-                      pathLength={100}
-                      strokeDasharray="78 100"
-                    />
-                    <circle
-                      cx="98.5"
-                      cy="32.1"
-                      r="4.5"
-                      fill="var(--success)"
-                      stroke="var(--surface)"
-                      strokeWidth="2"
-                    />
-                  </svg>
-                  <div className="absolute inset-x-0 bottom-1 text-center">
-                    <p className="text-[38px] font-semibold leading-none text-strong">
-                      78<span className="text-[13px] font-normal text-muted"> /100</span>
-                    </p>
-                    <span className="mt-1 inline-flex rounded-full bg-success/15 px-2.5 py-0.5 text-[10px] font-medium text-success">
-                      {tx(locale, "Layak", "Viable")}
-                    </span>
-                  </div>
-                </div>
+              <div className="mt-1 flex min-h-0 flex-1 items-center justify-center overflow-hidden">
+                <svg
+                  viewBox="0 0 120 76"
+                  preserveAspectRatio="xMidYMid meet"
+                  className="h-full w-full"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M10 64 A50 50 0 0 1 110 64"
+                    fill="none"
+                    stroke="var(--chart-track)"
+                    strokeWidth="9"
+                    strokeLinecap="round"
+                    pathLength={100}
+                  />
+                  <path
+                    d="M10 64 A50 50 0 0 1 110 64"
+                    fill="none"
+                    stroke="var(--accent)"
+                    strokeWidth="9"
+                    strokeLinecap="round"
+                    pathLength={100}
+                    strokeDasharray="78 100"
+                  />
+                  <circle
+                    cx="98.5"
+                    cy="32.1"
+                    r="4.5"
+                    fill="var(--success)"
+                    stroke="var(--surface)"
+                    strokeWidth="2"
+                  />
+                  <text
+                    x="60"
+                    y="47"
+                    textAnchor="middle"
+                    fill="var(--strong)"
+                    fontSize="25"
+                    fontWeight="600"
+                  >
+                    78
+                  </text>
+                  <text x="78" y="47" textAnchor="start" fill="var(--muted)" fontSize="8">
+                    /100
+                  </text>
+                  <rect
+                    x="46"
+                    y="52"
+                    width="28"
+                    height="10"
+                    rx="5"
+                    fill="var(--success)"
+                    fillOpacity="0.16"
+                  />
+                  <text
+                    x="60"
+                    y="59.4"
+                    textAnchor="middle"
+                    fill="var(--success)"
+                    fontSize="6.4"
+                    fontWeight="600"
+                  >
+                    {tx(locale, "Layak", "Viable")}
+                  </text>
+                </svg>
               </div>
-              <div className="hidden shrink-0 rounded-xl border border-line/10 bg-raised/40 p-2.5 sm:block">
-                <p className="text-[10px] text-muted">
+              <div className="mt-1 hidden shrink-0 rounded-lg border border-line/10 bg-raised/40 px-2 py-1.5 sm:block">
+                <p className="text-[9px] text-muted">
                   {tx(locale, "Skor per Radius Jangkauan", "Score per Reach Radius")}
                 </p>
-                <div className="mt-2 grid grid-cols-3 gap-2">
+                <div className="mt-1 grid grid-cols-3 gap-2">
                   {[
-                    { label: "0,5 km", value: 71, height: 30 },
-                    { label: "1,0 km", value: 78, height: 46 },
-                    { label: "2,0 km", value: 66, height: 24 },
+                    { label: "0,5 km", value: 71, height: 12 },
+                    { label: "1,0 km", value: 78, height: 18 },
+                    { label: "2,0 km", value: 66, height: 10 },
                   ].map((item) => (
                     <div key={item.label} className="text-center">
-                      <p className="text-[12px] font-semibold tabular-nums text-strong">
+                      <p className="text-[10px] font-semibold tabular-nums leading-none text-strong">
                         {item.value}
                       </p>
                       <span
-                        className="mx-auto mt-1 block w-10 rounded-sm bg-accent"
+                        className="mx-auto mt-1 block w-8 rounded-sm bg-accent"
                         style={{ height: `${item.height}px` }}
                       />
-                      <p className="mt-1 text-[9px] text-muted">{item.label}</p>
+                      <p className="mt-1 text-[8px] leading-none text-muted">{item.label}</p>
                     </div>
                   ))}
                 </div>
@@ -368,13 +395,13 @@ export function LaptopScreenDashboard() {
                 subtitle={tx(locale, "Skor deterministik 0-100", "Deterministic 0-100 score")}
                 badge="6 Kategori"
               />
-              <div className="mt-3 flex min-h-0 flex-1 flex-col justify-center gap-2 sm:gap-3">
+              <div className="mt-2 flex min-h-0 flex-1 flex-col justify-start gap-1.5 sm:gap-2">
                 {CATEGORY_SCORES.map((item) => (
                   <div key={item.id} className="flex items-center gap-2">
                     <span className="w-[62px] shrink-0 truncate text-[10px] text-body sm:text-[11px]">
                       {tx(locale, item.id, item.en)}
                     </span>
-                    <span className="h-3 flex-1 overflow-hidden rounded-full bg-raised sm:h-4">
+                    <span className="h-3 flex-1 overflow-hidden rounded-full bg-raised sm:h-3.5">
                       <span
                         className="block h-full rounded-full"
                         style={{ width: `${item.score}%`, background: item.color }}
@@ -385,13 +412,6 @@ export function LaptopScreenDashboard() {
                     </span>
                   </div>
                 ))}
-              </div>
-              <div className="mt-2 hidden justify-between pl-[76px] pr-8 text-[8px] text-muted sm:flex">
-                <span>0</span>
-                <span>25</span>
-                <span>50</span>
-                <span>75</span>
-                <span>100</span>
               </div>
             </article>
 
@@ -709,14 +729,14 @@ export function LaptopScreenDashboard() {
                   "Bullet chart vs viability target and AI",
                 )}
               />
-              <div className="mt-3 flex min-h-0 flex-1 flex-col justify-center gap-3 sm:gap-4">
+              <div className="mt-1.5 flex min-h-0 flex-1 flex-col justify-start gap-1.5">
                 {READINESS.map((item) => (
                   <div key={item.id}>
                     <div className="flex items-center justify-between text-[10px]">
                       <span className="truncate text-body">{tx(locale, item.id, item.en)}</span>
                       <span className="font-semibold tabular-nums text-strong">{item.pct}%</span>
                     </div>
-                    <span className="mt-1 block h-2 overflow-hidden rounded-full bg-raised">
+                    <span className="mt-0.5 block h-1.5 overflow-hidden rounded-full bg-raised">
                       <span
                         className="block h-full rounded-full"
                         style={{ width: `${item.pct}%`, background: item.color }}
@@ -725,8 +745,8 @@ export function LaptopScreenDashboard() {
                   </div>
                 ))}
               </div>
-              <div className="mt-2 hidden shrink-0 items-center gap-2 rounded-xl border border-line/10 bg-raised px-3 py-2.5 text-[10px] text-body sm:flex">
-                <Sparkles className="h-4 w-4 shrink-0 text-accent-soft" aria-hidden="true" />
+              <div className="mt-1.5 hidden shrink-0 items-center gap-1.5 rounded-lg border border-line/10 bg-raised px-2 py-1.5 text-[9px] text-body sm:flex">
+                <Sparkles className="h-3.5 w-3.5 shrink-0 text-accent-soft" aria-hidden="true" />
                 <span>
                   {tx(
                     locale,

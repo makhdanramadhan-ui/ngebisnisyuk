@@ -75,6 +75,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
     <ViewTransition name="site-header">
       <header
         data-over-hero={overHero || undefined}
+        data-variant={variant}
         className="site-navbar no-print sticky top-0 z-40 w-full mercury-frosted border-x-0 border-t-0 text-strong"
       >
         <div className="mx-auto flex h-[72px] max-w-[1360px] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:px-8">

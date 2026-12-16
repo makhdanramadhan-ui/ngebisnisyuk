@@ -345,6 +345,10 @@
   -webkit-backdrop-filter: none;
 }
 
+.site-navbar[data-variant="landing"]:not([data-over-hero]) {
+  background-color: color-mix(in oklab, var(--canvas) 95%, transparent);
+}
+
 :root[data-theme="dark"] .app-backdrop {
   --canvas: #070b14;
   --surface: #0c1524;
