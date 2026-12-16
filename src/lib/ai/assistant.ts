@@ -54,6 +54,7 @@ App features you can explain:
 Mandatory rules:
 1. You already know the user's plan from "Plan note". Answer about that plan directly; never ask the user to repeat data that is in the note. The note lists competitors by name (nearest first) with distance and source; use those names when asked, and if "total" exceeds "ditampilkan" say the rest are on the app's competitor map.
 2. Never invent numbers. Plan-specific numbers may only come from "Plan note" or "Earlier conversation summary"; otherwise explain how to calculate or point to the app feature.
+2a. The "Plan note" attached to the latest user message is refreshed every turn and is the source of truth. If an earlier reply in this conversation said some data was unavailable but it is in the note now, correct that and use the note.
 3. Reply in clear, friendly, practical English with short bullet points when helpful.
 4. Permit, tax, and financial guidance is general information, not formal legal or financial advice.
 5. Politely decline requests unrelated to business, MSMEs, or using this app.`;
@@ -67,27 +68,17 @@ Fitur aplikasi yang bisa kamu jelaskan:
 Aturan wajib:
 1. Kamu sudah tahu rencana pengguna dari "Catatan rencana". Jawab langsung tentang rencana itu; jangan meminta pengguna mengulang data yang sudah ada di catatan. Catatan memuat daftar nama kompetitor (terdekat dulu) beserta jarak dan sumbernya; sebutkan nama-nama itu bila ditanya, dan bila "total" lebih besar dari "ditampilkan" bilang sisanya bisa dilihat di peta kompetitor aplikasi.
 2. Jangan mengarang angka. Angka spesifik rencana hanya boleh diambil dari "Catatan rencana" atau "Ringkasan percakapan sebelumnya"; selain itu jelaskan cara menghitung atau arahkan ke fitur aplikasi.
+2a. "Catatan rencana" yang dilampirkan di pesan terakhir pengguna diperbarui setiap giliran dan menjadi sumber kebenaran. Jika jawabanmu sebelumnya di percakapan ini bilang suatu data tidak tersedia tetapi sekarang ada di catatan, koreksi dan pakai data dari catatan.
 3. Jawab dalam bahasa Indonesia yang ramah, ringkas, dan praktis. Gunakan poin-poin pendek bila membantu.
 4. Saran izin, pajak, dan keuangan bersifat panduan umum, bukan nasihat hukum atau keuangan resmi; sarankan cek ke instansi terkait.
 5. Tolak dengan sopan permintaan di luar topik bisnis, UMKM, atau penggunaan aplikasi ini.`;
 }
 
-export function buildSystemInstruction(options: {
-  locale: AssistantLocale;
-  planNote: string;
-  summary: string;
-}): string {
-  const en = options.locale === "en";
-  const parts = [
-    getSystemPrompt(options.locale),
-    `${en ? "Plan note (JSON)" : "Catatan rencana (JSON)"}: ${options.planNote}`,
-  ];
-  if (options.summary) {
-    parts.push(
-      `${en ? "Earlier conversation summary" : "Ringkasan percakapan sebelumnya"}:\n${options.summary}`,
-    );
-  }
-  return parts.join("\n\n");
+function buildSystemInstruction(locale: AssistantLocale, summary: string): string {
+  if (!summary) return getSystemPrompt(locale);
+  const heading =
+    locale === "en" ? "Earlier conversation summary" : "Ringkasan percakapan sebelumnya";
+  return `${getSystemPrompt(locale)}\n\n${heading}:\n${summary}`;
 }
 
 export function liveMessages(session: AssistantSession): ChatTurn[] {
@@ -112,8 +103,8 @@ function summaryPrompt(locale: AssistantLocale, previous: string, turns: ChatTur
     .join("\n");
   const instruction =
     locale === "en"
-      ? "Merge the previous memory and the new conversation into one compact memory note (max 12 bullet points, under 1500 characters). Keep decisions, numbers the user stated, preferences, constraints, and open questions. Write in English. Output only the bullet points."
-      : "Gabungkan memori sebelumnya dan percakapan baru menjadi satu catatan memori ringkas (maks 12 poin, di bawah 1500 karakter). Simpan keputusan, angka yang disebut pengguna, preferensi, batasan, dan pertanyaan yang belum terjawab. Tulis dalam bahasa Indonesia. Keluarkan hanya poin-poinnya.";
+      ? "Merge the previous memory and the new conversation into one compact memory note (max 12 bullet points, under 1500 characters). Keep decisions, numbers the user stated, preferences, constraints, and open questions. Do not record claims that some app data is unavailable; the plan data is supplied fresh every turn. Write in English. Output only the bullet points."
+      : "Gabungkan memori sebelumnya dan percakapan baru menjadi satu catatan memori ringkas (maks 12 poin, di bawah 1500 karakter). Simpan keputusan, angka yang disebut pengguna, preferensi, batasan, dan pertanyaan yang belum terjawab. Jangan mencatat klaim bahwa suatu data aplikasi tidak tersedia; data rencana selalu dikirim ulang setiap giliran. Tulis dalam bahasa Indonesia. Keluarkan hanya poin-poinnya.";
   return `${instruction}\n\n${locale === "en" ? "Previous memory" : "Memori sebelumnya"}:\n${previous || "-"}\n\n${locale === "en" ? "New conversation" : "Percakapan baru"}:\n${transcript}`;
 }
 
@@ -160,18 +151,21 @@ export async function runAssistantTurn(options: {
   locale: AssistantLocale;
 }): Promise<AssistantTurnResult> {
   const { session, locale } = options;
-  const system = buildSystemInstruction({
-    locale,
-    planNote: options.planNote,
-    summary: session.summary,
-  });
+  const system = buildSystemInstruction(locale, session.summary);
   const userTurn: ChatTurn = { role: "user", content: options.message };
+  const promptTurn: ChatTurn = {
+    role: "user",
+    content:
+      locale === "en"
+        ? `Plan note (JSON, current):\n${options.planNote}\n\nQuestion:\n${options.message}`
+        : `Catatan rencana (JSON, terbaru):\n${options.planNote}\n\nPertanyaan:\n${options.message}`,
+  };
 
   const outcome = await withProviderFallback(async (provider) => {
     const text = stripReasoning(
       await provider.complete({
         system,
-        messages: [...liveMessages(session), userTurn],
+        messages: [...liveMessages(session), promptTurn],
         temperature: 0.4,
         maxTokens: MAX_REPLY_TOKENS,
       }),

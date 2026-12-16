@@ -98,13 +98,13 @@ describe("runAssistantTurn", () => {
 
     expect(result.available && result.reply).toBe("Skor kafe Anda 26.");
     const sent = mockGroqCreate.mock.calls[0]?.[0].messages;
-    expect(sent[0].content).toContain(planNote);
     expect(sent[0].content).toContain("Pengguna punya modal 20 juta");
-    expect(sent.slice(1).map((m: { content: string }) => m.content)).toEqual([
+    expect(sent.slice(1, 3).map((m: { content: string }) => m.content)).toEqual([
       "pesan 0",
       "pesan 1",
-      "Berapa skor saya?",
     ]);
+    expect(sent[3].content).toContain(planNote);
+    expect(sent[3].content).toContain("Berapa skor saya?");
     expect(result.available && result.session.messages.map((m) => m.content)).toEqual([
       "pesan 0",
       "pesan 1",
