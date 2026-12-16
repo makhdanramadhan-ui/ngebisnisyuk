@@ -1,172 +1,202 @@
-import { GoogleGenAI } from "@google/genai";
-import Groq from "groq-sdk";
 import { z } from "zod";
 import { CATEGORY_DEFINITIONS } from "@/lib/scoring/constants";
-import type { ScoringResult } from "@/lib/scoring/types";
+import {
+  stripReasoning,
+  withProviderFallback,
+  type AiProviderName,
+  type ChatTurn,
+} from "./providers";
 
-export const AssistantMessageSchema = z.object({
-  role: z.enum(["user", "assistant"]),
-  content: z.string().trim().min(1).max(2000),
+export const PlanRefSchema = z.object({
+  type: z.enum(["offline", "online"]),
+  id: z.string().trim().min(1).max(64),
 });
 
-export const AssistantBodySchema = z.object({
-  messages: z
-    .array(AssistantMessageSchema)
-    .min(1)
-    .max(12)
-    .refine((messages) => messages.at(-1)?.role === "user", "Pesan terakhir harus dari pengguna"),
-  context: z
-    .object({
-      page: z.string().trim().max(200).optional(),
-      reportId: z.string().trim().max(64).optional(),
-      locale: z.enum(["id", "en"]).optional(),
-    })
-    .optional(),
+export const AssistantRequestSchema = z.object({
+  message: z.string().trim().min(1).max(2000),
+  context: z.object({
+    plan: PlanRefSchema,
+    locale: z.enum(["id", "en"]).optional(),
+  }),
 });
 
-export type AssistantMessage = z.infer<typeof AssistantMessageSchema>;
+export type PlanRef = z.infer<typeof PlanRefSchema>;
+export type AssistantLocale = "id" | "en";
 
-export type AssistantReply =
-  | { available: true; provider: "groq" | "gemini"; reply: string }
-  | { available: false; provider: null; reply: null; error: string };
+export type StoredMessage = ChatTurn & { at: string };
+
+export type AssistantSession = {
+  messages: StoredMessage[];
+  summary: string;
+  compactedCount: number;
+};
+
+export type AssistantTurnResult =
+  | { available: true; provider: AiProviderName; reply: string; session: AssistantSession }
+  | { available: false; error: string };
+
+export const COMPACT_TRIGGER = 16;
+export const KEEP_LIVE = 6;
+export const MAX_STORED_MESSAGES = 200;
+const SUMMARY_MAX_CHARS = 3000;
+const MAX_REPLY_TOKENS = 700;
+const MAX_SUMMARY_TOKENS = 600;
 
 const CATEGORY_LIST = CATEGORY_DEFINITIONS.map((definition) => definition.label).join(", ");
 
-function getSystemPrompt(locale: "id" | "en"): string {
+function getSystemPrompt(locale: AssistantLocale): string {
   if (locale === "en") {
-    return `You are "Ngebisnisyuk Assistant", an AI helper for Indonesian MSME founders in the Ngebisnisyuk! app.
+    return `You are "Ngebisnisyuk Assistant", the personal AI advisor for one specific business plan in the Ngebisnisyuk! app for Indonesian MSME founders.
 App features you can explain:
-- Offline Business Mode: pick a business category (${CATEGORY_LIST}), pick a map pin and radius (0.5/1/2 km). The app computes opportunity scores from OpenStreetMap demand vs competitors.
-- Capital & break-even (BEP) simulation, AI strategy advisor, business permit checklist (NIB via OSS-RBA, halal, PIRT, and category-specific permits).
+- Offline Business Mode: pick a business category (${CATEGORY_LIST}), a map pin and radius (0.5/1/2 km). The app scores opportunity from OpenStreetMap demand vs same-category competitors.
+- Capital & break-even (BEP) simulation, business permit checklist (NIB via OSS-RBA, halal, PIRT, and category-specific permits).
 - Online Business Mode: marketplace niche analysis (Shopee/Tokopedia), net margin after platform fee and ads, and online BEP.
-- Account-scoped saved plans and revocable public share links.
 Mandatory rules:
-1. Reply in clear, friendly, practical English. Use short bullet points when helpful.
-2. Never invent numbers. Location-specific numbers may only come from "Konteks laporan" if provided; otherwise explain how to calculate or guide the user to the app feature.
-3. Permit, tax, and financial guidance is general information, not formal legal or financial advice.
-4. Politely decline requests unrelated to business, MSMEs, or using this app.`;
+1. You already know the user's plan from "Plan note". Answer about that plan directly; never ask the user to repeat data that is in the note.
+2. Never invent numbers. Plan-specific numbers may only come from "Plan note" or "Earlier conversation summary"; otherwise explain how to calculate or point to the app feature.
+3. Reply in clear, friendly, practical English with short bullet points when helpful.
+4. Permit, tax, and financial guidance is general information, not formal legal or financial advice.
+5. Politely decline requests unrelated to business, MSMEs, or using this app.`;
   }
 
-  return `Kamu adalah "Asisten Ngebisnisyuk", asisten AI untuk calon pelaku UMKM di Indonesia di aplikasi Ngebisnisyuk!.
+  return `Kamu adalah "Asisten Ngebisnisyuk", penasihat AI pribadi untuk satu rencana usaha tertentu milik pengguna di aplikasi Ngebisnisyuk!.
 Fitur aplikasi yang bisa kamu jelaskan:
-- Mode Usaha Offline: pilih jenis usaha (${CATEGORY_LIST}), pilih titik lokasi di peta dan radius 0,5/1/2 km. Aplikasi menghitung skor peluang dari data OpenStreetMap: permintaan (kampus, sekolah, kantor, permukiman, faskes, transportasi) dibanding jumlah kompetitor.
-- Simulasi modal dan balik modal (BEP), saran strategi AI, checklist izin usaha (NIB lewat OSS-RBA, halal, PIRT, dan izin khusus per jenis usaha).
+- Mode Usaha Offline: pilih jenis usaha (${CATEGORY_LIST}), titik lokasi di peta dan radius 0,5/1/2 km. Skor peluang dihitung dari permintaan OpenStreetMap (kampus, sekolah, kantor, permukiman, faskes, transportasi) dibanding kompetitor sejenis.
+- Simulasi modal dan balik modal (BEP), checklist izin usaha (NIB lewat OSS-RBA, halal, PIRT, dan izin khusus per jenis usaha).
 - Mode Usaha Online: analisis niche marketplace (Shopee/Tokopedia), margin setelah potongan admin dan iklan, serta BEP online.
-- Riwayat laporan tersimpan di akun setelah login dengan Google.
 Aturan wajib:
-1. Jawab dalam bahasa Indonesia yang ramah, ringkas, dan praktis. Gunakan poin-poin pendek bila membantu.
-2. Jangan mengarang angka. Angka spesifik lokasi hanya boleh diambil dari "Konteks laporan" jika tersedia; selain itu jelaskan cara menghitung atau arahkan pengguna memakai fitur aplikasi.
-3. Saran izin, pajak, dan keuangan bersifat panduan umum, bukan nasihat hukum atau keuangan resmi; sarankan cek ke instansi terkait untuk kepastian.
-4. Tolak dengan sopan permintaan di luar topik bisnis, UMKM, atau penggunaan aplikasi ini.`;
+1. Kamu sudah tahu rencana pengguna dari "Catatan rencana". Jawab langsung tentang rencana itu; jangan meminta pengguna mengulang data yang sudah ada di catatan.
+2. Jangan mengarang angka. Angka spesifik rencana hanya boleh diambil dari "Catatan rencana" atau "Ringkasan percakapan sebelumnya"; selain itu jelaskan cara menghitung atau arahkan ke fitur aplikasi.
+3. Jawab dalam bahasa Indonesia yang ramah, ringkas, dan praktis. Gunakan poin-poin pendek bila membantu.
+4. Saran izin, pajak, dan keuangan bersifat panduan umum, bukan nasihat hukum atau keuangan resmi; sarankan cek ke instansi terkait.
+5. Tolak dengan sopan permintaan di luar topik bisnis, UMKM, atau penggunaan aplikasi ini.`;
 }
 
-const MAX_REPLY_TOKENS = 700;
-
-export function buildReportContext(address: string | null, scores: ScoringResult): string {
-  const categories = [...scores.categories]
-    .sort((a, b) => b.competitorCount - a.competitorCount)
-    .map((category) => ({
-      kategori: category.name,
-      skor: category.score,
-      label: category.label,
-      jumlah_kompetitor: category.competitorCount,
-      permintaan: Number(category.demand.toFixed(2)),
-    }));
-
-  return JSON.stringify({
-    lokasi: address ?? `${scores.point.lat.toFixed(4)}, ${scores.point.lng.toFixed(4)}`,
-    radius_km: scores.radiusKm,
-    keyakinan_data: scores.confidence.level,
-    total_usaha_terdeteksi: scores.totalBusinesses,
-    kategori_urut_jumlah_kompetitor: categories,
-  });
-}
-
-function buildSystemInstruction(
-  locale: "id" | "en",
-  page?: string,
-  reportContext?: string,
-): string {
-  const parts = [getSystemPrompt(locale)];
-  if (page) {
+export function buildSystemInstruction(options: {
+  locale: AssistantLocale;
+  planNote: string;
+  summary: string;
+}): string {
+  const en = options.locale === "en";
+  const parts = [
+    getSystemPrompt(options.locale),
+    `${en ? "Plan note (JSON)" : "Catatan rencana (JSON)"}: ${options.planNote}`,
+  ];
+  if (options.summary) {
     parts.push(
-      locale === "en"
-        ? `Active page: ${page}`
-        : `Halaman yang sedang dibuka pengguna: ${page}`,
-    );
-  }
-  if (reportContext) {
-    parts.push(
-      locale === "en"
-        ? `Report context (JSON): ${reportContext}`
-        : `Konteks laporan (JSON): ${reportContext}`,
+      `${en ? "Earlier conversation summary" : "Ringkasan percakapan sebelumnya"}:\n${options.summary}`,
     );
   }
   return parts.join("\n\n");
 }
 
-async function askGroq(system: string, messages: AssistantMessage[]): Promise<string> {
-  const client = new Groq({ apiKey: process.env.GROQ_API_KEY });
-  const completion = await client.chat.completions.create({
-    model: process.env.GROQ_MODEL ?? "qwen/qwen3.8-27b",
-    temperature: 0.4,
-    max_tokens: MAX_REPLY_TOKENS,
-    messages: [{ role: "system", content: system }, ...messages],
-  });
-  const text = completion.choices[0]?.message?.content?.trim();
-  if (!text) throw new Error("Empty Groq response");
-  return text;
+export function liveMessages(session: AssistantSession): ChatTurn[] {
+  return session.messages
+    .slice(session.compactedCount)
+    .map(({ role, content }) => ({ role, content }));
 }
 
-async function askGemini(system: string, messages: AssistantMessage[]): Promise<string> {
-  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-  const response = await ai.models.generateContent({
-    model: process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite",
-    contents: messages.map((message) => ({
-      role: message.role === "assistant" ? "model" : "user",
-      parts: [{ text: message.content }],
-    })),
-    config: { systemInstruction: system, temperature: 0.4, maxOutputTokens: MAX_REPLY_TOKENS },
-  });
-  const text = response.text?.trim();
-  if (!text) throw new Error("Empty Gemini response");
-  return text;
+export function trimStoredHistory(session: AssistantSession): AssistantSession {
+  const overflow = session.messages.length - MAX_STORED_MESSAGES;
+  if (overflow <= 0) return session;
+  return {
+    ...session,
+    messages: session.messages.slice(overflow),
+    compactedCount: Math.max(0, session.compactedCount - overflow),
+  };
 }
 
-export async function generateAssistantReply(
-  messages: AssistantMessage[],
-  options: { page?: string; reportContext?: string; locale?: "id" | "en" } = {},
-): Promise<AssistantReply> {
-  const system = buildSystemInstruction(
-    options.locale ?? "id",
-    options.page,
-    options.reportContext,
-  );
-  const providers = [
-    { name: "groq" as const, configured: Boolean(process.env.GROQ_API_KEY), ask: askGroq },
-    { name: "gemini" as const, configured: Boolean(process.env.GEMINI_API_KEY), ask: askGemini },
-  ];
-  const errors: string[] = [];
+function summaryPrompt(locale: AssistantLocale, previous: string, turns: ChatTurn[]): string {
+  const transcript = turns
+    .map((turn) => `${turn.role === "user" ? "Pengguna" : "Asisten"}: ${turn.content}`)
+    .join("\n");
+  const instruction =
+    locale === "en"
+      ? "Merge the previous memory and the new conversation into one compact memory note (max 12 bullet points, under 1500 characters). Keep decisions, numbers the user stated, preferences, constraints, and open questions. Write in English. Output only the bullet points."
+      : "Gabungkan memori sebelumnya dan percakapan baru menjadi satu catatan memori ringkas (maks 12 poin, di bawah 1500 karakter). Simpan keputusan, angka yang disebut pengguna, preferensi, batasan, dan pertanyaan yang belum terjawab. Tulis dalam bahasa Indonesia. Keluarkan hanya poin-poinnya.";
+  return `${instruction}\n\n${locale === "en" ? "Previous memory" : "Memori sebelumnya"}:\n${previous || "-"}\n\n${locale === "en" ? "New conversation" : "Percakapan baru"}:\n${transcript}`;
+}
 
-  for (const provider of providers) {
-    if (!provider.configured) {
-      errors.push(`${provider.name}: API key not configured`);
-      continue;
-    }
-    try {
-      const raw = await provider.ask(system, messages);
-      const cleaned = raw.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
-      if (!cleaned) throw new Error(`Empty ${provider.name} response`);
-      return { available: true, provider: provider.name, reply: cleaned };
-    } catch (error) {
-      errors.push(`${provider.name}: ${error instanceof Error ? error.message : String(error)}`);
-    }
-  }
+async function compactSession(
+  session: AssistantSession,
+  locale: AssistantLocale,
+): Promise<AssistantSession> {
+  const live = session.messages.length - session.compactedCount;
+  if (live <= COMPACT_TRIGGER) return session;
+
+  const foldCount = live - KEEP_LIVE;
+  const folded = session.messages
+    .slice(session.compactedCount, session.compactedCount + foldCount)
+    .map(({ role, content }) => ({ role, content }));
+
+  const outcome = await withProviderFallback(async (provider) => {
+    const text = stripReasoning(
+      await provider.complete({
+        system:
+          locale === "en"
+            ? "You compress chat history into durable memory notes."
+            : "Kamu meringkas riwayat obrolan menjadi catatan memori yang tahan lama.",
+        messages: [{ role: "user", content: summaryPrompt(locale, session.summary, folded) }],
+        temperature: 0.2,
+        maxTokens: MAX_SUMMARY_TOKENS,
+      }),
+    );
+    if (!text) throw new Error(`Empty ${provider.label} summary`);
+    return text;
+  });
+
+  if (!outcome.ok) return session;
+  return {
+    ...session,
+    summary: outcome.value.slice(0, SUMMARY_MAX_CHARS),
+    compactedCount: session.compactedCount + foldCount,
+  };
+}
+
+export async function runAssistantTurn(options: {
+  session: AssistantSession;
+  planNote: string;
+  message: string;
+  locale: AssistantLocale;
+}): Promise<AssistantTurnResult> {
+  const { session, locale } = options;
+  const system = buildSystemInstruction({
+    locale,
+    planNote: options.planNote,
+    summary: session.summary,
+  });
+  const userTurn: ChatTurn = { role: "user", content: options.message };
+
+  const outcome = await withProviderFallback(async (provider) => {
+    const text = stripReasoning(
+      await provider.complete({
+        system,
+        messages: [...liveMessages(session), userTurn],
+        temperature: 0.4,
+        maxTokens: MAX_REPLY_TOKENS,
+      }),
+    );
+    if (!text) throw new Error(`Empty ${provider.label} response`);
+    return text;
+  });
+
+  if (!outcome.ok) return { available: false, error: outcome.error };
+
+  const at = new Date().toISOString();
+  const appended: AssistantSession = {
+    ...session,
+    messages: [
+      ...session.messages,
+      { ...userTurn, at },
+      { role: "assistant", content: outcome.value, at },
+    ],
+  };
+  const compacted = await compactSession(appended, locale);
 
   return {
-    available: false,
-    provider: null,
-    reply: null,
-    error: errors.join("; "),
+    available: true,
+    provider: outcome.provider,
+    reply: outcome.value,
+    session: trimStoredHistory(compacted),
   };
 }

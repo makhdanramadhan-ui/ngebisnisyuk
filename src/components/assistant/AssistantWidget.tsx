@@ -1,63 +1,44 @@
 "use client";
 
-import { Bot, Loader2, MessageCircle, RotateCcw, Send, X } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Bot, Brain, Loader2, MessageCircle, RotateCcw, Send, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { ApiClientError, askAssistant, type AssistantChatMessage } from "@/lib/client/api";
+import {
+  ApiClientError,
+  askAssistant,
+  fetchAssistantSession,
+  resetAssistantSession,
+  type AssistantChatMessage,
+  type AssistantPlanRef,
+  type AssistantSessionView,
+} from "@/lib/client/api";
 import { cn } from "@/lib/client/format";
 import { tx, useLocale } from "@/lib/client/locale";
 import { AssistantMessageText } from "./AssistantMessageText";
 
-const STORAGE_KEY = "ngebisnisyuk:assistant";
-const MAX_HISTORY = 12;
-
 const STARTER_QUESTIONS_BY_LOCALE = {
   id: [
-    "Usaha apa yang cocok dengan modal 10 juta?",
-    "Bagaimana skor peluang lokasi dihitung?",
-    "Izin apa saja yang perlu disiapkan untuk usaha kuliner?",
-    "Apa bedanya mode usaha offline dan online?",
+    "Apa langkah pertama yang paling penting untuk rencana ini?",
+    "Bagaimana peluang dan risiko lokasi atau niche saya?",
+    "Berapa target penjualan agar cepat balik modal?",
+    "Izin apa saja yang harus saya siapkan?",
   ],
   en: [
-    "What business fits a 10 million IDR budget?",
-    "How is the location opportunity score calculated?",
-    "What permits are needed for a culinary business?",
-    "What is the difference between offline and online mode?",
+    "What is the most important first step for this plan?",
+    "What are the opportunities and risks of my location or niche?",
+    "What sales target gets me to break-even faster?",
+    "Which permits should I prepare?",
   ],
 };
 
-const PAGE_LABELS: Record<string, string> = {
-  "/": "Beranda",
-  "/planning": "Pilihan mode perencanaan usaha",
-  "/planning/offline": "Perencanaan usaha offline berbasis peta",
-  "/planning/online": "Perencanaan usaha online berbasis marketplace",
-  "/dashboard": "Dashboard perencanaan usaha",
-  "/masuk": "Halaman masuk",
-  "/daftar": "Halaman daftar",
-  "/privasi": "Kebijakan privasi",
-  "/ketentuan": "Syarat dan ketentuan",
-};
-
-function readStoredMessages(): AssistantChatMessage[] {
-  try {
-    const parsed: unknown = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "[]");
-    return Array.isArray(parsed) ? (parsed as AssistantChatMessage[]) : [];
-  } catch {
-    return [];
-  }
-}
-
 type AssistantWidgetProps = {
-  reportId?: string;
+  plan: AssistantPlanRef;
 };
 
-export function AssistantWidget({ reportId: activeReportId }: AssistantWidgetProps = {}) {
-  const pathname = usePathname();
+export function AssistantWidget({ plan }: AssistantWidgetProps) {
   const { locale } = useLocale();
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<AssistantChatMessage[]>(() =>
-    typeof window === "undefined" ? [] : readStoredMessages(),
-  );
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,27 +46,40 @@ export function AssistantWidget({ reportId: activeReportId }: AssistantWidgetPro
   const scrollRef = useRef<HTMLDivElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
 
-  const isOnlineReport = pathname.startsWith("/laporan/online/");
-  const reportId =
-    activeReportId ?? (isOnlineReport ? undefined : pathname.match(/^\/laporan\/([^/]+)/)?.[1]);
-  const page = isOnlineReport
-    ? "Laporan analisis usaha online"
-    : reportId && pathname.startsWith("/laporan/")
-      ? "Laporan analisis lokasi"
-      : (PAGE_LABELS[pathname] ?? pathname);
+  const queryKey = ["assistant-session", plan.type, plan.id] as const;
+  const sessionQuery = useQuery({
+    queryKey,
+    queryFn: () => fetchAssistantSession(plan),
+    enabled: open,
+    staleTime: Infinity,
+    retry: false,
+  });
+  const messages = sessionQuery.data?.messages ?? [];
+  const loadError =
+    sessionQuery.error instanceof ApiClientError ? sessionQuery.error.message : null;
 
   useEffect(() => {
-    try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
-    } catch {
-      // Ignore storage quota or private-mode errors
-    }
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [messages, pending]);
+  }, [messages.length, pending]);
 
   useEffect(() => {
     if (open) inputRef.current?.focus();
   }, [open]);
+
+  function updateSession(
+    update: (current: AssistantChatMessage[]) => AssistantChatMessage[],
+    hasMemory?: boolean,
+  ) {
+    queryClient.setQueryData<AssistantSessionView>(queryKey, (current) =>
+      current
+        ? {
+            ...current,
+            messages: update(current.messages),
+            hasMemory: hasMemory ?? current.hasMemory,
+          }
+        : current,
+    );
+  }
 
   function close() {
     setOpen(false);
@@ -94,18 +88,19 @@ export function AssistantWidget({ reportId: activeReportId }: AssistantWidgetPro
 
   async function send(text: string) {
     const content = text.trim();
-    if (!content || pending) return;
+    if (!content || pending || !sessionQuery.data) return;
 
-    const nextMessages = [...messages, { role: "user" as const, content }];
-    setMessages(nextMessages);
+    updateSession((current) => [...current, { role: "user", content }]);
     setDraft("");
     setError(null);
     setPending(true);
 
     try {
-      const { reply } = await askAssistant(nextMessages.slice(-MAX_HISTORY), { page, reportId });
-      setMessages((current) => [...current, { role: "assistant", content: reply }]);
+      const { reply, hasMemory } = await askAssistant(content, plan);
+      updateSession((current) => [...current, { role: "assistant", content: reply }], hasMemory);
     } catch (err) {
+      updateSession((current) => current.slice(0, -1));
+      setDraft(content);
       setError(
         err instanceof ApiClientError
           ? err.message
@@ -132,9 +127,18 @@ export function AssistantWidget({ reportId: activeReportId }: AssistantWidgetPro
     }
   }
 
-  function resetChat() {
-    setMessages([]);
+  async function resetChat() {
     setError(null);
+    try {
+      await resetAssistantSession(plan);
+      updateSession(() => [], false);
+    } catch (err) {
+      setError(
+        err instanceof ApiClientError
+          ? err.message
+          : tx(locale, "Gagal mereset percakapan.", "Failed to reset the conversation."),
+      );
+    }
     inputRef.current?.focus();
   }
 
@@ -148,10 +152,15 @@ export function AssistantWidget({ reportId: activeReportId }: AssistantWidgetPro
         className="no-print fixed bottom-5 right-5 z-50 flex h-14 items-center gap-2 rounded-full bg-accent pl-4 pr-5 text-sm font-medium text-white shadow-[0_12px_32px_rgba(82,102,235,0.45)] transition-transform [view-transition-name:assistant-widget] motion-safe:hover:scale-[1.03] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
         <MessageCircle className="h-5 w-5" aria-hidden="true" />
-        <span className="hidden sm:inline">{tx(locale, "Tanya Asisten AI", "Ask AI Assistant")}</span>
+        <span className="hidden sm:inline">
+          {tx(locale, "Tanya Asisten AI", "Ask AI Assistant")}
+        </span>
       </button>
     );
   }
+
+  const planTitle = sessionQuery.data?.planTitle;
+  const hasMemory = sessionQuery.data?.hasMemory ?? false;
 
   return (
     <section
@@ -168,21 +177,28 @@ export function AssistantWidget({ reportId: activeReportId }: AssistantWidgetPro
           <h2 className="text-sm font-medium text-strong">
             {tx(locale, "Asisten AI Ngebisnisyuk", "Ngebisnisyuk AI Assistant")}
           </h2>
-          <p className="truncate text-xs text-muted">
-            {tx(
-              locale,
-              "Tanya soal ide usaha, lokasi, modal, atau izin",
-              "Ask about business ideas, location, capital, or permits",
+          <p className="flex items-center gap-1 truncate text-xs text-muted">
+            {hasMemory && (
+              <Brain
+                className="h-3 w-3 shrink-0 text-accent-soft"
+                aria-label={tx(locale, "Memori percakapan aktif", "Conversation memory active")}
+              />
             )}
+            <span className="truncate">
+              {planTitle
+                ? tx(locale, `Sesi rencana: ${planTitle}`, `Plan session: ${planTitle}`)
+                : tx(locale, "Memuat sesi rencana...", "Loading plan session...")}
+            </span>
           </p>
         </div>
         {messages.length > 0 && (
           <button
             type="button"
-            onClick={resetChat}
+            onClick={() => void resetChat()}
+            disabled={pending}
             aria-label={tx(locale, "Mulai percakapan baru", "Start new conversation")}
             title={tx(locale, "Mulai percakapan baru", "Start new conversation")}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-line/10 hover:text-strong"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-line/10 hover:text-strong disabled:opacity-40"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -202,13 +218,20 @@ export function AssistantWidget({ reportId: activeReportId }: AssistantWidgetPro
         className="flex-1 space-y-3 overflow-y-auto px-4 py-4"
         aria-live="polite"
       >
-        {messages.length === 0 && (
+        {sessionQuery.isLoading && (
+          <div className="inline-flex items-center gap-2 text-sm text-muted">
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            {tx(locale, "Memuat percakapan...", "Loading conversation...")}
+          </div>
+        )}
+
+        {sessionQuery.isSuccess && messages.length === 0 && (
           <div className="space-y-3">
             <p className="text-sm text-muted">
               {tx(
                 locale,
-                "Halo! Saya bisa bantu menjelaskan fitur Ngebisnisyuk!, menimbang ide usaha, dan menyiapkan rencana. Coba salah satu pertanyaan ini:",
-                "Hi! I can explain Ngebisnisyuk! features, evaluate your business idea, and help prepare your plan. Try one of these questions:",
+                "Halo! Saya sudah membaca catatan rencana ini: lokasi atau niche, skor, kompetitor, simulasi BEP, dan izinnya. Tanya apa saja, percakapan ini tersimpan untuk rencana ini.",
+                "Hi! I have already read this plan's notes: location or niche, score, competitors, BEP simulation, and permits. Ask anything; this conversation is saved for this plan.",
               )}
             </p>
             <div className="flex flex-col gap-2">
@@ -251,12 +274,12 @@ export function AssistantWidget({ reportId: activeReportId }: AssistantWidgetPro
           </div>
         )}
 
-        {error && (
+        {(error ?? loadError) && (
           <p
             role="alert"
             className="rounded-2xl border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-sm text-danger"
           >
-            {error}
+            {error ?? loadError}
           </p>
         )}
       </div>
@@ -279,7 +302,7 @@ export function AssistantWidget({ reportId: activeReportId }: AssistantWidgetPro
           />
           <button
             type="submit"
-            disabled={pending || !draft.trim()}
+            disabled={pending || !draft.trim() || !sessionQuery.isSuccess}
             aria-label={tx(locale, "Kirim pertanyaan", "Send question")}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-white disabled:opacity-40"
           >

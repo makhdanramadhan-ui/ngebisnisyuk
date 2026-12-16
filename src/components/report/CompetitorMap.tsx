@@ -6,7 +6,7 @@ import { CATEGORY_META, DEMAND_META } from "@/lib/client/constants";
 import { formatNumber } from "@/lib/client/format";
 import { tx, useLocale } from "@/lib/client/locale";
 import { useRemountKey } from "@/lib/client/useRemountKey";
-import type { BusinessCategory, ScoringResult } from "@/lib/scoring/types";
+import type { ScoringResult } from "@/lib/scoring/types";
 
 export type SelectedCompetitor = ScoringResult["competitors"][number];
 
@@ -15,7 +15,6 @@ type CompetitorMapProps = {
   radiusKm: number;
   competitors: ScoringResult["competitors"];
   demandPoints: ScoringResult["demandPoints"];
-  activeCategories: Set<BusinessCategory>;
   showDemandPoints: boolean;
   pickMode: boolean;
   pickedCoords: { lat: number; lng: number } | null;
@@ -44,7 +43,6 @@ export function CompetitorMap({
   radiusKm,
   competitors,
   demandPoints,
-  activeCategories,
   showDemandPoints,
   pickMode,
   pickedCoords,
@@ -53,7 +51,6 @@ export function CompetitorMap({
 }: CompetitorMapProps) {
   const { locale } = useLocale();
   const zoom = radiusKm <= 0.5 ? 15 : radiusKm <= 1 ? 14 : 13;
-  const visibleCompetitors = competitors.filter((c) => activeCategories.has(c.category));
   const remountKey = useRemountKey();
 
   return (
@@ -151,7 +148,7 @@ export function CompetitorMap({
           })}
 
         {/* Competitor Markers */}
-        {visibleCompetitors.map((comp) => {
+        {competitors.map((comp) => {
           const meta = CATEGORY_META[comp.category];
           return (
             <CircleMarker

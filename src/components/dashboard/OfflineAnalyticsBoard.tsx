@@ -5,15 +5,13 @@ import { AlertTriangle, ExternalLink, Layers, Loader2 } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import type { AiAdvice } from "@/lib/ai/advisor";
 import {
   ApiClientError,
-  fetchPermits,
   fetchReport,
   patchReport,
   type ManualCompetitorItem,
 } from "@/lib/client/api";
-import { BUSINESS_CATEGORIES, CATEGORY_META } from "@/lib/client/constants";
+import { CATEGORY_META } from "@/lib/client/constants";
 import {
   cn,
   formatCompactIdr,
@@ -32,13 +30,11 @@ import {
   updateReportExtras,
 } from "@/lib/client/storage";
 import type { BreakEvenInput, BreakEvenResult } from "@/lib/finance/breakEven";
-import type { BusinessCategory, ScoringResult } from "@/lib/scoring/types";
-import { AiAdvisorPanel } from "@/components/report/AiAdvisorPanel";
+import type { ScoringResult } from "@/lib/scoring/types";
 import { BreakEvenSimulator } from "@/components/report/BreakEvenSimulator";
 import type { SelectedCompetitor } from "@/components/report/CompetitorMap";
 import { ManualCompetitorPanel } from "@/components/report/ManualCompetitorPanel";
 import { SharePlanControl } from "@/components/share/SharePlanControl";
-import { PermitChecklist } from "@/components/report/PermitChecklist";
 import { ScoreChartsAndRanking } from "@/components/report/ScoreChartsAndRanking";
 import { ChartPreviewModal, type ChartSectionTab } from "./ChartPreviewModal";
 import {
@@ -47,7 +43,6 @@ import {
   DonutCompositionChart,
   HorizontalRankingChart,
   RadialScoreGaugeChart,
-  ReadinessAiTallCard,
   SensitivityColumnsChart,
   SpatialRadiusScatterChart,
 } from "./DashboardCharts";
@@ -89,8 +84,7 @@ const ReportPdfDownloadButton = dynamic(
   { ssr: false },
 );
 
-type OfflinePreviewSection =
-  "skor" | "peringkat" | "bep" | "peta" | "komposisi" | "sensitivitas" | "advisor";
+type OfflinePreviewSection = "skor" | "peringkat" | "bep" | "peta" | "komposisi" | "sensitivitas";
 
 const BAR_COLORS = DASHBOARD_CHART_COLORS;
 
@@ -113,7 +107,6 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
     { id: "peta", label: tx(locale, "Peta & +Kompetitor", "Map & +Competitor") },
     { id: "komposisi", label: tx(locale, "Komposisi Pasar POI", "POI Market Composition") },
     { id: "sensitivitas", label: tx(locale, "Sensitivitas Arus Kas", "Cashflow Sensitivity") },
-    { id: "advisor", label: tx(locale, "AI Advisor & Izin", "AI Advisor & Permits") },
   ];
   const queryClient = useQueryClient();
   const { data, isLoading, error } = useQuery({
@@ -125,9 +118,6 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
   const [manualOverride, setManualOverride] = useState<ManualCompetitorItem[] | null>(null);
   const [previewSection, setPreviewSection] = useState<OfflinePreviewSection | null>(null);
 
-  const [activeCategories, setActiveCategories] = useState<Set<BusinessCategory>>(
-    () => new Set(BUSINESS_CATEGORIES),
-  );
   const [showDemandPoints, setShowDemandPoints] = useState(true);
   const [pickMode, setPickMode] = useState(false);
   const [pickedCoords, setPickedCoords] = useState<{ lat: number; lng: number } | null>(null);
@@ -136,24 +126,9 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
   const getExtrasSnapshot = useCallback(() => getReportExtras(reportId), [reportId]);
   const extras = useSyncExternalStore(subscribeStorage, getExtrasSnapshot, getServerReportExtras);
 
-  const [adviceOverride, setAdviceOverride] = useState<{
-    advice: AiAdvice;
-    provider: "groq" | "gemini" | null;
-    cached: boolean;
-  } | null>(null);
-
   const targetCategory = resolveCanonicalCategory(data?.report.businessPlan?.jenis) ?? "kafe";
 
-  const { data: permitsData } = useQuery({
-    queryKey: ["permits", targetCategory],
-    queryFn: () => fetchPermits(targetCategory),
-  });
-
-  const activeAdvice =
-    adviceOverride?.advice ?? extras.simulationAdvice?.advice ?? data?.report.aiAdvice ?? null;
-  const adviceProvider = adviceOverride?.provider ?? extras.simulationAdvice?.provider ?? null;
-  const adviceCached =
-    adviceOverride?.cached ?? (!extras.simulationAdvice && Boolean(data?.report.aiAdvice));
+  const activeAdvice = extras.simulationAdvice?.advice ?? data?.report.aiAdvice ?? null;
 
   useEffect(() => {
     if (!data) return;
@@ -212,29 +187,25 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
     return buildOfflineSensitivityScenarios(extras.simulationInput, locale);
   }, [extras.simulationInput, locale]);
 
+  const targetCompetitors = useMemo(
+    () => scores?.competitors.filter((c) => c.category === targetCategory) ?? [],
+    [scores, targetCategory],
+  );
+
   const spatialPoints = useMemo(() => {
     if (!scores) return [];
     return buildSpatialScatterPoints({
       center: scores.point,
       radiusKm: scores.radiusKm,
-      competitors: scores.competitors,
+      competitors: targetCompetitors,
       demandPoints: scores.demandPoints,
     });
-  }, [scores]);
+  }, [scores, targetCompetitors]);
 
   const donutSegments = useMemo(() => {
     if (!scores) return [];
     return buildOfflineMarketDonut(scores.categories, scores.totalBusinesses, locale);
   }, [scores, locale]);
-
-  function toggleCategoryFilter(cat: BusinessCategory) {
-    setActiveCategories((prev) => {
-      const next = new Set(prev);
-      if (next.has(cat)) next.delete(cat);
-      else next.add(cat);
-      return next;
-    });
-  }
 
   function handleManualCompetitorsUpdated(
     nextScores: ScoringResult,
@@ -243,7 +214,6 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
     setScoresOverride(nextScores);
     setManualOverride(nextManualList);
     setSelectedCompetitor(null);
-    setAdviceOverride(null);
     updateReportExtras(reportId, {
       simulationAdvice: undefined,
     });
@@ -265,38 +235,6 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
         simulationResult: result,
       },
     }).catch(() => {});
-  }
-
-  function handleAdviceReceived(payload: {
-    advice: AiAdvice;
-    provider: "groq" | "gemini" | null;
-    cached: boolean;
-    withSimulation: boolean;
-  }) {
-    setAdviceOverride({
-      advice: payload.advice,
-      provider: payload.provider,
-      cached: payload.cached,
-    });
-
-    if (payload.withSimulation) {
-      updateReportExtras(reportId, {
-        simulationAdvice: {
-          advice: payload.advice,
-          provider: payload.provider,
-          updatedAt: new Date().toISOString(),
-        },
-      });
-    }
-  }
-
-  function handleTogglePermit(key: string, checked: boolean) {
-    updateReportExtras(reportId, {
-      checkedPermits: {
-        ...(extras.checkedPermits ?? {}),
-        [key]: checked,
-      },
-    });
   }
 
   if (isLoading) {
@@ -361,30 +299,9 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
     highlight: cat.category === targetCategory,
   }));
 
-  const permitItems = permitsData?.items ?? [];
-  const checkedPermitsMap = extras.checkedPermits ?? {};
-  const completedPermits = permitItems.filter(
-    (item) => checkedPermitsMap[`${targetCategory}:${item.nama}`],
-  ).length;
-  const permitPct =
-    permitItems.length > 0 ? Math.round((completedPermits / permitItems.length) * 100) : 0;
-
-  const confidencePct =
-    scores.confidence.level === "Tinggi" ? 90 : scores.confidence.level === "Sedang" ? 68 : 38;
-  const demandCoveragePct = Math.min(
-    100,
-    Math.round(((targetCategoryData?.demand ?? 0) / 25) * 100),
-  );
-  const bepHealthPct = extras.simulationResult
-    ? extras.simulationResult.status === "untung"
-      ? 85
-      : extras.simulationResult.status === "impas"
-        ? 55
-        : 25
-    : 20;
-
-  const osmCount = scores.competitors.filter((c) => !c.isManual).length;
-  const manualCount = scores.competitors.filter((c) => c.isManual).length;
+  const targetLabel = CATEGORY_META[targetCategory].label;
+  const osmCount = targetCompetitors.filter((c) => !c.isManual).length;
+  const manualCount = targetCompetitors.length - osmCount;
 
   const sensitivityDisplayGroups = sensitivityScenarios
     ? sensitivityScenarios.map((s) => ({
@@ -451,13 +368,13 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
     peta: {
       title: tx(
         locale,
-        `Peta Persaingan & 3D Spotlight (Radius ${report.radiusKm} km)`,
-        `Competition Map & 3D Spotlight (Radius ${report.radiusKm} km)`,
+        `Peta Kompetitor ${targetLabel} & 3D Spotlight (Radius ${report.radiusKm} km)`,
+        `${targetLabel} Competitor Map & 3D Spotlight (Radius ${report.radiusKm} km)`,
       ),
       subtitle: tx(
         locale,
-        `${scores.totalBusinesses} bisnis terdeteksi (${osmCount} OSM, ${manualCount} Manual)`,
-        `${scores.totalBusinesses} businesses detected (${osmCount} OSM, ${manualCount} Manual)`,
+        `${targetCompetitors.length} kompetitor ${targetLabel} (${osmCount} OSM, ${manualCount} Manual)`,
+        `${targetCompetitors.length} ${targetLabel} competitors (${osmCount} OSM, ${manualCount} Manual)`,
       ),
     },
     komposisi: {
@@ -482,18 +399,6 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
         locale,
         "Perbandingan skenario pesimis, target, dan optimis berdasarkan data BEP Anda",
         "Pessimistic, target, and optimistic scenario comparison based on your BEP data",
-      ),
-    },
-    advisor: {
-      title: tx(
-        locale,
-        "AI Business Advisor & Checklist Izin Usaha",
-        "AI Business Advisor & Business Permit Checklist",
-      ),
-      subtitle: tx(
-        locale,
-        `Strategi berbasis angka terhitung dan persiapan legalitas ${CATEGORY_META[targetCategory].label}`,
-        `Strategy based on calculated numbers and ${CATEGORY_META[targetCategory].label} legal preparation`,
       ),
     },
   };
@@ -702,14 +607,10 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
               <ChartCardButton
                 title={tx(
                   locale,
-                  `Peta Sebaran Radius ${report.radiusKm} km`,
-                  `Radius Distribution Map ${report.radiusKm} km`,
+                  `Peta Kompetitor Radius ${report.radiusKm} km`,
+                  `Competitor Map ${report.radiusKm} km Radius`,
                 )}
-                subtitle={tx(
-                  locale,
-                  `${scores.totalBusinesses} usaha · ${formatNumber(targetCategoryData?.densityPerKm2 ?? 0, 1, locale)}/km²`,
-                  `${scores.totalBusinesses} businesses · ${formatNumber(targetCategoryData?.densityPerKm2 ?? 0, 1, locale)}/km²`,
-                )}
+                subtitle={`${targetCompetitors.length} ${CATEGORY_META[targetCategory].shortLabel} · ${formatNumber(targetCategoryData?.densityPerKm2 ?? 0, 1, locale)}/km²`}
                 onOpen={() => setPreviewSection("peta")}
               >
                 <SpatialRadiusScatterChart
@@ -724,8 +625,8 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
           </div>
         </div>
 
-        {/* RIGHT ZONE (R-Top Donut + R-Bottom Sensitivity + R-Tall AI & Bullet Index) */}
-        <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:col-span-5">
+        {/* RIGHT ZONE (Donut + Sensitivity) */}
+        <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:col-span-5 xl:grid-cols-1">
           {/* R-Top: Market Composition Donut */}
           <div className="min-w-0">
             <ChartCardButton
@@ -745,53 +646,7 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
             </ChartCardButton>
           </div>
 
-          {/* R-Tall: Bullets + AI Advisor (Spans 2 rows on md+) */}
-          <div className="min-w-0 md:col-start-2 md:row-span-2 md:row-start-1">
-            <ChartCardButton
-              title={tx(locale, "AI Advisor & Indeks Kesiapan", "AI Advisor & Readiness Index")}
-              subtitle={tx(
-                locale,
-                "Kelayakan lokasi, izin & ringkasan strategi",
-                "Location feasibility, permits & strategy summary",
-              )}
-              className="h-full"
-              onOpen={() => setPreviewSection("advisor")}
-            >
-              <ReadinessAiTallCard
-                advice={activeAdvice}
-                permitsSummary={
-                  permitItems.length > 0
-                    ? `${completedPermits}/${permitItems.length} ${tx(locale, "izin", "permits")}`
-                    : tx(locale, "Izin", "Permits")
-                }
-                bullets={[
-                  {
-                    label: tx(locale, "Peluang Kategori", "Category Opportunity"),
-                    pct: targetCategoryData?.score ?? Math.min(100, demandCoveragePct),
-                    color: DASHBOARD_SERIES_COLORS.primary,
-                  },
-                  {
-                    label: tx(locale, "Kelengkapan Data", "Data Completeness"),
-                    pct: confidencePct,
-                    color: DASHBOARD_SERIES_COLORS.secondary,
-                  },
-                  {
-                    label: tx(locale, "Kesiapan Izin", "Permit Readiness"),
-                    pct: permitPct,
-                    color: DASHBOARD_SERIES_COLORS.tertiary,
-                  },
-                  {
-                    label: tx(locale, "Proyeksi BEP", "BEP Projection"),
-                    pct: bepHealthPct,
-                    color: DASHBOARD_SERIES_COLORS.quaternary,
-                  },
-                ]}
-              />
-            </ChartCardButton>
-          </div>
-
-          {/* R-Bottom: Grouped Column Sensitivity / Category Comparison */}
-          <div className="min-w-0 md:col-start-1 md:row-start-2">
+          <div className="min-w-0">
             <ChartCardButton
               title={
                 sensitivityScenarios
@@ -976,9 +831,7 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-xs font-medium text-strong">
                   <Layers className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
-                  <span>
-                    {tx(locale, "Filter Kategori & Layer Peta", "Filter Categories & Map Layers")}
-                  </span>
+                  <span>{tx(locale, "Layer Peta", "Map Layers")}</span>
                 </div>
                 <span className="text-[11px] text-muted">
                   {tx(
@@ -990,34 +843,17 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
               </div>
 
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                {scores.categories
-                  .filter((c) => c.competitorCount > 0 || c.category === targetCategory)
-                  .sort((a, b) => b.competitorCount - a.competitorCount)
-                  .map(({ category: cat, competitorCount: count }) => {
-                    const meta = CATEGORY_META[cat];
-                    const active = activeCategories.has(cat);
-                    return (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() => toggleCategoryFilter(cat)}
-                        aria-pressed={active}
-                        className={cn(
-                          "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
-                          active
-                            ? "border-line/20 bg-raised text-strong"
-                            : "border-line/10 bg-raised text-muted opacity-60",
-                        )}
-                      >
-                        <span
-                          className="h-2.5 w-2.5 rounded-full"
-                          style={{ backgroundColor: meta.color }}
-                        />
-                        <span>{meta.shortLabel}</span>
-                        <span className="tabular-nums text-muted">({count})</span>
-                      </button>
-                    );
-                  })}
+                <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line/20 bg-raised px-3 text-xs font-medium text-strong">
+                  <span
+                    className="h-2.5 w-2.5 rounded-full"
+                    style={{ backgroundColor: CATEGORY_META[targetCategory].color }}
+                  />
+                  <span>
+                    {tx(locale, "Kompetitor", "Competitors")}{" "}
+                    {CATEGORY_META[targetCategory].shortLabel}
+                  </span>
+                  <span className="tabular-nums text-muted">({targetCompetitors.length})</span>
+                </span>
 
                 <button
                   type="button"
@@ -1041,9 +877,8 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
             <CompetitorMap
               center={{ lat: report.lat, lng: report.lng }}
               radiusKm={report.radiusKm}
-              competitors={scores.competitors}
+              competitors={targetCompetitors}
               demandPoints={scores.demandPoints}
-              activeCategories={activeCategories}
               showDemandPoints={showDemandPoints}
               pickMode={pickMode}
               pickedCoords={pickedCoords}
@@ -1138,28 +973,6 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
             </div>
 
             <ScoreChartsAndRanking scores={scores} targetCategory={targetCategory} />
-          </div>
-        )}
-
-        {previewSection === "advisor" && (
-          <div className="space-y-6">
-            <AiAdvisorPanel
-              key={`${report.id}-${scores.totalBusinesses}-${manualCompetitors.length}`}
-              reportId={report.id}
-              targetCategory={targetCategory}
-              businessPlan={report.businessPlan}
-              simulationInput={extras.simulationInput}
-              initialAdvice={activeAdvice}
-              initialProvider={adviceProvider}
-              initialCached={adviceCached}
-              onAdviceReceived={handleAdviceReceived}
-            />
-
-            <PermitChecklist
-              category={targetCategory}
-              checkedMap={checkedPermitsMap}
-              onToggleItem={handleTogglePermit}
-            />
           </div>
         )}
       </ChartPreviewModal>

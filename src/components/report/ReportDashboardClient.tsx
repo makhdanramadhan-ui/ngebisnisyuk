@@ -19,7 +19,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { AiAdvice } from "@/lib/ai/advisor";
 import { ApiClientError, fetchReport, type ManualCompetitorItem } from "@/lib/client/api";
-import { BUSINESS_CATEGORIES, CATEGORY_META } from "@/lib/client/constants";
+import { CATEGORY_META } from "@/lib/client/constants";
 import { PillTabs } from "@/components/ui/PillTabs";
 import { tx, useLocale } from "@/lib/client/locale";
 import {
@@ -38,7 +38,7 @@ import {
   updateReportExtras,
 } from "@/lib/client/storage";
 import type { BreakEvenInput, BreakEvenResult } from "@/lib/finance/breakEven";
-import type { BusinessCategory, ScoringResult } from "@/lib/scoring/types";
+import type { ScoringResult } from "@/lib/scoring/types";
 import { AiAdvisorPanel } from "./AiAdvisorPanel";
 import { BreakEvenSimulator } from "./BreakEvenSimulator";
 import type { SelectedCompetitor } from "./CompetitorMap";
@@ -96,9 +96,6 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
   }
 
   // Map filter & interaction states
-  const [activeCategories, setActiveCategories] = useState<Set<BusinessCategory>>(
-    () => new Set(BUSINESS_CATEGORIES),
-  );
   const [showDemandPoints, setShowDemandPoints] = useState(true);
   const [pickMode, setPickMode] = useState(false);
   const [pickedCoords, setPickedCoords] = useState<{ lat: number; lng: number } | null>(null);
@@ -151,17 +148,10 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
     [scores, targetCategory],
   );
 
-  function toggleCategoryFilter(cat: BusinessCategory) {
-    setActiveCategories((prev) => {
-      const next = new Set(prev);
-      if (next.has(cat)) {
-        next.delete(cat);
-      } else {
-        next.add(cat);
-      }
-      return next;
-    });
-  }
+  const targetCompetitors = useMemo(
+    () => scores?.competitors.filter((c) => c.category === targetCategory) ?? [],
+    [scores, targetCategory],
+  );
 
   async function handleCopyLink() {
     try {
@@ -524,7 +514,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-xs font-medium text-strong">
                   <Layers className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
-                  <span>{tx(locale, "Filter Kategori & Layer Peta", "Category Filter & Map Layers")}</span>
+                  <span>{tx(locale, "Layer Peta", "Map Layers")}</span>
                 </div>
                 <div className="flex items-center gap-2 text-[11px] text-muted">
                   <span className="inline-flex items-center gap-1">
@@ -539,34 +529,16 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
               </div>
 
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                {scores.categories
-                  .filter((c) => c.competitorCount > 0 || c.category === targetCategory)
-                  .sort((a, b) => b.competitorCount - a.competitorCount)
-                  .map(({ category: cat, competitorCount: count }) => {
-                    const meta = CATEGORY_META[cat];
-                    const active = activeCategories.has(cat);
-                    return (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() => toggleCategoryFilter(cat)}
-                        aria-pressed={active}
-                        className={cn(
-                          "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
-                          active
-                            ? "border-line/20 bg-raised text-strong shadow-2xs"
-                            : "border-line/10 bg-raised text-muted opacity-60",
-                        )}
-                      >
-                        <span
-                          className="h-2.5 w-2.5 rounded-full"
-                          style={{ backgroundColor: meta.color }}
-                        />
-                        <span>{meta.shortLabel}</span>
-                        <span className="tabular-nums text-muted">({count})</span>
-                      </button>
-                    );
-                  })}
+                <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line/20 bg-raised px-3 text-xs font-medium text-strong shadow-2xs">
+                  <span
+                    className="h-2.5 w-2.5 rounded-full"
+                    style={{ backgroundColor: CATEGORY_META[targetCategory].color }}
+                  />
+                  <span>
+                    {tx(locale, "Kompetitor", "Competitors")} {CATEGORY_META[targetCategory].shortLabel}
+                  </span>
+                  <span className="tabular-nums text-muted">({targetCompetitors.length})</span>
+                </span>
 
                 <button
                   type="button"
@@ -590,9 +562,8 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
             <CompetitorMap
               center={{ lat: report.lat, lng: report.lng }}
               radiusKm={report.radiusKm}
-              competitors={scores.competitors}
+              competitors={targetCompetitors}
               demandPoints={scores.demandPoints}
-              activeCategories={activeCategories}
               showDemandPoints={showDemandPoints}
               pickMode={pickMode}
               pickedCoords={pickedCoords}

@@ -1,44 +1,49 @@
 import { NextResponse } from "next/server";
-import {
-  AssistantBodySchema,
-  buildReportContext,
-  generateAssistantReply,
-} from "@/lib/ai/assistant";
+import { AssistantRequestSchema, runAssistantTurn } from "@/lib/ai/assistant";
+import { loadPlanBrief } from "@/lib/ai/planBrief";
 import { consumeAiQuota } from "@/lib/ai/rateLimit";
 import { handleApiError } from "@/lib/api/http";
 import { getSessionUser } from "@/lib/auth/server";
-import {
-  checkReportAccess,
-  getReportWithCompetitors,
-  stripRawPois,
-} from "@/lib/supabase/reports";
-
-async function loadReportContext(
-  reportId: string | undefined,
-  userId: string | null,
-): Promise<string | undefined> {
-  if (!reportId) return undefined;
-  const existing = await getReportWithCompetitors(reportId);
-  if (!existing) return undefined;
-  if (checkReportAccess(existing.report, userId) !== "ok") return undefined;
-  return buildReportContext(existing.report.address, stripRawPois(existing.report.scores));
-}
+import { loadAssistantSession, saveAssistantSession } from "@/lib/supabase/assistantSessions";
 
 export async function POST(request: Request): Promise<NextResponse> {
   try {
-    const { messages, context } = AssistantBodySchema.parse(await request.json());
+    const { message, context } = AssistantRequestSchema.parse(await request.json());
+    const locale = context.locale ?? (request.headers.get("x-locale") === "en" ? "en" : "id");
+    const en = locale === "en";
+
+    const { user } = await getSessionUser();
+    if (!user) {
+      return NextResponse.json(
+        {
+          error: en ? "Please sign in to use the assistant." : "Masuk dulu untuk memakai asisten.",
+        },
+        { status: 401 },
+      );
+    }
+
+    const brief = await loadPlanBrief(context.plan, user.id);
+    if (!brief) {
+      return NextResponse.json(
+        {
+          error: en
+            ? "This plan is not saved to your account yet."
+            : "Rencana ini belum tersimpan di akun Anda.",
+        },
+        { status: 404 },
+      );
+    }
 
     const quotaExceeded = await consumeAiQuota(request, "assistant");
     if (quotaExceeded) {
       return quotaExceeded;
     }
 
-    const { user } = await getSessionUser();
-    const locale = context?.locale ?? (request.headers.get("x-locale") === "en" ? "en" : "id");
-    const reportContext = await loadReportContext(context?.reportId, user?.id ?? null);
-    const result = await generateAssistantReply(messages, {
-      page: context?.page,
-      reportContext,
+    const session = await loadAssistantSession(user.id, context.plan);
+    const result = await runAssistantTurn({
+      session,
+      planNote: brief.note,
+      message,
       locale,
     });
 
@@ -46,16 +51,20 @@ export async function POST(request: Request): Promise<NextResponse> {
       console.error("Assistant providers failed:", result.error);
       return NextResponse.json(
         {
-          error:
-            locale === "en"
-              ? "AI Assistant is currently unavailable. Please try again shortly."
-              : "Asisten AI sedang tidak tersedia. Coba lagi beberapa saat lagi.",
+          error: en
+            ? "AI Assistant is currently unavailable. Please try again shortly."
+            : "Asisten AI sedang tidak tersedia. Coba lagi beberapa saat lagi.",
         },
         { status: 503 },
       );
     }
 
-    return NextResponse.json({ reply: result.reply, provider: result.provider });
+    await saveAssistantSession(user.id, context.plan, result.session);
+    return NextResponse.json({
+      reply: result.reply,
+      provider: result.provider,
+      hasMemory: result.session.summary.length > 0,
+    });
   } catch (error) {
     return handleApiError(error);
   }

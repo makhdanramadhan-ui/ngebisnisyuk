@@ -329,7 +329,10 @@ export function DashboardClient() {
         </div>
       )}
 
-      <AssistantWidget reportId={activePlan.model === "offline" ? activePlan.id : undefined} />
+      <AssistantWidget
+        key={activePlan.key}
+        plan={{ type: activePlan.model, id: activePlan.id }}
+      />
 
       {planToDelete && (
         <div

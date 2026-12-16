@@ -222,17 +222,48 @@ export async function fetchPermits(
 
 export type AssistantChatMessage = { role: "user" | "assistant"; content: string };
 
+export type AssistantPlanRef = { type: "offline" | "online"; id: string };
+
+export type AssistantSessionView = {
+  planTitle: string;
+  messages: AssistantChatMessage[];
+  hasMemory: boolean;
+};
+
+export type AssistantReply = {
+  reply: string;
+  provider: "groq" | "gemini";
+  hasMemory: boolean;
+};
+
+function assistantSessionUrl(plan: AssistantPlanRef): string {
+  const params = new URLSearchParams({ planType: plan.type, planId: plan.id });
+  return `/api/assistant/session?${params.toString()}`;
+}
+
+export async function fetchAssistantSession(
+  plan: AssistantPlanRef,
+): Promise<AssistantSessionView> {
+  return parseJsonResponse<AssistantSessionView>(await fetch(assistantSessionUrl(plan)));
+}
+
+export async function resetAssistantSession(plan: AssistantPlanRef): Promise<void> {
+  await parseJsonResponse<{ ok: true }>(
+    await fetch(assistantSessionUrl(plan), { method: "DELETE" }),
+  );
+}
+
 export async function askAssistant(
-  messages: AssistantChatMessage[],
-  context: { page?: string; reportId?: string },
-): Promise<{ reply: string; provider: "groq" | "gemini" }> {
+  message: string,
+  plan: AssistantPlanRef,
+): Promise<AssistantReply> {
   const locale = readLocale();
   const res = await fetch("/api/assistant", {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-locale": locale },
-    body: JSON.stringify({ messages, context: { ...context, locale } }),
+    body: JSON.stringify({ message, context: { plan, locale } }),
   });
-  return parseJsonResponse<{ reply: string; provider: "groq" | "gemini" }>(res);
+  return parseJsonResponse<AssistantReply>(res);
 }
 
 export type OnlinePlanRecord = {

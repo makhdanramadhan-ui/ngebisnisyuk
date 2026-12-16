@@ -1,11 +1,10 @@
-import { GoogleGenAI } from "@google/genai";
-import Groq from "groq-sdk";
 import {
   AiAdviceSchema,
   type AdviceLocale,
   type AiAdvice,
   type AiAdvisorResult,
 } from "@/lib/ai/advisor";
+import { stripReasoning, withProviderFallback } from "@/lib/ai/providers";
 import type { OnlineAnalysisResult, OnlineBepResult } from "./types";
 
 function getOnlineSystemPrompt(locale: AdviceLocale): string {
@@ -66,58 +65,29 @@ export async function generateOnlineBusinessAdvice(
   };
 
   const payloadJson = JSON.stringify(payload);
-  const errors: string[] = [];
   const systemPrompt = getOnlineSystemPrompt(locale);
 
-  if (process.env.GROQ_API_KEY) {
-    try {
-      const client = new Groq({ apiKey: process.env.GROQ_API_KEY });
-      const completion = await client.chat.completions.create({
-        model: process.env.GROQ_MODEL ?? "qwen/qwen3.8-27b",
+  const outcome = await withProviderFallback(async (provider) => {
+    const text = stripReasoning(
+      await provider.complete({
+        system: systemPrompt,
+        messages: [{ role: "user", content: payloadJson }],
         temperature: 0.3,
-        max_tokens: 1100,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: payloadJson },
-        ],
-      });
-      const text = completion.choices[0]?.message?.content;
-      if (!text) throw new Error("Empty Groq response");
-      return { available: true, provider: "groq", advice: parseAdvice(text, locale) };
-    } catch (err) {
-      errors.push(`Groq: ${err instanceof Error ? err.message : String(err)}`);
-    }
-  } else {
-    errors.push("Groq: GROQ_API_KEY not configured");
-  }
+        maxTokens: 1800,
+        json: true,
+      }),
+    );
+    if (!text) throw new Error(`Empty ${provider.label} response`);
+    return parseAdvice(text, locale);
+  });
 
-  if (process.env.GEMINI_API_KEY) {
-    try {
-      const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-      const response = await ai.models.generateContent({
-        model: process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite",
-        contents: `${systemPrompt}\n\nData analisis:\n${payloadJson}`,
-        config: {
-          temperature: 0.3,
-          maxOutputTokens: 1800,
-          responseMimeType: "application/json",
-        },
-      });
-      const text = response.text;
-      if (!text) throw new Error("Empty Gemini response");
-      return { available: true, provider: "gemini", advice: parseAdvice(text, locale) };
-    } catch (err) {
-      errors.push(`Gemini: ${err instanceof Error ? err.message : String(err)}`);
-    }
-  } else {
-    errors.push("Gemini: GEMINI_API_KEY not configured");
+  if (!outcome.ok) {
+    return {
+      available: false,
+      provider: null,
+      advice: null,
+      error: `AI unavailable (${outcome.error})`,
+    };
   }
-
-  return {
-    available: false,
-    provider: null,
-    advice: null,
-    error: `AI unavailable (${errors.join("; ")})`,
-  };
+  return { available: true, provider: outcome.provider, advice: outcome.value };
 }

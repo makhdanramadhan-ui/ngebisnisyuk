@@ -1,18 +1,9 @@
 "use client";
 
-import {
-  AlertTriangle,
-  Calculator,
-  ExternalLink,
-  Loader2,
-  Sparkles,
-  Trash2,
-  TrendingUp,
-} from "lucide-react";
+import { AlertTriangle, Calculator, ExternalLink, Loader2, Trash2, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { CompetitorForm, CompetitorLinks } from "@/components/online/CompetitorShop";
 import { OnlinePdfDownloadButton } from "@/components/online/OnlinePdfDownloadButton";
-import { AiAdviceCards } from "@/components/report/AiAdviceCards";
 import { patchOnlinePlan } from "@/lib/client/api";
 import { useMemo, useState, type FormEvent } from "react";
 import {
@@ -26,7 +17,6 @@ import {
   YAxis,
 } from "recharts";
 import { ScenarioAndPricingSummary } from "@/components/finance/ScenarioAndPricingSummary";
-import type { AiAdvice } from "@/lib/ai/advisor";
 import { cn, formatCompactIdr, formatNumber, formatRupiah } from "@/lib/client/format";
 import { tx, useLocale } from "@/lib/client/locale";
 import { refreshOnlineCompetitorsAnalysis } from "@/lib/online/refreshCompetitors";
@@ -46,7 +36,6 @@ import {
   HorizontalRankingChart,
   PriceHistogramChart,
   RadialScoreGaugeChart,
-  ReadinessAiTallCard,
   SensitivityColumnsChart,
 } from "./DashboardCharts";
 import {
@@ -58,7 +47,7 @@ import {
 import { DASHBOARD_CHART_COLORS, DASHBOARD_SERIES_COLORS } from "./dashboardPalette";
 
 type OnlinePreviewSection =
-  "skor" | "peringkat" | "bep" | "histogram" | "struktur" | "sensitivitas" | "advisor";
+  "skor" | "peringkat" | "bep" | "histogram" | "struktur" | "sensitivitas";
 
 function translateOnlineScoreLabel(label: string | null | undefined, locale: "id" | "en"): string {
   if (!label) return tx(locale, "Tanpa Sampel", "No Samples");
@@ -119,7 +108,6 @@ function HydratedOnlineAnalyticsBoard({
     { id: "histogram", label: tx(locale, "Daftar & +Kompetitor", "List & +Competitor") },
     { id: "struktur", label: tx(locale, "Struktur Harga Jual", "Price Structure") },
     { id: "sensitivitas", label: tx(locale, "Sensitivitas Order", "Order Sensitivity") },
-    { id: "advisor", label: tx(locale, "AI Advisor & Izin", "AI Advisor & Permits") },
   ];
   const [initialExtras] = useState(() => getOnlineExtras(storageId));
 
@@ -149,18 +137,7 @@ function HydratedOnlineAnalyticsBoard({
     () => initialExtras.bepResult ?? null,
   );
 
-  const [aiLoading, setAiLoading] = useState(false);
-  const [aiAdvice, setAiAdvice] = useState<AiAdvice | null>(
-    () => initialExtras.advice?.advice ?? null,
-  );
-  const [aiProvider, setAiProvider] = useState<"groq" | "gemini" | null>(
-    () => initialExtras.advice?.provider ?? null,
-  );
-  const [aiNotice, setAiNotice] = useState<string | null>(null);
-
-  const [checkedPermits, setCheckedPermits] = useState<Record<string, boolean>>(
-    () => initialExtras.checkedPermits ?? {},
-  );
+  const aiAdvice = initialExtras.advice?.advice ?? null;
 
   function persistExtras(extraPatch: Partial<OnlineStoredExtras>) {
     updateOnlineExtras(storageId, extraPatch);
@@ -300,79 +277,6 @@ function HydratedOnlineAnalyticsBoard({
     persistExtras({ bepInput: nextInput, bepResult: nextResult });
   }
 
-  async function handleAskOnlineAi() {
-    setAiLoading(true);
-    setAiNotice(null);
-    try {
-      const bepPayload =
-        bepResult && penjualanPerHari !== ""
-          ? {
-              modalAwal: Number(modalAwal),
-              hargaJual: current.plannedPrice,
-              hppPerUnit: current.hppPerUnit,
-              packingCostPerUnit: current.packingCostPerUnit,
-              marketplaceFeePct: current.marketplaceFeePct,
-              adsPct: current.adsPct,
-              biayaTetapBulanan: Number(biayaTetap || "0"),
-              penjualanPerHari: Number(penjualanPerHari),
-              hariBukaPerBulan: Math.max(1, Math.min(31, Math.round(Number(hariBuka || "30")))),
-            }
-          : undefined;
-
-      const res = await fetch("/api/online/advice", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-locale": locale },
-        body: JSON.stringify({
-          analysis: current,
-          ...(bepPayload ? { bepInput: bepPayload } : {}),
-          locale,
-        }),
-      });
-      const json = (await res.json()) as {
-        available?: boolean;
-        provider?: "groq" | "gemini" | null;
-        advice?: AiAdvice | null;
-      };
-
-      if (!json.available || !json.advice) {
-        setAiNotice(
-          tx(
-            locale,
-            "AI Advisor sedang tidak tersedia sementara. Seluruh skor, analisis harga, BEP, dan izin tetap dapat digunakan penuh.",
-            "AI Advisor is temporarily unavailable. All scores, price analysis, BEP, and permits remain fully usable.",
-          ),
-        );
-        return;
-      }
-
-      setAiAdvice(json.advice);
-      setAiProvider(json.provider ?? null);
-      persistExtras({
-        advice: {
-          advice: json.advice,
-          provider: json.provider ?? null,
-          updatedAt: new Date().toISOString(),
-        },
-      });
-    } catch {
-      setAiNotice(
-        tx(
-          locale,
-          "Gagal menghubungi AI Advisor. Coba lagi beberapa saat.",
-          "Failed to reach AI Advisor. Try again in a moment.",
-        ),
-      );
-    } finally {
-      setAiLoading(false);
-    }
-  }
-
-  function togglePermit(key: string, next: boolean) {
-    const nextState = { ...checkedPermits, [key]: next };
-    setCheckedPermits(nextState);
-    updateOnlineExtras(storageId, { checkedPermits: nextState });
-  }
-
   const maxBarPrice = Math.max(
     current.plannedPrice,
     ...current.competitors.slice(0, 5).map((c) => c.price),
@@ -396,12 +300,6 @@ function HydratedOnlineAnalyticsBoard({
       highlight: false,
     })),
   ];
-
-  const completedPermits = current.permits.filter(
-    (item) => checkedPermits[`${current.nicheId}:${item.nama}`],
-  ).length;
-  const permitPct =
-    current.permits.length > 0 ? Math.round((completedPermits / current.permits.length) * 100) : 0;
 
   const unitCostPerPcs =
     current.hppPerUnit +
@@ -468,11 +366,6 @@ function HydratedOnlineAnalyticsBoard({
     typeof current.breakdown?.priceScore === "number" &&
     Number.isFinite(current.breakdown.priceScore)
       ? current.breakdown.priceScore
-      : null;
-  const safeCompetitionScore =
-    typeof current.breakdown?.competitionScore === "number" &&
-    Number.isFinite(current.breakdown.competitionScore)
-      ? current.breakdown.competitionScore
       : null;
   const safeTrendScore =
     typeof current.breakdown?.trendScore === "number" &&
@@ -548,18 +441,6 @@ function HydratedOnlineAnalyticsBoard({
         locale,
         "Bandingkan skenario volume harian Anda di Shopee / Tokopedia",
         "Compare your daily order volume scenarios on Shopee / Tokopedia",
-      ),
-    },
-    advisor: {
-      title: tx(
-        locale,
-        "AI Advisor & Checklist Izin Toko Online",
-        "AI Advisor & Online Store Permits",
-      ),
-      subtitle: tx(
-        locale,
-        `Strategi diferensiasi berbasis data dan izin kategori ${current.nicheLabel}`,
-        `Data-driven differentiation strategy and permits for ${current.nicheLabel}`,
       ),
     },
   };
@@ -781,8 +662,8 @@ function HydratedOnlineAnalyticsBoard({
           </div>
         </div>
 
-        {/* RIGHT ZONE (R-Top Donut + R-Bottom Sensitivity + R-Tall AI & Bullet Index) */}
-        <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:col-span-5">
+        {/* RIGHT ZONE (Donut + Sensitivity) */}
+        <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:col-span-5 xl:grid-cols-1">
           <div className="min-w-0">
             <ChartCardButton
               title={`${tx(locale, "Struktur Harga", "Price Structure")} (${formatCompactIdr(current.plannedPrice, locale, { unit: "k", maxFractionDigits: 0 })})`}
@@ -801,47 +682,7 @@ function HydratedOnlineAnalyticsBoard({
             </ChartCardButton>
           </div>
 
-          <div className="min-w-0 md:col-start-2 md:row-span-2 md:row-start-1">
-            <ChartCardButton
-              title={tx(locale, "Kesiapan Toko & Evaluasi AI", "Store Readiness & AI Review")}
-              subtitle={tx(
-                locale,
-                "Daya saing harga, margin & izin toko",
-                "Price competitiveness, margin & store permits",
-              )}
-              className="h-full"
-              onOpen={() => setPreviewSection("advisor")}
-            >
-              <ReadinessAiTallCard
-                advice={aiAdvice}
-                permitsSummary={`${completedPermits}/${current.permits.length} ${tx(locale, "izin", "permits")}`}
-                bullets={[
-                  {
-                    label: tx(locale, "Daya Saing Harga", "Price Competitiveness"),
-                    pct: safePriceScore ?? 0,
-                    color: DASHBOARD_SERIES_COLORS.primary,
-                  },
-                  {
-                    label: tx(locale, "Kesehatan Margin", "Margin Health"),
-                    pct: safeMarginScore ?? 0,
-                    color: DASHBOARD_SERIES_COLORS.secondary,
-                  },
-                  {
-                    label: tx(locale, "Izin Toko Online", "Online Store Permits"),
-                    pct: permitPct,
-                    color: DASHBOARD_SERIES_COLORS.tertiary,
-                  },
-                  {
-                    label: tx(locale, "Ruang Persaingan", "Competition Room"),
-                    pct: safeCompetitionScore ?? 0,
-                    color: DASHBOARD_SERIES_COLORS.quaternary,
-                  },
-                ]}
-              />
-            </ChartCardButton>
-          </div>
-
-          <div className="min-w-0 md:col-start-1 md:row-start-2">
+          <div className="min-w-0">
             <ChartCardButton
               title={
                 sensitivityScenarios
@@ -1501,177 +1342,6 @@ function HydratedOnlineAnalyticsBoard({
                     </span>
                   </div>
                 ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {previewSection === "advisor" && (
-          <div className="space-y-6">
-            <div className="mercury-inverted-card rounded-3xl p-5 sm:p-7">
-              <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-                <div className="max-w-2xl">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft/15 px-3 py-1 text-xs font-medium text-accent-soft">
-                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>
-                      {tx(
-                        locale,
-                        "AI Business Advisor · Mode Online",
-                        "AI Business Advisor · Online Mode",
-                      )}
-                    </span>
-                  </span>
-                  <h3 className="mt-2.5 text-xl font-medium text-strong">
-                    {tx(
-                      locale,
-                      "Konsultasikan strategi toko online Anda berbasis data",
-                      "Consult a data-driven strategy for your online store",
-                    )}
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-muted sm:text-sm">
-                    {tx(
-                      locale,
-                      `AI membaca skor peluang online (${current.score}/100), margin bersih setelah potongan admin (${formatRupiah(current.netMarginPerUnit, locale)}/unit), median harga pasar (${formatRupiah(current.priceStats.median, locale)})${bepResult ? ", serta hasil simulasi BEP Online Anda" : ""}.`,
-                      `AI reads your online opportunity score (${current.score}/100), net margin after admin fees (${formatRupiah(current.netMarginPerUnit, locale)}/unit), market median price (${formatRupiah(current.priceStats.median, locale)})${bepResult ? ", and your Online BEP simulation results" : ""}.`,
-                    )}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleAskOnlineAi}
-                  disabled={aiLoading}
-                  className="mercury-btn-primary inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-4xl px-6 text-sm font-medium disabled:opacity-65"
-                >
-                  {aiLoading ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                      <span>{tx(locale, "Menyusun Strategi...", "Building Strategy...")}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="h-4 w-4" aria-hidden="true" />
-                      <span>
-                        {aiAdvice
-                          ? tx(locale, "Perbarui Saran AI", "Update AI Advice")
-                          : tx(locale, "Konsultasi AI Advisor", "Consult AI Advisor")}
-                      </span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {aiNotice && (
-              <div className="flex items-start gap-2 rounded-2xl border border-warning/30 bg-warning-strong/20 p-4 text-xs text-warning">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{aiNotice}</span>
-              </div>
-            )}
-
-            {aiAdvice && (
-              <div className="mercury-card rounded-3xl p-5 sm:p-6">
-                <div className="mb-4 flex items-center justify-between">
-                  <h4 className="text-base font-medium text-strong">
-                    {tx(locale, "Strategi Bisnis", "Business Strategy")}: {current.businessIdea}
-                  </h4>
-                  {aiProvider && (
-                    <span className="rounded-full bg-accent/20 px-2.5 py-0.5 text-[11px] font-medium uppercase text-accent-soft">
-                      {aiProvider}
-                    </span>
-                  )}
-                </div>
-
-                <AiAdviceCards
-                  advice={aiAdvice}
-                  strengthTitleId="Kelebihan"
-                  strengthTitleEn="Strengths"
-                />
-              </div>
-            )}
-
-            <div className="mercury-card rounded-3xl p-5 sm:p-6">
-              <h3 className="text-lg font-medium text-strong">
-                {tx(
-                  locale,
-                  `Checklist Izin & Persiapan Toko Online (${current.nicheLabel})`,
-                  `Online Store Permits & Preparation Checklist (${current.nicheLabel})`,
-                )}
-              </h3>
-              <p className="mt-0.5 text-xs text-muted">
-                {tx(
-                  locale,
-                  `Diverifikasi pada ${current.diverifikasiPada}. Centang poin yang sudah Anda siapkan.`,
-                  `Verified on ${current.diverifikasiPada}. Check off the items you have prepared.`,
-                )}
-              </p>
-
-              <div className="mt-4 space-y-3">
-                {current.permits.map((item) => {
-                  const key = `${current.nicheId}:${item.nama}`;
-                  const checked = Boolean(checkedPermits[key]);
-                  return (
-                    <div
-                      key={key}
-                      className={cn(
-                        "rounded-2xl border p-4 transition-colors",
-                        checked
-                          ? "border-success/35 bg-success-strong/15"
-                          : "border-line/10 bg-raised",
-                      )}
-                    >
-                      <div className="flex items-start gap-3">
-                        <input
-                          id={key}
-                          type="checkbox"
-                          checked={checked}
-                          onChange={(e) => togglePermit(key, e.target.checked)}
-                          className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded accent-accent"
-                        />
-                        <div className="flex-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <label
-                              htmlFor={key}
-                              className={cn(
-                                "cursor-pointer text-sm font-medium",
-                                checked ? "text-muted line-through" : "text-strong",
-                              )}
-                            >
-                              {item.nama}
-                            </label>
-                            <span
-                              className={cn(
-                                "rounded-full px-2 py-0.5 text-[10px] font-medium",
-                                item.wajib
-                                  ? "bg-danger-strong/20 text-danger"
-                                  : "bg-line/10 text-muted",
-                              )}
-                            >
-                              {item.wajib
-                                ? tx(locale, "Wajib", "Required")
-                                : tx(locale, "Opsional", "Optional")}
-                            </span>
-                          </div>
-                          <p className="mt-1 text-xs text-muted">{item.keterangan}</p>
-                          <div className="mt-2 flex flex-wrap items-center gap-4 text-[11px] text-muted">
-                            <span>
-                              {tx(locale, "Instansi", "Agency")}: {item.instansi}
-                            </span>
-                            <a
-                              href={item.sumber}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 font-medium text-accent-soft hover:text-strong"
-                            >
-                              <span>{tx(locale, "Sumber resmi", "Official source")}</span>
-                              <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
               </div>
             </div>
           </div>
