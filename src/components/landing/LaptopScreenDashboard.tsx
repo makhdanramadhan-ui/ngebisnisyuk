@@ -258,92 +258,78 @@ export function LaptopScreenDashboard() {
             />
             <div className="mt-1 flex min-h-0 flex-1 items-center justify-center overflow-hidden">
               <svg
-                viewBox="0 0 120 76"
+                viewBox="0 0 160 100"
                 preserveAspectRatio="xMidYMid meet"
                 className="h-full w-full"
                 aria-hidden="true"
               >
                 <path
-                  d="M10 64 A50 50 0 0 1 110 64"
+                  d="M30 64 A50 50 0 0 1 130 64"
                   fill="none"
                   stroke="var(--chart-track)"
-                  strokeWidth="9"
+                  strokeWidth="11"
                   strokeLinecap="round"
                   pathLength={100}
                 />
                 <path
-                  d="M10 64 A50 50 0 0 1 110 64"
+                  d="M30 64 A50 50 0 0 1 130 64"
                   fill="none"
                   stroke="var(--accent)"
-                  strokeWidth="9"
+                  strokeWidth="11"
                   strokeLinecap="round"
                   pathLength={100}
                   strokeDasharray="78 100"
                 />
+                {[
+                  [44, 64, 39, 64],
+                  [54.5, 38.5, 51, 35],
+                  [80, 28, 80, 23],
+                  [105.5, 38.5, 109, 35],
+                  [116, 64, 121, 64],
+                ].map(([x1, y1, x2, y2]) => (
+                  <line
+                    key={`${x1}-${y1}`}
+                    x1={x1}
+                    y1={y1}
+                    x2={x2}
+                    y2={y2}
+                    stroke="var(--muted)"
+                    strokeOpacity="0.45"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                  />
+                ))}
+                <line
+                  x1="80"
+                  y1="64"
+                  x2="109.3"
+                  y2="39.8"
+                  stroke="var(--strong)"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
                 <circle
-                  cx="98.5"
-                  cy="32.1"
+                  cx="80"
+                  cy="64"
                   r="4.5"
-                  fill="var(--success)"
+                  fill="var(--strong)"
                   stroke="var(--surface)"
                   strokeWidth="2"
                 />
                 <text
-                  x="60"
-                  y="47"
+                  x="80"
+                  y="88"
                   textAnchor="middle"
                   fill="var(--strong)"
-                  fontSize="25"
+                  fontSize="17"
                   fontWeight="600"
                 >
                   78
                 </text>
-                <text x="78" y="47" textAnchor="start" fill="var(--muted)" fontSize="8">
+                <text x="92" y="88" fill="var(--muted)" fontSize="7">
                   /100
                 </text>
-                <rect
-                  x="46"
-                  y="52"
-                  width="28"
-                  height="10"
-                  rx="5"
-                  fill="var(--success)"
-                  fillOpacity="0.16"
-                />
-                <text
-                  x="60"
-                  y="59.4"
-                  textAnchor="middle"
-                  fill="var(--success)"
-                  fontSize="6.4"
-                  fontWeight="600"
-                >
-                  {tx(locale, "Layak", "Viable")}
-                </text>
               </svg>
-            </div>
-            <div className="mt-1 hidden shrink-0 rounded-lg border border-line/10 bg-raised/40 px-2 py-1.5 sm:block">
-              <p className="text-[9px] text-muted">
-                {tx(locale, "Skor per Radius Jangkauan", "Score per Reach Radius")}
-              </p>
-              <div className="mt-1 grid grid-cols-3 gap-2">
-                {[
-                  { label: "0,5 km", value: 71, height: 12 },
-                  { label: "1,0 km", value: 78, height: 18 },
-                  { label: "2,0 km", value: 66, height: 10 },
-                ].map((item) => (
-                  <div key={item.label} className="text-center">
-                    <p className="text-[10px] font-semibold tabular-nums leading-none text-strong">
-                      {item.value}
-                    </p>
-                    <span
-                      className="mx-auto mt-1 block w-8 rounded-sm bg-accent"
-                      style={{ height: `${item.height}px` }}
-                    />
-                    <p className="mt-1 text-[8px] leading-none text-muted">{item.label}</p>
-                  </div>
-                ))}
-              </div>
             </div>
           </article>
 
@@ -631,16 +617,11 @@ export function LaptopScreenDashboard() {
                 <span>0</span>
               </div>
               <div className="flex min-w-0 flex-1 items-end justify-around gap-3 border-b border-line/10 pb-1">
-                {SENSITIVITY.map((group, index) => (
+                {SENSITIVITY.map((group) => (
                   <div
                     key={group.id}
                     className="relative flex h-full flex-1 items-end justify-center gap-1.5"
                   >
-                    {index === 1 ? (
-                      <span className="absolute -top-0.5 left-1/2 -translate-x-1/2 rounded bg-raised px-1.5 text-[9px] text-success">
-                        +4,8 jt
-                      </span>
-                    ) : null}
                     <span
                       className="w-3 rounded-t-sm bg-accent"
                       style={{ height: `${group.omzet}%` }}
