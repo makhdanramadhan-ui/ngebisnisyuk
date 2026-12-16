@@ -195,7 +195,11 @@ export function LandingClient() {
                     {tx(locale, "Mode Usaha Offline", "Offline Business Mode")}
                   </span>
                   <h3 className="text-lg font-medium text-strong">
-                    {tx(locale, "Pemetaan Lokasi & Persaingan Fisik", "Location Mapping & Local Competition")}
+                    {tx(
+                      locale,
+                      "Pemetaan Lokasi & Persaingan Fisik",
+                      "Location Mapping & Local Competition",
+                    )}
                   </h3>
                 </div>
               </div>
@@ -225,7 +229,11 @@ export function LandingClient() {
                     {tx(locale, "Mode Usaha Online", "Online Business Mode")}
                   </span>
                   <h3 className="text-lg font-medium text-strong">
-                    {tx(locale, "Riset Niche Marketplace & Margin Bersih", "Marketplace Niche & Net Margin Analysis")}
+                    {tx(
+                      locale,
+                      "Riset Niche Marketplace & Margin Bersih",
+                      "Marketplace Niche & Net Margin Analysis",
+                    )}
                   </h3>
                 </div>
               </div>
@@ -311,7 +319,7 @@ export function LandingClient() {
                   {tx(locale, "Pertanyaan Umum", "Common Questions")}
                 </span>
                 <h2 className="mt-2 text-2xl font-medium text-strong sm:text-3xl">
-                  Frequently Asked Questions
+                  {tx(locale, "Pertanyaan yang Sering Diajukan", "Frequently Asked Questions")}
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted">
                   {tx(

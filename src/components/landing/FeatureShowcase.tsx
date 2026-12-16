@@ -92,17 +92,35 @@ const POIS = [
 const BAR_HEIGHTS = [42, 66, 54, 88, 38, 72, 58, 80];
 
 const BEP_FIELDS = [
-  { label: "Modal awal", value: "Rp 25.000.000" },
-  { label: "Harga jual", value: "Rp 12.000" },
-  { label: "Penjualan/hari", value: "60 porsi" },
+  {
+    labelId: "Modal awal",
+    labelEn: "Initial capital",
+    valueId: "Rp 25.000.000",
+    valueEn: "Rp 25.000.000",
+  },
+  {
+    labelId: "Harga jual",
+    labelEn: "Selling price",
+    valueId: "Rp 12.000",
+    valueEn: "Rp 12.000",
+  },
+  {
+    labelId: "Penjualan/hari",
+    labelEn: "Sales/day",
+    valueId: "60 porsi",
+    valueEn: "60 servings",
+  },
 ];
 
 const PERMIT_CHECKS = ["NIB (OSS-RBA)", "Sertifikat Halal", "Sertifikat PIRT"];
 
 const STEPS = [
-  "Pilih jenis usaha & titik lokasi di peta",
-  "Tinjau skor, grafik & simulasi BEP",
-  "Tanya AI Advisor & unduh laporan PDF",
+  { id: "Pilih jenis usaha & titik lokasi di peta", en: "Pick a business type & map location" },
+  { id: "Tinjau skor, grafik & simulasi BEP", en: "Review scores, charts & BEP simulation" },
+  {
+    id: "Tanya AI Advisor & unduh laporan PDF",
+    en: "Ask the AI Advisor & download the PDF report",
+  },
 ];
 
 function VisualMap() {
@@ -131,6 +149,8 @@ function VisualMap() {
 }
 
 function VisualScore() {
+  const { locale } = useLocale();
+
   return (
     <div className={styles.scoreWrap}>
       <div className={styles.scoreLeft}>
@@ -143,7 +163,7 @@ function VisualScore() {
             <span className={cn(styles.scoreNum, "tabular-nums")}>82</span>
           </div>
         </div>
-        <span className={styles.scoreBadge}>Berpeluang</span>
+        <span className={styles.scoreBadge}>{tx(locale, "Berpeluang", "Promising")}</span>
       </div>
       <div className={styles.barsWrap}>
         {BAR_HEIGHTS.map((h, i) => (
@@ -159,19 +179,21 @@ function VisualScore() {
 }
 
 function VisualBep() {
+  const { locale } = useLocale();
+
   return (
     <div className={styles.bepWrap}>
       <div className={styles.formCol}>
         {BEP_FIELDS.map((field, i) => (
-          <div key={field.label} className={styles.field}>
-            <div className={styles.fieldLabel}>{field.label}</div>
-            <div className={styles.fieldValue}>{field.value}</div>
+          <div key={field.labelId} className={styles.field}>
+            <div className={styles.fieldLabel}>{tx(locale, field.labelId, field.labelEn)}</div>
+            <div className={styles.fieldValue}>{tx(locale, field.valueId, field.valueEn)}</div>
             <span className={styles.fieldBar} style={{ animationDelay: `${i * 0.25}s` }} />
           </div>
         ))}
       </div>
       <div className={styles.chartWrap}>
-        <span className={styles.bepChip}>BEP bulan ke-7</span>
+        <span className={styles.bepChip}>{tx(locale, "BEP bulan ke-7", "BEP month 7")}</span>
         <svg viewBox="0 0 160 100" preserveAspectRatio="none" className="h-full w-full">
           <polyline points="6,84 34,72 60,58 88,44 118,30 150,16" className={styles.chartLine} />
           <circle cx="150" cy="16" r="3.5" className={styles.marker} />
@@ -182,10 +204,16 @@ function VisualBep() {
 }
 
 function VisualAi() {
+  const { locale } = useLocale();
+
   return (
     <div className={styles.aiWrap}>
       <div className={cn(styles.bubble, styles.bubbleOut)}>
-        Lokasi ini dekat kampus, potensi ramai.
+        {tx(
+          locale,
+          "Lokasi ini dekat kampus, potensi ramai.",
+          "This spot is near campus, high foot traffic.",
+        )}
       </div>
       <div className={styles.typing}>
         <span className={styles.dot} />
@@ -193,7 +221,11 @@ function VisualAi() {
         <span className={styles.dot} />
       </div>
       <div className={cn(styles.bubble, styles.bubbleIn)}>
-        Buka di jam makan siang dan tawarkan paket hemat.
+        {tx(
+          locale,
+          "Buka di jam makan siang dan tawarkan paket hemat.",
+          "Open at lunch and offer value bundles.",
+        )}
       </div>
       <div className={styles.checks}>
         {PERMIT_CHECKS.map((permit) => (
@@ -221,6 +253,8 @@ function VisualAi() {
 }
 
 function VisualReport() {
+  const { locale } = useLocale();
+
   return (
     <div className={styles.reportWrap}>
       <div className={styles.doc}>
@@ -241,21 +275,25 @@ function VisualReport() {
       <div className={styles.reportRight}>
         <div className={styles.pdfBtn}>
           <span className={styles.pdfFill} />
-          <span className={styles.pdfLabel}>Unduh PDF</span>
+          <span className={styles.pdfLabel}>{tx(locale, "Unduh PDF", "Download PDF")}</span>
         </div>
-        <span className={styles.fileChip}>rencana-bisnis.pdf</span>
+        <span className={styles.fileChip}>
+          {tx(locale, "rencana-bisnis.pdf", "business-plan.pdf")}
+        </span>
       </div>
     </div>
   );
 }
 
 function VisualSteps() {
+  const { locale } = useLocale();
+
   return (
     <div className={styles.steps}>
       {STEPS.map((step, i) => (
-        <div key={step} className={styles.step}>
+        <div key={step.id} className={styles.step}>
           <span className={styles.stepNum}>{i + 1}</span>
-          <span>{step}</span>
+          <span>{tx(locale, step.id, step.en)}</span>
         </div>
       ))}
     </div>
@@ -285,6 +323,7 @@ function FeatureCard({
   children: ReactNode;
   footer?: ReactNode;
 }) {
+  const { locale } = useLocale();
   const [userPaused, setUserPaused] = useState(false);
   const paused = userPaused || !active;
 
@@ -298,7 +337,11 @@ function FeatureCard({
           type="button"
           onClick={() => setUserPaused((value) => !value)}
           className={styles.pauseBtn}
-          aria-label={userPaused ? "Putar animasi" : "Jeda animasi"}
+          aria-label={
+            userPaused
+              ? tx(locale, "Putar animasi", "Play animation")
+              : tx(locale, "Jeda animasi", "Pause animation")
+          }
         >
           {userPaused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
         </button>
@@ -352,15 +395,23 @@ export function FeatureShowcase({ isAuthenticated }: { isAuthenticated: boolean 
 
       <FeatureCard
         icon={ClipboardCheck}
-        title="Alur Cepat 3 Langkah"
-        desc="Dari ide ke laporan siap pakai dalam tiga langkah singkat."
+        title={tx(locale, "Alur Cepat 3 Langkah", "3-Step Quick Flow")}
+        desc={tx(
+          locale,
+          "Dari ide ke laporan siap pakai dalam tiga langkah singkat.",
+          "From idea to ready-to-use report in three short steps.",
+        )}
         active={active}
         footer={
           <Link
             href={isAuthenticated ? "/dashboard" : "/daftar"}
             className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-accent-soft hover:text-strong"
           >
-            <span>{isAuthenticated ? "Lanjut ke Dashboard" : "Coba Sekarang"}</span>
+            <span>
+              {isAuthenticated
+                ? tx(locale, "Lanjut ke Dashboard", "Continue to Dashboard")
+                : tx(locale, "Coba Sekarang", "Try It Now")}
+            </span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         }

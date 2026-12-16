@@ -1,4 +1,7 @@
+"use client";
+
 import { Bot, CheckCircle2, Circle, FileText, MapPin, TrendingUp } from "lucide-react";
+import { tx, useLocale } from "@/lib/client/locale";
 
 const COMPETITORS = [
   [38, 30],
@@ -39,6 +42,8 @@ const SCORE = 82;
 const CARD = "rounded-2xl border border-line/10 bg-surface p-4 sm:p-5";
 
 export function LaptopScreenDashboard() {
+  const { locale } = useLocale();
+
   return (
     <div className="flex h-full w-full flex-col bg-canvas text-body">
       <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line/10 px-4 sm:px-6">
@@ -46,7 +51,7 @@ export function LaptopScreenDashboard() {
           <span className="h-7 w-7 shrink-0 rounded-full bg-[conic-gradient(from_200deg,var(--accent),var(--accent-soft),var(--accent))]" />
           <span className="text-sm font-medium text-strong">Ngebisnisyuk!</span>
           <span className="hidden truncate text-sm text-muted sm:inline">
-            / Laporan / Kedai Kopi · Bogor Tengah
+            / {tx(locale, "Laporan", "Reports")} / Kedai Kopi · Bogor Tengah
           </span>
         </div>
         <span className="rounded-full border border-line/15 bg-raised px-3 py-1 text-xs text-strong">
@@ -93,10 +98,12 @@ export function LaptopScreenDashboard() {
 
           <div className="absolute inset-x-3 bottom-3 flex flex-wrap gap-x-4 gap-y-1 rounded-xl bg-black/40 px-3 py-2 text-[11px] text-white/85 backdrop-blur-md">
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-danger" />6 kompetitor
+              <span className="h-2 w-2 rounded-full bg-danger" />
+              {tx(locale, "6 kompetitor", "6 competitors")}
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-success" />8 sumber pelanggan
+              <span className="h-2 w-2 rounded-full bg-success" />
+              {tx(locale, "8 sumber pelanggan", "8 demand sources")}
             </span>
           </div>
         </section>
@@ -114,10 +121,12 @@ export function LaptopScreenDashboard() {
               </div>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-[0.06em] text-muted">Skor Peluang</p>
+              <p className="text-xs uppercase tracking-[0.06em] text-muted">
+                {tx(locale, "Skor Peluang", "Opportunity Score")}
+              </p>
               <p className="mt-1 text-lg font-medium text-strong">Kedai Kopi</p>
               <span className="mt-1.5 inline-flex rounded-full bg-success/15 px-2.5 py-0.5 text-xs text-success">
-                Peluang tinggi
+                {tx(locale, "Peluang tinggi", "High opportunity")}
               </span>
             </div>
           </section>
@@ -125,12 +134,16 @@ export function LaptopScreenDashboard() {
           <section className={CARD}>
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs uppercase tracking-[0.06em] text-muted">Balik Modal</p>
-                <p className="mt-1 text-2xl font-medium text-strong">± 14 bulan</p>
+                <p className="text-xs uppercase tracking-[0.06em] text-muted">
+                  {tx(locale, "Balik Modal", "Payback")}
+                </p>
+                <p className="mt-1 text-2xl font-medium text-strong">
+                  ± {tx(locale, "14 bulan", "14 months")}
+                </p>
               </div>
               <span className="inline-flex items-center gap-1 text-xs text-success">
                 <TrendingUp className="h-3.5 w-3.5" />
-                Rp 6,8 jt/bln
+                {tx(locale, "Rp 6,8 jt/bln", "Rp 6.8M/mo")}
               </span>
             </div>
             <div className="mt-4 flex h-14 items-end gap-1.5">
@@ -153,12 +166,17 @@ export function LaptopScreenDashboard() {
                 AI Advisor
               </p>
               <p className="mt-2 text-sm leading-relaxed text-body">
-                Dekat kampus dan perkantoran. Buka pukul 07.00 dan tawarkan paket sarapan untuk
-                mengungguli 6 kompetitor terdekat.
+                {tx(
+                  locale,
+                  "Dekat kampus dan perkantoran. Buka pukul 07.00 dan tawarkan paket sarapan untuk mengungguli 6 kompetitor terdekat.",
+                  "Close to campus and offices. Open at 07:00 and offer breakfast bundles to beat the 6 nearest competitors.",
+                )}
               </p>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-[0.06em] text-muted">Checklist Izin</p>
+              <p className="text-xs uppercase tracking-[0.06em] text-muted">
+                {tx(locale, "Checklist Izin", "Permit Checklist")}
+              </p>
               <ul className="mt-2 space-y-2 text-sm">
                 {PERMITS.map((permit) => (
                   <li key={permit.name} className="flex items-center gap-2">
@@ -176,10 +194,10 @@ export function LaptopScreenDashboard() {
               <div className="flex w-full items-center justify-between gap-3 rounded-xl border border-line/10 bg-raised px-4 py-3">
                 <span className="flex items-center gap-2 text-sm text-strong">
                   <FileText className="h-4 w-4 text-accent-soft" />
-                  Laporan rencana bisnis siap
+                  {tx(locale, "Laporan rencana bisnis siap", "Business plan report ready")}
                 </span>
                 <span className="rounded-full bg-accent px-3 py-1 text-xs font-medium text-white">
-                  Unduh PDF
+                  {tx(locale, "Unduh PDF", "Download PDF")}
                 </span>
               </div>
             </div>

@@ -3,11 +3,33 @@
 import { BadgeCheck, MapPin, Store, TrendingUp } from "lucide-react";
 import Image from "next/image";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { tx, useLocale } from "@/lib/client/locale";
 
 const STATS = [
-  { icon: TrendingUp, label: "Skor peluang", value: "82", tone: "text-success" },
-  { icon: Store, label: "Kompetitor 1 km", value: "6", tone: "text-[#ffb4c0]" },
-  { icon: MapPin, label: "Balik modal", value: "± 14 bln", tone: "text-[#c9cfff]" },
+  {
+    icon: TrendingUp,
+    labelId: "Skor peluang",
+    labelEn: "Opportunity score",
+    valueId: "82",
+    valueEn: "82",
+    tone: "text-success",
+  },
+  {
+    icon: Store,
+    labelId: "Kompetitor 1 km",
+    labelEn: "Competitors within 1 km",
+    valueId: "6",
+    valueEn: "6",
+    tone: "text-[#ffb4c0]",
+  },
+  {
+    icon: MapPin,
+    labelId: "Balik modal",
+    labelEn: "Payback",
+    valueId: "± 14 bln",
+    valueEn: "± 14 mo",
+    tone: "text-[#c9cfff]",
+  },
 ] as const;
 
 const CASHIER = { width: 271, height: 264 };
@@ -80,6 +102,7 @@ function useInView<T extends Element>() {
 }
 
 export function WarungTransactionScene() {
+  const { locale } = useLocale();
   const [ref, inView] = useInView<HTMLElement>();
 
   return (
@@ -90,7 +113,11 @@ export function WarungTransactionScene() {
     >
       <Image
         src="/images/warung/bg.webp"
-        alt="Ilustrasi antrean pembeli di warung makan yang bergantian membayar dengan QRIS lalu menerima pesanan dari kasir"
+        alt={tx(
+          locale,
+          "Ilustrasi antrean pembeli di warung makan yang bergantian membayar dengan QRIS lalu menerima pesanan dari kasir",
+          "Illustration of customers queuing at a food stall, paying with QRIS and receiving their orders from the cashier",
+        )}
         fill
         sizes="(min-width: 1024px) 40vw, 100vw"
         className="object-cover"
@@ -141,20 +168,24 @@ export function WarungTransactionScene() {
         >
           <BadgeCheck className="h-4 w-4 text-success" aria-hidden="true" />
           <span>
-            <span className="block font-medium">Pembayaran QRIS diterima</span>
+            <span className="block font-medium">
+              {tx(locale, "Pembayaran QRIS diterima", "QRIS payment received")}
+            </span>
             <span className="block text-white/70">{order}</span>
           </span>
         </p>
       ))}
 
       <figcaption className="absolute inset-x-4 bottom-4 grid grid-cols-3 gap-2 rounded-2xl border border-white/15 bg-black/40 p-3 text-white backdrop-blur-md">
-        {STATS.map(({ icon: Icon, label, value, tone }) => (
-          <div key={label} className="min-w-0">
+        {STATS.map(({ icon: Icon, labelId, labelEn, valueId, valueEn, tone }) => (
+          <div key={labelId} className="min-w-0">
             <p className="flex items-center gap-1 truncate text-[11px] text-white/70">
               <Icon className={`h-3.5 w-3.5 shrink-0 ${tone}`} aria-hidden="true" />
-              {label}
+              {tx(locale, labelId, labelEn)}
             </p>
-            <p className="mt-0.5 text-lg font-medium leading-tight">{value}</p>
+            <p className="mt-0.5 text-lg font-medium leading-tight">
+              {tx(locale, valueId, valueEn)}
+            </p>
           </div>
         ))}
       </figcaption>
