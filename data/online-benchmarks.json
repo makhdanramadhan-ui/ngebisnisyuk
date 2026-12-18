@@ -512,7 +512,7 @@
       "id": "makanan-kemasan",
       "label": "Makanan & Snack Kemasan",
       "contohProduk": "Basreng Daun Jeruk, Keripik Pisang, Sambal Botol",
-      "trendScore": 87,
+      "trendScore": 72,
       "feePct": {
         "shopee": 6.5,
         "tokopedia": 5.5
@@ -542,88 +542,171 @@
       ],
       "sampleCompetitors": [
         {
-          "id": "bm-mk-1",
-          "name": "Basreng Pedas Daun Jeruk 250gr",
-          "shopName": "Cemilan Sultan BDG",
+          "id": "obs-makana-9dbd697f",
+          "name": "Basreng Pedas Daun Jeruk/ Original / Balado 100 Gram",
+          "shopName": "Followers Ku",
           "platform": "Shopee",
-          "price": 18500,
-          "monthlySold": 4500,
+          "price": 4720,
+          "monthlySold": 1000,
+          "reviewCount": 232800,
+          "rating": 4.5,
+          "link": "https://shopee.co.id/Basreng-Pedas-Daun-Jeruk-Original-Balado-100-Gram-i.601250583.21938425526",
+          "shopUrl": "https://shopee.co.id/shop/601250583",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": "https://shopee.co.id/Basreng-Pedas-Daun-Jeruk-Original-Balado-100-Gram-i.601250583.21938425526",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-makana-9bbd929d",
+          "name": "BASRENG BULAT PEDAS DAUN JERUK KEMASAN 500grm",
+          "shopName": "A_olshop11",
+          "platform": "Shopee",
+          "price": 29400,
+          "monthlySold": 1000,
+          "reviewCount": 28500,
+          "rating": 4.8,
+          "link": "https://shopee.co.id/BASRENG-BULAT-PEDAS-DAUN-JERUK-KEMASAN-500grm-i.457289632.21590675000",
+          "shopUrl": "https://shopee.co.id/shop/457289632",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": "https://shopee.co.id/BASRENG-BULAT-PEDAS-DAUN-JERUK-KEMASAN-500grm-i.457289632.21590675000",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-makana-848bebb3",
+          "name": "BASRENG DAUN JERUK 1KG / Basreng...",
+          "shopName": "Shopee Seller (Star+ · Tangerang)",
+          "platform": "Shopee",
+          "price": 24999,
+          "monthlySold": 1000,
+          "reviewCount": null,
+          "rating": 4.5,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-makana-cdd2bf72",
+          "name": "Basreng Stik PEDAS Daun Jeruk 1 kg Bisa Di...",
+          "shopName": "Shopee Seller (Star+ · Kab. Bandung)",
+          "platform": "Shopee",
+          "price": 26999,
+          "monthlySold": 1000,
+          "reviewCount": null,
           "rating": 4.8,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-mk-2",
-          "name": "Sambal Cumi Asin Kemasan Botol 150gr",
-          "shopName": "Dapur Bu Rini",
+          "id": "obs-makana-a56e6bc7",
+          "name": "Basreng Daun Jeruk 1kg / Basreng Stik Pedas...",
+          "shopName": "Shopee Seller (Star+ · Tangerang)",
+          "platform": "Shopee",
+          "price": 43441,
+          "monthlySold": 1000,
+          "reviewCount": null,
+          "rating": 4.5,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-makana-25f4fe3c",
+          "name": "1kg basreng Sultan pedas ...",
+          "shopName": "snack mall premium",
           "platform": "Tokopedia",
-          "price": 32000,
-          "monthlySold": 1200,
-          "rating": 4.9,
+          "price": 22000,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.6,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-mk-3",
-          "name": "Keripik Pisang Cokelat Lumer 200gr",
-          "shopName": "Kriuk Lampung",
-          "platform": "Shopee",
-          "price": 24000,
-          "monthlySold": 2300,
-          "rating": 4.8,
+          "id": "obs-makana-e5bc4c92",
+          "name": "BASRENG STIK PEDAS DAU...",
+          "shopName": "snackqueenafisha",
+          "platform": "Tokopedia",
+          "price": 29999,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.7,
+          "link": "https://www.tokopedia.com/snackqueenafisha/basreng-stik-pedas-daun-jeruk-1kg-food-snacks-makanan-camilan-1729565730061060546",
+          "shopUrl": "https://www.tokopedia.com/snackqueenafisha",
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
-            "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": "https://www.tokopedia.com/snackqueenafisha/basreng-stik-pedas-daun-jeruk-1kg-food-snacks-makanan-camilan-1729565730061060546",
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-mk-4",
-          "name": "Makaroni Bantet Pedas 500gr",
-          "shopName": "Grosir Snack Jaya",
-          "platform": "Shopee",
-          "price": 21000,
-          "monthlySold": 3800,
+          "id": "obs-makana-98626a64",
+          "name": "Basreng Rasa Original Daun...",
+          "shopName": "Multi Berkah Snack",
+          "platform": "Tokopedia",
+          "price": 10000,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.5,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-makana-d65dace3",
+          "name": "Basreng Rasa Pedas Daun ...",
+          "shopName": "Multi Berkah Snack",
+          "platform": "Tokopedia",
+          "price": 10000,
+          "monthlySold": null,
+          "reviewCount": null,
           "rating": 4.7,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
-          }
-        },
-        {
-          "id": "bm-mk-5",
-          "name": "Granola Honey Almond Panggang 300gr",
-          "shopName": "SehatBite ID",
-          "platform": "Tokopedia",
-          "price": 48000,
-          "monthlySold": 650,
-          "rating": 4.9,
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
-            "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         }
       ]

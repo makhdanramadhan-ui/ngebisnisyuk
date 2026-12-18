@@ -25,7 +25,7 @@ describe("POST /api/online/analyze quota & provenance", () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         businessIdea: "Kopi Susu Kemasan",
-        nicheId: "makanan-kemasan",
+        nicheId: "kopi-minuman",
         platform: "keduanya",
         plannedPrice: 22000,
         hppPerUnit: 9500,
