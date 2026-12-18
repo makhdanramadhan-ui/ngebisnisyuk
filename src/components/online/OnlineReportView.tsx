@@ -65,14 +65,40 @@ function getOnlineScoreTone(score: number) {
   };
 }
 
+function translateOnlineScoreLabel(label: string | null | undefined, locale: "id" | "en"): string {
+  if (!label) return tx(locale, "Tanpa Sampel", "No Samples");
+  if (locale === "id") return label;
+  const map: Record<string, string> = {
+    Berpeluang: "Promising",
+    "Peluang Menjanjikan": "Promising",
+    Sedang: "Moderate",
+    "Ketat / Berisiko": "Tight / Risky",
+  };
+  return map[label] ?? label;
+}
+
+function translatePricePosition(position: string, locale: "id" | "en"): string {
+  if (position === "di-bawah-pasar") return tx(locale, "Di Bawah Pasar", "Below Market");
+  if (position === "kompetitif") return tx(locale, "Kompetitif", "Competitive");
+  if (position === "premium") return tx(locale, "Premium", "Premium");
+  return position.replace(/-/g, " ");
+}
+
+function translateBepStatus(status: OnlineBepResult["status"], locale: "id" | "en"): string {
+  if (status === "untung") return tx(locale, "Untung", "Profitable");
+  if (status === "impas") return tx(locale, "Impas", "Break-Even");
+  return tx(locale, "Rugi", "Loss");
+}
+
 export function OnlineReportView(props: OnlineReportViewProps) {
+  const { locale } = useLocale();
   const hydrated = useHydrated();
 
   if (!hydrated) {
     return (
       <div className="mercury-card flex min-h-[320px] flex-col items-center justify-center gap-3 rounded-3xl p-8 text-sm text-muted">
         <Loader2 className="h-6 w-6 animate-spin text-accent-soft" aria-hidden="true" />
-        <span>Menyiapkan laporan...</span>
+        <span>{tx(locale, "Menyiapkan laporan...", "Preparing report...")}</span>
       </div>
     );
   }
@@ -136,8 +162,15 @@ function HydratedOnlineReportView({
       price: c.price,
       isUser: false,
     }));
-    return [{ name: "Harga Rencana Anda", price: current.plannedPrice, isUser: true }, ...compBars];
-  }, [current]);
+    return [
+      {
+        name: tx(locale, "Harga Rencana Anda", "Your Planned Price"),
+        price: current.plannedPrice,
+        isUser: true,
+      },
+      ...compBars,
+    ];
+  }, [current, locale]);
 
   const scoreTone = getOnlineScoreTone(current.score ?? 0);
 
@@ -265,7 +298,11 @@ function HydratedOnlineReportView({
 
       if (!json.available || !json.advice) {
         setAiNotice(
-          "AI Advisor sedang tidak tersedia sementara. Seluruh skor peluang online, analisis harga, BEP, dan izin tetap dapat digunakan penuh.",
+          tx(
+            locale,
+            "AI Advisor sedang tidak tersedia sementara. Seluruh skor peluang online, analisis harga, BEP, dan izin tetap dapat digunakan penuh.",
+            "AI Advisor is temporarily unavailable. All online opportunity scores, price analysis, BEP, and permit checklists remain fully usable.",
+          ),
         );
         return;
       }
@@ -280,7 +317,13 @@ function HydratedOnlineReportView({
         },
       });
     } catch {
-      setAiNotice("Gagal menghubungi AI Advisor. Coba lagi beberapa saat.");
+      setAiNotice(
+        tx(
+          locale,
+          "Gagal menghubungi AI Advisor. Coba lagi beberapa saat.",
+          "Failed to contact AI Advisor. Please try again shortly.",
+        ),
+      );
     } finally {
       setAiLoading(false);
     }
@@ -298,7 +341,9 @@ function HydratedOnlineReportView({
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <div className="mercury-card rounded-2xl p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-muted">Skor Peluang Online</span>
+            <span className="text-xs text-muted">
+              {tx(locale, "Skor Peluang Online", "Online Opportunity Score")}
+            </span>
             <span
               className={cn(
                 "rounded-full border px-2 py-0.5 text-[11px] font-medium",
@@ -307,7 +352,7 @@ function HydratedOnlineReportView({
                 scoreTone.border,
               )}
             >
-              {current.label}
+              {translateOnlineScoreLabel(current.label, locale)}
             </span>
           </div>
           <p className="mt-2 text-3xl font-medium tabular-nums text-strong">{current.score}/100</p>
@@ -316,7 +361,9 @@ function HydratedOnlineReportView({
 
         <div className="mercury-card rounded-2xl p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-muted">Margin Bersih / Unit</span>
+            <span className="text-xs text-muted">
+              {tx(locale, "Margin Bersih / Unit", "Net Margin / Unit")}
+            </span>
             <span className="rounded-full bg-line/10 px-2 py-0.5 text-[11px] tabular-nums text-accent-soft">
               {current.netMarginPct}%
             </span>
@@ -330,23 +377,25 @@ function HydratedOnlineReportView({
             {formatRupiah(current.netMarginPerUnit)}
           </p>
           <p className="mt-1 text-xs text-muted tabular-nums">
-            Admin {current.marketplaceFeePct}% ({formatRupiah(current.marketplaceFeePerUnit)}) +
-            Iklan {current.adsPct}%
+            Admin {current.marketplaceFeePct}% ({formatRupiah(current.marketplaceFeePerUnit)}) +{" "}
+            {tx(locale, "Iklan", "Ads")} {current.adsPct}%
           </p>
         </div>
 
         <div className="mercury-card rounded-2xl p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-muted">Posisi Harga vs Pasar</span>
-            <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[11px] capitalize text-accent-soft">
-              {current.priceStats.position.replace("-", " ")}
+            <span className="text-xs text-muted">
+              {tx(locale, "Posisi Harga vs Pasar", "Price Position vs Market")}
+            </span>
+            <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[11px] text-accent-soft">
+              {translatePricePosition(current.priceStats.position, locale)}
             </span>
           </div>
           <p className="mt-2 text-2xl font-medium tabular-nums text-strong">
             {formatRupiah(current.priceStats.median)}
           </p>
           <p className="mt-1 text-xs text-muted tabular-nums">
-            Median pasar ({formatRupiah(current.priceStats.min)} –{" "}
+            {tx(locale, "Median pasar", "Market median")} ({formatRupiah(current.priceStats.min)} –{" "}
             {formatRupiah(current.priceStats.max)})
           </p>
         </div>
@@ -357,7 +406,7 @@ function HydratedOnlineReportView({
               <Database className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
               <span>
                 {current.dataSource === "benchmark"
-                  ? "Benchmark Tren"
+                  ? tx(locale, "Benchmark Tren", "Trend Benchmark")
                   : current.dataSource === "serpapi"
                     ? "Live SerpAPI"
                     : "Hybrid (Live + Manual)"}
@@ -366,7 +415,9 @@ function HydratedOnlineReportView({
             <Sparkles className="h-4 w-4 text-accent-soft" aria-hidden="true" />
           </div>
           <p className="mt-2 text-sm font-medium text-strong">
-            {aiAdvice ? "Strategi AI sudah siap" : "Konsultasikan hasil ini ke AI"}
+            {aiAdvice
+              ? tx(locale, "Strategi AI sudah siap", "AI strategy is ready")
+              : tx(locale, "Konsultasikan hasil ini ke AI", "Consult AI on these results")}
           </p>
           <button
             type="button"
@@ -393,10 +444,22 @@ function HydratedOnlineReportView({
       <div className="flex items-center gap-2 overflow-x-auto pb-1">
         {(
           [
-            { key: "pasar", label: "Pasar & Kompetitor", icon: BarChart3 },
-            { key: "bep", label: "Simulasi BEP Online", icon: Calculator },
+            {
+              key: "pasar",
+              label: tx(locale, "Pasar & Kompetitor", "Market & Competitors"),
+              icon: BarChart3,
+            },
+            {
+              key: "bep",
+              label: tx(locale, "Simulasi BEP Online", "Online BEP Simulation"),
+              icon: Calculator,
+            },
             { key: "advisor", label: "AI Business Advisor", icon: Sparkles },
-            { key: "izin", label: "Checklist Izin Online", icon: ClipboardCheck },
+            {
+              key: "izin",
+              label: tx(locale, "Checklist Izin Online", "Online Permit Checklist"),
+              icon: ClipboardCheck,
+            },
           ] as const
         ).map((tab) => {
           const Icon = tab.icon;
@@ -425,15 +488,33 @@ function HydratedOnlineReportView({
         <div className="space-y-5">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[
-              { label: "Kesehatan Margin", val: current.breakdown.marginScore, weight: "35%" },
-              { label: "Daya Saing Harga", val: current.breakdown.priceScore, weight: "25%" },
-              { label: "Ruang Persaingan", val: current.breakdown.competitionScore, weight: "20%" },
-              { label: "Indeks Tren Niche", val: current.breakdown.trendScore, weight: "20%" },
+              {
+                label: tx(locale, "Kesehatan Margin", "Margin Health"),
+                val: current.breakdown.marginScore,
+                weight: "35%",
+              },
+              {
+                label: tx(locale, "Daya Saing Harga", "Price Competitiveness"),
+                val: current.breakdown.priceScore,
+                weight: "25%",
+              },
+              {
+                label: tx(locale, "Ruang Persaingan", "Competition Headroom"),
+                val: current.breakdown.competitionScore,
+                weight: "20%",
+              },
+              {
+                label: tx(locale, "Indeks Tren Niche", "Niche Trend Index"),
+                val: current.breakdown.trendScore,
+                weight: "20%",
+              },
             ].map((item) => (
               <div key={item.label} className="mercury-card rounded-2xl p-3.5">
                 <div className="flex items-center justify-between text-[11px] text-muted">
                   <span>{item.label}</span>
-                  <span>Bobot {item.weight}</span>
+                  <span>
+                    {tx(locale, "Bobot", "Weight")} {item.weight}
+                  </span>
                 </div>
                 <p className="mt-1.5 text-xl font-medium tabular-nums text-strong">
                   {item.val}/100
@@ -444,10 +525,18 @@ function HydratedOnlineReportView({
 
           <div className="mercury-card rounded-3xl p-5 sm:p-6">
             <h3 className="text-base font-medium text-strong">
-              Perbandingan Harga Anda vs Produk Kompetitor
+              {tx(
+                locale,
+                "Perbandingan Harga Anda vs Produk Kompetitor",
+                "Your Price vs Competitor Products",
+              )}
             </h3>
             <p className="mt-0.5 text-xs text-muted">
-              Batang indigo menunjukkan harga jual rencana Anda dibandingkan produk pasar.
+              {tx(
+                locale,
+                "Batang indigo menunjukkan harga jual rencana Anda dibandingkan produk pasar.",
+                "The highlighted bar shows your planned selling price compared to market products.",
+              )}
             </p>
 
             <div className="mt-4 h-[280px] w-full">
@@ -465,7 +554,7 @@ function HydratedOnlineReportView({
                   <XAxis
                     type="number"
                     tick={{ fill: "var(--muted)", fontSize: 11 }}
-                    tickFormatter={(v) => `${Math.round(Number(v) / 1000)}rb`}
+                    tickFormatter={(v) => `${Math.round(Number(v) / 1000)}${tx(locale, "rb", "k")}`}
                   />
                   <YAxis
                     type="category"
@@ -482,7 +571,10 @@ function HydratedOnlineReportView({
                       border: "1px solid color-mix(in oklab, var(--line) 14%, transparent)",
                       fontSize: 12,
                     }}
-                    formatter={(value) => [formatRupiah(Number(value)), "Harga"]}
+                    formatter={(value) => [
+                      formatRupiah(Number(value)),
+                      tx(locale, "Harga", "Price"),
+                    ]}
                   />
                   <Bar dataKey="price" radius={[0, 6, 6, 0]} barSize={18}>
                     {priceChartData.map((entry, idx) => (
@@ -617,7 +709,7 @@ function HydratedOnlineReportView({
                         type="button"
                         disabled={isRefreshing}
                         onClick={() => handleDeleteManualCompetitor(comp.id)}
-                        aria-label={`Hapus ${comp.name}`}
+                        aria-label={tx(locale, `Hapus ${comp.name}`, `Remove ${comp.name}`)}
                         className="rounded-lg p-1 text-muted hover:bg-danger-strong/20 hover:text-danger"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -638,17 +730,25 @@ function HydratedOnlineReportView({
             onSubmit={handleCalculateBep}
             className="mercury-card rounded-3xl p-5 sm:p-6 lg:col-span-6"
           >
-            <h3 className="text-lg font-medium text-strong">Simulasi Balik Modal Toko Online</h3>
+            <h3 className="text-lg font-medium text-strong">
+              {tx(locale, "Simulasi Balik Modal Toko Online", "Online Store Break-Even Simulation")}
+            </h3>
             <p className="mt-1 text-xs text-muted">
-              Otomatis memotong biaya admin marketplace ({current.marketplaceFeePct}%), iklan (
-              {current.adsPct}%), dan packing ({formatRupiah(current.packingCostPerUnit)}). Target
-              penjualan harian wajib diisi sendiri.
+              {tx(
+                locale,
+                `Otomatis memotong biaya admin marketplace (${current.marketplaceFeePct}%), iklan (${current.adsPct}%), dan packing (${formatRupiah(current.packingCostPerUnit)}). Target penjualan harian wajib diisi sendiri.`,
+                `Automatically deducts marketplace admin fees (${current.marketplaceFeePct}%), ads (${current.adsPct}%), and packing (${formatRupiah(current.packingCostPerUnit)}). Daily sales target must be entered manually.`,
+              )}
             </p>
 
             <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <div>
                 <label className="block text-xs font-medium text-body">
-                  Modal Awal (Stok, Foto, Branding) (Rp)
+                  {tx(
+                    locale,
+                    "Modal Awal (Stok, Foto, Branding) (Rp)",
+                    "Initial Capital (Stock, Photos, Branding) (Rp)",
+                  )}
                 </label>
                 <input
                   type="number"
@@ -661,7 +761,11 @@ function HydratedOnlineReportView({
 
               <div>
                 <label className="block text-xs font-medium text-body">
-                  Biaya Tetap Bulanan (Internet, Admin) (Rp)
+                  {tx(
+                    locale,
+                    "Biaya Tetap Bulanan (Internet, Admin) (Rp)",
+                    "Monthly Fixed Costs (Internet, Ops) (Rp)",
+                  )}
                 </label>
                 <input
                   type="number"
@@ -674,13 +778,13 @@ function HydratedOnlineReportView({
 
               <div>
                 <label className="block text-xs font-medium text-body">
-                  Target Penjualan per Hari (Unit)
+                  {tx(locale, "Target Penjualan per Hari (Unit)", "Daily Sales Target (Units)")}
                 </label>
                 <input
                   type="number"
                   min={0}
                   required
-                  placeholder="Contoh: 15"
+                  placeholder={tx(locale, "Contoh: 15", "e.g. 15")}
                   value={penjualanPerHari}
                   onChange={(e) => setPenjualanPerHari(e.target.value)}
                   className="mt-1 h-10 w-full rounded-xl border border-line/12 bg-raised px-3 text-sm tabular-nums text-strong"
@@ -689,7 +793,7 @@ function HydratedOnlineReportView({
 
               <div>
                 <label className="block text-xs font-medium text-body">
-                  Hari Operasional / Bulan
+                  {tx(locale, "Hari Operasional / Bulan", "Operating Days / Month")}
                 </label>
                 <input
                   type="number"
@@ -707,7 +811,7 @@ function HydratedOnlineReportView({
               className="mercury-btn-primary mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-4xl px-6 text-sm font-medium sm:w-auto"
             >
               <TrendingUp className="h-4 w-4" aria-hidden="true" />
-              <span>Hitung BEP Online</span>
+              <span>{tx(locale, "Hitung BEP Online", "Calculate Online BEP")}</span>
             </button>
           </form>
 
@@ -716,14 +820,19 @@ function HydratedOnlineReportView({
               <div className="flex h-full flex-col items-center justify-center py-10 text-center text-xs text-muted">
                 <Calculator className="h-8 w-8 text-accent-soft" aria-hidden="true" />
                 <p className="mt-3 max-w-xs">
-                  Isi target penjualan harian Anda untuk melihat proyeksi omzet, potongan biaya
-                  marketplace, laba bersih, dan estimasi balik modal.
+                  {tx(
+                    locale,
+                    "Isi target penjualan harian Anda untuk melihat proyeksi omzet, potongan biaya marketplace, laba bersih, dan estimasi balik modal.",
+                    "Enter your daily sales target to view projected revenue, marketplace fees, net profit, and estimated payback period.",
+                  )}
                 </p>
               </div>
             ) : (
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-base font-medium text-strong">Hasil Proyeksi Online</h4>
+                  <h4 className="text-base font-medium text-strong">
+                    {tx(locale, "Hasil Proyeksi Online", "Online Projection Results")}
+                  </h4>
                   <span
                     className={cn(
                       "rounded-full border px-3 py-0.5 text-xs font-medium uppercase",
@@ -734,7 +843,7 @@ function HydratedOnlineReportView({
                           : "border-danger/30 bg-danger-strong/20 text-danger",
                     )}
                   >
-                    {bepResult.status}
+                    {translateBepStatus(bepResult.status, locale)}
                   </span>
                 </div>
 
@@ -742,21 +851,30 @@ function HydratedOnlineReportView({
                   <div className="flex items-start gap-2 rounded-2xl border border-warning/30 bg-warning-strong/20 p-3 text-xs text-warning">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>
-                      Belum balik modal dengan asumsi saat ini. Naikkan harga jual, tekan HPP /
-                      iklan, atau tingkatkan target penjualan harian.
+                      {tx(
+                        locale,
+                        "Belum balik modal dengan asumsi saat ini. Naikkan harga jual, tekan HPP / iklan, atau tingkatkan target penjualan harian.",
+                        "Not yet profitable under current assumptions. Raise selling price, reduce COGS / ad spend, or increase daily sales target.",
+                      )}
                     </span>
                   </div>
                 )}
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="rounded-2xl bg-raised p-3.5">
-                    <p className="text-xs text-muted">Estimasi Balik Modal</p>
+                    <p className="text-xs text-muted">
+                      {tx(locale, "Estimasi Balik Modal", "Estimated Payback")}
+                    </p>
                     <p className="mt-1 text-xl font-medium tabular-nums text-strong">
-                      {bepResult.bepBulan !== null ? `${bepResult.bepBulan} bulan` : "—"}
+                      {bepResult.bepBulan !== null
+                        ? `${bepResult.bepBulan} ${tx(locale, "bulan", "months")}`
+                        : "—"}
                     </p>
                   </div>
                   <div className="rounded-2xl bg-raised p-3.5">
-                    <p className="text-xs text-muted">Laba Bersih / Bulan</p>
+                    <p className="text-xs text-muted">
+                      {tx(locale, "Laba Bersih / Bulan", "Net Profit / Month")}
+                    </p>
                     <p
                       className={cn(
                         "mt-1 text-xl font-medium tabular-nums",
@@ -767,13 +885,17 @@ function HydratedOnlineReportView({
                     </p>
                   </div>
                   <div className="rounded-2xl bg-raised p-3.5">
-                    <p className="text-xs text-muted">Omzet Bulanan</p>
+                    <p className="text-xs text-muted">
+                      {tx(locale, "Omzet Bulanan", "Monthly Revenue")}
+                    </p>
                     <p className="mt-1 text-lg font-medium tabular-nums text-strong">
                       {formatRupiah(bepResult.omzetBulanan)}
                     </p>
                   </div>
                   <div className="rounded-2xl bg-raised p-3.5">
-                    <p className="text-xs text-muted">Potongan Admin + Iklan / Bln</p>
+                    <p className="text-xs text-muted">
+                      {tx(locale, "Potongan Admin + Iklan / Bln", "Admin + Ads Fees / Mo")}
+                    </p>
                     <p className="mt-1 text-lg font-medium tabular-nums text-warning">
                       {formatRupiah(bepResult.biayaMarketplaceBulanan)}
                     </p>
@@ -793,16 +915,27 @@ function HydratedOnlineReportView({
               <div className="max-w-2xl">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft/15 px-3 py-1 text-xs font-medium text-accent-soft">
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>AI Business Advisor · Mode Online</span>
+                  <span>
+                    {tx(
+                      locale,
+                      "AI Business Advisor · Mode Online",
+                      "AI Business Advisor · Online Mode",
+                    )}
+                  </span>
                 </span>
                 <h3 className="mt-2.5 text-xl font-medium text-strong">
-                  Konsultasikan strategi toko online Anda berbasis data
+                  {tx(
+                    locale,
+                    "Konsultasikan strategi toko online Anda berbasis data",
+                    "Consult your data-driven online store strategy",
+                  )}
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-muted sm:text-sm">
-                  AI membaca skor peluang online ({current.score}/100), margin bersih setelah
-                  potongan admin ({formatRupiah(current.netMarginPerUnit)}/unit), median harga pasar
-                  ({formatRupiah(current.priceStats.median)})
-                  {bepResult ? ", serta hasil simulasi BEP Online Anda" : ""}.
+                  {tx(
+                    locale,
+                    `AI membaca skor peluang online (${current.score}/100), margin bersih setelah potongan admin (${formatRupiah(current.netMarginPerUnit)}/unit), median harga pasar (${formatRupiah(current.priceStats.median)})${bepResult ? ", serta hasil simulasi BEP Online Anda" : ""}.`,
+                    `AI reads your online opportunity score (${current.score}/100), net margin after fees (${formatRupiah(current.netMarginPerUnit)}/unit), market median price (${formatRupiah(current.priceStats.median)})${bepResult ? ", plus your online BEP simulation results" : ""}.`,
+                  )}
                 </p>
               </div>
 
@@ -815,12 +948,16 @@ function HydratedOnlineReportView({
                 {aiLoading ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                    <span>Menyusun Strategi...</span>
+                    <span>{tx(locale, "Menyusun Strategi...", "Building Strategy...")}</span>
                   </>
                 ) : (
                   <>
                     <Sparkles className="h-4 w-4" aria-hidden="true" />
-                    <span>{aiAdvice ? "Perbarui Saran AI" : "Konsultasi AI Advisor"}</span>
+                    <span>
+                      {aiAdvice
+                        ? tx(locale, "Perbarui Saran AI", "Refresh AI Advice")
+                        : tx(locale, "Konsultasi AI Advisor", "Consult AI Advisor")}
+                    </span>
                   </>
                 )}
               </button>
@@ -861,10 +998,18 @@ function HydratedOnlineReportView({
       {activeTab === "izin" && (
         <div className="mercury-card rounded-3xl p-5 sm:p-6">
           <h3 className="text-lg font-medium text-strong">
-            Checklist Izin &amp; Persiapan Toko Online — {current.nicheLabel}
+            {tx(
+              locale,
+              `Checklist Izin & Persiapan Toko Online — ${current.nicheLabel}`,
+              `Online Store Permit & Readiness Checklist — ${current.nicheLabel}`,
+            )}
           </h3>
           <p className="mt-0.5 text-xs text-muted">
-            Diverifikasi pada {current.diverifikasiPada}. Centang poin yang sudah Anda siapkan.
+            {tx(
+              locale,
+              `Diverifikasi pada ${current.diverifikasiPada}. Centang poin yang sudah Anda siapkan.`,
+              `Verified on ${current.diverifikasiPada}. Check off the items you have prepared.`,
+            )}
           </p>
 
           <div className="mt-4 space-y-3">
@@ -906,19 +1051,23 @@ function HydratedOnlineReportView({
                               : "bg-line/10 text-muted",
                           )}
                         >
-                          {item.wajib ? "Wajib" : "Opsional"}
+                          {item.wajib
+                            ? tx(locale, "Wajib", "Required")
+                            : tx(locale, "Opsional", "Optional")}
                         </span>
                       </div>
                       <p className="mt-1 text-xs text-muted">{item.keterangan}</p>
                       <div className="mt-2 flex flex-wrap items-center gap-4 text-[11px] text-muted">
-                        <span>Instansi: {item.instansi}</span>
+                        <span>
+                          {tx(locale, "Instansi", "Authority")}: {item.instansi}
+                        </span>
                         <a
                           href={item.sumber}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 font-medium text-accent-soft hover:text-strong"
                         >
-                          <span>Sumber resmi</span>
+                          <span>{tx(locale, "Sumber resmi", "Official source")}</span>
                           <ExternalLink className="h-3 w-3" aria-hidden="true" />
                         </a>
                       </div>
