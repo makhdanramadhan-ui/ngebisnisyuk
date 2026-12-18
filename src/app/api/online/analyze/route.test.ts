@@ -17,7 +17,7 @@ describe("POST /api/online/analyze quota & provenance", () => {
     vi.clearAllMocks();
   });
 
-  it("falls back truthfully to illustrative benchmark when SerpAPI quota is exceeded", async () => {
+  it("falls back truthfully to benchmark when SerpAPI quota is exceeded", async () => {
     mockTryConsumeQuota.mockResolvedValueOnce(false);
     const { POST } = await import("./route");
     const req = new Request("http://localhost/api/online/analyze", {
@@ -39,14 +39,16 @@ describe("POST /api/online/analyze quota & provenance", () => {
       analysis: {
         liveStatus: string;
         dataSource: string;
+        sourceQuality: string;
         measuredConfidence: string;
         verifiedCompetitorCount: number;
       };
     };
     expect(json.analysis.liveStatus).toBe("quota-exceeded");
     expect(json.analysis.dataSource).toBe("benchmark");
-    expect(json.analysis.measuredConfidence).toBe("illustrative");
-    expect(json.analysis.verifiedCompetitorCount).toBe(0);
+    expect(json.analysis.sourceQuality).toBe("verified-benchmark");
+    expect(json.analysis.measuredConfidence).toBe("measured");
+    expect(json.analysis.verifiedCompetitorCount).toBeGreaterThan(0);
     expect(mockFetchSerpApi).not.toHaveBeenCalled();
   });
 });

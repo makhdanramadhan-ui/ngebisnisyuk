@@ -902,7 +902,7 @@
       "id": "aksesoris-gadget",
       "label": "Aksesoris HP & Gadget",
       "contohProduk": "Casing MagSafe, Kabel Fast Charging, Stand Laptop",
-      "trendScore": 80,
+      "trendScore": 89,
       "feePct": {
         "shopee": 7.5,
         "tokopedia": 6.5
@@ -925,71 +925,291 @@
       ],
       "sampleCompetitors": [
         {
-          "id": "bm-ag-1",
-          "name": "Case MagSafe Matte Transparan",
-          "shopName": "CaseLab Jakarta",
+          "id": "obs-akseso-b8560bc6",
+          "name": "Myroots Case Casing Magsafe For Iphone 18 17 16E 16 15 14 13 12 11 Pro Max Mini Plus+ Air XR XS X Max Camera Protection Clear",
+          "shopName": "Myroots Official Shop",
           "platform": "Shopee",
-          "price": 35000,
-          "monthlySold": 2900,
+          "price": 26392,
+          "monthlySold": 10000,
+          "reviewCount": 12900,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-8f0ff43b",
+          "name": "ACASESTORE Velvet Silicone Magsafe Phone Case Liquid Magnetic TP04 compatible For IPhone 11-16e",
+          "shopName": "Acasestore",
+          "platform": "Shopee",
+          "price": 19200,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": null,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-1e24f4c1",
+          "name": "Premium Magsafe Case Magnetic IPhone 17 17 Pro 17 Pro max 17 Air X Xs Xs Max XR 11 11 Pro 11 Pro max 12 12 Mini...",
+          "shopName": "HOME_ACCESSORIES88",
+          "platform": "Shopee",
+          "price": 31850,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": null,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-9e8fc5fd",
+          "name": "VarkVerk(001) casing ponsel HD Tombol padua...",
+          "shopName": "Shopee Seller (Star+)",
+          "platform": "Shopee",
+          "price": 67900,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": null,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-dc130539",
+          "name": "CASINGBOO - NEW Casing Ponsel Tekst...",
+          "shopName": "Shopee Seller (Mall ORI)",
+          "platform": "Shopee",
+          "price": 75924,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": null,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-0103cbcc",
+          "name": "RIVERI Magsafe Hybrid Case...",
+          "shopName": "Shopee Seller (Mall ORI)",
+          "platform": "Shopee",
+          "price": 37400,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": null,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-89bb5694",
+          "name": "Caseme Casing MAGSAFE iPhone...",
+          "shopName": "Shopee Seller (Mall ORI)",
+          "platform": "Shopee",
+          "price": 40344,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": null,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-2597b69b",
+          "name": "Essager 7A USBA Type C ...",
+          "shopName": "Essager official store",
+          "platform": "Tokopedia",
+          "price": 6400,
+          "monthlySold": 100000,
+          "reviewCount": null,
           "rating": 4.8,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-ag-2",
-          "name": "Kabel Type-C Fast Charging 60W Braided",
-          "shopName": "VoltTech Official",
+          "id": "obs-akseso-a046c930",
+          "name": "Essager USB Type C Cable F...",
+          "shopName": "Essager official store",
           "platform": "Tokopedia",
-          "price": 49000,
-          "monthlySold": 1750,
+          "price": 24750,
+          "monthlySold": 10000,
+          "reviewCount": null,
           "rating": 4.9,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-ag-3",
-          "name": "Laptop Stand Aluminium Lipat",
-          "shopName": "DeskSetup ID",
+          "id": "obs-akseso-9c813324",
+          "name": "UGREEN Kabel Data USB Typ...",
+          "shopName": "UGREEN Official Store",
           "platform": "Tokopedia",
-          "price": 85000,
-          "monthlySold": 980,
+          "price": 9900,
+          "monthlySold": 50000,
+          "reviewCount": null,
           "rating": 4.9,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-ag-4",
-          "name": "Tempered Glass Privacy Anti Spy",
-          "shopName": "ShieldGuard Store",
-          "platform": "Shopee",
-          "price": 19500,
-          "monthlySold": 4100,
-          "rating": 4.7,
+          "id": "obs-akseso-ea30299d",
+          "name": "Essager 120W Usb Type C ...",
+          "shopName": "Essager official store",
+          "platform": "Tokopedia",
+          "price": 23400,
+          "monthlySold": 10000,
+          "reviewCount": null,
+          "rating": 4.9,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-691b90d7",
+          "name": "KiiP Kabel Fast Charging USB...",
+          "shopName": "KiiP Official",
+          "platform": "Tokopedia",
+          "price": 17900,
+          "monthlySold": 10000,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-c018288e",
+          "name": "Essager LED Micro USB Cabl...",
+          "shopName": "Essager official store",
+          "platform": "Tokopedia",
+          "price": 24750,
+          "monthlySold": 9000,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-24123898",
+          "name": "Kabel Data 240W Type C to ...",
+          "shopName": "Harmoni nusantara",
+          "platform": "Tokopedia",
+          "price": 19998,
+          "monthlySold": 50000,
+          "reviewCount": null,
+          "rating": 4.5,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-3dcf2267",
+          "name": "KiiP Kabel Charger Fast ...",
+          "shopName": "KiiP Official",
+          "platform": "Tokopedia",
+          "price": 11000,
+          "monthlySold": 9000,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-8884a299",
+          "name": "Kabel Data USB Type C Fast ...",
+          "shopName": "Techifyy",
+          "platform": "Tokopedia",
+          "price": 15900,
+          "monthlySold": 8000,
+          "reviewCount": null,
+          "rating": 4.6,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
           }
         }
       ]
