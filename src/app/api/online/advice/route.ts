@@ -16,7 +16,14 @@ const OnlineAdviceBodySchema = z.object({
     platform: z.enum(["shopee", "tokopedia", "keduanya"]),
     dataSource: z.enum(["serpapi", "hybrid", "benchmark"]),
     sourceQuality: z
-      .enum(["live-verified", "manual-only", "mixed", "illustrative-benchmark", "none"])
+      .enum([
+        "live-verified",
+        "verified-benchmark",
+        "manual-only",
+        "mixed",
+        "illustrative-benchmark",
+        "none",
+      ])
       .optional(),
     measuredConfidence: z.enum(["measured", "partial", "illustrative", "none"]).optional(),
     verifiedCompetitorCount: z.number().int().nonnegative().optional(),

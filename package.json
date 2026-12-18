@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "snapshots": "node scripts/run-ts.mjs scripts/demo-snapshots.ts",
-    "calibrate": "node scripts/run-ts.mjs scripts/calibrate.ts"
+    "calibrate": "node scripts/run-ts.mjs scripts/calibrate.ts",
+    "online:benchmarks": "node scripts/run-ts.mjs scripts/build-online-benchmarks.ts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",

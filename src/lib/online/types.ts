@@ -29,11 +29,7 @@ const NON_SHOP_SEGMENTS = new Set([
 export function isSafeHttpUrl(value: string): boolean {
   if (!URL.canParse(value)) return false;
   const url = new URL(value);
-  return (
-    (url.protocol === "https:" || url.protocol === "http:") &&
-    !url.username &&
-    !url.password
-  );
+  return (url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password;
 }
 
 export function isShopUrl(value: string, platform: string): boolean {
@@ -185,14 +181,10 @@ export type OnlineBenchmarksFile = {
 export type OnlineScoreLabel = "Berpeluang" | "Sedang" | "Ketat / Berisiko";
 export type PricePosition = "di-bawah-pasar" | "kompetitif" | "premium";
 export type OnlineLiveStatus =
-  | "ok"
-  | "unconfigured"
-  | "quota-exceeded"
-  | "empty"
-  | "error"
-  | "not-requested";
+  "ok" | "unconfigured" | "quota-exceeded" | "empty" | "error" | "not-requested";
 export type OnlineSourceQuality =
   | "live-verified"
+  | "verified-benchmark"
   | "manual-only"
   | "mixed"
   | "illustrative-benchmark"

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import {
   isSafeHttpUrl,
@@ -22,12 +22,17 @@ import {
 } from "./types";
 
 let cachedBenchmarks: OnlineBenchmarksFile | null = null;
+let cachedBenchmarksMtimeMs = -1;
 
 export function loadOnlineBenchmarks(): OnlineBenchmarksFile {
-  if (cachedBenchmarks) return cachedBenchmarks;
   const filePath = path.join(process.cwd(), "data", "online-benchmarks.json");
+  const { mtimeMs } = statSync(filePath);
+  if (cachedBenchmarks && cachedBenchmarksMtimeMs === mtimeMs) {
+    return cachedBenchmarks;
+  }
   const raw = readFileSync(filePath, "utf8");
   cachedBenchmarks = JSON.parse(raw) as OnlineBenchmarksFile;
+  cachedBenchmarksMtimeMs = mtimeMs;
   return cachedBenchmarks;
 }
 
@@ -55,6 +60,97 @@ const CUSTOM_NICHE_FALLBACK: OnlineNicheBenchmark = {
   ],
   sampleCompetitors: [],
 };
+
+const GENERIC_QUERY_STOPWORDS = new Set([
+  "dan",
+  "atau",
+  "untuk",
+  "produk",
+  "usaha",
+  "toko",
+  "online",
+  "lokal",
+  "murah",
+  "premium",
+]);
+
+function normalizeSearchWords(text: string): string[] {
+  return text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+}
+
+/**
+ * Matches a free-text product/niche query against the 20 curated niches in online-benchmarks.json.
+ * Requires every meaningful token (length >= 3, non-filler) to match either the niche label/id or sample products.
+ */
+export function matchOnlineNicheByQuery(query: string): OnlineNicheBenchmark | null {
+  const tokens = normalizeSearchWords(query).filter(
+    (token) => token.length >= 3 && !GENERIC_QUERY_STOPWORDS.has(token),
+  );
+  if (tokens.length === 0) {
+    return null;
+  }
+
+  const data = loadOnlineBenchmarks();
+  const matches: Array<{ niche: OnlineNicheBenchmark; rank: number }> = [];
+
+  for (const niche of data.niches) {
+    const primaryWords = normalizeSearchWords(`${niche.id} ${niche.label}`);
+    const secondaryWords = normalizeSearchWords(niche.contohProduk);
+
+    let rank = 0;
+    let allTokensMatched = true;
+
+    for (const token of tokens) {
+      if (primaryWords.some((word) => word.startsWith(token))) {
+        rank += 2;
+      } else if (secondaryWords.some((word) => word.startsWith(token))) {
+        rank += 1;
+      } else {
+        allTokensMatched = false;
+        break;
+      }
+    }
+
+    if (allTokensMatched) {
+      matches.push({ niche, rank });
+    }
+  }
+
+  matches.sort((a, b) => b.rank - a.rank || b.niche.trendScore - a.niche.trendScore);
+  return matches[0]?.niche ?? null;
+}
+
+/**
+ * Resolves benchmark niche first (by exact ID or keyword match), falling back to custom/SerpAPI niche only when uncovered.
+ */
+export function resolveOnlineNiche(nicheId: string, businessIdea?: string): OnlineNicheBenchmark {
+  const data = loadOnlineBenchmarks();
+  if (nicheId !== "lainnya") {
+    const exactMatch = data.niches.find((n) => n.id === nicheId);
+    if (exactMatch) {
+      return exactMatch;
+    }
+  }
+
+  const matchedByIdea = businessIdea ? matchOnlineNicheByQuery(businessIdea) : null;
+  if (matchedByIdea) {
+    return matchedByIdea;
+  }
+
+  if (nicheId !== "lainnya") {
+    const matchedById = matchOnlineNicheByQuery(nicheId);
+    if (matchedById) {
+      return matchedById;
+    }
+  }
+
+  return CUSTOM_NICHE_FALLBACK;
+}
 
 export function getOnlineNiche(nicheId: string): OnlineNicheBenchmark {
   if (nicheId === "lainnya") {
@@ -139,11 +235,18 @@ export function scoreOnlineBusiness(params: {
     : [];
 
   const hasRetainedClient = retainedFromClient.length > 0;
+  const platformSpecificSamples =
+    input.platform === "shopee" || input.platform === "tokopedia"
+      ? params.niche.sampleCompetitors.filter((c) => c.platform.toLowerCase() === input.platform)
+      : [];
+  const benchmarkPool =
+    platformSpecificSamples.length >= 4 ? platformSpecificSamples : params.niche.sampleCompetitors;
+
   const baseCompetitors: OnlineCompetitor[] = hasFreshLive
     ? params.liveCompetitors.map((c) => ({ ...c, dataSource: "live" as const }))
     : hasRetainedClient
       ? retainedFromClient
-      : params.niche.sampleCompetitors.map((c) => ({ ...c, dataSource: "benchmark" as const }));
+      : benchmarkPool.map((c) => ({ ...c, dataSource: "benchmark" as const }));
 
   const competitors: OnlineCompetitor[] = [...manual, ...baseCompetitors];
   const hasMarketSample = competitors.length > 0;
@@ -154,11 +257,11 @@ export function scoreOnlineBusiness(params: {
       : "serpapi"
     : "benchmark";
 
-  const verifiedCompetitorCount = hasFreshLive
-    ? competitors.filter(
-        (c) => c.dataSource === "live" && c.provenance?.verificationStatus === "verified",
-      ).length
-    : 0;
+  const verifiedCompetitorCount = competitors.filter(
+    (c) =>
+      (c.dataSource === "live" || c.dataSource === "benchmark") &&
+      c.provenance?.verificationStatus === "verified",
+  ).length;
   const illustrativeCompetitorCount = competitors.length - verifiedCompetitorCount;
 
   const sourceQuality: OnlineSourceQuality =
@@ -166,18 +269,22 @@ export function scoreOnlineBusiness(params: {
       ? "mixed"
       : hasFreshLive
         ? "live-verified"
-        : manual.length > 0 && !hasRetainedClient && params.niche.sampleCompetitors.length === 0
-          ? "manual-only"
-          : manual.length > 0
+        : verifiedCompetitorCount > 0 && illustrativeCompetitorCount === 0
+          ? "verified-benchmark"
+          : verifiedCompetitorCount > 0 && illustrativeCompetitorCount > 0
             ? "mixed"
-            : competitors.length > 0
-              ? "illustrative-benchmark"
-              : "none";
+            : manual.length > 0 && !hasRetainedClient && params.niche.sampleCompetitors.length === 0
+              ? "manual-only"
+              : manual.length > 0
+                ? "mixed"
+                : competitors.length > 0
+                  ? "illustrative-benchmark"
+                  : "none";
 
   const measuredConfidence: OnlineMeasuredConfidence =
-    hasFreshLive && illustrativeCompetitorCount === 0
+    competitors.length > 0 && illustrativeCompetitorCount === 0
       ? "measured"
-      : hasFreshLive && illustrativeCompetitorCount > 0
+      : verifiedCompetitorCount > 0 && illustrativeCompetitorCount > 0
         ? "partial"
         : competitors.length > 0
           ? "illustrative"
@@ -185,8 +292,8 @@ export function scoreOnlineBusiness(params: {
 
   const retrievedAt = hasFreshLive
     ? (params.retrievedAt ??
-        params.liveCompetitors.find((c) => c.provenance?.verifiedAt)?.provenance?.verifiedAt ??
-        null)
+      params.liveCompetitors.find((c) => c.provenance?.verifiedAt)?.provenance?.verifiedAt ??
+      null)
     : null;
 
   const marketplaceFeePct = computeMarketplaceFeePct(params.niche, input.platform);

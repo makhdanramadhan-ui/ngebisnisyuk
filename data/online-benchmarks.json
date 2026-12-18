@@ -1,12 +1,12 @@
 {
-  "diverifikasiPada": "2026-12-09",
+  "diverifikasiPada": "2026-12-18",
   "sumberTarif": "Tarif acuan biaya administrasi Seller Center Shopee & Tokopedia Indonesia (kategori reguler/non-Mall)",
   "niches": [
     {
       "id": "fashion-muslim",
       "label": "Fashion & Hijab",
       "contohProduk": "Hijab Voal Premium, Gamis Rayon, Koko Minimalis",
-      "trendScore": 86,
+      "trendScore": 76,
       "feePct": {
         "shopee": 7.5,
         "tokopedia": 6.5
@@ -29,88 +29,276 @@
       ],
       "sampleCompetitors": [
         {
-          "id": "bm-fm-1",
-          "name": "Hijab Voal Laser Cut Premium 115x115",
-          "shopName": "Nayla Hijab Official",
+          "id": "obs-fashio-def7fe1c",
+          "name": "Hijab Motif 101-200 Segi Empat Voal Premium Laser Cut Free Pouch by Syla Hijab",
+          "shopName": "Syla Hijab",
           "platform": "Shopee",
-          "price": 39000,
-          "monthlySold": 1800,
+          "price": 29900,
+          "monthlySold": 1000,
+          "reviewCount": 13500,
           "rating": 4.9,
+          "link": "https://shopee.co.id/Hijab-Motif-101-200-Segi-Empat-Voal-Premium-Laser-Cut-Free-Pouch-by-Syla-Hijab-i.1088338129.28165480033",
+          "shopUrl": "https://shopee.co.id/shop/1088338129",
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
-            "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": "https://shopee.co.id/Hijab-Motif-101-200-Segi-Empat-Voal-Premium-Laser-Cut-Free-Pouch-by-Syla-Hijab-i.1088338129.28165480033",
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-fm-2",
-          "name": "Pashmina Silk Crinkle Adem",
-          "shopName": "Zara Modest Wear",
-          "platform": "Tokopedia",
-          "price": 45000,
-          "monthlySold": 920,
-          "rating": 4.8,
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
-            "sourceUrl": null,
-            "verificationStatus": "unverified"
-          }
-        },
-        {
-          "id": "bm-fm-3",
-          "name": "Hijab Segi Empat Paris Premium",
-          "shopName": "Kana Scarf ID",
+          "id": "obs-fashio-3ad008c1",
+          "name": "PARIS PREMIUM HIJAB SEGI EMPAT VOAL ANTI LETOY",
+          "shopName": "vaniastoretsm",
           "platform": "Shopee",
-          "price": 29500,
-          "monthlySold": 2400,
+          "price": 18400,
+          "monthlySold": 1000,
+          "reviewCount": 121500,
           "rating": 4.8,
+          "link": "https://shopee.co.id/PARIS-PREMIUM-HIJAB-SEGI-EMPAT-VOAL-ANTI-LETOY-i.78380609.15013375373",
+          "shopUrl": "https://shopee.co.id/shop/78380609",
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
-            "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": "https://shopee.co.id/PARIS-PREMIUM-HIJAB-SEGI-EMPAT-VOAL-ANTI-LETOY-i.78380609.15013375373",
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-fm-4",
-          "name": "Bergo Jersey Daily Sport",
-          "shopName": "Amina Daily",
+          "id": "obs-fashio-25f6ccbb",
+          "name": "Hijab Segiempat Voal Motif Seragaman",
+          "shopName": "MyFashion Metha Hijab",
           "platform": "Shopee",
-          "price": 24000,
-          "monthlySold": 3100,
-          "rating": 4.7,
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
-            "sourceUrl": null,
-            "verificationStatus": "unverified"
-          }
-        },
-        {
-          "id": "bm-fm-5",
-          "name": "Scarf Voal Motif Eksklusif Box",
-          "shopName": "Sora Muslimah",
-          "platform": "Tokopedia",
-          "price": 69000,
-          "monthlySold": 410,
+          "price": 25846,
+          "monthlySold": 1000,
+          "reviewCount": 6200,
           "rating": 4.9,
+          "link": "https://shopee.co.id/Hijab-Segiempat-Voal-Motif-Seragaman-i.20072705.57002359898",
+          "shopUrl": "https://shopee.co.id/shop/20072705",
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
-            "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": "https://shopee.co.id/Hijab-Segiempat-Voal-Motif-Seragaman-i.20072705.57002359898",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-fashio-edd546a7",
+          "name": "Naya Series Hijab Segiempat Motif Hijab Voal Motif",
+          "shopName": "Hijab_Ali_Production",
+          "platform": "Shopee",
+          "price": 29998,
+          "monthlySold": null,
+          "reviewCount": 93000,
+          "rating": 4.8,
+          "link": "https://shopee.co.id/Naya-Series-Hijab-Segiempat-Motif-Hijab-Voal-Motif-i.45055978.20582287692",
+          "shopUrl": "https://shopee.co.id/shop/45055978",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": "https://shopee.co.id/Naya-Series-Hijab-Segiempat-Motif-Hijab-Voal-Motif-i.45055978.20582287692",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-fashio-234a89d4",
+          "name": "Labial-Hijab Segi Empat Voal Premium - Anti...",
+          "shopName": "Labial",
+          "platform": "Shopee",
+          "price": 42640,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 5,
+          "shopUrl": "https://shopee.co.id/labial.id",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": "https://shopee.co.id/labial.id",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-fashio-f1475c91",
+          "name": "Labial-Hijab motif kerudung motif ukuran 11...",
+          "shopName": "Labial",
+          "platform": "Shopee",
+          "price": 36000,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.9,
+          "shopUrl": "https://shopee.co.id/labial.id",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": "https://shopee.co.id/labial.id",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-fashio-61b012f7",
+          "name": "Labial-Hijab motif kerudung motif dua ukuran 115 cm...",
+          "shopName": "Labial",
+          "platform": "Shopee",
+          "price": 42400,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.8,
+          "shopUrl": "https://shopee.co.id/labial.id",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": "https://shopee.co.id/labial.id",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-fashio-46f42282",
+          "name": "Labial-Jilbab Segi Empat Voal Premium Sublime -...",
+          "shopName": "Labial",
+          "platform": "Shopee",
+          "price": 46305,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.9,
+          "shopUrl": "https://shopee.co.id/labial.id",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": "https://shopee.co.id/labial.id",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-fashio-20b630e2",
+          "name": "Hijab Segi Empat Voal Motif Adem dan Nyaman...",
+          "shopName": "Labial",
+          "platform": "Shopee",
+          "price": 42432,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.9,
+          "shopUrl": "https://shopee.co.id/labial.id",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": "https://shopee.co.id/labial.id",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-fashio-750243c9",
+          "name": "Syla Hijab 2 Motif Voal Premium Laser Cut Free ...",
+          "shopName": "Syla.Hijab",
+          "platform": "Tokopedia",
+          "price": 9900,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.9,
+          "shopUrl": "https://www.tokopedia.com/sylahijab",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": "https://www.tokopedia.com/sylahijab",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-fashio-261a61d1",
+          "name": "Hijab Motif Vad Series Premium Bahan Voal Tipi...",
+          "shopName": "Kerudungvad",
+          "platform": "Tokopedia",
+          "price": 24500,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": null,
+          "link": "https://www.tokopedia.com/kerudungvad/hijab-motif-vad-bahan-voal-tipis-malayy-1736088557523797009-1736089521119527953",
+          "shopUrl": "https://www.tokopedia.com/kerudungvad",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": "https://www.tokopedia.com/kerudungvad/hijab-motif-vad-bahan-voal-tipis-malayy-1736088557523797009-1736089521119527953",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-fashio-9486df2e",
+          "name": "Heaven Lights - Voal Plain - Hijab Voal Polos Se...",
+          "shopName": "Heaven Lights Official",
+          "platform": "Tokopedia",
+          "price": 82245,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 5,
+          "link": "https://www.tokopedia.com/heaven-lights-official/heaven-lights-voal-plain-hijab-voal-polos-segi-empat-1730190427455325695",
+          "shopUrl": "https://www.tokopedia.com/heaven-lights-official",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": "https://www.tokopedia.com/heaven-lights-official/heaven-lights-voal-plain-hijab-voal-polos-segi-empat-1730190427455325695",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-fashio-7489bc42",
+          "name": "SEGIEMPAT GRADASI SERIES BAHAN VOAL SUB...",
+          "shopName": "HIJAB 3 UKURAN",
+          "platform": "Tokopedia",
+          "price": 15900,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.9,
+          "link": "https://www.tokopedia.com/hijab-3-ukuran/segiempat-gradasi-series-bahan-voal-sublim-bisa-3-ukuran-by-beauty-scarves-1732025716320666711",
+          "shopUrl": "https://www.tokopedia.com/hijab-3-ukuran",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": "https://www.tokopedia.com/hijab-3-ukuran/segiempat-gradasi-series-bahan-voal-sublim-bisa-3-ukuran-by-beauty-scarves-1732025716320666711",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-fashio-bdf2b3a2",
+          "name": "Jilbab Segi Empat Voal Premium Lacer Cut Ori U...",
+          "shopName": "ASA Modest By Monalisa Hijab",
+          "platform": "Tokopedia",
+          "price": 9232,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.8,
+          "shopUrl": "https://www.tokopedia.com/asa-modest-by-monalisa-hijab",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": "https://www.tokopedia.com/asa-modest-by-monalisa-hijab",
+            "verificationStatus": "verified"
           }
         }
       ]
@@ -119,7 +307,7 @@
       "id": "skincare-lokal",
       "label": "Skincare & Kecantikan",
       "contohProduk": "Sunscreen Gel, Facial Wash, Serum Niacinamide",
-      "trendScore": 89,
+      "trendScore": 92,
       "feePct": {
         "shopee": 8,
         "tokopedia": 7
@@ -149,88 +337,173 @@
       ],
       "sampleCompetitors": [
         {
-          "id": "bm-sk-1",
-          "name": "Sunscreen Gel SPF 50 PA++++ 50ml",
-          "shopName": "GlowLab ID",
+          "id": "obs-skinca-bb2e6cad",
+          "name": "Azarine Hydrasoothe Sunscreen Gel 50mlSPF45 PA++++ For all skin types",
+          "shopName": "Skin Saver",
           "platform": "Shopee",
-          "price": 59000,
-          "monthlySold": 3200,
+          "price": 38000,
+          "monthlySold": 8,
+          "reviewCount": 3,
+          "rating": 5,
+          "link": "https://shopee.co.id/Azarine-Hydrasoothe-Sunscreen-Gel-50mlSPF45-PA-For-all-skin-types-i.1930142117.46871929169",
+          "shopUrl": "https://shopee.co.id/shop/1930142117",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": "https://shopee.co.id/Azarine-Hydrasoothe-Sunscreen-Gel-50mlSPF45-PA-For-all-skin-types-i.1930142117.46871929169",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-skinca-717e6548",
+          "name": "Wardah Sunscreen UV Shield All Series (Airy Smooth Essential Gel Acne Calming Aqua Fresh Tone Up Physical) Sunscreen SPF 50 PA",
+          "shopName": "Wardah Official Shop",
+          "platform": "Shopee",
+          "price": 41000,
+          "monthlySold": 10000,
+          "reviewCount": 273800,
           "rating": 4.9,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-sk-2",
-          "name": "Barrier Moisturizer Ceramide 30g",
-          "shopName": "SkinCalm Store",
-          "platform": "Tokopedia",
-          "price": 75000,
-          "monthlySold": 1450,
-          "rating": 4.8,
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
-            "sourceUrl": null,
-            "verificationStatus": "unverified"
-          }
-        },
-        {
-          "id": "bm-sk-3",
-          "name": "Gentle Low pH Facial Wash 100ml",
-          "shopName": "PureDerm Lokal",
+          "id": "obs-skinca-c79d7284",
+          "name": "Wardah UV Shield Essential Sunscreen Gel SPF 35 PA+++ 40ml - Semua Jenis Kulit | Merah Jingga Official",
+          "shopName": "Merah Jingga Official Store",
           "platform": "Shopee",
-          "price": 42000,
-          "monthlySold": 2100,
-          "rating": 4.8,
+          "price": 46300,
+          "monthlySold": 10000,
+          "reviewCount": 41400,
+          "rating": 4.9,
+          "link": "https://shopee.co.id/Wardah-UV-Shield-Essential-Sunscreen-Gel-SPF-35-PA-40ml-Semua-Jenis-Kulit-Merah-Jingga-Official-i.1346168602.28311506261",
+          "shopUrl": "https://shopee.co.id/shop/1346168602",
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
-            "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": "https://shopee.co.id/Wardah-UV-Shield-Essential-Sunscreen-Gel-SPF-35-PA-40ml-Semua-Jenis-Kulit-Merah-Jingga-Official-i.1346168602.28311506261",
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-sk-4",
-          "name": "Niacinamide 10% Brightening Serum",
-          "shopName": "Lumina Beauty",
+          "id": "obs-skinca-99445f23",
+          "name": "(ORI) Azarine Hydrasoothe Sunscreen Gel SPF45 PA 50ml Cocok Untuk Pria Dan Wanita",
+          "shopName": "Lucky Star Shop",
+          "platform": "Shopee",
+          "price": 29999,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": null,
+          "link": "https://shopee.co.id/(ORI)Azarine-Hydrasoothe-Sunscreen-Gel-SPF45-PA-50ml-Cocok-Untuk-Pria-Dan-Wanita-i.1640786367.48559376679",
+          "shopUrl": "https://shopee.co.id/shop/1640786367",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": "https://shopee.co.id/(ORI)Azarine-Hydrasoothe-Sunscreen-Gel-SPF45-PA-50ml-Cocok-Untuk-Pria-Dan-Wanita-i.1640786367.48559376679",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-skinca-cf361ca7",
+          "name": "Azarine Hydrasoothe Sunscreen Gel SPF45 PA+...",
+          "shopName": "azarinecosmetic",
           "platform": "Tokopedia",
-          "price": 68000,
-          "monthlySold": 1100,
+          "price": 37080,
+          "monthlySold": 100000,
+          "reviewCount": null,
+          "rating": 4.9,
+          "shopUrl": "https://www.tokopedia.com/azarinecosmetics",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": "https://www.tokopedia.com/azarinecosmetics",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-skinca-42f5259e",
+          "name": "Azarine Hydrasoothe ...",
+          "shopName": "azarinecosmetic",
+          "platform": "Tokopedia",
+          "price": 21560,
+          "monthlySold": 10000,
+          "reviewCount": null,
+          "rating": 4.9,
+          "shopUrl": "https://www.tokopedia.com/azarinecosmetics",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": "https://www.tokopedia.com/azarinecosmetics",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-skinca-192ab86d",
+          "name": "Emina Sunscreen All Series ...",
+          "shopName": "eminacosmetics",
+          "platform": "Tokopedia",
+          "price": 11500,
+          "monthlySold": 50000,
+          "reviewCount": null,
           "rating": 4.9,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-sk-5",
-          "name": "Lip Serum Tint Natural Gloss",
-          "shopName": "Velvet Bloom",
-          "platform": "Shopee",
-          "price": 49000,
-          "monthlySold": 1700,
-          "rating": 4.7,
+          "id": "obs-skinca-5a18ed5d",
+          "name": "WHITELAB SUNSCREEN GE...",
+          "shopName": "Whitelab_id",
+          "platform": "Tokopedia",
+          "price": 62000,
+          "monthlySold": 50000,
+          "reviewCount": null,
+          "rating": 4.9,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-skinca-1c50d279",
+          "name": "Azarine Hydrasoo...",
+          "shopName": "nihonmart",
+          "platform": "Tokopedia",
+          "price": 12440,
+          "monthlySold": 50000,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
           }
         }
       ]

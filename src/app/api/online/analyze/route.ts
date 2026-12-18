@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { tryConsumeQuota } from "@/lib/ai/rateLimit";
 import { handleApiError } from "@/lib/api/http";
-import { getOnlineNiche, loadOnlineBenchmarks, scoreOnlineBusiness } from "@/lib/online/engine";
+import { loadOnlineBenchmarks, resolveOnlineNiche, scoreOnlineBusiness } from "@/lib/online/engine";
 import { fetchSerpApiShoppingWithMeta, isSerpApiConfigured } from "@/lib/online/serpapi";
 import {
   OnlineAnalyzeInputSchema,
@@ -15,9 +15,11 @@ export async function POST(request: Request) {
     const parsed = OnlineAnalyzeInputSchema.parse(body);
 
     const benchmarks = loadOnlineBenchmarks();
-    const niche = getOnlineNiche(parsed.nicheId);
+    const niche = resolveOnlineNiche(parsed.nicheId, parsed.businessIdea);
+    const hasBenchmarkCompetitors = niche.id !== "lainnya" && niche.sampleCompetitors.length > 0;
 
-    const wantsLive = parsed.nicheId === "lainnya" || parsed.useLiveSerpApi;
+    // Benchmark niche data is primary; SerpAPI runs only as fallback when uncovered (or forced via API flag).
+    const wantsLive = !hasBenchmarkCompetitors || parsed.useLiveSerpApi;
     const hasPreservedLive = (parsed.preservedLiveCompetitors?.length ?? 0) > 0;
 
     let liveCompetitors: OnlineCompetitor[] = [];
