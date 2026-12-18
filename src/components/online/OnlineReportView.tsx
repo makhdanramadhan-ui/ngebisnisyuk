@@ -576,24 +576,25 @@ function HydratedOnlineReportView({
                           Manual
                         </span>
                       )}
-                      {comp.provenance?.verificationStatus && (
-                        <span
-                          title={`${comp.provenance.sourceName}${comp.provenance.verifiedAt ? ` · ${comp.provenance.verifiedAt}` : ""}`}
-                          className={cn(
-                            "rounded-full px-2 py-0.5 text-[10px]",
+                      {comp.provenance &&
+                        ((comp.dataSource === "live" &&
+                          comp.provenance.verificationStatus === "verified") ||
+                          comp.provenance.sourceName.includes("Salinan klien")) && (
+                          <span
+                            title={`${comp.provenance.sourceName}${comp.provenance.verifiedAt ? ` · ${comp.provenance.verifiedAt}` : ""}`}
+                            className={cn(
+                              "rounded-full px-2 py-0.5 text-[10px]",
+                              comp.provenance.verificationStatus === "verified"
+                                ? "bg-success/15 text-success"
+                                : "bg-warning/15 text-warning",
+                            )}
+                          >
+                            {comp.dataSource === "live" &&
                             comp.provenance.verificationStatus === "verified"
-                              ? "bg-success/15 text-success"
-                              : "bg-warning/15 text-warning",
-                          )}
-                        >
-                          {comp.dataSource === "live" &&
-                          comp.provenance.verificationStatus === "verified"
-                            ? tx(locale, "Sumber Live", "Live Source")
-                            : comp.provenance.sourceName.includes("Salinan klien")
-                              ? tx(locale, "Salinan klien", "Client-retained")
-                              : tx(locale, "Acuan ilustrasi", "Illustrative")}
-                        </span>
-                      )}
+                              ? tx(locale, "Sumber Live", "Live Source")
+                              : tx(locale, "Salinan klien", "Client-retained")}
+                          </span>
+                        )}
                     </div>
                     <p className="mt-0.5 text-muted">
                       <CompetitorLinks item={comp} reportId={storageId} editable={!isReadonly} />
