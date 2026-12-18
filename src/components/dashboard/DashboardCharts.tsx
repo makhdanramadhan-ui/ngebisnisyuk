@@ -1,7 +1,7 @@
 "use client";
 
 import { Maximize2 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { cn, formatCompactIdr, formatNumber } from "@/lib/client/format";
 import { tx, useLocale } from "@/lib/client/locale";
 import type {
@@ -785,6 +785,12 @@ export function DonutCompositionChart({
   centerValue: string;
   centerLabel: string;
 }) {
+  const [hoveredLabel, setHoveredLabel] = useState<string | null>(null);
+  const hoveredSegment = hoveredLabel
+    ? (segments.find((s) => s.label === hoveredLabel) ?? null)
+    : null;
+  const hasHover = hoveredSegment !== null;
+
   const radius = 42;
   const circumference = 2 * Math.PI * radius;
   const maxPct = Math.max(1, ...segments.map((s) => s.pct));
@@ -800,15 +806,21 @@ export function DonutCompositionChart({
     };
   });
 
+  const displayValue = hoveredSegment ? `${hoveredSegment.pct}%` : centerValue;
+  const displayLabel = hoveredSegment ? hoveredSegment.label : centerLabel;
+
   return (
-    <div className="@container flex min-w-0 flex-1 flex-col justify-center rounded-2xl border border-line/10 bg-canvas/75 p-3">
+    <div
+      onMouseLeave={() => setHoveredLabel(null)}
+      className="@container flex min-w-0 flex-1 flex-col justify-center rounded-2xl border border-line/10 bg-canvas/75 p-3"
+    >
       <div className="grid w-full min-w-0 grid-cols-1 items-center gap-3.5 @[290px]:grid-cols-[108px_minmax(0,1fr)]">
         <div className="relative mx-auto flex h-[106px] w-[106px] shrink-0 items-center justify-center">
           <svg
             viewBox="0 0 116 116"
-            className="h-full w-full -rotate-90"
+            className="h-full w-full -rotate-90 overflow-visible"
             role="img"
-            aria-label={`${centerLabel}: ${centerValue}`}
+            aria-label={`${displayLabel}: ${displayValue}`}
           >
             <circle
               cx="58"
@@ -820,6 +832,8 @@ export function DonutCompositionChart({
             />
             {donutArcs.map((arc) => {
               if (arc.dashLen <= 0) return null;
+              const isHovered = hoveredLabel === arc.label;
+              const isDimmed = hasHover && !isHovered;
               return (
                 <circle
                   key={arc.label}
@@ -828,54 +842,110 @@ export function DonutCompositionChart({
                   r={radius}
                   fill="none"
                   stroke={arc.color}
-                  strokeWidth="15"
+                  strokeWidth={isHovered ? "17" : "15"}
                   strokeDasharray={`${arc.dashLen} ${circumference}`}
                   strokeDashoffset={arc.offset}
-                  style={arc.isPeak ? { filter: "drop-shadow(0 0 5px var(--accent))" } : undefined}
+                  onMouseEnter={() => setHoveredLabel(arc.label)}
+                  onMouseLeave={() => setHoveredLabel(null)}
+                  className="cursor-pointer transition-all duration-200"
+                  style={{
+                    opacity: isDimmed ? 0.28 : 1,
+                    filter: isHovered
+                      ? `drop-shadow(0 0 7px ${arc.color}) brightness(1.28) saturate(1.35)`
+                      : !hasHover && arc.isPeak
+                        ? "drop-shadow(0 0 5px var(--accent))"
+                        : undefined,
+                  }}
                 />
               );
             })}
           </svg>
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-2 text-center">
-            <span className="text-base font-bold leading-none tabular-nums text-strong">
-              {centerValue}
+            <span
+              className="text-base font-bold leading-none tabular-nums transition-all duration-200"
+              style={
+                hoveredSegment
+                  ? {
+                      color: hoveredSegment.color,
+                      filter: "brightness(1.22) saturate(1.25)",
+                      textShadow: `0 0 12px ${hoveredSegment.color}`,
+                    }
+                  : { color: "var(--strong)" }
+              }
+            >
+              {displayValue}
             </span>
-            <span className="mt-1 text-[10px] font-medium text-muted">{centerLabel}</span>
+            <span className="mt-1 line-clamp-1 max-w-[74px] text-[10px] font-medium text-muted transition-colors duration-200">
+              {displayLabel}
+            </span>
           </div>
         </div>
 
-        <div className="min-w-0 space-y-2">
+        <div className="min-w-0 space-y-1.5">
           {segments.map((seg) => {
             const barPct = Math.max(8, Math.round((seg.pct / maxPct) * 100));
             const isPeak = seg.pct === maxPct;
+            const isHovered = hoveredLabel === seg.label;
+            const isDimmed = hasHover && !isHovered;
             return (
-              <div key={seg.label} className="min-w-0 space-y-1">
+              <div
+                key={seg.label}
+                onMouseEnter={() => setHoveredLabel(seg.label)}
+                onMouseLeave={() => setHoveredLabel(null)}
+                className={cn(
+                  "min-w-0 cursor-pointer space-y-1 rounded-lg px-1.5 py-0.5 transition-all duration-200",
+                  isHovered && "bg-raised/75",
+                  isDimmed && "opacity-45",
+                )}
+              >
                 <div className="flex min-w-0 items-center justify-between gap-2 text-[11px]">
                   <span
                     title={seg.label}
                     className={cn(
-                      "inline-flex min-w-0 flex-1 items-center gap-1.5 text-body",
-                      isPeak ? "font-semibold" : "font-medium",
+                      "inline-flex min-w-0 flex-1 items-center gap-1.5 transition-colors duration-200",
+                      isHovered
+                        ? "font-semibold text-strong"
+                        : isPeak
+                          ? "font-semibold text-body"
+                          : "font-medium text-body",
                     )}
                   >
                     <span
-                      className="h-2 w-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: seg.color }}
+                      className="h-2 w-2 shrink-0 rounded-full transition-all duration-200"
+                      style={{
+                        backgroundColor: seg.color,
+                        boxShadow: isHovered ? `0 0 8px ${seg.color}` : undefined,
+                        filter: isHovered ? "brightness(1.28) saturate(1.35)" : undefined,
+                      }}
                       aria-hidden="true"
                     />
                     <span className="truncate">{seg.label}</span>
                   </span>
                   <span
-                    className="shrink-0 font-bold tabular-nums"
-                    style={{ color: isPeak ? "var(--accent-soft)" : seg.color }}
+                    className="shrink-0 font-bold tabular-nums transition-all duration-200"
+                    style={{
+                      color: isHovered ? seg.color : isPeak ? "var(--accent-soft)" : seg.color,
+                      filter: isHovered ? "brightness(1.28) saturate(1.35)" : undefined,
+                      textShadow: isHovered ? `0 0 10px ${seg.color}` : undefined,
+                    }}
                   >
                     {seg.pct}%
                   </span>
                 </div>
                 <div className="h-1.5 w-full rounded-full bg-raised">
                   <div
-                    className={cn("h-full rounded-full", isPeak && "dashboard-peak-bar")}
-                    style={{ width: `${barPct}%`, backgroundColor: seg.color }}
+                    className={cn(
+                      "h-full rounded-full transition-all duration-200",
+                      !hasHover && isPeak && "dashboard-peak-bar",
+                    )}
+                    style={{
+                      width: `${barPct}%`,
+                      backgroundColor: seg.color,
+                      boxShadow: isHovered
+                        ? `0 0 10px ${seg.color}, 0 0 4px ${seg.color}`
+                        : undefined,
+                      filter: isHovered ? "brightness(1.3) saturate(1.4)" : undefined,
+                    }}
                   />
                 </div>
               </div>
