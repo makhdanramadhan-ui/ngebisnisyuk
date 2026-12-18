@@ -24,8 +24,8 @@ describe("POST /api/online/analyze quota & provenance", () => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        businessIdea: "Kopi Susu Kemasan",
-        nicheId: "kopi-minuman",
+        businessIdea: "Powerbank 10.000mAh",
+        nicheId: "aksesoris-gadget",
         platform: "keduanya",
         plannedPrice: 22000,
         hppPerUnit: 9500,

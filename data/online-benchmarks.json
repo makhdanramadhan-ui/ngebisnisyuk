@@ -699,7 +699,7 @@
       "id": "kopi-minuman",
       "label": "Kopi Bubuk & Minuman Siap Seduh",
       "contohProduk": "Kopi Arabika Roasted, Matcha Powder, Drip Bag",
-      "trendScore": 83,
+      "trendScore": 95,
       "feePct": {
         "shopee": 6.5,
         "tokopedia": 5.5
@@ -729,88 +729,171 @@
       ],
       "sampleCompetitors": [
         {
-          "id": "bm-kp-1",
-          "name": "Biji Kopi Arabika Gayo Roast 200gr",
-          "shopName": "Roastery Nusantara",
+          "id": "obs-kopi-m-8a7d341b",
+          "name": "ARUTALA Kopi Arabika Gayo Wine 200 gr",
+          "shopName": "Arutala Coffee",
+          "platform": "Shopee",
+          "price": 104900,
+          "monthlySold": null,
+          "reviewCount": 15100,
+          "rating": 4.9,
+          "link": "https://shopee.co.id/ARUTALA-Kopi-Arabika-Gayo-Wine-200-gr-i.194992662.7544466929",
+          "shopUrl": "https://shopee.co.id/shop/194992662",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": "https://shopee.co.id/ARUTALA-Kopi-Arabika-Gayo-Wine-200-gr-i.194992662.7544466929",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-kopi-m-f52b6b3d",
+          "name": "Kopi 70 30 Arabica Robusta Signature House Blend 1kg - Biji / Bubuk Komersial Arabika Robusta Otten Coffee Commercial Roasted...",
+          "shopName": "Otten Coffee Official Shop",
+          "platform": "Shopee",
+          "price": 223250,
+          "monthlySold": null,
+          "reviewCount": 5200,
+          "rating": 5,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-kopi-m-cf7daacd",
+          "name": "Excelso Kopi Arabica Gold Bubuk 200G",
+          "shopName": "Excelso Official Shop",
+          "platform": "Shopee",
+          "price": 81900,
+          "monthlySold": null,
+          "reviewCount": 4600,
+          "rating": 5,
+          "link": "https://shopee.co.id/Excelso-Kopi-Arabica-Gold-Bubuk-200G-i.292401891.7845067718",
+          "shopUrl": "https://shopee.co.id/shop/292401891",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": "https://shopee.co.id/Excelso-Kopi-Arabica-Gold-Bubuk-200G-i.292401891.7845067718",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-kopi-m-8ec852a3",
+          "name": "Kopi Bubuk Biji Arabika Gunung Tilu Asli",
+          "shopName": "Kameel Coffee Shop",
+          "platform": "Shopee",
+          "price": 42954,
+          "monthlySold": null,
+          "reviewCount": 908,
+          "rating": 4.9,
+          "link": "https://shopee.co.id/Kopi-Bubuk-Biji-Arabika-Gunung-Tilu-Asli-i.1667262528.46204881009",
+          "shopUrl": "https://shopee.co.id/shop/1667262528",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": "https://shopee.co.id/Kopi-Bubuk-Biji-Arabika-Gunung-Tilu-Asli-i.1667262528.46204881009",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-kopi-m-b71259ab",
+          "name": "NUTRIFARM ORGANIC ...",
+          "shopName": "NutrifarmOfficial",
           "platform": "Tokopedia",
-          "price": 65000,
-          "monthlySold": 1150,
+          "price": 44500,
+          "monthlySold": null,
+          "reviewCount": null,
           "rating": 4.9,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-kp-2",
-          "name": "House Blend Espresso 500gr",
-          "shopName": "Kopi Seduh Harian",
-          "platform": "Shopee",
-          "price": 82000,
-          "monthlySold": 1600,
+          "id": "obs-kopi-m-250321d4",
+          "name": "Green matcha bubuk tea hija...",
+          "shopName": "zone.limitless2",
+          "platform": "Tokopedia",
+          "price": 79500,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.8,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-kopi-m-1e883db0",
+          "name": "Matchamu Matcha Pure ...",
+          "shopName": "Matchamu Store",
+          "platform": "Tokopedia",
+          "price": 20000,
+          "monthlySold": null,
+          "reviewCount": null,
           "rating": 4.9,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-kp-3",
-          "name": "Matcha Ceremonial Pure Powder 100gr",
-          "shopName": "Uji Tea House ID",
+          "id": "obs-kopi-m-6b88c04e",
+          "name": "OMURA Blend Bubuk Minuma...",
+          "shopName": "OMURA POWDER SHOP",
           "platform": "Tokopedia",
-          "price": 78000,
-          "monthlySold": 840,
+          "price": 15999,
+          "monthlySold": null,
+          "reviewCount": null,
           "rating": 4.8,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-kp-4",
-          "name": "Kopi Drip Bag Single Origin Isi 10",
-          "shopName": "Ruang Seduh",
-          "platform": "Shopee",
-          "price": 54000,
-          "monthlySold": 720,
+          "id": "obs-kopi-m-ebce322d",
+          "name": "Seorin Pure Matcha Powder ...",
+          "shopName": "Seorin Matcha",
+          "platform": "Tokopedia",
+          "price": 114000,
+          "monthlySold": null,
+          "reviewCount": null,
           "rating": 4.8,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-18",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
-          }
-        },
-        {
-          "id": "bm-kp-5",
-          "name": "Kopi Robusta Lampung Bubuk 250gr",
-          "shopName": "Tani Kopi Asli",
-          "platform": "Shopee",
-          "price": 34000,
-          "monthlySold": 2200,
-          "rating": 4.8,
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
-            "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         }
       ]
