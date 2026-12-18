@@ -582,14 +582,14 @@
           }
         },
         {
-          "id": "obs-makana-848bebb3",
-          "name": "BASRENG DAUN JERUK 1KG / Basreng...",
-          "shopName": "Shopee Seller (Star+ · Tangerang)",
+          "id": "obs-makana-d7d229c4",
+          "name": "Kering Kentang Mustofa Pedas...",
+          "shopName": "Ngemi Diidapur - Kentang Mustofa",
           "platform": "Shopee",
-          "price": 24999,
-          "monthlySold": 1000,
+          "price": 54699,
+          "monthlySold": null,
           "reviewCount": null,
-          "rating": 4.5,
+          "rating": null,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
@@ -600,38 +600,22 @@
           }
         },
         {
-          "id": "obs-makana-cdd2bf72",
-          "name": "Basreng Stik PEDAS Daun Jeruk 1 kg Bisa Di...",
-          "shopName": "Shopee Seller (Star+ · Kab. Bandung)",
+          "id": "obs-makana-0e901ec8",
+          "name": "Usus Krispi bos kriuk kripik usus 1 KG 1KG usus Crispy bumbu Pedas daun jeruk",
+          "shopName": "Bos Kriuk",
           "platform": "Shopee",
-          "price": 26999,
-          "monthlySold": 1000,
+          "price": 42900,
+          "monthlySold": null,
           "reviewCount": null,
-          "rating": 4.8,
+          "rating": null,
+          "link": "https://shopee.co.id/Usus-Krispi-bos-kriuk-kripik-usus-1-KG-1KG-usus-Crispy-bumbu-Pedas-daun-jeruk-i.657837608.20272000298",
+          "shopUrl": "https://shopee.co.id/shop/657837608",
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
             "sourceName": "Observasi publik Shopee Indonesia",
             "verifiedAt": "2026-12-18",
-            "sourceUrl": null,
-            "verificationStatus": "verified"
-          }
-        },
-        {
-          "id": "obs-makana-a56e6bc7",
-          "name": "Basreng Daun Jeruk 1kg / Basreng Stik Pedas...",
-          "shopName": "Shopee Seller (Star+ · Tangerang)",
-          "platform": "Shopee",
-          "price": 43441,
-          "monthlySold": 1000,
-          "reviewCount": null,
-          "rating": 4.5,
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Observasi publik Shopee Indonesia",
-            "verifiedAt": "2026-12-18",
-            "sourceUrl": null,
+            "sourceUrl": "https://shopee.co.id/Usus-Krispi-bos-kriuk-kripik-usus-1-KG-1KG-usus-Crispy-bumbu-Pedas-daun-jeruk-i.657837608.20272000298",
             "verificationStatus": "verified"
           }
         },
