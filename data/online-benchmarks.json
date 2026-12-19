@@ -1530,7 +1530,7 @@
       "id": "kerajinan-hampers",
       "label": "Kerajinan, Gift & Hampers",
       "contohProduk": "Hampers Wisuda, Lilin Aromaterapi, Mug Custom",
-      "trendScore": 78,
+      "trendScore": 85,
       "feePct": {
         "shopee": 7,
         "tokopedia": 6
@@ -1553,71 +1553,202 @@
       ],
       "sampleCompetitors": [
         {
-          "id": "bm-kh-1",
-          "name": "Hampers Gift Box Wisuda / Ulang Tahun",
-          "shopName": "Kadoin Aja ID",
+          "id": "obs-keraji-c38241a5",
+          "name": "Hampers pouch/hampers ulang tahun cewek/hampers dompet/hampers murah/kado wisuda ultah gift box de",
+          "shopName": "Cozinnezz",
           "platform": "Shopee",
-          "price": 75000,
-          "monthlySold": 1350,
+          "price": 59900,
+          "monthlySold": null,
+          "reviewCount": 205,
+          "rating": 4.9,
+          "shopUrl": "https://shopee.co.id/shop/9057643",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": "https://shopee.co.id/shop/9057643",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-keraji-1f3aea55",
+          "name": "READY KADO CEWEK PREMIUM / hampers ultah / hampers unik / lebaran/ Kado natal / Kado wisuda / Kado ultah /kado pernikahan /...",
+          "shopName": "Strawlation.id",
+          "platform": "Shopee",
+          "price": 39000,
+          "monthlySold": null,
+          "reviewCount": 2500,
+          "rating": 4.8,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-keraji-c1df48be",
+          "name": "Hampers Mangkok Set Keramik Free Box Ekslusif Mangkuk Premium Hadiah Berbagai Acara Pernikahan Wedding Gift Ghatering Hari Raya Idu...",
+          "shopName": "Mr.trilogy",
+          "platform": "Shopee",
+          "price": 11999,
+          "monthlySold": null,
+          "reviewCount": 1700,
           "rating": 4.9,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-19",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-kh-2",
-          "name": "Scented Soy Candle 100gr Box",
-          "shopName": "Lilin Tenang",
+          "id": "obs-keraji-7914a1d7",
+          "name": "DCANDLE Lilin Aromaterapi ...",
+          "shopName": "DCANDLE ID",
           "platform": "Tokopedia",
-          "price": 58000,
-          "monthlySold": 820,
+          "price": 8900,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.5,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-keraji-1d126d00",
+          "name": "Lilin Aromaterapi - Scented ...",
+          "shopName": "Blummy Deco",
+          "platform": "Tokopedia",
+          "price": 15000,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.8,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-keraji-2eec343d",
+          "name": "Hampers Natal Lilin ...",
+          "shopName": "aphrodite candle",
+          "platform": "Tokopedia",
+          "price": 25000,
+          "monthlySold": null,
+          "reviewCount": null,
           "rating": 4.9,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-kh-3",
-          "name": "Mug Keramik Custom Nama + Box",
-          "shopName": "CetakKado Studio",
-          "platform": "Shopee",
-          "price": 45000,
-          "monthlySold": 1650,
+          "id": "obs-keraji-9a93d4ef",
+          "name": "Natural scented candle ...",
+          "shopName": "Mister Candle",
+          "platform": "Tokopedia",
+          "price": 10750,
+          "monthlySold": null,
+          "reviewCount": null,
           "rating": 4.8,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-kh-4",
-          "name": "Buket Bunga Kering Mini Estetik",
-          "shopName": "FloraCraft",
-          "platform": "Shopee",
-          "price": 52000,
-          "monthlySold": 910,
-          "rating": 4.8,
+          "id": "obs-keraji-38cafc1a",
+          "name": "lilin aromaterapi scented ...",
+          "shopName": "schatzi scent",
+          "platform": "Tokopedia",
+          "price": 11029,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.7,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-keraji-75cb2f49",
+          "name": "Lilin Pegusir Nyamuk ...",
+          "shopName": "Barra Home",
+          "platform": "Tokopedia",
+          "price": 20000,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.5,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-keraji-cf5b39e0",
+          "name": "Hampers Concrete Scented ...",
+          "shopName": "DCANDLE ID",
+          "platform": "Tokopedia",
+          "price": 3490,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-keraji-1b1eedbd",
+          "name": "BALEE Jasmine Serene in ...",
+          "shopName": "Balee Scents",
+          "platform": "Tokopedia",
+          "price": 64100,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 5,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
           }
         }
       ]
