@@ -700,6 +700,8 @@ export function PriceHistogramChart({
   plannedLabel: string;
   medianLabel: string;
 }) {
+  const { locale } = useLocale();
+  const unitLabel = tx(locale, "produk", "products");
   const maxCount = Math.max(1, ...buckets.map((b) => b.count));
   const peakCount = Math.max(0, ...buckets.map((b) => b.count));
 
@@ -717,7 +719,11 @@ export function PriceHistogramChart({
                 ? "bg-success"
                 : "bg-raised-hover";
             return (
-              <div key={bucket.index} className="flex flex-1 flex-col items-center gap-1">
+              <div
+                key={bucket.index}
+                title={`${bucket.rangeLabel}: ${bucket.count} ${unitLabel}`}
+                className="flex flex-1 flex-col items-center gap-1"
+              >
                 <span
                   className={cn(
                     "text-[11px] font-bold tabular-nums",
@@ -730,7 +736,7 @@ export function PriceHistogramChart({
                           : "text-muted",
                   )}
                 >
-                  {bucket.count > 0 ? `${bucket.count} SKU` : ""}
+                  {bucket.count > 0 ? bucket.count : ""}
                 </span>
                 <div
                   className={cn(
@@ -767,6 +773,13 @@ export function PriceHistogramChart({
             );
           })}
         </div>
+        <p className="mt-1.5 text-center text-[10px] text-muted">
+          {tx(
+            locale,
+            "Satuan angka di atas batang: jumlah produk",
+            "Numbers above bars: product count",
+          )}
+        </p>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] tabular-nums text-muted">
@@ -778,7 +791,9 @@ export function PriceHistogramChart({
           <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
           <span>{medianLabel}</span>
         </span>
-        <span>{totalSkus} SKU</span>
+        <span>
+          {totalSkus} {unitLabel}
+        </span>
       </div>
     </div>
   );

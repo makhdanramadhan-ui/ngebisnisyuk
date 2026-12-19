@@ -421,8 +421,8 @@ function HydratedOnlineAnalyticsBoard({
       subtitle: hasMarketSample
         ? tx(
             locale,
-            `Rentang pasar ${formatRupiah(current.priceStats.min, locale)} s/d ${formatRupiah(current.priceStats.max, locale)} (${current.competitors.length} SKU)`,
-            `Market range ${formatRupiah(current.priceStats.min, locale)} to ${formatRupiah(current.priceStats.max, locale)} (${current.competitors.length} SKUs)`,
+            `Rentang pasar ${formatRupiah(current.priceStats.min, locale)} s/d ${formatRupiah(current.priceStats.max, locale)} (${current.competitors.length} produk)`,
+            `Market range ${formatRupiah(current.priceStats.min, locale)} to ${formatRupiah(current.priceStats.max, locale)} (${current.competitors.length} products)`,
           )
         : tx(locale, "Belum ada sampel kompetitor", "No competitor samples yet"),
     },
@@ -459,7 +459,11 @@ function HydratedOnlineAnalyticsBoard({
             {current.platform === "keduanya" ? "Shopee & Tokopedia" : current.platform}
           </span>
           <span className="rounded-full border border-line/12 bg-surface px-3 py-1 tabular-nums">
-            {tx(locale, `${current.competitors.length} SKU`, `${current.competitors.length} SKUs`)}{" "}
+            {tx(
+              locale,
+              `${current.competitors.length} produk`,
+              `${current.competitors.length} products`,
+            )}{" "}
             ·{" "}
             {current.dataSource === "serpapi"
               ? "Live SerpAPI"
@@ -558,8 +562,8 @@ function HydratedOnlineAnalyticsBoard({
                 badge={{
                   text: tx(
                     locale,
-                    `${current.competitors.length} SKU`,
-                    `${current.competitors.length} SKUs`,
+                    `${current.competitors.length} produk`,
+                    `${current.competitors.length} products`,
                   ),
                   tone: "accent",
                 }}
@@ -655,8 +659,8 @@ function HydratedOnlineAnalyticsBoard({
                   <div className="flex h-[150px] items-center justify-center rounded-2xl border border-dashed border-line/15 px-4 text-center text-xs text-muted">
                     {tx(
                       locale,
-                      "Belum ada sampel kompetitor. Klik kartu ini untuk menambah SKU pembanding.",
-                      "No competitor samples yet. Click this card to add comparable SKUs.",
+                      "Belum ada sampel kompetitor. Klik kartu ini untuk menambah produk pembanding.",
+                      "No competitor samples yet. Click this card to add comparable products.",
                     )}
                   </div>
                 )}
