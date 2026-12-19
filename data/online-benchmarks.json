@@ -1757,7 +1757,7 @@
       "id": "parfum-lokal",
       "label": "Parfum & Wewangian Lokal",
       "contohProduk": "Eau de Parfum 30ml, Body Mist, Linen Spray",
-      "trendScore": 90,
+      "trendScore": 96,
       "feePct": {
         "shopee": 8,
         "tokopedia": 7
@@ -1780,71 +1780,167 @@
       ],
       "sampleCompetitors": [
         {
-          "id": "bm-pf-1",
-          "name": "Eau de Parfum Unisex Woody 35ml",
-          "shopName": "Aroma Senja ID",
+          "id": "obs-parfum-cc097b04",
+          "name": "AFTERMEET A Memorable Trail Eau De Parfume 50 ml + 5 ml Travel Size",
+          "shopName": "Aftermeet Fragrance",
           "platform": "Shopee",
-          "price": 89000,
-          "monthlySold": 2400,
+          "price": 199900,
+          "monthlySold": null,
+          "reviewCount": 28,
+          "rating": 5,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-parfum-b89344f7",
+          "name": "[NEW!] SCARLETT Eau De Parfum & Extrait De Parfum 30ml Wangi Tahan Lama - Unisex - Wangi Mewah",
+          "shopName": "Scarlett Whitening Official Shop",
+          "platform": "Shopee",
+          "price": 64500,
+          "monthlySold": null,
+          "reviewCount": 190000,
+          "rating": 4.9,
+          "shopUrl": "https://shopee.co.id/shop/255365082",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": "https://shopee.co.id/shop/255365082",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-parfum-15c179b9",
+          "name": "NCO Parfum Terlaris Eau de Parfum - Wangi Mewah 100ml | Parfum Tahan Lama 18 Jam Parfum terlaris",
+          "shopName": "NCO Official Store",
+          "platform": "Shopee",
+          "price": 38500,
+          "monthlySold": null,
+          "reviewCount": 21900,
+          "rating": 4.9,
+          "shopUrl": "https://shopee.co.id/shop/1367703660",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": "https://shopee.co.id/shop/1367703660",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-parfum-b978e0b2",
+          "name": "[#1 PARFUM DI INDONESIA] NCO Onyx Eue de Parfum|Parfum Pria dan Parfum Wanita Mewah Wangi Elegan Tahan Lama 18H Aroma Li...",
+          "shopName": "NCO Official Store",
+          "platform": "Shopee",
+          "price": 38500,
+          "monthlySold": null,
+          "reviewCount": 50100,
           "rating": 4.9,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-19",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-pf-2",
-          "name": "Discovery Set Parfum Lokal 5x5ml",
-          "shopName": "ScentCraft Studio",
+          "id": "obs-parfum-ac41c661",
+          "name": "MINISO Parfum Wanita ...",
+          "shopName": "minisoshopid",
           "platform": "Tokopedia",
-          "price": 65000,
-          "monthlySold": 1500,
+          "price": 8900,
+          "monthlySold": null,
+          "reviewCount": null,
           "rating": 4.9,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-pf-3",
-          "name": "Linen & Room Spray Lavender 250ml",
-          "shopName": "KamarTenang",
-          "platform": "Shopee",
-          "price": 45000,
-          "monthlySold": 1100,
+          "id": "obs-parfum-2dcd3b52",
+          "name": "Evangeline Fine Fragrance ...",
+          "shopName": "Evangeline",
+          "platform": "Tokopedia",
+          "price": 19399,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-parfum-c20b502a",
+          "name": "Bodymist 275ml SPARKLING ...",
+          "shopName": "Viffbeauty",
+          "platform": "Tokopedia",
+          "price": 19900,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.7,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-parfum-c4f265c5",
+          "name": "Talkme Sparkling Body Mist",
+          "shopName": "Talkmecenter",
+          "platform": "Tokopedia",
+          "price": 30000,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.7,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-parfum-fb7d1475",
+          "name": "Sandrinna Berry Sparkling / ...",
+          "shopName": "Sandrinna Perfume",
+          "platform": "Tokopedia",
+          "price": 14500,
+          "monthlySold": null,
+          "reviewCount": null,
           "rating": 4.8,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
-          }
-        },
-        {
-          "id": "bm-pf-4",
-          "name": "Extrait de Parfum Floral Fresh 50ml",
-          "shopName": "Elixir Nusantara",
-          "platform": "Tokopedia",
-          "price": 135000,
-          "monthlySold": 680,
-          "rating": 4.9,
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
-            "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         }
       ]
