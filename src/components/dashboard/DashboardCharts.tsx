@@ -774,11 +774,7 @@ export function PriceHistogramChart({
           })}
         </div>
         <p className="mt-1.5 text-center text-[10px] text-muted">
-          {tx(
-            locale,
-            "Satuan angka di atas batang: jumlah produk",
-            "Numbers above bars: product count",
-          )}
+          {tx(locale, "Satuan : produk", "Unit : products")}
         </p>
       </div>
 
