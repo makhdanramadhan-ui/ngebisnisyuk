@@ -1949,7 +1949,7 @@
       "id": "fashion-pria-kasual",
       "label": "Fashion Pria & Streetwear",
       "contohProduk": "Kaos Oversize Heavyweight, Celana Chino, Jaket Workwear",
-      "trendScore": 84,
+      "trendScore": 89,
       "feePct": {
         "shopee": 7.5,
         "tokopedia": 6.5
@@ -1972,71 +1972,243 @@
       ],
       "sampleCompetitors": [
         {
-          "id": "bm-fp-1",
-          "name": "Kaos Oversize Cotton Combed 20s 240gsm",
-          "shopName": "BasicForm BDG",
+          "id": "obs-fashio-9668dab2",
+          "name": "NO VOID MINDS FORMLOCK Oversized T-Shirt | Ash",
+          "shopName": "NO VOID MINDS Official Shop",
           "platform": "Shopee",
-          "price": 79000,
-          "monthlySold": 2800,
+          "price": 84900,
+          "monthlySold": null,
+          "reviewCount": 8300,
           "rating": 4.9,
+          "link": "https://shopee.co.id/No-Void-Minds-FORMLOCK-Oversized-T-Shirt-Ash-i.462123491.42501373002",
+          "shopUrl": "https://shopee.co.id/shop/462123491",
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
-            "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": "https://shopee.co.id/No-Void-Minds-FORMLOCK-Oversized-T-Shirt-Ash-i.462123491.42501373002",
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-fp-2",
-          "name": "Celana Chino Slim Stretch Premium",
-          "shopName": "NordicMen ID",
+          "id": "obs-fashio-b10b3ef3",
+          "name": "Cartiera FLO Shirt Kaos Oversize Pria Wanita Premium T Shirt Kaos Polos Warna JetBlack",
+          "shopName": "Cartiera Official Store",
+          "platform": "Shopee",
+          "price": 96000,
+          "monthlySold": null,
+          "reviewCount": 15000,
+          "rating": 4.9,
+          "link": "https://shopee.co.id/Cartiera-FLO-Shirt-Kaos-Oversize-Pria-Wanita-Premium-T-Shirt-Kaos-Polos-Warna-JetBlack-i.932528254.41505833465",
+          "shopUrl": "https://shopee.co.id/shop/932528254",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": "https://shopee.co.id/Cartiera-FLO-Shirt-Kaos-Oversize-Pria-Wanita-Premium-T-Shirt-Kaos-Polos-Warna-JetBlack-i.932528254.41505833465",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-fashio-23f3b119",
+          "name": "Benidson Aerysm Kaos Oversized T-Shirt Polos",
+          "shopName": "BENIDSON Official Shop",
+          "platform": "Shopee",
+          "price": 77503,
+          "monthlySold": null,
+          "reviewCount": 5800,
+          "rating": 4.9,
+          "link": "https://shopee.co.id/Benidson-Aerysm-Kaos-Oversized-T-Shirt-Polos-i.256256057.27393547648",
+          "shopUrl": "https://shopee.co.id/shop/256256057",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": "https://shopee.co.id/Benidson-Aerysm-Kaos-Oversized-T-Shirt-Polos-i.256256057.27393547648",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-fashio-f28f7400",
+          "name": "Celana Kantor Formal Pria ...",
+          "shopName": "KING PANTS",
           "platform": "Tokopedia",
-          "price": 129000,
-          "monthlySold": 1350,
+          "price": 47999,
+          "monthlySold": null,
+          "reviewCount": null,
           "rating": 4.8,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-fp-3",
-          "name": "Kemeja Flanel Kotak Unisex",
-          "shopName": "KainLokal Supply",
-          "platform": "Shopee",
-          "price": 98000,
-          "monthlySold": 1600,
-          "rating": 4.8,
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
-            "sourceUrl": null,
-            "verificationStatus": "unverified"
-          }
-        },
-        {
-          "id": "bm-fp-4",
-          "name": "Jaket Workwear Kanvas Boxy Fit",
-          "shopName": "Atelier Street",
+          "id": "obs-fashio-37c0bd36",
+          "name": "celana chino panjang pria ...",
+          "shopName": "AG Official Store12",
           "platform": "Tokopedia",
-          "price": 215000,
-          "monthlySold": 540,
+          "price": 104000,
+          "monthlySold": null,
+          "reviewCount": null,
           "rating": 4.9,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-fashio-63aa746d",
+          "name": "Promo (Dapat 2 Pcs) Celana ...",
+          "shopName": "Pasti Okey",
+          "platform": "Tokopedia",
+          "price": 97063,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.6,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-fashio-187799e9",
+          "name": "Celana Chino Pria Panjang ...",
+          "shopName": "Wadarkum",
+          "platform": "Tokopedia",
+          "price": 113610,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-fashio-05db4c14",
+          "name": "Celana Panjang Chinos Pria ...",
+          "shopName": "Annisashopjember",
+          "platform": "Tokopedia",
+          "price": 62300,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.8,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-fashio-3e76f2d9",
+          "name": "Celana chino panjang reguler...",
+          "shopName": "Seno ziyan",
+          "platform": "Tokopedia",
+          "price": 42800,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.1,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-fashio-cf7cf6ef",
+          "name": "Celana Chino Panjang Pria ...",
+          "shopName": "Sentris Fashion Reborn",
+          "platform": "Tokopedia",
+          "price": 29000,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.4,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-fashio-caa6f90b",
+          "name": "Celana Panjang Chinos Catig...",
+          "shopName": "MW. Chenos",
+          "platform": "Tokopedia",
+          "price": 39608,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.4,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-fashio-05f45d67",
+          "name": "Aerostreet Chinos Panjang ...",
+          "shopName": "Aerostreet",
+          "platform": "Tokopedia",
+          "price": 174900,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-fashio-6ec59de2",
+          "name": "Celana Chino Panjang AOXY ...",
+          "shopName": "AKI OXY STORE",
+          "platform": "Tokopedia",
+          "price": 86599,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.7,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
           }
         }
       ]
