@@ -1300,7 +1300,7 @@
       "id": "tas-sepatu",
       "label": "Tas & Sepatu Lokal",
       "contohProduk": "Tote Bag Kanvas, Sling Bag Unisex, Sneakers Lokal",
-      "trendScore": 81,
+      "trendScore": 93,
       "feePct": {
         "shopee": 7.5,
         "tokopedia": 6.5
@@ -1323,71 +1323,205 @@
       ],
       "sampleCompetitors": [
         {
-          "id": "bm-ts-1",
-          "name": "Tote Bag Kanvas Tebal Resleting",
-          "shopName": "BawaLokal BDG",
+          "id": "obs-tas-se-dd93ff95",
+          "name": "Tote bag Tas Blacu Polos Kuat Kanvas Type Portrait Broken White Tas Totebag Polos Tas Belanja Murah",
+          "shopName": "SouvenirBag",
           "platform": "Shopee",
-          "price": 65000,
-          "monthlySold": 1950,
+          "price": 3841,
+          "monthlySold": null,
+          "reviewCount": 2800,
           "rating": 4.9,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-19",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-ts-2",
-          "name": "Sling Bag Waterproof Unisex",
-          "shopName": "UrbanCarry ID",
+          "id": "obs-tas-se-98cf7093",
+          "name": "Tas Wanita Tote Bag Kanvas Premium Elegan - Diskon Besar!",
+          "shopName": "Fashion 017",
+          "platform": "Shopee",
+          "price": 11856,
+          "monthlySold": null,
+          "reviewCount": 15200,
+          "rating": 4.8,
+          "link": "https://shopee.co.id/Tas-Wanita-Tote-Bag-Kanvas-Premium-Elegan-Diskon-Besar!-i.1267512664.27654579854",
+          "shopUrl": "https://shopee.co.id/shop/1267512664",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": "https://shopee.co.id/Tas-Wanita-Tote-Bag-Kanvas-Premium-Elegan-Diskon-Besar!-i.1267512664.27654579854",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-tas-se-a319ab00",
+          "name": "Tas Bekal Beruang Lokal Bahan Semi Kanvas 23 x 25 x 13 / Totebag Imut Serbaguna",
+          "shopName": "Valen_store28",
+          "platform": "Shopee",
+          "price": 7490,
+          "monthlySold": null,
+          "reviewCount": 8900,
+          "rating": 4.7,
+          "link": "https://shopee.co.id/Tas-Bekal-Beruang-Lokal-Bahan-Semi-Kanvas-23-x-25-x-13-Totebag-Imut-Serbaguna-i.1263879340.45510319118",
+          "shopUrl": "https://shopee.co.id/shop/1263879340",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": "https://shopee.co.id/Tas-Bekal-Beruang-Lokal-Bahan-Semi-Kanvas-23-x-25-x-13-Totebag-Imut-Serbaguna-i.1263879340.45510319118",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-tas-se-1cd2421a",
+          "name": "RAINGEL - Sepatu Lokal - ...",
+          "shopName": "Raingel Footwear",
+          "platform": "Tokopedia",
+          "price": 210000,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-tas-se-8e573e8f",
+          "name": "Aerostreet 37-44 Austin Cockl...",
+          "shopName": "Aerostreet",
+          "platform": "Tokopedia",
+          "price": 204900,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-tas-se-a3cc8f1b",
+          "name": "FHORTE - [ FREE KAOS KAKI ]...",
+          "shopName": "FHORTE",
+          "platform": "Tokopedia",
+          "price": 44000,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.5,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-tas-se-d7c005d5",
+          "name": "Aerostreet 37-44 Hoops Low...",
+          "shopName": "Aerostreet",
+          "platform": "Tokopedia",
+          "price": 194900,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-tas-se-aac2544c",
+          "name": "Aerostreet Austin Brown ...",
+          "shopName": "Aerostreet",
+          "platform": "Tokopedia",
+          "price": 204900,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-tas-se-16b33ce7",
+          "name": "CORVALUE FOOTWEAR - Rur...",
+          "shopName": "CorvalueFootwear",
+          "platform": "Tokopedia",
+          "price": 293000,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.8,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-tas-se-7c9b3288",
+          "name": "KADE.LABUH - Sepatu ...",
+          "shopName": "RIZKI.SNEAKERS",
           "platform": "Tokopedia",
           "price": 115000,
-          "monthlySold": 1250,
-          "rating": 4.9,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.7,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-ts-3",
-          "name": "Sneakers Kanvas Vulc Lokal",
-          "shopName": "Langkah Baru",
-          "platform": "Shopee",
-          "price": 189000,
-          "monthlySold": 980,
-          "rating": 4.8,
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
-            "sourceUrl": null,
-            "verificationStatus": "unverified"
-          }
-        },
-        {
-          "id": "bm-ts-4",
-          "name": "Backpack Laptop 15 Inch Minimalis",
-          "shopName": "Karya Tas Indo",
+          "id": "obs-tas-se-d190cdc9",
+          "name": "XternalStepSure - Sepatu ...",
+          "shopName": "XTRL STEP SURE",
           "platform": "Tokopedia",
-          "price": 159000,
-          "monthlySold": 740,
+          "price": 254000,
+          "monthlySold": null,
+          "reviewCount": null,
           "rating": 4.8,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-19",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         }
       ]
