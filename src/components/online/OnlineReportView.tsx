@@ -364,7 +364,14 @@ function HydratedOnlineReportView({
             <span className="text-xs text-muted">
               {tx(locale, "Margin Bersih / Unit", "Net Margin / Unit")}
             </span>
-            <span className="rounded-full bg-line/10 px-2 py-0.5 text-[11px] tabular-nums text-accent-soft">
+            <span
+              className={cn(
+                "rounded-full px-2 py-0.5 text-[11px] tabular-nums",
+                current.netMarginPct < 0
+                  ? "bg-danger-strong/20 text-danger"
+                  : "bg-line/10 text-accent-soft",
+              )}
+            >
               {current.netMarginPct}%
             </span>
           </div>

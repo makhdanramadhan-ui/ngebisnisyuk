@@ -49,11 +49,16 @@ export function PublicShareView({ share }: { share: PublicShareRecord }) {
             <p className="text-xs text-muted">
               {tx(locale, "Margin Bersih / Unit", "Net Margin / Unit")}
             </p>
-            <p className="mt-1 text-2xl font-semibold text-strong">
+            <p
+              className={`mt-1 text-2xl font-semibold tabular-nums ${analysis.netMarginPerUnit < 0 ? "text-danger" : "text-strong"}`}
+            >
               {formatRupiah(analysis.netMarginPerUnit, locale)}
             </p>
             <p className="mt-0.5 text-xs text-muted">
-              {analysis.netMarginPct}% {tx(locale, "dari harga jual", "of selling price")}
+              <span className={analysis.netMarginPct < 0 ? "font-medium text-danger" : undefined}>
+                {analysis.netMarginPct}%
+              </span>{" "}
+              {tx(locale, "dari harga jual", "of selling price")}
             </p>
           </div>
           <div className="mercury-card rounded-2xl p-5">
@@ -91,7 +96,8 @@ export function PublicShareView({ share }: { share: PublicShareRecord }) {
                     <p className="text-muted">
                       {comp.shopName} · {comp.platform} · {tx(locale, "Sumber", "Source")}:{" "}
                       {comp.dataSource ?? "benchmark"} ·{" "}
-                      {comp.dataSource === "live" && comp.provenance?.verificationStatus === "verified"
+                      {comp.dataSource === "live" &&
+                      comp.provenance?.verificationStatus === "verified"
                         ? tx(locale, "Sumber Live", "Live Source")
                         : comp.isManual
                           ? tx(locale, "Manual (belum diverifikasi)", "Manual (unverified)")
@@ -114,9 +120,7 @@ export function PublicShareView({ share }: { share: PublicShareRecord }) {
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="font-semibold text-strong">
-                      {formatRupiah(comp.price, locale)}
-                    </p>
+                    <p className="font-semibold text-strong">{formatRupiah(comp.price, locale)}</p>
                     <p className="text-muted">
                       {comp.monthlySold != null
                         ? `${formatNumber(comp.monthlySold, 0, locale)} ${tx(locale, "terjual/bln", "sold/mo")}`

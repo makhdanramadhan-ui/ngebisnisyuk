@@ -315,6 +315,7 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
                 signed: true,
               })
             : undefined,
+        calloutNegative: s.labaBersih < 0,
         a: s.omzet,
         b: s.totalBiaya,
         c: Math.max(0, s.labaBersih),

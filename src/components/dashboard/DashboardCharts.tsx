@@ -476,7 +476,10 @@ export function CumulativeBepAreaChart({
             x="38"
             y={yTop + 12}
             textAnchor="end"
-            className="fill-muted text-[10.5px] tabular-nums"
+            className={cn(
+              "text-[10.5px] tabular-nums",
+              series.maxY < 0 ? "fill-danger" : "fill-muted",
+            )}
           >
             {formatCompactJuta(series.maxY)}
           </text>
@@ -511,7 +514,7 @@ export function CumulativeBepAreaChart({
         <polyline
           points={targetCoords.join(" ")}
           fill="none"
-          stroke={series.points[12]!.target >= 0 ? "var(--success)" : "var(--warning)"}
+          stroke={series.points[12]!.target >= 0 ? "var(--success)" : "var(--danger)"}
           strokeWidth="2.5"
           strokeLinecap="round"
         />
@@ -563,7 +566,13 @@ export function CumulativeBepAreaChart({
 
       <div className="mt-1 flex flex-wrap items-center gap-4 text-[11px]">
         <span className="inline-flex items-center gap-1.5 font-medium text-body">
-          <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
+          <span
+            className={cn(
+              "h-2 w-2 rounded-full",
+              series.points[12]!.target >= 0 ? "bg-success" : "bg-danger",
+            )}
+            aria-hidden="true"
+          />
           <span>{targetLegend ?? "Target"}</span>
         </span>
         <span className="inline-flex items-center gap-1.5 font-medium text-muted">
@@ -864,13 +873,15 @@ export function DonutCompositionChart({
             <span
               className="text-base font-bold leading-none tabular-nums transition-all duration-200"
               style={
-                hoveredSegment
-                  ? {
-                      color: hoveredSegment.color,
-                      filter: "brightness(1.22) saturate(1.25)",
-                      textShadow: `0 0 12px ${hoveredSegment.color}`,
-                    }
-                  : { color: "var(--strong)" }
+                displayValue.trim().startsWith("-")
+                  ? { color: "var(--danger)" }
+                  : hoveredSegment
+                    ? {
+                        color: hoveredSegment.color,
+                        filter: "brightness(1.22) saturate(1.25)",
+                        textShadow: `0 0 12px ${hoveredSegment.color}`,
+                      }
+                    : { color: "var(--strong)" }
               }
             >
               {displayValue}
@@ -924,9 +935,17 @@ export function DonutCompositionChart({
                   <span
                     className="shrink-0 font-bold tabular-nums transition-all duration-200"
                     style={{
-                      color: isHovered ? seg.color : isPeak ? "var(--accent-soft)" : seg.color,
-                      filter: isHovered ? "brightness(1.28) saturate(1.35)" : undefined,
-                      textShadow: isHovered ? `0 0 10px ${seg.color}` : undefined,
+                      color:
+                        seg.pct < 0
+                          ? "var(--danger)"
+                          : isHovered
+                            ? seg.color
+                            : isPeak
+                              ? "var(--accent-soft)"
+                              : seg.color,
+                      filter:
+                        isHovered && seg.pct >= 0 ? "brightness(1.28) saturate(1.35)" : undefined,
+                      textShadow: isHovered && seg.pct >= 0 ? `0 0 10px ${seg.color}` : undefined,
                     }}
                   >
                     {seg.pct}%
@@ -967,6 +986,7 @@ export type GroupedColumnGroup = {
   label: string;
   highlight?: boolean;
   callout?: string;
+  calloutNegative?: boolean;
   a: number;
   b: number;
   c: number;
@@ -1025,7 +1045,12 @@ export function SensitivityColumnsChart({
                 {group.callout && (
                   <span
                     title={group.callout}
-                    className="mb-1 w-full truncate text-center text-[10.5px] font-bold tabular-nums text-success"
+                    className={cn(
+                      "mb-1 w-full truncate text-center text-[10.5px] font-bold tabular-nums",
+                      (group.calloutNegative ?? group.callout.trim().startsWith("-"))
+                        ? "text-danger"
+                        : "text-success",
+                    )}
                   >
                     {group.callout}
                   </span>

@@ -319,6 +319,7 @@ function HydratedOnlineAnalyticsBoard({
                 signed: true,
               })
             : undefined,
+        calloutNegative: s.labaBersih < 0,
         a: s.omzet,
         b: s.totalBiaya,
         c: Math.max(0, s.labaBersih),
@@ -335,6 +336,7 @@ function HydratedOnlineAnalyticsBoard({
             label: tx(locale, "Harga Anda", "Your Price"),
             highlight: true,
             callout: `${current.netMarginPct}%`,
+            calloutNegative: current.netMarginPct < 0,
             a: current.plannedPrice,
             b: unitCostPerPcs,
             c: Math.max(0, current.netMarginPerUnit),
@@ -351,6 +353,7 @@ function HydratedOnlineAnalyticsBoard({
             label: tx(locale, "Harga Anda", "Your Price"),
             highlight: true,
             callout: `${current.netMarginPct}%`,
+            calloutNegative: current.netMarginPct < 0,
             a: current.plannedPrice,
             b: unitCostPerPcs,
             c: Math.max(0, current.netMarginPerUnit),
@@ -1338,7 +1341,13 @@ function HydratedOnlineAnalyticsBoard({
                     className="flex items-center justify-between rounded-2xl border border-line/10 bg-raised px-4 py-3"
                   >
                     <span className="text-xs text-body">{row.label}</span>
-                    <span className={cn("font-mono text-sm tabular-nums", row.tone)}>
+                    <span
+                      className={cn(
+                        "font-mono text-sm tabular-nums",
+                        row.val < 0 ? "text-danger" : row.tone,
+                        row.tone.includes("font-semibold") && "font-semibold",
+                      )}
+                    >
                       {formatRupiah(row.val, locale)}
                     </span>
                   </div>

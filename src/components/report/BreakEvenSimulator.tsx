@@ -428,7 +428,11 @@ export function BreakEvenSimulator({
                 </p>
                 <p className="mt-0.5 text-[11px] text-muted tabular-nums">
                   {tx(locale, "Laba kotor/unit", "Gross profit/unit")}:{" "}
-                  {formatRupiah(result.labaKotorPerUnit, locale)}
+                  <span
+                    className={result.labaKotorPerUnit < 0 ? "font-medium text-danger" : undefined}
+                  >
+                    {formatRupiah(result.labaKotorPerUnit, locale)}
+                  </span>
                 </p>
               </div>
 
