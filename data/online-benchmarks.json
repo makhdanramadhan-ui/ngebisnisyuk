@@ -2704,7 +2704,7 @@
       "id": "pet-shop-online",
       "label": "Kebutuhan Hewan Peliharaan (Pet Shop)",
       "contohProduk": "Pasir Kucing Tofu, Snack Kucing, Kalung & Mainan Pet",
-      "trendScore": 85,
+      "trendScore": 92,
       "feePct": {
         "shopee": 7,
         "tokopedia": 6
@@ -2720,71 +2720,203 @@
       ],
       "sampleCompetitors": [
         {
-          "id": "bm-pt-1",
-          "name": "Pasir Kucing Tofu Soya 7L Wangi Lavender",
-          "shopName": "MeowMart ID",
+          "id": "obs-pet-sh-0e43ba3f",
+          "name": "Pawsitive Vibes Tofu Candy Cat Litter - Pasir Kucing Gumpal Wangi -Tofu Cat Litter Minim Debu dan Wangi - Pasir Tofu Kucing - Soya Cat...",
+          "shopName": "Pawsitive Vibes",
           "platform": "Shopee",
-          "price": 46000,
-          "monthlySold": 3400,
+          "price": 46900,
+          "monthlySold": 1000,
+          "reviewCount": 12600,
+          "rating": 5,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-pet-sh-8cecae5a",
+          "name": "Rasty Pasir Tofu Cat Litter Wangi 8 Liter Premium Tofu Clumping Pasir Soya Pasir Kucing Premium",
+          "shopName": "Crystal Kitty Indonesia Official Store",
+          "platform": "Shopee",
+          "price": 57900,
+          "monthlySold": 8000,
+          "reviewCount": 1400,
+          "rating": 5,
+          "shopUrl": "https://shopee.co.id/shop/1459747839",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": "https://shopee.co.id/shop/1459747839",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-pet-sh-4d03ec8a",
+          "name": "[SUNNYPAWS] COZIE CAT Tofu Soya Cat Litter Pasir Kucing Gumpal Wangi 8 Liter Coziecat 2.5KG 8L",
+          "shopName": "SunnyPaws Official Store",
+          "platform": "Shopee",
+          "price": 45200,
+          "monthlySold": 585,
+          "reviewCount": 81,
+          "rating": 5,
+          "shopUrl": "https://shopee.co.id/shop/1357535164",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": "https://shopee.co.id/shop/1357535164",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-pet-sh-a75a1edf",
+          "name": "Snack Kucing Paket 65 pcs / ...",
+          "shopName": "Minara Cats Supply",
+          "platform": "Tokopedia",
+          "price": 33500,
+          "monthlySold": 100000,
+          "reviewCount": null,
           "rating": 4.9,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-pt-2",
-          "name": "Creamy Cat Treats Isi 20 Sachet",
-          "shopName": "PawHouse Store",
+          "id": "obs-pet-sh-9fc82c65",
+          "name": "60PCS/30PCS Snack Kucing ...",
+          "shopName": "Sakura Maknyuss snack",
           "platform": "Tokopedia",
-          "price": 54000,
-          "monthlySold": 1900,
+          "price": 31512,
+          "monthlySold": 100000,
+          "reviewCount": null,
           "rating": 4.9,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-pt-3",
-          "name": "Sisir Grooming Kucing Self-Cleaning",
-          "shopName": "PetCare Jakarta",
-          "platform": "Shopee",
-          "price": 29000,
-          "monthlySold": 2100,
-          "rating": 4.8,
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
-            "sourceUrl": null,
-            "verificationStatus": "unverified"
-          }
-        },
-        {
-          "id": "bm-pt-4",
-          "name": "Tempat Makan Anti Semut Double Bowl",
-          "shopName": "HappyPaws ID",
+          "id": "obs-pet-sh-f74cd792",
+          "name": "[PAKET SULTAN 100 PCS] ...",
+          "shopName": "Oyisi Pet & Home",
           "platform": "Tokopedia",
-          "price": 38000,
-          "monthlySold": 1150,
-          "rating": 4.8,
+          "price": 19999,
+          "monthlySold": 60,
+          "reviewCount": null,
+          "rating": 5,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-pet-sh-63316064",
+          "name": "50PCS Snack Kucing Cat Stri...",
+          "shopName": "Cat7 Pet Shop",
+          "platform": "Tokopedia",
+          "price": 17040,
+          "monthlySold": 50000,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-pet-sh-bc3d5935",
+          "name": "Pawsitive Official PAKET Sna...",
+          "shopName": "Pawsitive Official",
+          "platform": "Tokopedia",
+          "price": 17900,
+          "monthlySold": 50000,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-pet-sh-10181420",
+          "name": "CHOMP & CHEW PAKET Sna...",
+          "shopName": "CHOMP&CHEW",
+          "platform": "Tokopedia",
+          "price": 10300,
+          "monthlySold": 4000,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-pet-sh-528306c0",
+          "name": "Snack Kucing \"LING LING Isi 2...",
+          "shopName": "Moocipetshop",
+          "platform": "Tokopedia",
+          "price": 8887,
+          "monthlySold": 7000,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-pet-sh-2509d193",
+          "name": "Snack Kucing Paket 50 pcs ...",
+          "shopName": "Minara Cats Supply",
+          "platform": "Tokopedia",
+          "price": 20000,
+          "monthlySold": 10000,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
           }
         }
       ]
@@ -3641,7 +3773,7 @@
       "id": "peralatan-dapur-kopi",
       "label": "Peralatan Dapur & Alat Seduh Kopi",
       "contohProduk": "Timbangan Kopi Digital, French Press, Kotak Bekal",
-      "trendScore": 79,
+      "trendScore": 98,
       "feePct": {
         "shopee": 7.5,
         "tokopedia": 6.5
@@ -3657,71 +3789,206 @@
       ],
       "sampleCompetitors": [
         {
-          "id": "bm-dp-1",
-          "name": "Timbangan Kopi Digital Timer 3kg",
-          "shopName": "BrewTools ID",
-          "platform": "Tokopedia",
-          "price": 95000,
-          "monthlySold": 1250,
-          "rating": 4.9,
+          "id": "obs-perala-45876f6c",
+          "name": "Taffware Digipounds...",
+          "shopName": "Taffware Official Store",
+          "platform": "Shopee",
+          "price": 98900,
+          "monthlySold": 10000,
+          "reviewCount": null,
+          "rating": null,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-dp-2",
-          "name": "French Press Kaca Borosilicate 600ml",
-          "shopName": "AlatSeduh Store",
+          "id": "obs-perala-0eb28b0a",
+          "name": "COMFORT LIFE Timbangan Digital Kopi Drip Cofee 5KG / 0.1Gr Upgrade",
+          "shopName": "COMFORT LIFE",
           "platform": "Shopee",
-          "price": 78000,
-          "monthlySold": 1500,
+          "price": 129000,
+          "monthlySold": 2000,
+          "reviewCount": 942,
+          "rating": 4.9,
+          "link": "https://shopee.co.id/COMFORT-LIFE-Timbangan-Digital-Kopi-Drip-Cofee-5KG-0.1Gr-Upgrade-i.1376901907.57363244542",
+          "shopUrl": "https://shopee.co.id/shop/1376901907",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": "https://shopee.co.id/COMFORT-LIFE-Timbangan-Digital-Kopi-Drip-Cofee-5KG-0.1Gr-Upgrade-i.1376901907.57363244542",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-perala-212f44e0",
+          "name": "Timbangan Kopi Digital Barista 5kg + Timer LED Anti Air | Akurat & Cocok Manual Brew Gaya-062",
+          "shopName": "I scale Cengkudu",
+          "platform": "Shopee",
+          "price": 56980,
+          "monthlySold": 2000,
+          "reviewCount": 574,
+          "rating": 4.9,
+          "link": "https://shopee.co.id/Timbangan-Kopi-Digital-Barista-5kg-Timer-LED-Anti-Air-Akurat-Cocok-Manual-Brew-Gaya-062-i.1522139988.41705547962",
+          "shopUrl": "https://shopee.co.id/shop/1522139988",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": "https://shopee.co.id/Timbangan-Kopi-Digital-Barista-5kg-Timer-LED-Anti-Air-Akurat-Cocok-Manual-Brew-Gaya-062-i.1522139988.41705547962",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-perala-b07293eb",
+          "name": "MeiLen Timbangan Dapur Digital 3KG / 0.1GR Timbangan Kopi Digital Coffee Scale Kitchen Scale",
+          "shopName": "Meilen Life",
+          "platform": "Shopee",
+          "price": 112000,
+          "monthlySold": 2000,
+          "reviewCount": 730,
+          "rating": 4.9,
+          "shopUrl": "https://shopee.co.id/shop/1369373640",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": "https://shopee.co.id/shop/1369373640",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-perala-fb4f740b",
+          "name": "Pureza Lunchbox 2 Layer dan...",
+          "shopName": "vivraoffical",
+          "platform": "Tokopedia",
+          "price": 24899,
+          "monthlySold": 50000,
+          "reviewCount": null,
           "rating": 4.8,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-dp-3",
-          "name": "Kotak Makan Bento Anti Tumpah + Sendok",
-          "shopName": "BekalRapi",
-          "platform": "Shopee",
-          "price": 54000,
-          "monthlySold": 2200,
-          "rating": 4.8,
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
-            "sourceUrl": null,
-            "verificationStatus": "unverified"
-          }
-        },
-        {
-          "id": "bm-dp-4",
-          "name": "V60 Dripper Keramik + Paper Filter",
-          "shopName": "ManualBrew ID",
+          "id": "obs-perala-b210add0",
+          "name": "Miniso Graceful Series 2 ...",
+          "shopName": "Miniso Lifestyle ID",
           "platform": "Tokopedia",
-          "price": 88000,
-          "monthlySold": 690,
+          "price": 13900,
+          "monthlySold": 10000,
+          "reviewCount": null,
           "rating": 4.9,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-perala-4658d9d1",
+          "name": "YESALL Lunch Box 1100ml An...",
+          "shopName": "YESALL",
+          "platform": "Tokopedia",
+          "price": 12800,
+          "monthlySold": 50000,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-perala-e3b910a5",
+          "name": "Kotak Makan Stainless Steel ...",
+          "shopName": "Star Nine Surabaya",
+          "platform": "Tokopedia",
+          "price": 7506,
+          "monthlySold": 3000,
+          "reviewCount": null,
+          "rating": 4.7,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-perala-237c617b",
+          "name": "[COD] Combo Back To Scho...",
+          "shopName": "FIVEVOO STORE",
+          "platform": "Tokopedia",
+          "price": 43900,
+          "monthlySold": 10000,
+          "reviewCount": null,
+          "rating": 4.6,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-perala-d78ac39e",
+          "name": "MODOFO 304 Lunch Box ...",
+          "shopName": "MODOFO Kitchen Official",
+          "platform": "Tokopedia",
+          "price": 73999,
+          "monthlySold": 7000,
+          "reviewCount": null,
+          "rating": 4.8,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-perala-27a60020",
+          "name": "(COD) Kotak Makan 3 Sekat ...",
+          "shopName": "Greywhite.Living",
+          "platform": "Tokopedia",
+          "price": 37900,
+          "monthlySold": 1000,
+          "reviewCount": null,
+          "rating": 4.8,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
           }
         }
       ]
