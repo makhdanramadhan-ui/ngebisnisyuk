@@ -4562,7 +4562,7 @@
       "id": "frozen-food-siap-saji",
       "label": "Frozen Food & Lauk Siap Saji",
       "contohProduk": "Dimsum Ayam Frozen, Pempek Vakum, Rendang Kemasan",
-      "trendScore": 85,
+      "trendScore": 76,
       "feePct": {
         "shopee": 6.5,
         "tokopedia": 5.5
@@ -4592,71 +4592,297 @@
       ],
       "sampleCompetitors": [
         {
-          "id": "bm-fz-1",
-          "name": "Dimsum Ayam Udang Premium Isi 20 + Saus",
-          "shopName": "Dimsum DapurKita",
+          "id": "obs-frozen-5c57d277",
+          "name": "Dimsum Premium Dimsum Mini isi 1...",
+          "shopName": "huisaengdimsum",
           "platform": "Shopee",
-          "price": 55000,
-          "monthlySold": 2300,
-          "rating": 4.9,
+          "price": 153500,
+          "monthlySold": 10000,
+          "reviewCount": null,
+          "rating": null,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-fz-2",
-          "name": "Pempek Ikan Tenggiri Vakum Paket 15pcs",
-          "shopName": "Pempek Asli Wong",
-          "platform": "Tokopedia",
-          "price": 68000,
-          "monthlySold": 1400,
-          "rating": 4.9,
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
-            "sourceUrl": null,
-            "verificationStatus": "unverified"
-          }
-        },
-        {
-          "id": "bm-fz-3",
-          "name": "Rendang Daging Sapi Kemasan Retort 250gr",
-          "shopName": "Uni Minang Kitchen",
-          "platform": "Tokopedia",
-          "price": 79000,
-          "monthlySold": 890,
-          "rating": 4.9,
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
-            "sourceUrl": null,
-            "verificationStatus": "unverified"
-          }
-        },
-        {
-          "id": "bm-fz-4",
-          "name": "Cireng Bumbu Rujak Frozen Isi 20",
-          "shopName": "SnackBeku BDG",
+          "id": "obs-frozen-63387db3",
+          "name": "Dimsum Isi 50 pcs Halal dengan Saus...",
+          "shopName": "huisaengdimsum",
           "platform": "Shopee",
-          "price": 24000,
-          "monthlySold": 3100,
-          "rating": 4.8,
+          "price": 153500,
+          "monthlySold": 10000,
+          "reviewCount": null,
+          "rating": null,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-frozen-9ddc5bd8",
+          "name": "Dimsum Premium Mix isi 30 pcs...",
+          "shopName": "huisaengdimsum",
+          "platform": "Shopee",
+          "price": 93500,
+          "monthlySold": 10000,
+          "reviewCount": null,
+          "rating": null,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-frozen-89c397b8",
+          "name": "Dimsum Ayam Premium Frozen isi 50 pcs",
+          "shopName": "indodimsum",
+          "platform": "Shopee",
+          "price": 129000,
+          "monthlySold": 10000,
+          "reviewCount": 26600,
+          "rating": 5,
+          "link": "https://shopee.co.id/Dimsum-Ayam-Premium-Frozen-isi-50-pcs-i.168548754.6836928512",
+          "shopUrl": "https://shopee.co.id/shop/168548754",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": "https://shopee.co.id/Dimsum-Ayam-Premium-Frozen-isi-50-pcs-i.168548754.6836928512",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-frozen-06d706c0",
+          "name": "Promo Awal Bulan!! Dimsum Fresh/Frozen isi 50pcs",
+          "shopName": "Dimsum MudaMudi",
+          "platform": "Shopee",
+          "price": 118000,
+          "monthlySold": 10000,
+          "reviewCount": 4900,
+          "rating": 4.9,
+          "link": "https://shopee.co.id/Promo-Awal-Bulan!!-Dimsum-Fresh-Frozen-isi-50pcs-i.464166844.23153278932",
+          "shopUrl": "https://shopee.co.id/shop/464166844",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": "https://shopee.co.id/Promo-Awal-Bulan!!-Dimsum-Fresh-Frozen-isi-50pcs-i.464166844.23153278932",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-frozen-dbc0c6c4",
+          "name": "Dimsum kemasan isi 50",
+          "shopName": "Dimsum NonaHau PAMULANG",
+          "platform": "Shopee",
+          "price": 115000,
+          "monthlySold": 10000,
+          "reviewCount": 16500,
+          "rating": 5,
+          "link": "https://shopee.co.id/Dimsum-kemasan-isi-50-i.287086666.5674726662",
+          "shopUrl": "https://shopee.co.id/shop/287086666",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": "https://shopee.co.id/Dimsum-kemasan-isi-50-i.287086666.5674726662",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-frozen-23e50bc1",
+          "name": "Pempek Cik Musi - Pempek ...",
+          "shopName": "Pempek Cik Musi",
+          "platform": "Tokopedia",
+          "price": 70000,
+          "monthlySold": 1000,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-frozen-70ca3ecd",
+          "name": "Pempek vakum isian 10pcs",
+          "shopName": "Pempek Cekmah",
+          "platform": "Tokopedia",
+          "price": 35000,
+          "monthlySold": 4,
+          "reviewCount": null,
+          "rating": null,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-frozen-8d76dbce",
+          "name": "Tekwan Khas Palembang ...",
+          "shopName": "Pempek Zerin",
+          "platform": "Tokopedia",
+          "price": 100000,
+          "monthlySold": 500,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-frozen-72d50a14",
+          "name": "Pempek Zerin - Paket Campu...",
+          "shopName": "Pempek Zerin",
+          "platform": "Tokopedia",
+          "price": 118000,
+          "monthlySold": 3000,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-frozen-07d6b2ad",
+          "name": "Pempek Frozen kemasan ...",
+          "shopName": "Pempek Barokah 1121",
+          "platform": "Tokopedia",
+          "price": 20000,
+          "monthlySold": 40,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-frozen-fe78018e",
+          "name": "Paket 10 Pcs Hemat Mix ...",
+          "shopName": "Pempek AA Jakarta",
+          "platform": "Tokopedia",
+          "price": 14999,
+          "monthlySold": 30,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-frozen-0f97d3ba",
+          "name": "Pempek Palembang dos ikan ...",
+          "shopName": "Bundra Shop",
+          "platform": "Tokopedia",
+          "price": 24900,
+          "monthlySold": 250,
+          "reviewCount": null,
+          "rating": 4.2,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-frozen-1ddd88a3",
+          "name": "Paket 1 kg ( pempek tenggiri ...",
+          "shopName": "BeGe Bites",
+          "platform": "Tokopedia",
+          "price": 100000,
+          "monthlySold": 20,
+          "reviewCount": null,
+          "rating": 5,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-frozen-acda80f5",
+          "name": "Pempek Mikha - Paket Pemp...",
+          "shopName": "Pempek Mikha",
+          "platform": "Tokopedia",
+          "price": 12000,
+          "monthlySold": 5,
+          "reviewCount": null,
+          "rating": null,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-frozen-de6beb14",
+          "name": "Pempek Kulit - Pempek By ...",
+          "shopName": "Pempek by Desu",
+          "platform": "Tokopedia",
+          "price": 10000,
+          "monthlySold": 100,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
           }
         }
       ]
