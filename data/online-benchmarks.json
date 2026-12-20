@@ -2447,7 +2447,7 @@
       "id": "herbal-kesehatan",
       "label": "Madu, Herbal & Kesehatan Alami",
       "contohProduk": "Madu Hutan Murni, Teh Rempah, Minyak Telon/Herbal",
-      "trendScore": 82,
+      "trendScore": 91,
       "feePct": {
         "shopee": 6.5,
         "tokopedia": 5.5
@@ -2477,71 +2477,225 @@
       ],
       "sampleCompetitors": [
         {
-          "id": "bm-hk-1",
-          "name": "Madu Hutan Liar Murni 500gr",
-          "shopName": "Lebah Nusantara",
+          "id": "obs-herbal-d961c893",
+          "name": "HL - Madu Asli Hutan Honey Life | Madu Murni Forest Honey 650MI",
+          "shopName": "HL Official Shop",
+          "platform": "Shopee",
+          "price": 175000,
+          "monthlySold": null,
+          "reviewCount": 5100,
+          "rating": 4.9,
+          "link": "https://shopee.co.id/HL-Madu-Asli-Hutan-Honey-Life-Madu-Murni-Forest-Honey-650MI-i.86282230.1445457031",
+          "shopUrl": "https://shopee.co.id/shop/86282230",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": "https://shopee.co.id/HL-Madu-Asli-Hutan-Honey-Life-Madu-Murni-Forest-Honey-650MI-i.86282230.1445457031",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-herbal-6815d6da",
+          "name": "MADU HUTAN SUPER ASLI 650GRAM NATURLIFE ORIGINAL ALAMI TANPA CAMPURAN APAPUN RAW HONEY MINUMAN HERBAL...",
+          "shopName": "Naturlife Official Store",
+          "platform": "Shopee",
+          "price": 65900,
+          "monthlySold": null,
+          "reviewCount": 10200,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-herbal-e58b2f17",
+          "name": "GLARANADI Bee Madu Murni Madu Multiflora Kelengkeng Randu Hutan Raw Honey",
+          "shopName": "Glaranadi Official Shop",
+          "platform": "Shopee",
+          "price": 149900,
+          "monthlySold": null,
+          "reviewCount": 230,
+          "rating": 4.8,
+          "link": "https://shopee.co.id/GLARANADI-Bee-Madu-Murni-Madu-Multiflora-Kelengkeng-Randu-Hutan-Raw-Honey-i.3728973.11444508726",
+          "shopUrl": "https://shopee.co.id/shop/3728973",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": "https://shopee.co.id/GLARANADI-Bee-Madu-Murni-Madu-Multiflora-Kelengkeng-Randu-Hutan-Raw-Honey-i.3728973.11444508726",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-herbal-99b985ae",
+          "name": "Nutrifarm Madu Hutan 500 ml / 736 gr",
+          "shopName": "Nutrifarm Official Store",
+          "platform": "Shopee",
+          "price": 54000,
+          "monthlySold": null,
+          "reviewCount": 103900,
+          "rating": 4.9,
+          "link": "https://shopee.co.id/Nutrifarm-Madu-Hutan-500-ml-736-gr-i.815740902.21552697700",
+          "shopUrl": "https://shopee.co.id/shop/815740902",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": "https://shopee.co.id/Nutrifarm-Madu-Hutan-500-ml-736-gr-i.815740902.21552697700",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-herbal-eb5bc222",
+          "name": "[BPOM] 1 Teh Rimpang ...",
+          "shopName": "Detoplus.id",
           "platform": "Tokopedia",
-          "price": 85000,
-          "monthlySold": 1850,
-          "rating": 4.9,
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
-            "sourceUrl": null,
-            "verificationStatus": "unverified"
-          }
-        },
-        {
-          "id": "bm-hk-2",
-          "name": "Wedang Uwuh & Teh Rempah Isi 15",
-          "shopName": "HerbaJogja",
-          "platform": "Shopee",
-          "price": 35000,
-          "monthlySold": 2200,
-          "rating": 4.9,
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
-            "sourceUrl": null,
-            "verificationStatus": "unverified"
-          }
-        },
-        {
-          "id": "bm-hk-3",
-          "name": "Jahe Merah Instan Gula Aren 250gr",
-          "shopName": "Rempah Sehat ID",
-          "platform": "Shopee",
-          "price": 42000,
-          "monthlySold": 1400,
+          "price": 24999,
+          "monthlySold": null,
+          "reviewCount": null,
           "rating": 4.8,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-hk-4",
-          "name": "Minyak Balur Herbal Alami 100ml",
-          "shopName": "Akar Alami",
+          "id": "obs-herbal-fa7bd04e",
+          "name": "HerbalKuTea - Teh Rimpang ...",
+          "shopName": "HerbalKuTea",
           "platform": "Tokopedia",
-          "price": 98000,
-          "monthlySold": 890,
+          "price": 29001,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.8,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-herbal-30845a4a",
+          "name": "[BPOM] Teh Rimpang Detoplu...",
+          "shopName": "Detoplus.id",
+          "platform": "Tokopedia",
+          "price": 22727,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.8,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-herbal-1a78f117",
+          "name": "Minuman Herbal Rempah Ala...",
+          "shopName": "Kontrol darahku",
+          "platform": "Tokopedia",
+          "price": 33500,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.8,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-herbal-37b2dcf8",
+          "name": "Sehatkuherbal Teh Jahe Sere...",
+          "shopName": "Sehatku Tisane",
+          "platform": "Tokopedia",
+          "price": 24054,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.8,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-herbal-c47a8186",
+          "name": "Minuman Teh Ramuan Rempa...",
+          "shopName": "Haydan",
+          "platform": "Tokopedia",
+          "price": 38000,
+          "monthlySold": null,
+          "reviewCount": null,
           "rating": 4.9,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-herbal-18391e95",
+          "name": "[BPOM] 3 Teh Rimpang ...",
+          "shopName": "Detoplus.id",
+          "platform": "Tokopedia",
+          "price": 40000,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 5,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-herbal-80515b17",
+          "name": "Promo 3 Pouch Teh Rosella ...",
+          "shopName": "Palallo Herbal",
+          "platform": "Tokopedia",
+          "price": 25000,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": 4.8,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
           }
         }
       ]
