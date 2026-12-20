@@ -4276,7 +4276,7 @@
       "id": "produk-digital-template",
       "label": "Produk Digital, E-Book & Template",
       "contohProduk": "Template Notion UMKM, Preset Lightroom, E-Book Resep",
-      "trendScore": 86,
+      "trendScore": 51,
       "feePct": {
         "shopee": 6,
         "tokopedia": 5
@@ -4299,71 +4299,261 @@
       ],
       "sampleCompetitors": [
         {
-          "id": "bm-dg-1",
-          "name": "Template Keuangan UMKM Excel & Google Sheets",
-          "shopName": "KerjaCerdas ID",
+          "id": "obs-produk-9dd8fe76",
+          "name": "WedPlanner Wedding Planner...",
+          "shopName": "Klik Template",
           "platform": "Shopee",
-          "price": 39000,
-          "monthlySold": 1450,
-          "rating": 4.9,
+          "price": 199999,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": null,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-dg-2",
-          "name": "Bundling 500+ Template Konten Canva Bisnis",
-          "shopName": "KreatorKit",
+          "id": "obs-produk-701e6f05",
+          "name": "AHSP 2026 Excel Otomatis Sesuai S...",
+          "shopName": "Klik Template",
+          "platform": "Shopee",
+          "price": 99999,
+          "monthlySold": 740,
+          "reviewCount": null,
+          "rating": null,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-produk-64e12187",
+          "name": "Template Excel AHSP 2025 Cipta...",
+          "shopName": "Klik Template",
+          "platform": "Shopee",
+          "price": 59999,
+          "monthlySold": 543,
+          "reviewCount": null,
+          "rating": null,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-produk-3b4ba808",
+          "name": "100+ TEMPLATE WEB FNB Makanan Minuman - Template Kit Food Drinks Restoran Cafe ELEMENTOR WORDPRESS",
+          "shopName": "Yellow Rocketz",
+          "platform": "Shopee",
+          "price": 10110,
+          "monthlySold": 26,
+          "reviewCount": 10,
+          "rating": 4.9,
+          "shopUrl": "https://shopee.co.id/yellowrocketz",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": "https://shopee.co.id/yellowrocketz",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-produk-8cf8faa8",
+          "name": "Template Spreadsheet Debt...",
+          "shopName": "SheetSmart.id",
+          "platform": "Shopee",
+          "price": 59999,
+          "monthlySold": 7,
+          "reviewCount": null,
+          "rating": null,
+          "shopUrl": "https://shopee.co.id/shop/1317640602",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": "https://shopee.co.id/shop/1317640602",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-produk-8958e48d",
+          "name": "Template Notion Goal Setting & Hab...",
+          "shopName": "SheetSmart.id",
+          "platform": "Shopee",
+          "price": 69999,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": null,
+          "shopUrl": "https://shopee.co.id/shop/1317640602",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": "https://shopee.co.id/shop/1317640602",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-produk-cc7c7003",
+          "name": "Template Trading Journal",
+          "shopName": "SheetSmart.id",
+          "platform": "Shopee",
+          "price": 179999,
+          "monthlySold": 2,
+          "reviewCount": null,
+          "rating": null,
+          "shopUrl": "https://shopee.co.id/shop/1317640602",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": "https://shopee.co.id/shop/1317640602",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-produk-c4077dd3",
+          "name": "Seller Dashboard Notion Template",
+          "shopName": "SheetSmart.id",
+          "platform": "Shopee",
+          "price": 69999,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": null,
+          "link": "https://shopee.co.id/Seller-Dashboard-Notion-Template-Kelola-Penjualan-Produk-Pelanggan-Lebih-Rapi-dan-Efisien-i.1317640602.51304382576",
+          "shopUrl": "https://shopee.co.id/shop/1317640602",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": "https://shopee.co.id/Seller-Dashboard-Notion-Template-Kelola-Penjualan-Produk-Pelanggan-Lebih-Rapi-dan-Efisien-i.1317640602.51304382576",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-produk-cd43d3f2",
+          "name": "Canva Pro Premium Template...",
+          "shopName": "Batrisya id",
           "platform": "Tokopedia",
-          "price": 49000,
-          "monthlySold": 1100,
+          "price": 4000,
+          "monthlySold": 24,
+          "reviewCount": null,
+          "rating": 5,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-produk-0adf84cc",
+          "name": "Canva Premium Pro Lifetime ...",
+          "shopName": "AinaJasun",
+          "platform": "Tokopedia",
+          "price": 19000,
+          "monthlySold": 16,
+          "reviewCount": null,
+          "rating": 5,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-produk-f1adaf17",
+          "name": "12 Template Canva Untuk ...",
+          "shopName": "Smart Move",
+          "platform": "Tokopedia",
+          "price": 35000,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": null,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-produk-75d82771",
+          "name": "Akses Canva PRO, desain ...",
+          "shopName": "getcontact",
+          "platform": "Tokopedia",
+          "price": 9000,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": null,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-produk-82477172",
+          "name": "Template Canva Poster ...",
+          "shopName": "ARDA PRINT",
+          "platform": "Tokopedia",
+          "price": 10000,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": null,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-produk-dc80b065",
+          "name": "Desain Stand Out di Era Digit...",
+          "shopName": "Yashmedia",
+          "platform": "Tokopedia",
+          "price": 46100,
+          "monthlySold": 250,
+          "reviewCount": null,
           "rating": 4.9,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
-          }
-        },
-        {
-          "id": "bm-dg-3",
-          "name": "Notion Life & Business OS Bahasa Indonesia",
-          "shopName": "RapiDigital",
-          "platform": "Shopee",
-          "price": 55000,
-          "monthlySold": 820,
-          "rating": 4.9,
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
-            "sourceUrl": null,
-            "verificationStatus": "unverified"
-          }
-        },
-        {
-          "id": "bm-dg-4",
-          "name": "E-Book Panduan Foto Produk Pakai HP",
-          "shopName": "VisualUMKM",
-          "platform": "Shopee",
-          "price": 29000,
-          "monthlySold": 940,
-          "rating": 4.8,
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
-            "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         }
       ]
