@@ -2793,7 +2793,7 @@
       "id": "olahraga-fitness",
       "label": "Alat Olahraga & Activewear",
       "contohProduk": "Matras Yoga, Resistance Band, Jersey Lari Lokal",
-      "trendScore": 84,
+      "trendScore": 86,
       "feePct": {
         "shopee": 7.5,
         "tokopedia": 6.5
@@ -2809,71 +2809,276 @@
       ],
       "sampleCompetitors": [
         {
-          "id": "bm-ol-1",
-          "name": "Matras Yoga Anti Slip TPE 6mm + Tas",
-          "shopName": "FitFlow ID",
+          "id": "obs-olahra-2cf7de4b",
+          "name": "HLHome - Matras Yoga TPE Mat TPE...",
+          "shopName": "HLHome Offical Store",
           "platform": "Shopee",
-          "price": 115000,
-          "monthlySold": 1650,
+          "price": 57000,
+          "monthlySold": 1000,
+          "reviewCount": null,
+          "rating": null,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-olahra-20bdccc6",
+          "name": "GOKOTTA Yoga Mat/ Matras Yoga Anti Slip/ Matras Tebal Premium Matras Olahraga Sport & Pilates Mat/ Yoga Mat/ Matras Anti Slip",
+          "shopName": "GOKOTTA Official Store",
+          "platform": "Shopee",
+          "price": 67133,
+          "monthlySold": 10000,
+          "reviewCount": 10900,
           "rating": 4.9,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-ol-2",
-          "name": "Jersey Lari Dry-Fit Ringan Lokal",
-          "shopName": "PaceRun Official",
+          "id": "obs-olahra-099e18aa",
+          "name": "TrailTop Matras Yoga Premium Anti Slip Matras Olahraga Yoga Mat Karpet Olahraga Workout 8/10mm",
+          "shopName": "TrailTop Official Store",
+          "platform": "Shopee",
+          "price": 59900,
+          "monthlySold": 10000,
+          "reviewCount": 12600,
+          "rating": 4.9,
+          "shopUrl": "https://shopee.co.id/shop/515692865",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": "https://shopee.co.id/shop/515692865",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-olahra-a836272a",
+          "name": "RUNWISE Matras Yoga TPE Tebal...",
+          "shopName": "Runwise Official Store",
+          "platform": "Shopee",
+          "price": 139000,
+          "monthlySold": 3000,
+          "reviewCount": null,
+          "rating": null,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-olahra-249a136d",
+          "name": "RUNWISE Matras Olahraga TPE...",
+          "shopName": "Runwise Official Store",
+          "platform": "Shopee",
+          "price": 139000,
+          "monthlySold": 3000,
+          "reviewCount": null,
+          "rating": null,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-olahra-4629a226",
+          "name": "Goto NBR Yoga Mat 10mm Matras Alas Anti Slip Tebal",
+          "shopName": "Goto Living",
+          "platform": "Shopee",
+          "price": 59800,
+          "monthlySold": 10000,
+          "reviewCount": 100100,
+          "rating": 4.9,
+          "link": "https://shopee.co.id/Goto-NBR-Yoga-Mat-10mm-Matras-Alas-Anti-Slip-Tebal-i.8459024.2058513456",
+          "shopUrl": "https://shopee.co.id/shop/8459024",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": "https://shopee.co.id/Goto-NBR-Yoga-Mat-10mm-Matras-Alas-Anti-Slip-Tebal-i.8459024.2058513456",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-olahra-d65cb06c",
+          "name": "Winstorm Lengan Panjang ...",
+          "shopName": "Winstorm.id",
           "platform": "Tokopedia",
-          "price": 125000,
-          "monthlySold": 1200,
+          "price": 16291,
+          "monthlySold": 100000,
+          "reviewCount": null,
+          "rating": 4.8,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-olahra-316b1e76",
+          "name": "Baju Olahraga Wanita Lengan...",
+          "shopName": "Sportigo Apparel",
+          "platform": "Tokopedia",
+          "price": 11900,
+          "monthlySold": 50000,
+          "reviewCount": null,
+          "rating": 4.8,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-olahra-33da89b8",
+          "name": "JERSEY RUNNING WATER ...",
+          "shopName": "usbeckdept",
+          "platform": "Tokopedia",
+          "price": 52000,
+          "monthlySold": 2000,
+          "reviewCount": null,
           "rating": 4.9,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-ol-3",
-          "name": "Set Resistance Band Fabric 3 Level",
-          "shopName": "HomeGym Indo",
-          "platform": "Shopee",
-          "price": 69000,
-          "monthlySold": 1400,
-          "rating": 4.8,
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
-            "sourceUrl": null,
-            "verificationStatus": "unverified"
-          }
-        },
-        {
-          "id": "bm-ol-4",
-          "name": "Botol Minum Olahraga 1 Liter BPA Free",
-          "shopName": "HydraSport",
-          "platform": "Shopee",
+          "id": "obs-olahra-a5f1a2dc",
+          "name": "JERSEY RUNNING HALF TON...",
+          "shopName": "usbeckdept",
+          "platform": "Tokopedia",
           "price": 52000,
-          "monthlySold": 2300,
+          "monthlySold": 2000,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-olahra-6bebd751",
+          "name": "JERSEY RUNNING EVERY PAC...",
+          "shopName": "usbeckdept",
+          "platform": "Tokopedia",
+          "price": 42000,
+          "monthlySold": 2000,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-olahra-1d56eb9a",
+          "name": "Baju Kaos Dryfit Jersey ...",
+          "shopName": "Bradlee",
+          "platform": "Tokopedia",
+          "price": 12999,
+          "monthlySold": 3000,
+          "reviewCount": null,
           "rating": 4.8,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-olahra-1575c68b",
+          "name": "Duraking Jersey Olahraga Pri...",
+          "shopName": "Duraking Outdoor and Sp",
+          "platform": "Tokopedia",
+          "price": 79939,
+          "monthlySold": 7000,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-olahra-f09a6f99",
+          "name": "Jersey Lari Running Outdoor ...",
+          "shopName": "Infinity Running",
+          "platform": "Tokopedia",
+          "price": 45000,
+          "monthlySold": 1000,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-olahra-ae6c2752",
+          "name": "AMASTAR 2Pcs/1set Jersey ...",
+          "shopName": "AMASTAR APPAREL INDO",
+          "platform": "Tokopedia",
+          "price": 65500,
+          "monthlySold": 10000,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
           }
         }
       ]
