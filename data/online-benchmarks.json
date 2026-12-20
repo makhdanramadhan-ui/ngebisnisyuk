@@ -3383,7 +3383,7 @@
       "id": "alat-tulis-stationery",
       "label": "Alat Tulis, Planner & Stationery Estetik",
       "contohProduk": "Notebook Dotted, Sticky Notes, Sticker Pack, Pulpen Gel",
-      "trendScore": 77,
+      "trendScore": 85,
       "feePct": {
         "shopee": 7,
         "tokopedia": 6
@@ -3399,71 +3399,240 @@
       ],
       "sampleCompetitors": [
         {
-          "id": "bm-st-1",
-          "name": "Daily Planner Hardcover A5 100gsm",
-          "shopName": "KertasRapi Studio",
+          "id": "obs-alat-t-b630e04c",
+          "name": "A5 Notebook Linen Hard Cover Lined...",
+          "shopName": "The Storage Shoppe Official Shop",
           "platform": "Shopee",
-          "price": 68000,
-          "monthlySold": 1100,
-          "rating": 4.9,
+          "price": 98500,
+          "monthlySold": 41,
+          "reviewCount": null,
+          "rating": null,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-st-2",
-          "name": "Set Pulpen Gel 0.5mm Estetik Isi 6",
-          "shopName": "TintaLokal",
+          "id": "obs-alat-t-1916f1de",
+          "name": "Notebook Spiral #Kraft Bookpaper Dotted Grid Spiral Gold",
+          "shopName": "Bukuqu Official Shop",
+          "platform": "Shopee",
+          "price": 24900,
+          "monthlySold": 1000,
+          "reviewCount": 673,
+          "rating": 4.9,
+          "link": "https://shopee.co.id/Notebook-Spiral-Kraft-Bookpaper-Dotted-Grid-Spiral-Gold-i.34640023.976871022",
+          "shopUrl": "https://shopee.co.id/shop/34640023",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": "https://shopee.co.id/Notebook-Spiral-Kraft-Bookpaper-Dotted-Grid-Spiral-Gold-i.34640023.976871022",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-alat-t-1d2a6747",
+          "name": "FIVEVOO Notebook Kulit A5/Buku Agenda Kerja Atau Kuliah/Meeting Planner NoteBook/Notepad Diary",
+          "shopName": "Fivevoo Official Store",
+          "platform": "Shopee",
+          "price": 23500,
+          "monthlySold": 10000,
+          "reviewCount": 12200,
+          "rating": 4.9,
+          "shopUrl": "https://shopee.co.id/shop/1076838044",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": "https://shopee.co.id/shop/1076838044",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-alat-t-d8fa196b",
+          "name": "MUJI Notebook A5 Slim Buku Tulis...",
+          "shopName": "RUMA Japan Home Daily",
+          "platform": "Shopee",
+          "price": 126000,
+          "monthlySold": 27,
+          "reviewCount": null,
+          "rating": null,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-alat-t-5955e81b",
+          "name": "MUJI Monthly Notebook A5 32...",
+          "shopName": "RUMA Japan Home Daily",
+          "platform": "Shopee",
+          "price": 89000,
+          "monthlySold": 41,
+          "reviewCount": null,
+          "rating": null,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-alat-t-039f8342",
+          "name": "6pcs Gel Pen Aesthetic Isi ...",
+          "shopName": "Umiihome Stationery Sho",
           "platform": "Tokopedia",
-          "price": 28000,
-          "monthlySold": 2400,
+          "price": 23000,
+          "monthlySold": 2000,
+          "reviewCount": null,
           "rating": 4.8,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-st-3",
-          "name": "Sticker Pack Vinyl Waterproof Ilustrasi",
-          "shopName": "DoodleKita",
-          "platform": "Shopee",
-          "price": 18000,
-          "monthlySold": 1750,
-          "rating": 4.9,
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
-            "sourceUrl": null,
-            "verificationStatus": "unverified"
-          }
-        },
-        {
-          "id": "bm-st-4",
-          "name": "Desk Mat Kulit Sintetis 80x40cm",
-          "shopName": "MejaKerja ID",
+          "id": "obs-alat-t-a62db49c",
+          "name": "(BISA COD) Duole 10-50 PCS ...",
+          "shopName": "Duole Toko Alat Tulis",
           "platform": "Tokopedia",
-          "price": 75000,
-          "monthlySold": 980,
-          "rating": 4.9,
+          "price": 10999,
+          "monthlySold": 10000,
+          "reviewCount": null,
+          "rating": 4.8,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-alat-t-e00e8842",
+          "name": "Deli Scented Gel Pen Pulpen ...",
+          "shopName": "Deli.Indonesia",
+          "platform": "Tokopedia",
+          "price": 8800,
+          "monthlySold": 10000,
+          "reviewCount": null,
+          "rating": 4.6,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-alat-t-305744bc",
+          "name": "Deli Gel Pen Pulpen Gel ...",
+          "shopName": "Deli.Indonesia",
+          "platform": "Tokopedia",
+          "price": 5700,
+          "monthlySold": 10000,
+          "reviewCount": null,
+          "rating": 4.8,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-alat-t-6ce51aeb",
+          "name": "PN11 Pulpen Gel Mekanik ...",
+          "shopName": "mogymogyshop",
+          "platform": "Tokopedia",
+          "price": 20294,
+          "monthlySold": 2000,
+          "reviewCount": null,
+          "rating": 4.7,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-alat-t-e7581919",
+          "name": "Pulpen Gel 4pcs Lucu Pena ...",
+          "shopName": "Poxvalzor mall",
+          "platform": "Tokopedia",
+          "price": 14279,
+          "monthlySold": 70,
+          "reviewCount": null,
+          "rating": 5,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-alat-t-3dba1727",
+          "name": "6 Pcs Gel Pen Motif Hewan ...",
+          "shopName": "Cardtoony",
+          "platform": "Tokopedia",
+          "price": 12000,
+          "monthlySold": 10000,
+          "reviewCount": null,
+          "rating": 4.8,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-alat-t-8391c093",
+          "name": "Pulpen Gel 4pcs Lucu Pena ...",
+          "shopName": "wurtsadrouw139",
+          "platform": "Tokopedia",
+          "price": 6279,
+          "monthlySold": 5,
+          "reviewCount": null,
+          "rating": 2,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
           }
         }
       ]
