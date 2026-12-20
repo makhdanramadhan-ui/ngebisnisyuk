@@ -3997,7 +3997,7 @@
       "id": "tanaman-berkebun",
       "label": "Tanaman Hias & Perlengkapan Berkebun",
       "contohProduk": "Media Tanam Organik, Pot Terakota, Bibit Hidroponik",
-      "trendScore": 75,
+      "trendScore": 82,
       "feePct": {
         "shopee": 6.5,
         "tokopedia": 5.5
@@ -4013,71 +4013,261 @@
       ],
       "sampleCompetitors": [
         {
-          "id": "bm-tb-1",
-          "name": "Starter Kit Hidroponik 9 Lubang Lengkap",
-          "shopName": "KebunBalkon ID",
-          "platform": "Tokopedia",
-          "price": 75000,
-          "monthlySold": 980,
-          "rating": 4.9,
+          "id": "obs-tanama-327dd9d4",
+          "name": "Pot Terakota Minimalis Modern...",
+          "shopName": "POT TERAKOTA",
+          "platform": "Shopee",
+          "price": 149900,
+          "monthlySold": 2000,
+          "reviewCount": null,
+          "rating": null,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-tb-2",
-          "name": "Pot Terakota Estetik + Tatakan 15cm",
-          "shopName": "TanahLiat Craft",
+          "id": "obs-tanama-c1e5f6ea",
+          "name": "Vas Bunga Terakota Estetik Minimalis...",
+          "shopName": "POT TERAKOTA",
           "platform": "Shopee",
-          "price": 32000,
-          "monthlySold": 1600,
+          "price": 59500,
+          "monthlySold": 6000,
+          "reviewCount": null,
+          "rating": null,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-tanama-c2af7c2a",
+          "name": "Pot Terakota Minimalis Model...",
+          "shopName": "POT TERAKOTA",
+          "platform": "Shopee",
+          "price": 28950,
+          "monthlySold": 5000,
+          "reviewCount": null,
+          "rating": null,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-tanama-9a00e080",
+          "name": "pot kapsul motif terakota tanah liat",
+          "shopName": "erma.triyana",
+          "platform": "Shopee",
+          "price": 28500,
+          "monthlySold": 1000,
+          "reviewCount": 237,
+          "rating": 4.9,
+          "link": "https://shopee.co.id/pot-kapsul-motif-terakota-tanah-liat-i.16823575.23181774389",
+          "shopUrl": "https://shopee.co.id/shop/16823575",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": "https://shopee.co.id/pot-kapsul-motif-terakota-tanah-liat-i.16823575.23181774389",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-tanama-4bfc60cb",
+          "name": "Pot Bunga Pot Tanaman Pot Tawon ANG Putih 20 Termurah se-Indonesia 8 10 12 15 18 21 24 27 30",
+          "shopName": "ANGTechnology Official Store",
+          "platform": "Shopee",
+          "price": 1398,
+          "monthlySold": 10000,
+          "reviewCount": 18200,
+          "rating": 4.8,
+          "link": "https://shopee.co.id/Pot-Bunga-Pot-Tanaman-Pot-Tawon-ANG-Putih-20-Termurah-se-Indonesia-8-10-12-15-18-21-24-27-30-i.113328472.11370579231",
+          "shopUrl": "https://shopee.co.id/shop/113328472",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": "https://shopee.co.id/Pot-Bunga-Pot-Tanaman-Pot-Tawon-ANG-Putih-20-Termurah-se-Indonesia-8-10-12-15-18-21-24-27-30-i.113328472.11370579231",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-tanama-51094a3d",
+          "name": "Pot Terakota Tanah Liat Terracotta Gerabah Rudal 20/20",
+          "shopName": "Gardening Needs",
+          "platform": "Shopee",
+          "price": 39000,
+          "monthlySold": 6,
+          "reviewCount": 2,
+          "rating": 5,
+          "link": "https://shopee.co.id/Pot-Terakota-Tanah-Liat-Terracotta-Gerabah-Rudal-20-20-i.288889989.43537215440",
+          "shopUrl": "https://shopee.co.id/shop/288889989",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": "https://shopee.co.id/Pot-Terakota-Tanah-Liat-Terracotta-Gerabah-Rudal-20-20-i.288889989.43537215440",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-tanama-1d05eb8a",
+          "name": "PAKET HIDROPONIK WICK 2/...",
+          "shopName": "happyfarmingshop",
+          "platform": "Tokopedia",
+          "price": 20000,
+          "monthlySold": 4000,
+          "reviewCount": null,
           "rating": 4.8,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-tb-3",
-          "name": "Pupuk Cair Organik Tanaman Hias 500ml",
-          "shopName": "HijauSubur",
-          "platform": "Shopee",
-          "price": 29000,
-          "monthlySold": 2100,
+          "id": "obs-tanama-c57cfa79",
+          "name": "PAKET HIDROPONIK LENGKA...",
+          "shopName": "Goodfarm Indonesia",
+          "platform": "Tokopedia",
+          "price": 51900,
+          "monthlySold": 50000,
+          "reviewCount": null,
           "rating": 4.9,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-tb-4",
-          "name": "Paket 10 Benih Sayuran Siap Tanam",
-          "shopName": "BibitRumahan",
+          "id": "obs-tanama-e4e2062f",
+          "name": "PAKET HIDROPONIK WICK 9 ...",
+          "shopName": "Happy Garden Tokopedia",
           "platform": "Tokopedia",
-          "price": 22000,
-          "monthlySold": 2700,
+          "price": 46900,
+          "monthlySold": 6000,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-tanama-26e6f309",
+          "name": "Paket Hidroponik 9 Lubang ...",
+          "shopName": "Hi Garden",
+          "platform": "Tokopedia",
+          "price": 17000,
+          "monthlySold": 3000,
+          "reviewCount": null,
           "rating": 4.8,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-tanama-f1ee50c5",
+          "name": "Paket Hydroponik Lengkap 3...",
+          "shopName": "Malang Hydrofarm",
+          "platform": "Tokopedia",
+          "price": 24998,
+          "monthlySold": 100,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-tanama-85973528",
+          "name": "PAKET HIDROPONIK LENGKA...",
+          "shopName": "ALYA BCL GARDEN",
+          "platform": "Tokopedia",
+          "price": 15000,
+          "monthlySold": 500,
+          "reviewCount": null,
+          "rating": 4.7,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-tanama-4df847aa",
+          "name": "GoodFarm PAKET ...",
+          "shopName": "GoodFarm Depok",
+          "platform": "Tokopedia",
+          "price": 120900,
+          "monthlySold": 100,
+          "reviewCount": null,
+          "rating": 5,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-tanama-653561cd",
+          "name": "GoodFarm Paket Instalasi ...",
+          "shopName": "Goodfarm Indonesia",
+          "platform": "Tokopedia",
+          "price": 432500,
+          "monthlySold": 250,
+          "reviewCount": null,
+          "rating": 4.7,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
           }
         }
       ]
