@@ -3087,7 +3087,7 @@
       "id": "aksesoris-motor-mobil",
       "label": "Aksesoris Motor & Perawatan Kendaraan",
       "contohProduk": "Pengkilap Body Motor, Phone Holder Motor, Sarung Tangan",
-      "trendScore": 81,
+      "trendScore": 91,
       "feePct": {
         "shopee": 7,
         "tokopedia": 6
@@ -3103,71 +3103,278 @@
       ],
       "sampleCompetitors": [
         {
-          "id": "bm-ot-1",
-          "name": "Paket Coating & Pengkilap Body Motor 250ml",
-          "shopName": "KilapGarage ID",
+          "id": "obs-akseso-44503a2f",
+          "name": "Monsta Shine | Kilap Premium -...",
+          "shopName": "Kilap Premium Official Shop",
           "platform": "Shopee",
-          "price": 49000,
-          "monthlySold": 2900,
+          "price": 59775,
+          "monthlySold": 10000,
+          "reviewCount": null,
+          "rating": null,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-e8965147",
+          "name": "Waterspot Remover | Kilap Premium -...",
+          "shopName": "Kilap Premium Official Shop",
+          "platform": "Shopee",
+          "price": 31816,
+          "monthlySold": 9000,
+          "reviewCount": null,
+          "rating": null,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-4c1f7c49",
+          "name": "Matte Protection | Kilap Premium -...",
+          "shopName": "Kilap Premium Official Shop",
+          "platform": "Shopee",
+          "price": 59505,
+          "monthlySold": 10000,
+          "reviewCount": null,
+          "rating": null,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-cf6ad69a",
+          "name": "Black Again | Kilap Premium -...",
+          "shopName": "Kilap Premium Official Shop",
+          "platform": "Shopee",
+          "price": 83640,
+          "monthlySold": 10000,
+          "reviewCount": null,
+          "rating": null,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-4dfac541",
+          "name": "HAFEZ - Restorer - 1 Pcs Pengkilap dan Penghitam Body Motor",
+          "shopName": "Hafez Official Store",
+          "platform": "Shopee",
+          "price": 56000,
+          "monthlySold": 10000,
+          "reviewCount": 59100,
+          "rating": 4.9,
+          "link": "https://shopee.co.id/HAFEZ-Restorer-1-Pcs-Pengkilap-dan-Penghitam-Body-Motor-i.417578872.27206866159",
+          "shopUrl": "https://shopee.co.id/shop/417578872",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": "https://shopee.co.id/HAFEZ-Restorer-1-Pcs-Pengkilap-dan-Penghitam-Body-Motor-i.417578872.27206866159",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-df69ccc6",
+          "name": "Kit Rubbing Compound 60 gr",
+          "shopName": "Kit Auto Care Official Shop",
+          "platform": "Shopee",
+          "price": 16900,
+          "monthlySold": 10000,
+          "reviewCount": 87900,
+          "rating": 4.8,
+          "link": "https://shopee.co.id/Kit-Rubbing-Compound-60-gr-i.115310494.1768640256",
+          "shopUrl": "https://shopee.co.id/shop/115310494",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": "https://shopee.co.id/Kit-Rubbing-Compound-60-gr-i.115310494.1768640256",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-43e36e47",
+          "name": "Tuxedo Autocare - Penghitam Body Kasar Kendaraan (FREE Pad Aplicator Premium + Rubber Gloves)",
+          "shopName": "Tuxedo Autocare Official Store",
+          "platform": "Shopee",
+          "price": 20161,
+          "monthlySold": 10000,
+          "reviewCount": 17800,
+          "rating": 4.7,
+          "shopUrl": "https://shopee.co.id/shop/801627218",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Shopee Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": "https://shopee.co.id/shop/801627218",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-08ce0b35",
+          "name": "Holder HP Motor Waterproof ...",
+          "shopName": "Best acc",
+          "platform": "Tokopedia",
+          "price": 10799,
+          "monthlySold": 2000,
+          "reviewCount": null,
+          "rating": 4.6,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-db4755ad",
+          "name": "ZACRO GUB P30 Original ...",
+          "shopName": "Zacro Official Shop",
+          "platform": "Tokopedia",
+          "price": 80000,
+          "monthlySold": 3000,
+          "reviewCount": null,
+          "rating": 4.8,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-b40a6dfd",
+          "name": "[COD] Holder ponsel dengan ...",
+          "shopName": "Kiz Fan Official",
+          "platform": "Tokopedia",
+          "price": 23000,
+          "monthlySold": 2000,
+          "reviewCount": null,
+          "rating": 4.8,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-f7311422",
+          "name": "( FULLSET ) Holder Stang ...",
+          "shopName": "DRIVERSTAR TOP SELLER",
+          "platform": "Tokopedia",
+          "price": 15500,
+          "monthlySold": 3000,
+          "reviewCount": null,
           "rating": 4.9,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-ot-2",
-          "name": "Phone Holder Spion Motor Anti Getar",
-          "shopName": "RiderGear Official",
+          "id": "obs-akseso-3a40446d",
+          "name": "【Kirim Sekarang】GUB P30 ...",
+          "shopName": "Motortop666",
           "platform": "Tokopedia",
-          "price": 65000,
-          "monthlySold": 1800,
+          "price": 77000,
+          "monthlySold": 5000,
+          "reviewCount": null,
           "rating": 4.8,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         },
         {
-          "id": "bm-ot-3",
-          "name": "Jas Hujan PVC Tebal Anti Rembes",
-          "shopName": "RainShield ID",
-          "platform": "Shopee",
-          "price": 95000,
-          "monthlySold": 3600,
-          "rating": 4.8,
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
-            "sourceUrl": null,
-            "verificationStatus": "unverified"
-          }
-        },
-        {
-          "id": "bm-ot-4",
-          "name": "Sarung Tangan Riding Touchscreen",
-          "shopName": "MotoCraft",
+          "id": "obs-akseso-5fe557af",
+          "name": "Holder HP Motor / Holder ...",
+          "shopName": "Hakita Surya Jaya",
           "platform": "Tokopedia",
-          "price": 58000,
-          "monthlySold": 920,
+          "price": 23000,
+          "monthlySold": 100000,
+          "reviewCount": null,
+          "rating": 4.7,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-953ddcd4",
+          "name": "Holder HP Motor Waterproof ...",
+          "shopName": "Chameleonstore",
+          "platform": "Tokopedia",
+          "price": 10000,
+          "monthlySold": 4000,
+          "reviewCount": null,
+          "rating": 4.9,
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
+            "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-cd06eff4",
+          "name": "ZONIQ Holder Hp Spion Moto...",
+          "shopName": "ZONIQ",
+          "platform": "Tokopedia",
+          "price": 14600,
+          "monthlySold": 10000,
+          "reviewCount": null,
           "rating": 4.8,
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
-            "sourceName": "Kurasi internal Ngebisnisyuk (acuan kategori marketplace Indonesia)",
-            "verifiedAt": null,
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-20",
             "sourceUrl": null,
-            "verificationStatus": "unverified"
+            "verificationStatus": "verified"
           }
         }
       ]
