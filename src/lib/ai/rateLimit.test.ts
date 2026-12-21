@@ -42,3 +42,43 @@ describe("atomic rate limiting", () => {
     expect(res?.status).toBe(429);
   });
 });
+
+describe("getClientIp", () => {
+  it("prefers the platform header over a client-supplied X-Forwarded-For", async () => {
+    const { getClientIp } = await import("./rateLimit");
+    const headers = new Headers({
+      "x-vercel-forwarded-for": "203.0.113.7",
+      "x-forwarded-for": "6.6.6.6",
+    });
+    expect(getClientIp(headers, "production")).toBe("203.0.113.7");
+  });
+
+  it("ignores a spoofed X-Forwarded-For in production when no platform header exists", async () => {
+    const { getClientIp } = await import("./rateLimit");
+    const headers = new Headers({ "x-forwarded-for": "6.6.6.6" });
+    expect(getClientIp(headers, "production")).toBe("unknown");
+  });
+
+  it("falls back to X-Forwarded-For outside production", async () => {
+    const { getClientIp } = await import("./rateLimit");
+    const headers = new Headers({ "x-forwarded-for": "10.0.0.5, 10.0.0.1" });
+    expect(getClientIp(headers, "development")).toBe("10.0.0.5");
+  });
+});
+
+describe("getIpHashSalt", () => {
+  it("fails closed in production without a salt", async () => {
+    const { getIpHashSalt } = await import("./rateLimit");
+    expect(() => getIpHashSalt(undefined, "production")).toThrow(/IP_HASH_SALT/);
+  });
+
+  it("uses the configured salt", async () => {
+    const { getIpHashSalt } = await import("./rateLimit");
+    expect(getIpHashSalt("s3cret", "production")).toBe("s3cret");
+  });
+
+  it("allows a dev fallback outside production", async () => {
+    const { getIpHashSalt } = await import("./rateLimit");
+    expect(getIpHashSalt(undefined, "development")).toBeTruthy();
+  });
+});

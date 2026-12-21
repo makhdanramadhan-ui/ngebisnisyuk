@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { handleApiError } from "@/lib/api/http";
+import { tryConsumeQuota } from "@/lib/ai/rateLimit";
 import { searchNominatim } from "@/lib/osm";
 
 const GeocodeQuerySchema = z.object({
@@ -10,6 +11,14 @@ const GeocodeQuerySchema = z.object({
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
   try {
+    // Public proxy to Nominatim: cap per-IP use so one client cannot burn the shared egress IP.
+    if (!(await tryConsumeQuota(request, "geocode"))) {
+      return NextResponse.json(
+        { error: "Terlalu banyak pencarian lokasi. Coba lagi nanti." },
+        { status: 429 },
+      );
+    }
+
     const { searchParams } = new URL(request.url);
     const parsed = GeocodeQuerySchema.parse({
       q: searchParams.get("q") ?? "",

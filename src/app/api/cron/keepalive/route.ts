@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api/http";
+import { safeEqual } from "@/lib/security/safeEqual";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
   const secret = process.env.CRON_SECRET;
-  const authHeader = request.headers.get("authorization");
+  const authHeader = request.headers.get("authorization") ?? "";
 
-  if (!secret || authHeader !== `Bearer ${secret}`) {
+  if (!secret || !safeEqual(authHeader, `Bearer ${secret}`)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
