@@ -47,3 +47,6 @@ next-env.d.ts
 AGENTS.md
 project-docs/
 data/raw-online/
+
+# generated SBOM
+sbom.cdx.json
