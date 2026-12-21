@@ -51,7 +51,7 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
 
       - name: Generate SBOM
-        run: npx --yes @cyclonedx/cyclonedx-npm@7.0.1 --output-file sbom.cdx.json
+        run: npm sbom --sbom-format cyclonedx --package-lock-only --omit dev > sbom.cdx.json
 
       - name: Upload SBOM
         uses: actions/upload-artifact@v7.0.2
