@@ -6,6 +6,7 @@ import { toUserReportSummary } from "@/lib/supabase/reports";
 const mockGetSessionUser = vi.fn();
 const mockListReportsForUser = vi.fn();
 const mockDeleteReportForUser = vi.fn();
+const mockGetReportWithCompetitors = vi.fn();
 
 vi.mock("@/lib/auth/server", () => ({
   getSessionUser: () => mockGetSessionUser(),
@@ -19,6 +20,7 @@ vi.mock("@/lib/supabase/reports", async () => {
     listReportsForUser: (userId: string) => mockListReportsForUser(userId),
     deleteReportForUser: (reportId: string, userId: string) =>
       mockDeleteReportForUser(reportId, userId),
+    getReportWithCompetitors: (reportId: string) => mockGetReportWithCompetitors(reportId),
   };
 });
 
@@ -35,6 +37,26 @@ describe("GET /api/reports", () => {
     const { GET } = await import("./route");
     const res = await GET();
     expect(res.status).toBe(503);
+  });
+
+  it("returns 403 when one user requests another user's report", async () => {
+    mockGetReportWithCompetitors.mockResolvedValueOnce({
+      report: { id: "rep-owned", user_id: "user-owner" },
+      manualCompetitors: [],
+    });
+    mockGetSessionUser.mockResolvedValueOnce({
+      user: { id: "user-intruder" },
+      supabase: null,
+      configured: true,
+    });
+    const { GET } = await import("./[id]/route");
+    const res = await GET(new NextRequest("http://localhost/api/reports/rep-owned"), {
+      params: Promise.resolve({ id: "rep-owned" }),
+    });
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({
+      error: "Anda tidak memiliki izin untuk mengakses laporan ini",
+    });
   });
 
   it("returns user reports when authenticated", async () => {
