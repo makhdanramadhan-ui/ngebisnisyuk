@@ -14,6 +14,8 @@ const isProd = process.env.NODE_ENV === "production";
  * Ships as Report-Only by default so a missed origin shows up as a console warning instead of a
  * broken page. Set CSP_ENFORCE=true in Vercel once the console is clean.
  */
+const enforceCsp = process.env.CSP_ENFORCE === "true";
+
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"}`,
@@ -26,13 +28,13 @@ const csp = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
-  ...(isProd ? ["upgrade-insecure-requests"] : []),
+  // Browsers ignore (and log an error for) this directive in a Report-Only policy.
+  ...(isProd && enforceCsp ? ["upgrade-insecure-requests"] : []),
 ].join("; ");
 
-const cspHeaderName =
-  process.env.CSP_ENFORCE === "true"
-    ? "Content-Security-Policy"
-    : "Content-Security-Policy-Report-Only";
+const cspHeaderName = enforceCsp
+  ? "Content-Security-Policy"
+  : "Content-Security-Policy-Report-Only";
 
 const securityHeaders = [
   { key: cspHeaderName, value: csp },
