@@ -1,5 +1,5 @@
 {
-  "diverifikasiPada": "2026-12-20",
+  "diverifikasiPada": "2026-12-22",
   "sumberTarif": "Tarif acuan biaya administrasi Seller Center Shopee & Tokopedia Indonesia (kategori reguler/non-Mall)",
   "niches": [
     {
@@ -43,7 +43,7 @@
           "dataSource": "benchmark",
           "provenance": {
             "sourceName": "Observasi publik Shopee Indonesia",
-            "verifiedAt": "2026-12-20",
+            "verifiedAt": "2026-12-22",
             "sourceUrl": "https://shopee.co.id/Hijab-Motif-101-200-Segi-Empat-Voal-Premium-Laser-Cut-Free-Pouch-by-Syla-Hijab-i.1088338129.28165480033",
             "verificationStatus": "verified"
           }
@@ -63,7 +63,7 @@
           "dataSource": "benchmark",
           "provenance": {
             "sourceName": "Observasi publik Shopee Indonesia",
-            "verifiedAt": "2026-12-20",
+            "verifiedAt": "2026-12-22",
             "sourceUrl": "https://shopee.co.id/PARIS-PREMIUM-HIJAB-SEGI-EMPAT-VOAL-ANTI-LETOY-i.78380609.15013375373",
             "verificationStatus": "verified"
           }
@@ -83,7 +83,7 @@
           "dataSource": "benchmark",
           "provenance": {
             "sourceName": "Observasi publik Shopee Indonesia",
-            "verifiedAt": "2026-12-20",
+            "verifiedAt": "2026-12-22",
             "sourceUrl": "https://shopee.co.id/Hijab-Segiempat-Voal-Motif-Seragaman-i.20072705.57002359898",
             "verificationStatus": "verified"
           }
@@ -103,103 +103,8 @@
           "dataSource": "benchmark",
           "provenance": {
             "sourceName": "Observasi publik Shopee Indonesia",
-            "verifiedAt": "2026-12-20",
+            "verifiedAt": "2026-12-22",
             "sourceUrl": "https://shopee.co.id/Naya-Series-Hijab-Segiempat-Motif-Hijab-Voal-Motif-i.45055978.20582287692",
-            "verificationStatus": "verified"
-          }
-        },
-        {
-          "id": "obs-fashio-234a89d4",
-          "name": "Labial-Hijab Segi Empat Voal Premium - Anti...",
-          "shopName": "Labial",
-          "platform": "Shopee",
-          "price": 42640,
-          "monthlySold": null,
-          "reviewCount": null,
-          "rating": 5,
-          "shopUrl": "https://shopee.co.id/labial.id",
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Observasi publik Shopee Indonesia",
-            "verifiedAt": "2026-12-20",
-            "sourceUrl": "https://shopee.co.id/labial.id",
-            "verificationStatus": "verified"
-          }
-        },
-        {
-          "id": "obs-fashio-f1475c91",
-          "name": "Labial-Hijab motif kerudung motif ukuran 11...",
-          "shopName": "Labial",
-          "platform": "Shopee",
-          "price": 36000,
-          "monthlySold": null,
-          "reviewCount": null,
-          "rating": 4.9,
-          "shopUrl": "https://shopee.co.id/labial.id",
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Observasi publik Shopee Indonesia",
-            "verifiedAt": "2026-12-20",
-            "sourceUrl": "https://shopee.co.id/labial.id",
-            "verificationStatus": "verified"
-          }
-        },
-        {
-          "id": "obs-fashio-61b012f7",
-          "name": "Labial-Hijab motif kerudung motif dua ukuran 115 cm...",
-          "shopName": "Labial",
-          "platform": "Shopee",
-          "price": 42400,
-          "monthlySold": null,
-          "reviewCount": null,
-          "rating": 4.8,
-          "shopUrl": "https://shopee.co.id/labial.id",
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Observasi publik Shopee Indonesia",
-            "verifiedAt": "2026-12-20",
-            "sourceUrl": "https://shopee.co.id/labial.id",
-            "verificationStatus": "verified"
-          }
-        },
-        {
-          "id": "obs-fashio-46f42282",
-          "name": "Labial-Jilbab Segi Empat Voal Premium Sublime -...",
-          "shopName": "Labial",
-          "platform": "Shopee",
-          "price": 46305,
-          "monthlySold": null,
-          "reviewCount": null,
-          "rating": 4.9,
-          "shopUrl": "https://shopee.co.id/labial.id",
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Observasi publik Shopee Indonesia",
-            "verifiedAt": "2026-12-20",
-            "sourceUrl": "https://shopee.co.id/labial.id",
-            "verificationStatus": "verified"
-          }
-        },
-        {
-          "id": "obs-fashio-20b630e2",
-          "name": "Hijab Segi Empat Voal Motif Adem dan Nyaman...",
-          "shopName": "Labial",
-          "platform": "Shopee",
-          "price": 42432,
-          "monthlySold": null,
-          "reviewCount": null,
-          "rating": 4.9,
-          "shopUrl": "https://shopee.co.id/labial.id",
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Observasi publik Shopee Indonesia",
-            "verifiedAt": "2026-12-20",
-            "sourceUrl": "https://shopee.co.id/labial.id",
             "verificationStatus": "verified"
           }
         },
@@ -208,17 +113,18 @@
           "name": "Syla Hijab 2 Motif Voal Premium Laser Cut Free ...",
           "shopName": "Syla.Hijab",
           "platform": "Tokopedia",
-          "price": 9900,
+          "price": 34900,
           "monthlySold": null,
           "reviewCount": null,
-          "rating": 4.9,
+          "rating": 4.8,
+          "link": "https://www.tokopedia.com/sylahijab/hijab-motif-101-200-segi-empat-voal-premium-laser-cut-free-pouch-by-syla-hijab-1730338293992227934-1739164828081620062",
           "shopUrl": "https://www.tokopedia.com/sylahijab",
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
             "sourceName": "Observasi publik Tokopedia Indonesia",
-            "verifiedAt": "2026-12-20",
-            "sourceUrl": "https://www.tokopedia.com/sylahijab",
+            "verifiedAt": "2026-12-22",
+            "sourceUrl": "https://www.tokopedia.com/sylahijab/hijab-motif-101-200-segi-empat-voal-premium-laser-cut-free-pouch-by-syla-hijab-1730338293992227934-1739164828081620062",
             "verificationStatus": "verified"
           }
         },
@@ -237,7 +143,7 @@
           "dataSource": "benchmark",
           "provenance": {
             "sourceName": "Observasi publik Tokopedia Indonesia",
-            "verifiedAt": "2026-12-20",
+            "verifiedAt": "2026-12-22",
             "sourceUrl": "https://www.tokopedia.com/kerudungvad/hijab-motif-vad-bahan-voal-tipis-malayy-1736088557523797009-1736089521119527953",
             "verificationStatus": "verified"
           }
@@ -257,7 +163,7 @@
           "dataSource": "benchmark",
           "provenance": {
             "sourceName": "Observasi publik Tokopedia Indonesia",
-            "verifiedAt": "2026-12-20",
+            "verifiedAt": "2026-12-22",
             "sourceUrl": "https://www.tokopedia.com/heaven-lights-official/heaven-lights-voal-plain-hijab-voal-polos-segi-empat-1730190427455325695",
             "verificationStatus": "verified"
           }
@@ -277,7 +183,7 @@
           "dataSource": "benchmark",
           "provenance": {
             "sourceName": "Observasi publik Tokopedia Indonesia",
-            "verifiedAt": "2026-12-20",
+            "verifiedAt": "2026-12-22",
             "sourceUrl": "https://www.tokopedia.com/hijab-3-ukuran/segiempat-gradasi-series-bahan-voal-sublim-bisa-3-ukuran-by-beauty-scarves-1732025716320666711",
             "verificationStatus": "verified"
           }
@@ -291,13 +197,14 @@
           "monthlySold": null,
           "reviewCount": null,
           "rating": 4.8,
+          "link": "https://www.tokopedia.com/asa-modest-by-monalisa-hijab/jilbab-segi-empat-voal-premium-lacer-cut-ori-ukuran-110-x-110-cm-muslim-square-1729730754184578298",
           "shopUrl": "https://www.tokopedia.com/asa-modest-by-monalisa-hijab",
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
             "sourceName": "Observasi publik Tokopedia Indonesia",
-            "verifiedAt": "2026-12-20",
-            "sourceUrl": "https://www.tokopedia.com/asa-modest-by-monalisa-hijab",
+            "verifiedAt": "2026-12-22",
+            "sourceUrl": "https://www.tokopedia.com/asa-modest-by-monalisa-hijab/jilbab-segi-empat-voal-premium-lacer-cut-ori-ukuran-110-x-110-cm-muslim-square-1729730754184578298",
             "verificationStatus": "verified"
           }
         }
@@ -351,7 +258,7 @@
           "dataSource": "benchmark",
           "provenance": {
             "sourceName": "Observasi publik Shopee Indonesia",
-            "verifiedAt": "2026-12-20",
+            "verifiedAt": "2026-12-22",
             "sourceUrl": "https://shopee.co.id/Azarine-Hydrasoothe-Sunscreen-Gel-50mlSPF45-PA-For-all-skin-types-i.1930142117.46871929169",
             "verificationStatus": "verified"
           }
@@ -365,12 +272,14 @@
           "monthlySold": 10000,
           "reviewCount": 273800,
           "rating": 4.9,
+          "link": "https://shopee.co.id/Wardah-Sunscreen-UV-Shield-All-Series-(Airy-Smooth-Essential-Gel-Acne-Calming-Aqua-Fresh-Tone-Up-Physical)-Sunscreen-SPF-50-PA-SPF-35-PA-Sunscreen-No.1-Sunscreen-of-the-Year-Skincare-i.59763733.28218154859",
+          "shopUrl": "https://shopee.co.id/shop/59763733",
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
             "sourceName": "Observasi publik Shopee Indonesia",
-            "verifiedAt": "2026-12-20",
-            "sourceUrl": null,
+            "verifiedAt": "2026-12-22",
+            "sourceUrl": "https://shopee.co.id/Wardah-Sunscreen-UV-Shield-All-Series-(Airy-Smooth-Essential-Gel-Acne-Calming-Aqua-Fresh-Tone-Up-Physical)-Sunscreen-SPF-50-PA-SPF-35-PA-Sunscreen-No.1-Sunscreen-of-the-Year-Skincare-i.59763733.28218154859",
             "verificationStatus": "verified"
           }
         },
@@ -389,7 +298,7 @@
           "dataSource": "benchmark",
           "provenance": {
             "sourceName": "Observasi publik Shopee Indonesia",
-            "verifiedAt": "2026-12-20",
+            "verifiedAt": "2026-12-22",
             "sourceUrl": "https://shopee.co.id/Wardah-UV-Shield-Essential-Sunscreen-Gel-SPF-35-PA-40ml-Semua-Jenis-Kulit-Merah-Jingga-Official-i.1346168602.28311506261",
             "verificationStatus": "verified"
           }
@@ -409,100 +318,48 @@
           "dataSource": "benchmark",
           "provenance": {
             "sourceName": "Observasi publik Shopee Indonesia",
-            "verifiedAt": "2026-12-20",
+            "verifiedAt": "2026-12-22",
             "sourceUrl": "https://shopee.co.id/(ORI)Azarine-Hydrasoothe-Sunscreen-Gel-SPF45-PA-50ml-Cocok-Untuk-Pria-Dan-Wanita-i.1640786367.48559376679",
             "verificationStatus": "verified"
           }
         },
         {
-          "id": "obs-skinca-cf361ca7",
-          "name": "Azarine Hydrasoothe Sunscreen Gel SPF45 PA+...",
-          "shopName": "azarinecosmetic",
+          "id": "obs-skinca-2693247b",
+          "name": "[5pcs Hemat] Hanasui Power Bright Expert Serum 10% Niacinamide - 1PCS",
+          "shopName": "Hanasui",
           "platform": "Tokopedia",
-          "price": 37080,
-          "monthlySold": 100000,
-          "reviewCount": null,
+          "price": 32144,
+          "monthlySold": null,
+          "reviewCount": 8830,
           "rating": 4.9,
-          "shopUrl": "https://www.tokopedia.com/azarinecosmetics",
+          "link": "https://www.tokopedia.com/hanasuiofficial/5pcs-hemat-real-10-advance-niacinamide-hanasui-power-bright-expert-serum-mencerahkan-kurangi-bintik-hitam-bekas-jerawat-1732199034173686787",
+          "shopUrl": "https://www.tokopedia.com/hanasuiofficial",
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
             "sourceName": "Observasi publik Tokopedia Indonesia",
-            "verifiedAt": "2026-12-20",
-            "sourceUrl": "https://www.tokopedia.com/azarinecosmetics",
+            "verifiedAt": "2026-12-22",
+            "sourceUrl": "https://www.tokopedia.com/hanasuiofficial/5pcs-hemat-real-10-advance-niacinamide-hanasui-power-bright-expert-serum-mencerahkan-kurangi-bintik-hitam-bekas-jerawat-1732199034173686787",
             "verificationStatus": "verified"
           }
         },
         {
-          "id": "obs-skinca-42f5259e",
-          "name": "Azarine Hydrasoothe ...",
-          "shopName": "azarinecosmetic",
+          "id": "obs-skinca-deaec7c2",
+          "name": "OMG Oh My Glow 10% Niacinamide Pro Tranexamic Acid Ultra Brightening Expert Serum 17 ml - [1 Pcs] Serum",
+          "shopName": "OMGSkincare",
           "platform": "Tokopedia",
-          "price": 21560,
-          "monthlySold": 10000,
-          "reviewCount": null,
+          "price": 64000,
+          "monthlySold": null,
+          "reviewCount": 940,
           "rating": 4.9,
-          "shopUrl": "https://www.tokopedia.com/azarinecosmetics",
+          "link": "https://www.tokopedia.com/omgskincare/omg-oh-my-glow-10-niacinamide-pro-tranexamic-acid-ultra-brightening-expert-serum-17-ml-serum-mencerahkan-glowing-pemutih-wajah-1737214685166732692-1738419796377765268",
+          "shopUrl": "https://www.tokopedia.com/omgskincare",
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
             "sourceName": "Observasi publik Tokopedia Indonesia",
-            "verifiedAt": "2026-12-20",
-            "sourceUrl": "https://www.tokopedia.com/azarinecosmetics",
-            "verificationStatus": "verified"
-          }
-        },
-        {
-          "id": "obs-skinca-192ab86d",
-          "name": "Emina Sunscreen All Series ...",
-          "shopName": "eminacosmetics",
-          "platform": "Tokopedia",
-          "price": 11500,
-          "monthlySold": 50000,
-          "reviewCount": null,
-          "rating": 4.9,
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Observasi publik Tokopedia Indonesia",
-            "verifiedAt": "2026-12-20",
-            "sourceUrl": null,
-            "verificationStatus": "verified"
-          }
-        },
-        {
-          "id": "obs-skinca-5a18ed5d",
-          "name": "WHITELAB SUNSCREEN GE...",
-          "shopName": "Whitelab_id",
-          "platform": "Tokopedia",
-          "price": 62000,
-          "monthlySold": 50000,
-          "reviewCount": null,
-          "rating": 4.9,
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Observasi publik Tokopedia Indonesia",
-            "verifiedAt": "2026-12-20",
-            "sourceUrl": null,
-            "verificationStatus": "verified"
-          }
-        },
-        {
-          "id": "obs-skinca-1c50d279",
-          "name": "Azarine Hydrasoo...",
-          "shopName": "nihonmart",
-          "platform": "Tokopedia",
-          "price": 12440,
-          "monthlySold": 50000,
-          "reviewCount": null,
-          "rating": 4.9,
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Observasi publik Tokopedia Indonesia",
-            "verifiedAt": "2026-12-20",
-            "sourceUrl": null,
+            "verifiedAt": "2026-12-22",
+            "sourceUrl": "https://www.tokopedia.com/omgskincare/omg-oh-my-glow-10-niacinamide-pro-tranexamic-acid-ultra-brightening-expert-serum-17-ml-serum-mencerahkan-glowing-pemutih-wajah-1737214685166732692-1738419796377765268",
             "verificationStatus": "verified"
           }
         }
@@ -512,7 +369,7 @@
       "id": "makanan-kemasan",
       "label": "Makanan & Snack Kemasan",
       "contohProduk": "Basreng Daun Jeruk, Keripik Pisang, Sambal Botol",
-      "trendScore": 72,
+      "trendScore": 85,
       "feePct": {
         "shopee": 6.5,
         "tokopedia": 5.5
@@ -556,7 +413,7 @@
           "dataSource": "benchmark",
           "provenance": {
             "sourceName": "Observasi publik Shopee Indonesia",
-            "verifiedAt": "2026-12-20",
+            "verifiedAt": "2026-12-22",
             "sourceUrl": "https://shopee.co.id/Basreng-Pedas-Daun-Jeruk-Original-Balado-100-Gram-i.601250583.21938425526",
             "verificationStatus": "verified"
           }
@@ -576,26 +433,8 @@
           "dataSource": "benchmark",
           "provenance": {
             "sourceName": "Observasi publik Shopee Indonesia",
-            "verifiedAt": "2026-12-20",
+            "verifiedAt": "2026-12-22",
             "sourceUrl": "https://shopee.co.id/BASRENG-BULAT-PEDAS-DAUN-JERUK-KEMASAN-500grm-i.457289632.21590675000",
-            "verificationStatus": "verified"
-          }
-        },
-        {
-          "id": "obs-makana-d7d229c4",
-          "name": "Kering Kentang Mustofa Pedas...",
-          "shopName": "Ngemi Diidapur - Kentang Mustofa",
-          "platform": "Shopee",
-          "price": 54699,
-          "monthlySold": null,
-          "reviewCount": null,
-          "rating": null,
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Observasi publik Shopee Indonesia",
-            "verifiedAt": "2026-12-20",
-            "sourceUrl": null,
             "verificationStatus": "verified"
           }
         },
@@ -614,82 +453,108 @@
           "dataSource": "benchmark",
           "provenance": {
             "sourceName": "Observasi publik Shopee Indonesia",
-            "verifiedAt": "2026-12-20",
+            "verifiedAt": "2026-12-22",
             "sourceUrl": "https://shopee.co.id/Usus-Krispi-bos-kriuk-kripik-usus-1-KG-1KG-usus-Crispy-bumbu-Pedas-daun-jeruk-i.657837608.20272000298",
             "verificationStatus": "verified"
           }
         },
         {
-          "id": "obs-makana-25f4fe3c",
-          "name": "1kg basreng Sultan pedas ...",
-          "shopName": "snack mall premium",
+          "id": "obs-makana-b9450e9b",
+          "name": "basreng 1kg pedas daunjeruk Cemilan Food Snacks Kering Goreng - pedas daun jeruk, 1kg bonus 50gr",
+          "shopName": "warung .cemilan08",
           "platform": "Tokopedia",
-          "price": 22000,
+          "price": 45000,
           "monthlySold": null,
-          "reviewCount": null,
+          "reviewCount": 836,
           "rating": 4.6,
+          "link": "https://www.tokopedia.com/nadira-nurgorden/basreng-1kg-pedas-daunjeruk-cemilan-food-snacks-kering-goreng-1729753223730334252",
+          "shopUrl": "https://www.tokopedia.com/nadira-nurgorden",
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
             "sourceName": "Observasi publik Tokopedia Indonesia",
-            "verifiedAt": "2026-12-20",
-            "sourceUrl": null,
+            "verifiedAt": "2026-12-22",
+            "sourceUrl": "https://www.tokopedia.com/nadira-nurgorden/basreng-1kg-pedas-daunjeruk-cemilan-food-snacks-kering-goreng-1729753223730334252",
             "verificationStatus": "verified"
           }
         },
         {
-          "id": "obs-makana-e5bc4c92",
-          "name": "BASRENG STIK PEDAS DAU...",
-          "shopName": "snackqueenafisha",
+          "id": "obs-makana-1ddeff1e",
+          "name": "Basreng Stik Ori Pedas Daun Jeruk Asli Bandung 1kg Snack Rasa Pedas Autentik & Lezat dari Bandung - Original, 250gr",
+          "shopName": "Snackp1",
           "platform": "Tokopedia",
-          "price": 29999,
+          "price": 24225,
           "monthlySold": null,
-          "reviewCount": null,
-          "rating": 4.7,
-          "link": "https://www.tokopedia.com/snackqueenafisha/basreng-stik-pedas-daun-jeruk-1kg-food-snacks-makanan-camilan-1729565730061060546",
-          "shopUrl": "https://www.tokopedia.com/snackqueenafisha",
-          "isManual": false,
-          "dataSource": "benchmark",
-          "provenance": {
-            "sourceName": "Observasi publik Tokopedia Indonesia",
-            "verifiedAt": "2026-12-20",
-            "sourceUrl": "https://www.tokopedia.com/snackqueenafisha/basreng-stik-pedas-daun-jeruk-1kg-food-snacks-makanan-camilan-1729565730061060546",
-            "verificationStatus": "verified"
-          }
-        },
-        {
-          "id": "obs-makana-98626a64",
-          "name": "Basreng Rasa Original Daun...",
-          "shopName": "Multi Berkah Snack",
-          "platform": "Tokopedia",
-          "price": 10000,
-          "monthlySold": null,
-          "reviewCount": null,
+          "reviewCount": 1943,
           "rating": 4.5,
+          "link": "https://www.tokopedia.com/snackp1/basreng-stik-ori-pedas-daun-jeruk-asli-bandung-1kg-snack-1733620958974150297",
+          "shopUrl": "https://www.tokopedia.com/snackp1",
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
             "sourceName": "Observasi publik Tokopedia Indonesia",
-            "verifiedAt": "2026-12-20",
-            "sourceUrl": null,
+            "verifiedAt": "2026-12-22",
+            "sourceUrl": "https://www.tokopedia.com/snackp1/basreng-stik-ori-pedas-daun-jeruk-asli-bandung-1kg-snack-1733620958974150297",
             "verificationStatus": "verified"
           }
         },
         {
-          "id": "obs-makana-d65dace3",
-          "name": "Basreng Rasa Pedas Daun ...",
-          "shopName": "Multi Berkah Snack",
+          "id": "obs-makana-221ba8ff",
+          "name": "BASRENG 1KG Paket Hemat Snack Mix Pedas Original dengan Daun Jeruk - Food Cemilan - PEDAS DAUN JERUK",
+          "shopName": "NGABRET ID",
           "platform": "Tokopedia",
-          "price": 10000,
+          "price": 56500,
           "monthlySold": null,
-          "reviewCount": null,
+          "reviewCount": 20346,
           "rating": 4.7,
+          "link": "https://www.tokopedia.com/ngabret-id/basreng-1kg-paket-hemat-snack-mix-pedas-original-dengan-daun-jeruk-food-cemilan-1730744281012208707",
+          "shopUrl": "https://www.tokopedia.com/ngabret-id",
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
             "sourceName": "Observasi publik Tokopedia Indonesia",
-            "verifiedAt": "2026-12-20",
-            "sourceUrl": null,
+            "verifiedAt": "2026-12-22",
+            "sourceUrl": "https://www.tokopedia.com/ngabret-id/basreng-1kg-paket-hemat-snack-mix-pedas-original-dengan-daun-jeruk-food-cemilan-1730744281012208707",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-makana-bc7016a5",
+          "name": "PROMO Beli 1 Gratis 1 Basreng pedas daun jeruk dan Basreng Original Daun Jeruk Food Snack - Pedas + pedas, 100 gram + 100 gram",
+          "shopName": "Zia Snack16",
+          "platform": "Tokopedia",
+          "price": 15999,
+          "monthlySold": null,
+          "reviewCount": 2042,
+          "rating": 4.5,
+          "link": "https://www.tokopedia.com/zia-snack16/promo-beli-1-gratis-1-basreng-pedas-daun-jeruk-dan-basreng-original-daun-jeruk-food-snack-1735568913736238336-1735569002146268416",
+          "shopUrl": "https://www.tokopedia.com/zia-snack16",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-22",
+            "sourceUrl": "https://www.tokopedia.com/zia-snack16/promo-beli-1-gratis-1-basreng-pedas-daun-jeruk-dan-basreng-original-daun-jeruk-food-snack-1735568913736238336-1735569002146268416",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-makana-8e9bd0e9",
+          "name": "BASRENG KOIN Aroma Daun Jeruk Camilan Snacks Food Keripik Cemilan - PEDAS DAUN JERUK, 250gr",
+          "shopName": "2gaspoll",
+          "platform": "Tokopedia",
+          "price": 18400,
+          "monthlySold": null,
+          "reviewCount": 8108,
+          "rating": 4.7,
+          "link": "https://www.tokopedia.com/2gaspoll/basreng-koin-1kg-daun-jeruk-camilan-snacks-food-keripik-cemilan-1731319803124877069-1735657674491660045",
+          "shopUrl": "https://www.tokopedia.com/2gaspoll",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-22",
+            "sourceUrl": "https://www.tokopedia.com/2gaspoll/basreng-koin-1kg-daun-jeruk-camilan-snacks-food-keripik-cemilan-1731319803124877069-1735657674491660045",
             "verificationStatus": "verified"
           }
         }

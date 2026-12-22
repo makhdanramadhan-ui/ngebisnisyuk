@@ -1227,7 +1227,7 @@ function HydratedOnlineAnalyticsBoard({
                           )}
                       </div>
                       <p className="mt-0.5 text-muted">
-                        <CompetitorLinks item={comp} reportId={storageId} editable />
+                        <CompetitorLinks item={comp} />
                         {comp.monthlySold != null
                           ? ` · ${formatNumber(comp.monthlySold, 0, locale)} ${tx(locale, "terjual/bln", "sold/mo")}`
                           : ""}

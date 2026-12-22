@@ -26,7 +26,6 @@ export type OnlineBepInputSnapshot = {
 };
 
 export type OnlineStoredExtras = {
-  shopUrls?: Record<string, string>;
   bepInput?: OnlineBepInputSnapshot;
   bepResult?: OnlineBepResult | null;
   advice?: {

@@ -696,7 +696,7 @@ function HydratedOnlineReportView({
                         )}
                     </div>
                     <p className="mt-0.5 text-muted">
-                      <CompetitorLinks item={comp} reportId={storageId} editable={!isReadonly} />
+                      <CompetitorLinks item={comp} />
                       {comp.monthlySold != null
                         ? ` · ${formatNumber(comp.monthlySold, 0, locale)} ${tx(locale, "terjual/bln", "sold/mo")}`
                         : ""}
