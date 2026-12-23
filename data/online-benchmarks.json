@@ -760,6 +760,66 @@
             "sourceUrl": null,
             "verificationStatus": "verified"
           }
+        },
+        {
+          "id": "obs-kopi-m-31c6a1ef",
+          "name": "NUTRIFARM ORGANIC PREMIUM MATCHA POWDER 440G",
+          "shopName": "NutrifarmOfficial",
+          "platform": "Tokopedia",
+          "price": 63940,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": null,
+          "link": "https://www.tokopedia.com/nutrifarmofficial/nutrifarm-premium-matcha-powder-440g-matcha-bubuk-organik-1729990141087353038",
+          "shopUrl": "https://www.tokopedia.com/nutrifarmofficial",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/nutrifarmofficial/nutrifarm-premium-matcha-powder-440g-matcha-bubuk-organik-1729990141087353038",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-kopi-m-d366b212",
+          "name": "NaturaBite premium Pure Matcha Powder 100gr | 100% Pure, NoAdditives - 1 kantong",
+          "shopName": "NaturaBite.ID",
+          "platform": "Tokopedia",
+          "price": 69000,
+          "monthlySold": null,
+          "reviewCount": 2259,
+          "rating": 4.9,
+          "link": "https://www.tokopedia.com/naturabiteid/naturabite-premium-pure-matcha-powder-100gr-100-pure-noadditives-1733560104868545669",
+          "shopUrl": "https://www.tokopedia.com/naturabiteid",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/naturabiteid/naturabite-premium-pure-matcha-powder-100gr-100-pure-noadditives-1733560104868545669",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-kopi-m-846fc908",
+          "name": "Bitenza - 100% Pure Matcha 50gr",
+          "shopName": "Bitenza",
+          "platform": "Tokopedia",
+          "price": 103717,
+          "monthlySold": null,
+          "reviewCount": 3925,
+          "rating": 4.9,
+          "link": "https://www.tokopedia.com/bitenza/bitenza-100-pure-matcha-50gr-1731922730066740485",
+          "shopUrl": "https://www.tokopedia.com/bitenza",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/bitenza/bitenza-100-pure-matcha-50gr-1731922730066740485",
+            "verificationStatus": "verified"
+          }
         }
       ]
     },
