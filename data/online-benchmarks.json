@@ -1,5 +1,5 @@
 {
-  "diverifikasiPada": "2026-12-22",
+  "diverifikasiPada": "2026-12-23",
   "sumberTarif": "Tarif acuan biaya administrasi Seller Center Shopee & Tokopedia Indonesia (kategori reguler/non-Mall)",
   "niches": [
     {
@@ -360,6 +360,26 @@
             "sourceName": "Observasi publik Tokopedia Indonesia",
             "verifiedAt": "2026-12-22",
             "sourceUrl": "https://www.tokopedia.com/omgskincare/omg-oh-my-glow-10-niacinamide-pro-tranexamic-acid-ultra-brightening-expert-serum-17-ml-serum-mencerahkan-glowing-pemutih-wajah-1737214685166732692-1738419796377765268",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-skinca-2b368a2c",
+          "name": "WHITELAB SUNSCREEN GEL SPF 50 PA+++- ULTRALIGHT - SUNBLOCK ANTI KOMEDO PELINDUNG SINAR MATAHARI UV A UV B BLUE LIGHT DENGAN NIACINAMIDE, RINGAN, TIDAK LENGKET,",
+          "shopName": "Whitelab_id",
+          "platform": "Tokopedia",
+          "price": 54000,
+          "monthlySold": null,
+          "reviewCount": 17300,
+          "rating": 4.9,
+          "link": "https://www.tokopedia.com/whitelab/whitelab-sunscreen-gel-spf-50-pa-ultralight-sunblock-anti-komedo-pelindung-sinar-matahari-uv-a-uv-b-blue-light-dengan-niacinamide-ringan-tidak-lengket-whitecast-pilling-bpom-1732631398585370256",
+          "shopUrl": "https://www.tokopedia.com/whitelab",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/whitelab/whitelab-sunscreen-gel-spf-50-pa-ultralight-sunblock-anti-komedo-pelindung-sinar-matahari-uv-a-uv-b-blue-light-dengan-niacinamide-ringan-tidak-lengket-whitecast-pilling-bpom-1732631398585370256",
             "verificationStatus": "verified"
           }
         }
@@ -1146,6 +1166,26 @@
             "sourceUrl": "https://www.tokopedia.com/metta-acc/kabel-data-type-c-240w-fast-charging-2-in-1-dual-usb-c-foldable-holder-charger-transfer-teruji-1737264367349171937-1737264367252702945",
             "verificationStatus": "verified"
           }
+        },
+        {
+          "id": "obs-akseso-9b05f796",
+          "name": "UGREEN Kabel Data Type C to Type C Fast Charging 3A 60w For Samsung iPad Android - 50149 50CM",
+          "shopName": "UGREEN Official Store",
+          "platform": "Tokopedia",
+          "price": 39900,
+          "monthlySold": null,
+          "reviewCount": 3122,
+          "rating": 4.9,
+          "link": "https://www.tokopedia.com/ugreenofficialstore/ugreen-kabel-data-type-c-to-type-c-fast-charging-3a-60w-for-samsung-ipad-android-1730810230912616224",
+          "shopUrl": "https://www.tokopedia.com/ugreenofficialstore",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/ugreenofficialstore/ugreen-kabel-data-type-c-to-type-c-fast-charging-3a-60w-for-samsung-ipad-android-1730810230912616224",
+            "verificationStatus": "verified"
+          }
         }
       ]
     },
@@ -1298,6 +1338,66 @@
             "sourceName": "Observasi publik Tokopedia Indonesia",
             "verifiedAt": "2026-12-20",
             "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-perlen-c4992fd4",
+          "name": "U-Living Rak Organizer Meja Transparan Estetik 2 Tingkat Rak Penyimpanan Serbaguna Rak Makeup Aksesoris Alat Tulis DSO015 - Pull Out Non Sekat",
+          "shopName": "U-Living Indonesia",
+          "platform": "Tokopedia",
+          "price": 64090,
+          "monthlySold": null,
+          "reviewCount": 1,
+          "rating": 5,
+          "link": "https://www.tokopedia.com/ulivingindonesia/u-living-rak-organizer-meja-transparan-estetik-2-tingkat-rak-penyimpanan-serbaguna-rak-makeup-aksesoris-alat-tulis-dso015-1735232689760994311-1735232689503372295",
+          "shopUrl": "https://www.tokopedia.com/ulivingindonesia",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/ulivingindonesia/u-living-rak-organizer-meja-transparan-estetik-2-tingkat-rak-penyimpanan-serbaguna-rak-makeup-aksesoris-alat-tulis-dso015-1735232689760994311-1735232689503372295",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-perlen-e3c5c5d3",
+          "name": "Tumbler Handle / Botol Minum Portable SUS316 Teh Kopi Stainless Steel Vacuum Insulated Mug 900ml & 600ml Termos - Upgrade-Hitam-900ml",
+          "shopName": "Aquilo",
+          "platform": "Tokopedia",
+          "price": 34900,
+          "monthlySold": null,
+          "reviewCount": 9483,
+          "rating": 4.6,
+          "link": "https://www.tokopedia.com/aquilo/tumbler-handle-2in1-botol-minum-portable-teh-kopi-stainless-steel-vacuum-insulated-mug-890ml-900ml-termos-1737203693131958033-1738873262409680657",
+          "shopUrl": "https://www.tokopedia.com/aquilo",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/aquilo/tumbler-handle-2in1-botol-minum-portable-teh-kopi-stainless-steel-vacuum-insulated-mug-890ml-900ml-termos-1737203693131958033-1738873262409680657",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-perlen-d2721e1e",
+          "name": "Tumbler 900ML Stainless Steel 316 Vacuum Insulated Botol Minum dengan Handle - BLK-ARC-Hitam 900ml",
+          "shopName": "Novora Kitchen",
+          "platform": "Tokopedia",
+          "price": 34900,
+          "monthlySold": null,
+          "reviewCount": 2574,
+          "rating": 4.7,
+          "link": "https://www.tokopedia.com/novora-kitchen/tumbler-900ml-stainless-steel-316-vacuum-insulated-botol-minum-dengan-handle-1737537484646614903-1737537557814413175",
+          "shopUrl": "https://www.tokopedia.com/novora-kitchen",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/novora-kitchen/tumbler-900ml-stainless-steel-316-vacuum-insulated-botol-minum-dengan-handle-1737537484646614903-1737537557814413175",
             "verificationStatus": "verified"
           }
         }
@@ -1530,6 +1630,66 @@
             "sourceUrl": null,
             "verificationStatus": "verified"
           }
+        },
+        {
+          "id": "obs-tas-se-bc733494",
+          "name": "DANARA Tote Bag Basic Kanvas 6 Oz Polos Type Potrait - Broken White - 35*40, Perekat/Velcro",
+          "shopName": "Danara.id",
+          "platform": "Tokopedia",
+          "price": 13900,
+          "monthlySold": null,
+          "reviewCount": 1043,
+          "rating": 4.8,
+          "link": "https://www.tokopedia.com/danara-official-store/danara-tote-bag-basic-kanvas-6-oz-polos-type-potrait-broken-white-1729663849001486288",
+          "shopUrl": "https://www.tokopedia.com/danara-official-store",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/danara-official-store/danara-tote-bag-basic-kanvas-6-oz-polos-type-potrait-broken-white-1729663849001486288",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-tas-se-660a4864",
+          "name": "Nobie Pack Tas Totebag Mini Motive Kanvas Dinir 300 26x22x5 cm Tali Polyster Sablon Digital Printing Souvenir Hadiah Anak Sekolah - Gambar 1",
+          "shopName": "Nobiepack",
+          "platform": "Tokopedia",
+          "price": 12999,
+          "monthlySold": null,
+          "reviewCount": 402,
+          "rating": 4.6,
+          "link": "https://www.tokopedia.com/nobiepack/nobie-pack-tas-totebag-mini-motive-lotso-tas-jinjing-tas-posyandu-souvenir-bahan-kanvas-dinir-300-ukuran-26x22x5-cm-tali-polyster-sablon-digital-printing-1733453666336802140",
+          "shopUrl": "https://www.tokopedia.com/nobiepack",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/nobiepack/nobie-pack-tas-totebag-mini-motive-lotso-tas-jinjing-tas-posyandu-souvenir-bahan-kanvas-dinir-300-ukuran-26x22x5-cm-tali-polyster-sablon-digital-printing-1733453666336802140",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-tas-se-feda5f58",
+          "name": "Krisnatex Tote Bag Kanvas Natural Polos - Tas Belanja Shopping Bag Totebag Wanita - Besar (35 x 40 cm)",
+          "shopName": "Krisnatex",
+          "platform": "Tokopedia",
+          "price": 24500,
+          "monthlySold": null,
+          "reviewCount": 1626,
+          "rating": 4.9,
+          "link": "https://www.tokopedia.com/krisnatex/krisnatex-tote-bag-kanvas-natural-polos-tas-belanja-shopping-bag-totebag-wanita-1729387240620721493",
+          "shopUrl": "https://www.tokopedia.com/krisnatex",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/krisnatex/krisnatex-tote-bag-kanvas-natural-polos-tas-belanja-shopping-bag-totebag-wanita-1729387240620721493",
+            "verificationStatus": "verified"
+          }
         }
       ]
     },
@@ -1537,7 +1697,7 @@
       "id": "kerajinan-hampers",
       "label": "Kerajinan, Gift & Hampers",
       "contohProduk": "Hampers Wisuda, Lilin Aromaterapi, Mug Custom",
-      "trendScore": 85,
+      "trendScore": 75,
       "feePct": {
         "shopee": 7,
         "tokopedia": 6
@@ -1757,6 +1917,66 @@
             "sourceUrl": null,
             "verificationStatus": "verified"
           }
+        },
+        {
+          "id": "obs-keraji-c627353f",
+          "name": "HADIAH WISUDA / KADO WISUDA / HAMPERS WISUDA / HAMPERS GRADUATION - Bunga&Boneka Sj, Merah",
+          "shopName": "Perfect Gift ID",
+          "platform": "Tokopedia",
+          "price": 174000,
+          "monthlySold": null,
+          "reviewCount": 296,
+          "rating": 4.9,
+          "link": "https://www.tokopedia.com/perfectgiftid/hadiah-wisuda-kado-wisuda-hampers-wisuda-hampers-graduation-bunga-boneka-sj-merah",
+          "shopUrl": "https://www.tokopedia.com/perfectgiftid",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/perfectgiftid/hadiah-wisuda-kado-wisuda-hampers-wisuda-hampers-graduation-bunga-boneka-sj-merah",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-keraji-65096b87",
+          "name": "Hampers Reed Diffuser Kado Lebaran Wisuda Ultah Minyak Parfum Aromatherapy",
+          "shopName": "Baenanastore",
+          "platform": "Tokopedia",
+          "price": 21000,
+          "monthlySold": null,
+          "reviewCount": 243,
+          "rating": 4.9,
+          "link": "https://www.tokopedia.com/baenanastore-593/hampers-reed-diffuser-kado-lebaran-wisuda-ultah-minyak-parfum-aromatherapy-1729601250487143167",
+          "shopUrl": "https://www.tokopedia.com/baenanastore-593",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/baenanastore-593/hampers-reed-diffuser-kado-lebaran-wisuda-ultah-minyak-parfum-aromatherapy-1729601250487143167",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-keraji-3b79368b",
+          "name": "Flower Bag/Hampers kado ulang tahun /hadiah ulang tahun / Hampers wisuda /gift graduation - Pink led, Birthday",
+          "shopName": "Yourgift.dm",
+          "platform": "Tokopedia",
+          "price": 23900,
+          "monthlySold": null,
+          "reviewCount": 325,
+          "rating": 4.7,
+          "link": "https://www.tokopedia.com/yourgiftdm/flower-bag-hampers-kado-ulang-tahun-hadiah-ulang-tahun-hampers-wisuda-gift-graduation-1730794960522545117",
+          "shopUrl": "https://www.tokopedia.com/yourgiftdm",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/yourgiftdm/flower-bag-hampers-kado-ulang-tahun-hadiah-ulang-tahun-hampers-wisuda-gift-graduation-1730794960522545117",
+            "verificationStatus": "verified"
+          }
         }
       ]
     },
@@ -1764,7 +1984,7 @@
       "id": "parfum-lokal",
       "label": "Parfum & Wewangian Lokal",
       "contohProduk": "Eau de Parfum 30ml, Body Mist, Linen Spray",
-      "trendScore": 96,
+      "trendScore": 70,
       "feePct": {
         "shopee": 8,
         "tokopedia": 7
@@ -1947,6 +2167,66 @@
             "sourceName": "Observasi publik Tokopedia Indonesia",
             "verifiedAt": "2026-12-20",
             "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-parfum-4793c273",
+          "name": "NCo Extrait de Parfum Charme 40ml",
+          "shopName": "Watsons Indonesia Official Store",
+          "platform": "Tokopedia",
+          "price": 27500,
+          "monthlySold": null,
+          "reviewCount": 9,
+          "rating": 5,
+          "link": "https://www.tokopedia.com/watsons-indonesia-official-store/nco-extrait-de-parfum-charme-40ml-1737117022001988889",
+          "shopUrl": "https://www.tokopedia.com/watsons-indonesia-official-store",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/watsons-indonesia-official-store/nco-extrait-de-parfum-charme-40ml-1737117022001988889",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-parfum-82581449",
+          "name": "VELINOR Extrait de Parfum • Unisex",
+          "shopName": "iFlaf parfumerie",
+          "platform": "Tokopedia",
+          "price": 94250,
+          "monthlySold": null,
+          "reviewCount": 21,
+          "rating": 4.9,
+          "link": "https://www.tokopedia.com/iflaf-parfumerie/velinor-extrait-de-parfum-1735831024589374940",
+          "shopUrl": "https://www.tokopedia.com/iflaf-parfumerie",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/iflaf-parfumerie/velinor-extrait-de-parfum-1735831024589374940",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-parfum-3ebd9d50",
+          "name": "HEXXA Eau de Parfum Halfway 50ml | Parfum Wanita Pria Unisex | Floral Woody Musky | Wangi Fresh & Soft Tahan Lama",
+          "shopName": "HEXXA Indonesia",
+          "platform": "Tokopedia",
+          "price": 75000,
+          "monthlySold": null,
+          "reviewCount": 1,
+          "rating": 5,
+          "link": "https://www.tokopedia.com/hexxa-indonesia/hexxa-eau-de-parfum-halfway-50ml-parfum-wanita-pria-unisex-floral-woody-musky-wangi-fresh-soft-tahan-lama-1737869260390762209",
+          "shopUrl": "https://www.tokopedia.com/hexxa-indonesia",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/hexxa-indonesia/hexxa-eau-de-parfum-halfway-50ml-parfum-wanita-pria-unisex-floral-woody-musky-wangi-fresh-soft-tahan-lama-1737869260390762209",
             "verificationStatus": "verified"
           }
         }
@@ -2217,6 +2497,66 @@
             "sourceUrl": null,
             "verificationStatus": "verified"
           }
+        },
+        {
+          "id": "obs-fashio-a4f696c9",
+          "name": "LORMAND Oversized Basic T-Shirt Coolbio Cotton - Broken White - Three Color Edition",
+          "shopName": "Lormand",
+          "platform": "Tokopedia",
+          "price": 104900,
+          "monthlySold": null,
+          "reviewCount": 197,
+          "rating": 4.8,
+          "link": "https://www.tokopedia.com/lormand/broken-white-three-color-edition-lormand-basic-t-shirt-coolbio-cotton-1730787990691415624",
+          "shopUrl": "https://www.tokopedia.com/lormand",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/lormand/broken-white-three-color-edition-lormand-basic-t-shirt-coolbio-cotton-1730787990691415624",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-fashio-425e11ff",
+          "name": "WUSH CLUB 24S OVERSIZED POLOS BAJU KAOS DISTRO PRIA WANITA OVERSIZE COTTON COMBAD 24S COKLAT TUA DARK BROWN",
+          "shopName": "Wushclub",
+          "platform": "Tokopedia",
+          "price": 41000,
+          "monthlySold": null,
+          "reviewCount": 6170,
+          "rating": 4.8,
+          "link": "https://www.tokopedia.com/wushclub/wush-club-24s-oversized-polos-baju-kaos-distro-pria-wanita-oversize-cotton-combad-24s-coklat-tua-dark-brown-1730380950896936167",
+          "shopUrl": "https://www.tokopedia.com/wushclub",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/wushclub/wush-club-24s-oversized-polos-baju-kaos-distro-pria-wanita-oversize-cotton-combad-24s-coklat-tua-dark-brown-1730380950896936167",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-fashio-53304d53",
+          "name": "Kaos Oversize Polos Cotton Combed 24s | Unisex",
+          "shopName": "Zessen Cloth",
+          "platform": "Tokopedia",
+          "price": 39900,
+          "monthlySold": null,
+          "reviewCount": 2463,
+          "rating": 4.9,
+          "link": "https://www.tokopedia.com/zessen-cloth/kaos-oversize-polos-cotton-combed-24s-unisex-1731134641789109600",
+          "shopUrl": "https://www.tokopedia.com/zessen-cloth",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/zessen-cloth/kaos-oversize-polos-cotton-combed-24s-unisex-1731134641789109600",
+            "verificationStatus": "verified"
+          }
         }
       ]
     },
@@ -2224,7 +2564,7 @@
       "id": "perlengkapan-bayi-anak",
       "label": "Perlengkapan Bayi & Baju Anak",
       "contohProduk": "Setelan Katun Anak, Bedong Bamboo, Tas Diaper",
-      "trendScore": 91,
+      "trendScore": 89,
       "feePct": {
         "shopee": 7.5,
         "tokopedia": 6.5
@@ -2447,6 +2787,66 @@
             "sourceUrl": null,
             "verificationStatus": "verified"
           }
+        },
+        {
+          "id": "obs-perlen-33a4d6f0",
+          "name": "VAMORA Setelan Baju Anak Perempuan Celana Panjang Fashion Bahan Katun 1-5 Tahun",
+          "shopName": "Vamorakids",
+          "platform": "Tokopedia",
+          "price": 22900,
+          "monthlySold": null,
+          "reviewCount": 3561,
+          "rating": 4.8,
+          "link": "https://www.tokopedia.com/ramorakids/vamorakids-setelan-baju-anak-perempuan-celana-panjang-fashion-bahan-katun-1-5-tahun-cocok-untuk-harian-dan-santai-size-s-hingga-3xl-1729596752801597773",
+          "shopUrl": "https://www.tokopedia.com/ramorakids",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/ramorakids/vamorakids-setelan-baju-anak-perempuan-celana-panjang-fashion-bahan-katun-1-5-tahun-cocok-untuk-harian-dan-santai-size-s-hingga-3xl-1729596752801597773",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-perlen-2719a7a0",
+          "name": "EXCLUSIVE LIVE (FREE STIKER NAMA) SETELAN SINGLET WILD SOUL MACAN INDONESIA ANAK UNISEX KATUN",
+          "shopName": "Manexshop",
+          "platform": "Tokopedia",
+          "price": 20592,
+          "monthlySold": null,
+          "reviewCount": 941,
+          "rating": 4.8,
+          "link": "https://www.tokopedia.com/manexshop/exclusive-live-free-stiker-nama-setelan-anak-cowok-dan-cewek-katun-1736306422854420407-1736306415802419127",
+          "shopUrl": "https://www.tokopedia.com/manexshop",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/manexshop/exclusive-live-free-stiker-nama-setelan-anak-cowok-dan-cewek-katun-1736306422854420407-1736306415802419127",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-perlen-b2651d62",
+          "name": "DAP.KIDS Setelan Baju Kaos Distro Anak Laki-Laki Umur 1-8 Tahun Bahan Adem Cotton Combed30s Hitam Cowo Cewe Sablon Elastis Tidak Luntur - Katun",
+          "shopName": "Dap.kids",
+          "platform": "Tokopedia",
+          "price": 20000,
+          "monthlySold": null,
+          "reviewCount": 521,
+          "rating": 4.8,
+          "link": "https://www.tokopedia.com/dapkids/dap-kids-setelan-baju-kaos-distro-anak-laki-laki-umur-1-8-tahun-bahan-adem-cotton-combed30s-hitam-cowo-cewe-sablon-elastis-tidak-luntur-katun-1733093579597580185",
+          "shopUrl": "https://www.tokopedia.com/dapkids",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/dapkids/dap-kids-setelan-baju-kaos-distro-anak-laki-laki-umur-1-8-tahun-bahan-adem-cotton-combed30s-hitam-cowo-cewe-sablon-elastis-tidak-luntur-katun-1733093579597580185",
+            "verificationStatus": "verified"
+          }
         }
       ]
     },
@@ -2454,7 +2854,7 @@
       "id": "herbal-kesehatan",
       "label": "Madu, Herbal & Kesehatan Alami",
       "contohProduk": "Madu Hutan Murni, Teh Rempah, Minyak Telon/Herbal",
-      "trendScore": 91,
+      "trendScore": 93,
       "feePct": {
         "shopee": 6.5,
         "tokopedia": 5.5
@@ -2704,6 +3104,66 @@
             "sourceUrl": null,
             "verificationStatus": "verified"
           }
+        },
+        {
+          "id": "obs-herbal-16c06366",
+          "name": "NUTRIFARM MADU HUTAN 500 ML MURNI ASLI",
+          "shopName": "NutrifarmOfficial",
+          "platform": "Tokopedia",
+          "price": 29000,
+          "monthlySold": null,
+          "reviewCount": 20700,
+          "rating": 4.9,
+          "link": "https://www.tokopedia.com/nutrifarmofficial/nutrifarm-madu-hutan-500-ml-organik-1729881902770653390",
+          "shopUrl": "https://www.tokopedia.com/nutrifarmofficial",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/nutrifarmofficial/nutrifarm-madu-hutan-500-ml-organik-1729881902770653390",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-herbal-039d6215",
+          "name": "MADU HUTAN SIALANG (HUTAN SUMATRA) - 450 gram",
+          "shopName": "Madu Khalwa Bee",
+          "platform": "Tokopedia",
+          "price": 84800,
+          "monthlySold": null,
+          "reviewCount": 484,
+          "rating": 4.9,
+          "link": "https://www.tokopedia.com/madu-khalwa-bee/madu-hutan-sialang-hutan-sumatra-1730447458506737026",
+          "shopUrl": "https://www.tokopedia.com/madu-khalwa-bee",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/madu-khalwa-bee/madu-hutan-sialang-hutan-sumatra-1730447458506737026",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-herbal-3441ae58",
+          "name": "MADU SUEB MADU HITAM MADU MURNI HUTAN INDONESIA 1KG",
+          "shopName": "MADU SUEB",
+          "platform": "Tokopedia",
+          "price": 315000,
+          "monthlySold": null,
+          "reviewCount": 695,
+          "rating": 4.9,
+          "link": "https://www.tokopedia.com/madu-sueb/madu-sueb-madu-murni-hutan-indonesia-1kg-1732043995650556972",
+          "shopUrl": "https://www.tokopedia.com/madu-sueb",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/madu-sueb/madu-sueb-madu-murni-hutan-indonesia-1kg-1732043995650556972",
+            "verificationStatus": "verified"
+          }
         }
       ]
     },
@@ -2925,6 +3385,66 @@
             "sourceUrl": null,
             "verificationStatus": "verified"
           }
+        },
+        {
+          "id": "obs-pet-sh-584ce0ed",
+          "name": "Life cat tofu soya 7L pasir kucing soya",
+          "shopName": "Alfapet",
+          "platform": "Tokopedia",
+          "price": 36805,
+          "monthlySold": null,
+          "reviewCount": 467,
+          "rating": 5,
+          "link": "https://www.tokopedia.com/alfapet/life-cat-tofu-soya-7l-pasir-kucing-soya-7l-sweet-bubble-23641",
+          "shopUrl": "https://www.tokopedia.com/alfapet",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/alfapet/life-cat-tofu-soya-7l-pasir-kucing-soya-7l-sweet-bubble-23641",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-pet-sh-fc154ab6",
+          "name": "LEMIAO Tofu Soya Cat Litter Pasir Kucing Tofu Soya 7L/2.5KG Organik",
+          "shopName": "LeMiao",
+          "platform": "Tokopedia",
+          "price": 24800,
+          "monthlySold": null,
+          "reviewCount": 18400,
+          "rating": 4.9,
+          "link": "https://www.tokopedia.com/lemiao/lemiao-soya-cat-litter-pasir-kucing-tofu-gumpal-wangi-7l-2-5kg-organik-1729668631835345966",
+          "shopUrl": "https://www.tokopedia.com/lemiao",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/lemiao/lemiao-soya-cat-litter-pasir-kucing-tofu-gumpal-wangi-7l-2-5kg-organik-1729668631835345966",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-pet-sh-ceef4943",
+          "name": "Lumina pet tofu soya cat litter 7L 2.5kg",
+          "shopName": "Kucingbilly",
+          "platform": "Tokopedia",
+          "price": 22998,
+          "monthlySold": null,
+          "reviewCount": 621,
+          "rating": 5,
+          "link": "https://www.tokopedia.com/kucingbilly/lumina-pet-tofu-soya-cat-litter-7l-2-5kg-lum-bubblegum-db9b8",
+          "shopUrl": "https://www.tokopedia.com/kucingbilly",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/kucingbilly/lumina-pet-tofu-soya-cat-litter-7l-2-5kg-lum-bubblegum-db9b8",
+            "verificationStatus": "verified"
+          }
         }
       ]
     },
@@ -2932,7 +3452,7 @@
       "id": "olahraga-fitness",
       "label": "Alat Olahraga & Activewear",
       "contohProduk": "Matras Yoga, Resistance Band, Jersey Lari Lokal",
-      "trendScore": 86,
+      "trendScore": 92,
       "feePct": {
         "shopee": 7.5,
         "tokopedia": 6.5
@@ -3217,6 +3737,66 @@
             "sourceName": "Observasi publik Tokopedia Indonesia",
             "verifiedAt": "2026-12-20",
             "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-olahra-dca3c113",
+          "name": "Goto [COD] NBR Yoga Mat 8mm Matras Olahraga Alas Senam Gym Tebal Anti Slip",
+          "shopName": "Goto Living",
+          "platform": "Tokopedia",
+          "price": 34800,
+          "monthlySold": null,
+          "reviewCount": 5623,
+          "rating": 4.9,
+          "link": "https://www.tokopedia.com/gotoliving/goto-nbr-yoga-mat-8mm-matras-olahraga-alas-senam-gym-tebal-anti-slip-1736140455100712427",
+          "shopUrl": "https://www.tokopedia.com/gotoliving",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/gotoliving/goto-nbr-yoga-mat-8mm-matras-olahraga-alas-senam-gym-tebal-anti-slip-1736140455100712427",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-olahra-ef32cd8b",
+          "name": "TRAILTOP Matras Yoga TPE Tebal 8mm dengan Garisan Penyelarasan Postur 2 Warna Anti Selip untuk Pemula hingga Pecinta Yoga",
+          "shopName": "Trailtop OfficiaI Stor",
+          "platform": "Tokopedia",
+          "price": 84000,
+          "monthlySold": null,
+          "reviewCount": 7854,
+          "rating": 4.9,
+          "link": "https://www.tokopedia.com/trailtop-officiai-stor/trailtop-matras-yoga-tpe-tebal-8mm-dengan-garisan-penyelarasan-postur-2-warna-anti-selip-untuk-pemula-hingga-pecinta-yoga-1730850784570410879",
+          "shopUrl": "https://www.tokopedia.com/trailtop-officiai-stor",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/trailtop-officiai-stor/trailtop-matras-yoga-tpe-tebal-8mm-dengan-garisan-penyelarasan-postur-2-warna-anti-selip-untuk-pemula-hingga-pecinta-yoga-1730850784570410879",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-olahra-2e8d9bb6",
+          "name": "GOKOTTA Matrass Yoga Workout Anti Slip/ Yoga Mat Anti Slip Tebal Premium Matras Olahraga Sport & Pilates Mat/ Yoga Mat/ Matras Anti Slip",
+          "shopName": "Gokotta Id",
+          "platform": "Tokopedia",
+          "price": 40900,
+          "monthlySold": null,
+          "reviewCount": 3104,
+          "rating": 4.8,
+          "link": "https://www.tokopedia.com/gokotta-id/gokotta-yoga-mat-anti-slip-tebal-premium-matras-olahraga-sport-pilates-mat-yoga-mat-matras-anti-slip-1731226309596382279",
+          "shopUrl": "https://www.tokopedia.com/gokotta-id",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/gokotta-id/gokotta-yoga-mat-anti-slip-tebal-premium-matras-olahraga-sport-pilates-mat-yoga-mat-matras-anti-slip-1731226309596382279",
             "verificationStatus": "verified"
           }
         }
@@ -3515,6 +4095,66 @@
             "sourceUrl": null,
             "verificationStatus": "verified"
           }
+        },
+        {
+          "id": "obs-akseso-f64dbb01",
+          "name": "KIT Motor Multiguna Pump 100Ml + Multiguna Refill 100Ml",
+          "shopName": "KIT Autocare",
+          "platform": "Tokopedia",
+          "price": 23600,
+          "monthlySold": null,
+          "reviewCount": 2163,
+          "rating": 4.9,
+          "link": "https://www.tokopedia.com/kitautocare/kit-motor-multiguna-pump-100ml-refill",
+          "shopUrl": "https://www.tokopedia.com/kitautocare",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/kitautocare/kit-motor-multiguna-pump-100ml-refill",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-8d436991",
+          "name": "Hafez Restorer - Mengkilapkan dan Menghitamkan Kendaraan Pada Body Motor pengkilap body",
+          "shopName": "Hafez Store",
+          "platform": "Tokopedia",
+          "price": 28500,
+          "monthlySold": null,
+          "reviewCount": 2638,
+          "rating": 4.9,
+          "link": "https://www.tokopedia.com/hafez-store/hafez-restorer-mengkilapkan-dan-menghitamkan-kendaraan-pada-body-motor-pengkilap-body-1729881212487633727",
+          "shopUrl": "https://www.tokopedia.com/hafez-store",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/hafez-store/hafez-restorer-mengkilapkan-dan-menghitamkan-kendaraan-pada-body-motor-pengkilap-body-1729881212487633727",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-c05c5148",
+          "name": "SILICON OIL PENGKILAP SERBAGUNA DENZ AUTO DETAILING",
+          "shopName": "DenzAutoDetailing",
+          "platform": "Tokopedia",
+          "price": 15000,
+          "monthlySold": null,
+          "reviewCount": 23800,
+          "rating": 4.8,
+          "link": "https://www.tokopedia.com/denzautodetailing-1/silicon-oil-pengkilap-serbaguna-denz-auto-detailing-1729589643960027701",
+          "shopUrl": "https://www.tokopedia.com/denzautodetailing-1",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/denzautodetailing-1/silicon-oil-pengkilap-serbaguna-denz-auto-detailing-1729589643960027701",
+            "verificationStatus": "verified"
+          }
         }
       ]
     },
@@ -3522,7 +4162,7 @@
       "id": "alat-tulis-stationery",
       "label": "Alat Tulis, Planner & Stationery Estetik",
       "contohProduk": "Notebook Dotted, Sticky Notes, Sticker Pack, Pulpen Gel",
-      "trendScore": 85,
+      "trendScore": 84,
       "feePct": {
         "shopee": 7,
         "tokopedia": 6
@@ -3773,6 +4413,66 @@
             "sourceUrl": null,
             "verificationStatus": "verified"
           }
+        },
+        {
+          "id": "obs-alat-t-63ff3c1e",
+          "name": "A531 Koob. notebook A5 buku tulis titik / dotted agenda jurnal diary",
+          "shopName": "Koob.",
+          "platform": "Tokopedia",
+          "price": 41000,
+          "monthlySold": null,
+          "reviewCount": 188,
+          "rating": 5,
+          "link": "https://www.tokopedia.com/koob/a531-koob-notebook-a5-buku-tulis-titik-dotted-agenda-jurnal-diary-hitam",
+          "shopUrl": "https://www.tokopedia.com/koob",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/koob/a531-koob-notebook-a5-buku-tulis-titik-dotted-agenda-jurnal-diary-hitam",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-alat-t-8eb74781",
+          "name": "Joyko Notebook Diary 13x21cm (Plain/Grid/Dotted/Ruled) buku catatan",
+          "shopName": "Lix Art Supplies",
+          "platform": "Tokopedia",
+          "price": 27000,
+          "monthlySold": null,
+          "reviewCount": 343,
+          "rating": 4.9,
+          "link": "https://www.tokopedia.com/lix/joyko-notebook-diary-13x21cm-plain-grid-dotted-ruled-buku-catatan-1729436735863293966",
+          "shopUrl": "https://www.tokopedia.com/lix",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/lix/joyko-notebook-diary-13x21cm-plain-grid-dotted-ruled-buku-catatan-1729436735863293966",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-alat-t-92bd3155",
+          "name": "Classic Notebook Bullet Journal/ #DOTDOT Notebook/ Sketch Book/ PLANNER Kertas Cream",
+          "shopName": "Bukuqu Stationery",
+          "platform": "Tokopedia",
+          "price": 45350,
+          "monthlySold": null,
+          "reviewCount": 1072,
+          "rating": 4.9,
+          "link": "https://www.tokopedia.com/bukuqu/bullet-journal-dotdot-notebook-sketch-book-planner-kertas-cream-1731071623100860353",
+          "shopUrl": "https://www.tokopedia.com/bukuqu",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/bukuqu/bullet-journal-dotdot-notebook-sketch-book-planner-kertas-cream-1731071623100860353",
+            "verificationStatus": "verified"
+          }
         }
       ]
     },
@@ -3997,6 +4697,66 @@
             "sourceUrl": null,
             "verificationStatus": "verified"
           }
+        },
+        {
+          "id": "obs-perala-57f83ee0",
+          "name": "One Two Cups French Press Plunger Coffee Maker Pot - FN35 - 600ML",
+          "shopName": "One Two Cups Official Store",
+          "platform": "Tokopedia",
+          "price": 39900,
+          "monthlySold": null,
+          "reviewCount": 2831,
+          "rating": 4.9,
+          "link": "https://www.tokopedia.com/one-two-cups-official-store/one-two-cups-french-press-plunger-coffee-maker-pot-fn35-600ml-8b69b",
+          "shopUrl": "https://www.tokopedia.com/one-two-cups-official-store",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/one-two-cups-official-store/one-two-cups-french-press-plunger-coffee-maker-pot-fn35-600ml-8b69b",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-perala-3730b192",
+          "name": "Breve Bloom French Press Coffee Stainless Steel 304 Penyaring Kopi 350ml",
+          "shopName": "hore.id",
+          "platform": "Tokopedia",
+          "price": 17900,
+          "monthlySold": null,
+          "reviewCount": 83,
+          "rating": 4.9,
+          "link": "https://www.tokopedia.com/hore-id/breve-bloom-french-press-coffee-stainless-steel-304-penyaring-kopi-350ml-1734428902083298438",
+          "shopUrl": "https://www.tokopedia.com/hore-id",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/hore-id/breve-bloom-french-press-coffee-stainless-steel-304-penyaring-kopi-350ml-1734428902083298438",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-perala-d75cd534",
+          "name": "French Press - Teko Saringan Kopi Teh - Coffee Plunger Maker Pot 300 600 800 1000mL - 1000ml, Jakarta",
+          "shopName": "Rumah Seduh",
+          "platform": "Tokopedia",
+          "price": 49800,
+          "monthlySold": null,
+          "reviewCount": 950,
+          "rating": 4.8,
+          "link": "https://www.tokopedia.com/rumahseduh/french-press-teko-saringan-kopi-teh-coffee-plunger-maker-pot-300-600-800-1000ml-1732382711854368572",
+          "shopUrl": "https://www.tokopedia.com/rumahseduh",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/rumahseduh/french-press-teko-saringan-kopi-teh-coffee-plunger-maker-pot-300-600-800-1000ml-1732382711854368572",
+            "verificationStatus": "verified"
+          }
         }
       ]
     },
@@ -4004,7 +4764,7 @@
       "id": "tanaman-berkebun",
       "label": "Tanaman Hias & Perlengkapan Berkebun",
       "contohProduk": "Media Tanam Organik, Pot Terakota, Bibit Hidroponik",
-      "trendScore": 82,
+      "trendScore": 76,
       "feePct": {
         "shopee": 6.5,
         "tokopedia": 5.5
@@ -4274,6 +5034,66 @@
             "sourceName": "Observasi publik Tokopedia Indonesia",
             "verifiedAt": "2026-12-20",
             "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-tanama-dbbcf677",
+          "name": "Pot Terakota Minimalis Modern Kapsul D20T30 - Terakota",
+          "shopName": "POT TERAKOTA",
+          "platform": "Tokopedia",
+          "price": 74500,
+          "monthlySold": null,
+          "reviewCount": 31,
+          "rating": 5,
+          "link": "https://www.tokopedia.com/pot-terakota/pot-terakota-minimalis-modern-kapsul-d20t30-1730857491957318775",
+          "shopUrl": "https://www.tokopedia.com/pot-terakota",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/pot-terakota/pot-terakota-minimalis-modern-kapsul-d20t30-1730857491957318775",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-tanama-feaa0e33",
+          "name": "Paket Hidroponik 3 Bak 27 Lubang Tutup Terbaru - Lengkap Praktis dengan Panduan",
+          "shopName": "AgniFarm Bogor",
+          "platform": "Tokopedia",
+          "price": 66800,
+          "monthlySold": null,
+          "reviewCount": 3,
+          "rating": 5,
+          "link": "https://www.tokopedia.com/agnifarm-bogor/paket-hidroponik-3-bak-27-lubang-tutup-terbaru-lengkap-praktis-dengan-panduan-1735277595870791309",
+          "shopUrl": "https://www.tokopedia.com/agnifarm-bogor",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/agnifarm-bogor/paket-hidroponik-3-bak-27-lubang-tutup-terbaru-lengkap-praktis-dengan-panduan-1735277595870791309",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-tanama-5d29d175",
+          "name": "Paket Lengkap Hidroponik Pemula 6 Lubang Hidroponik Wick",
+          "shopName": "Hi Garden",
+          "platform": "Tokopedia",
+          "price": 13000,
+          "monthlySold": null,
+          "reviewCount": 47,
+          "rating": 4.9,
+          "link": "https://www.tokopedia.com/higarden-1/paket-lengkap-hidroponik-pemula-6-lubang-hidroponik-wick-1732110671307048862",
+          "shopUrl": "https://www.tokopedia.com/higarden-1",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/higarden-1/paket-lengkap-hidroponik-pemula-6-lubang-hidroponik-wick-1732110671307048862",
             "verificationStatus": "verified"
           }
         }
@@ -4562,6 +5382,66 @@
             "sourceUrl": null,
             "verificationStatus": "verified"
           }
+        },
+        {
+          "id": "obs-produk-4e338548",
+          "name": "CV Template Canva - 3D Avatar Antonio Brandt, Resume Profesional Modern Minimalist, Editable, Siap Lamar Kerja, Cocok untuk Fresh Graduate & Profesional",
+          "shopName": "NuraPixel",
+          "platform": "Tokopedia",
+          "price": 7000,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": null,
+          "link": "https://www.tokopedia.com/nurapixel/cv-template-canva-3d-avatar-antonio-brandt-1736796198094473060-1736796702062774116",
+          "shopUrl": "https://www.tokopedia.com/nurapixel",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/nurapixel/cv-template-canva-3d-avatar-antonio-brandt-1736796198094473060-1736796702062774116",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-produk-57368d48",
+          "name": "Template Keuangan UMKM Handmade | Bookkeeping, Order & Inventory Tracker Google Sheets",
+          "shopName": "Batrisya id",
+          "platform": "Tokopedia",
+          "price": 27510,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": null,
+          "link": "https://www.tokopedia.com/batrisya-id/template-keuangan-umkm-handmade-bookkeeping-order-inventory-tracker-google-sheets-1734376410250773591",
+          "shopUrl": "https://www.tokopedia.com/batrisya-id",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/batrisya-id/template-keuangan-umkm-handmade-bookkeeping-order-inventory-tracker-google-sheets-1734376410250773591",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-produk-2841ce85",
+          "name": "3000 Template Canva IG Feed Story Feed Bisnis UMKM Bonus 10 Template Untuk Reels dan IG",
+          "shopName": "Cuan DigitalsID",
+          "platform": "Tokopedia",
+          "price": 10000,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": null,
+          "link": "https://www.tokopedia.com/cuan-digitalsid/3000-template-canva-untuk-instagram-kualitas-premium-desain-profesional-kekinian-bonus-10-template-untuk-ending-reels-ig-1736793988644046337",
+          "shopUrl": "https://www.tokopedia.com/cuan-digitalsid",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/cuan-digitalsid/3000-template-canva-untuk-instagram-kualitas-premium-desain-profesional-kekinian-bonus-10-template-untuk-ending-reels-ig-1736793988644046337",
+            "verificationStatus": "verified"
+          }
         }
       ]
     },
@@ -4569,7 +5449,7 @@
       "id": "frozen-food-siap-saji",
       "label": "Frozen Food & Lauk Siap Saji",
       "contohProduk": "Dimsum Ayam Frozen, Pempek Vakum, Rendang Kemasan",
-      "trendScore": 76,
+      "trendScore": 71,
       "feePct": {
         "shopee": 6.5,
         "tokopedia": 5.5
@@ -4889,6 +5769,66 @@
             "sourceName": "Observasi publik Tokopedia Indonesia",
             "verifiedAt": "2026-12-20",
             "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-frozen-e965c9e9",
+          "name": "Dimsum Mini Frozen Isi 100pcs Halal – Dimsum Ayam Sudah Siap Saji Kukus / Goreng Harga Murah Grosir",
+          "shopName": "Pabrikdimsamdimsum",
+          "platform": "Tokopedia",
+          "price": 120000,
+          "monthlySold": null,
+          "reviewCount": 231,
+          "rating": 4.8,
+          "link": "https://www.tokopedia.com/pabrikdimsamdimsum/dimsum-mini-frozen-isi-100pcs-halal-dimsum-ayam-sudah-siap-saji-kukus-goreng-harga-murah-grosir-1735069462266152712",
+          "shopUrl": "https://www.tokopedia.com/pabrikdimsamdimsum",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/pabrikdimsamdimsum/dimsum-mini-frozen-isi-100pcs-halal-dimsum-ayam-sudah-siap-saji-kukus-goreng-harga-murah-grosir-1735069462266152712",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-frozen-8d85864e",
+          "name": "Dimsum Frozen mini isi 100pcs-sertifikasi hallal Makanan Food BCP 1",
+          "shopName": "NaresDimsum",
+          "platform": "Tokopedia",
+          "price": 92600,
+          "monthlySold": null,
+          "reviewCount": 9,
+          "rating": 4.6,
+          "link": "https://www.tokopedia.com/naresdimsum/dimsum-frozen-mini-isi-100pcs-sertifikasi-hallal-makanan-food-1734854413713508104",
+          "shopUrl": "https://www.tokopedia.com/naresdimsum",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/naresdimsum/dimsum-frozen-mini-isi-100pcs-sertifikasi-hallal-makanan-food-1734854413713508104",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-frozen-080970a4",
+          "name": "Dimsum Ayam Kulit Pangsit 12 Pcs | Lezat & Gurih Ayam Daging Food Frozen - 1 Paket 12 Pcs",
+          "shopName": "MF Foods",
+          "platform": "Tokopedia",
+          "price": 16560,
+          "monthlySold": null,
+          "reviewCount": 29,
+          "rating": 4.9,
+          "link": "https://www.tokopedia.com/mf-foods/siomay-ayam-fresh-gemoy-kenyal-malang-beli-10-pcs-gratis-2-pcs-total-12-pcs-free-saus-sambal-1733926188072535491-1739239145520465347",
+          "shopUrl": "https://www.tokopedia.com/mf-foods",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/mf-foods/siomay-ayam-fresh-gemoy-kenyal-malang-beli-10-pcs-gratis-2-pcs-total-12-pcs-free-saus-sambal-1733926188072535491-1739239145520465347",
             "verificationStatus": "verified"
           }
         }
