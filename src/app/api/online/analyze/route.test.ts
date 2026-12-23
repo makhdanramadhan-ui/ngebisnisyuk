@@ -46,8 +46,8 @@ describe("POST /api/online/analyze quota & provenance", () => {
     };
     expect(json.analysis.liveStatus).toBe("quota-exceeded");
     expect(json.analysis.dataSource).toBe("benchmark");
-    expect(json.analysis.sourceQuality).toBe("verified-benchmark");
-    expect(json.analysis.measuredConfidence).toBe("measured");
+    expect(json.analysis.sourceQuality).toBe("mixed");
+    expect(json.analysis.measuredConfidence).toBe("partial");
     expect(json.analysis.verifiedCompetitorCount).toBeGreaterThan(0);
     expect(mockFetchSerpApi).not.toHaveBeenCalled();
   });

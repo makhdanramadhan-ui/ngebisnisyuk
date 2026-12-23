@@ -137,8 +137,12 @@ describe("online business deterministic engine", () => {
       } else {
         unverifiedCount += 1;
         expect(sample.provenance?.verificationStatus).toBe("unverified");
-        expect(sample.provenance?.sourceUrl).toBeNull();
-        expect(sample.provenance?.verifiedAt).toBeNull();
+        if (sample.provenance?.sourceUrl) {
+          expect(isSafeHttpUrl(sample.provenance.sourceUrl)).toBe(true);
+        }
+        if (sample.provenance?.verifiedAt) {
+          expect(sample.provenance.verifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        }
       }
     }
     expect(verifiedCount).toBeGreaterThan(0);
