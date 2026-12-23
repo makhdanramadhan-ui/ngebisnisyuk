@@ -858,13 +858,15 @@
           "monthlySold": 10000,
           "reviewCount": 12900,
           "rating": 4.9,
+          "link": "https://shopee.co.id/Myroots-Case-Casing-Magsafe-For-Iphone-18-17-16E-16-15-14-13-12-11-Pro-Max-Mini-Plus-Air-XR-XS-X-Max-Camera-Protection-Clear-i.428262351.26729475889",
+          "shopUrl": "https://shopee.co.id/shop/428262351",
           "isManual": false,
           "dataSource": "benchmark",
           "provenance": {
             "sourceName": "Observasi publik Shopee Indonesia",
             "verifiedAt": "2026-12-20",
-            "sourceUrl": null,
-            "verificationStatus": "verified"
+            "sourceUrl": "https://shopee.co.id/Myroots-Case-Casing-Magsafe-For-Iphone-18-17-16E-16-15-14-13-12-11-Pro-Max-Mini-Plus-Air-XR-XS-X-Max-Camera-Protection-Clear-i.428262351.26729475889",
+            "verificationStatus": "unverified"
           }
         },
         {
@@ -1062,6 +1064,46 @@
             "sourceName": "Observasi publik Tokopedia Indonesia",
             "verifiedAt": "2026-12-20",
             "sourceUrl": null,
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-b8712631",
+          "name": "Essager 120W Usb Type C Cable For xiaomi 6A Fast Charging Cord - black, 1M",
+          "shopName": "Essager official store",
+          "platform": "Tokopedia",
+          "price": 48400,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": null,
+          "link": "https://www.tokopedia.com/essager-official-store/essager-120w-usb-type-c-cable-for-xiaomi-6a-fast-charging-cord-1730845031179257724",
+          "shopUrl": "https://www.tokopedia.com/essager-official-store",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/essager-official-store/essager-120w-usb-type-c-cable-for-xiaomi-6a-fast-charging-cord-1730845031179257724",
+            "verificationStatus": "verified"
+          }
+        },
+        {
+          "id": "obs-akseso-b2b77a44",
+          "name": "Kabel Data Type C 240W Fast Charging 2 in 1 Dual USB C Foldable Holder Charger Transfer Teruji - USB A TO TYPE C",
+          "shopName": "Metta Acc",
+          "platform": "Tokopedia",
+          "price": 25800,
+          "monthlySold": null,
+          "reviewCount": null,
+          "rating": null,
+          "link": "https://www.tokopedia.com/metta-acc/kabel-data-type-c-240w-fast-charging-2-in-1-dual-usb-c-foldable-holder-charger-transfer-teruji-1737264367349171937-1737264367252702945",
+          "shopUrl": "https://www.tokopedia.com/metta-acc",
+          "isManual": false,
+          "dataSource": "benchmark",
+          "provenance": {
+            "sourceName": "Observasi publik Tokopedia Indonesia",
+            "verifiedAt": "2026-12-23",
+            "sourceUrl": "https://www.tokopedia.com/metta-acc/kabel-data-type-c-240w-fast-charging-2-in-1-dual-usb-c-foldable-holder-charger-transfer-teruji-1737264367349171937-1737264367252702945",
             "verificationStatus": "verified"
           }
         }
