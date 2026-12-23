@@ -2,8 +2,8 @@
 
 |                    |                                                                                               |
 | ------------------ | --------------------------------------------------------------------------------------------- |
-| Versi              | 1.0 (2026-12-22)                                                                              |
-| Commit baseline    | `4619bfd`                                                                                     |
+| Versi              | 1.1 (2026-12-23)                                                                              |
+| Commit baseline    | `3ba6a8c`                                                                                     |
 | Pemilik repositori | `makhdanramadhan-ui`                                                                          |
 | Status             | Living document; tinjau ulang setiap perubahan arsitektur, autentikasi, data, atau deployment |
 
@@ -101,6 +101,7 @@ Kontrol saat ini:
 - RLS aktif untuk `reports`, `online_plans`, `assistant_sessions`, dan `report_shares`.
 - Input API divalidasi dengan Zod; error validasi tidak menjalankan operasi lanjutan.
 - `isSafeHttpUrl` dan `isShopUrl` menolak `javascript:`, `data:`, URL dengan kredensial, domain lookalike, HTTP polos, dan URL pencarian untuk input toko.
+- `classifyCompetitorUrl` mencocokkan host persis atau subdomain sah untuk domain marketplace tepercaya, bukan pencocokan substring; loader benchmark membaca metadata dan isi file dari satu file descriptor yang sama.
 - `isWithinIndonesia` menolak analisis lokasi di luar Indonesia sebelum akses database.
 - Skor bisnis dihitung deterministik; output AI dipakai sebagai penjelasan dan tetap melewati validasi.
 - `stripRawPois` membersihkan data POI sebelum respons/snapshot yang tidak memerlukannya.
@@ -142,13 +143,13 @@ Kontrol saat ini:
 - Secret hanya dibaca di server dari environment; tidak ada import service role di komponen klien.
 - `.gitignore`, Gitleaks, dan secret scanning GitHub membantu mencegah commit secret.
 - Route publik berbagi hanya mengembalikan snapshot yang memang dibagikan dan mendukung pencabutan.
-- `next.config.ts` mengirim HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, dan CSP Report-Only.
+- `next.config.ts` mengirim HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, dan CSP. Production memakai `CSP_ENFORCE=true` sehingga yang dikirim adalah `Content-Security-Policy`; lokal tetap default Report-Only.
 - CSP production tidak mengizinkan `'unsafe-eval'` dan membatasi `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'none'`.
 - Error konfigurasi dan autentikasi dipetakan ke pesan umum `503`.
 
 Residual risk:
 
-- CSP masih Report-Only; belum menjadi kontrol penegakan. `script-src` masih memerlukan `'unsafe-inline'` karena skrip inline tema/locale, sehingga XSS yang menyisipkan skrip inline belum tertahan oleh CSP.
+- CSP Production sudah ditegakkan, tetapi `script-src` masih memerlukan `'unsafe-inline'` karena skrip inline tema/locale; XSS yang menyisipkan skrip inline belum tertahan sepenuhnya. Hardening berikutnya adalah nonce/hash untuk mengurangi `'unsafe-inline'`.
 - `handleApiError` mengembalikan `error.message` untuk error tak dikenal dengan status `500`. Pesan database internal dapat muncul di respons; sebaiknya klien hanya menerima pesan generik dan detailnya dicatat server-side.
 - Tautan berbagi adalah bearer token 96-bit yang disimpan di URL; siapa pun yang memperoleh URL dapat mengakses snapshot sampai dicabut. Token dapat bocor lewat riwayat browser, log, atau `Referer` pihak ketiga.
 - Snapshot publik dan data yang dikirim ke layanan eksternal perlu ditinjau saat field baru ditambahkan.
@@ -200,16 +201,16 @@ Residual risk:
 
 ## 5. Skenario Serangan Prioritas
 
-| Skenario                       | Jalur                                                | Mitigasi                                                        | Bukti verifikasi                                                       |
-| ------------------------------ | ---------------------------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| IDOR laporan                   | Pengguna B meminta `/api/reports/{id}` milik A       | Cek `user_id`, RLS, respons `403`/`404`                         | `src/app/api/reports/route.test.ts`, `src/lib/supabase/shares.test.ts` |
-| IDOR rencana online            | Pengguna B meminta `/api/online/plans/{id}` milik A  | `getOnlinePlanForUser` mengembalikan `forbidden`, respons `403` | `src/app/api/online/plans/[id]/route.test.ts`                          |
-| Pemalsuan cron                 | Request tanpa atau dengan bearer salah               | `safeEqual`, fail-closed tanpa `CRON_SECRET`, `401`             | `src/app/api/cron/keepalive/route.test.ts`                             |
-| Denial-of-Wallet geocode       | Spam `/api/geocode`                                  | Kuota scope `geocode`, `429` sebelum Nominatim                  | `src/app/api/geocode/route.test.ts`                                    |
-| Analisis lokasi di luar negeri | POST `/api/analyze` dengan koordinat Tokyo           | `isWithinIndonesia`, `422`                                      | `src/app/api/analyze/route.test.ts`                                    |
-| URL toko berbahaya             | Input URL `javascript:`, domain lookalike, atau HTTP | `isSafeHttpUrl`, `isShopUrl`                                    | `src/lib/security/regression.test.ts`                                  |
-| XSS dan clickjacking           | Konten pengguna/eksternal disisipkan ke halaman      | Escaping React, validasi URL, header keamanan, CSP Report-Only  | Verifikasi header live; CSP belum enforce                              |
-| Supply-chain                   | Dependensi rentan atau aksi berbahaya                | Dependabot, Dependency Review, CodeQL, Gitleaks, audit, SBOM    | Workflow GitHub Actions                                                |
+| Skenario                       | Jalur                                                | Mitigasi                                                                         | Bukti verifikasi                                                       |
+| ------------------------------ | ---------------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| IDOR laporan                   | Pengguna B meminta `/api/reports/{id}` milik A       | Cek `user_id`, RLS, respons `403`/`404`                                          | `src/app/api/reports/route.test.ts`, `src/lib/supabase/shares.test.ts` |
+| IDOR rencana online            | Pengguna B meminta `/api/online/plans/{id}` milik A  | `getOnlinePlanForUser` mengembalikan `forbidden`, respons `403`                  | `src/app/api/online/plans/[id]/route.test.ts`                          |
+| Pemalsuan cron                 | Request tanpa atau dengan bearer salah               | `safeEqual`, fail-closed tanpa `CRON_SECRET`, `401`                              | `src/app/api/cron/keepalive/route.test.ts`                             |
+| Denial-of-Wallet geocode       | Spam `/api/geocode`                                  | Kuota scope `geocode`, `429` sebelum Nominatim                                   | `src/app/api/geocode/route.test.ts`                                    |
+| Analisis lokasi di luar negeri | POST `/api/analyze` dengan koordinat Tokyo           | `isWithinIndonesia`, `422`                                                       | `src/app/api/analyze/route.test.ts`                                    |
+| URL toko berbahaya             | Input URL `javascript:`, domain lookalike, atau HTTP | `isSafeHttpUrl`, `isShopUrl`, klasifikasi host exact/subdomain                   | `src/lib/security/regression.test.ts`, `src/lib/online/engine.test.ts` |
+| XSS dan clickjacking           | Konten pengguna/eksternal disisipkan ke halaman      | Escaping React, validasi URL, header keamanan, CSP enforced (`CSP_ENFORCE=true`) | Verifikasi header live dan smoke test publik/login manual              |
+| Supply-chain                   | Dependensi rentan atau aksi berbahaya                | Dependabot, Dependency Review, CodeQL, Gitleaks, audit, SBOM                     | Workflow GitHub Actions                                                |
 
 ## 6. Asumsi dan Batas
 
@@ -220,9 +221,15 @@ Residual risk:
 
 ## 7. Residual Risk dan Tindak Lanjut
 
-1. Aktifkan `CSP_ENFORCE=true` setelah pemantauan console bersih, lalu verifikasi header `Content-Security-Policy` dan tidak adanya aset terblokir.
+1. Pertahankan `CSP_ENFORCE=true` di Production dan verifikasi header setelah perubahan deployment; tinjau ulang bila ada skrip atau aset baru, lalu pertimbangkan nonce/hash untuk mengurangi `'unsafe-inline'`.
 2. Ganti pesan error `500` mentah di `handleApiError` dengan pesan generik; catat detail error di server.
 3. Pastikan pemilik repositori mengaktifkan branch protection/required checks, secret scanning, push protection, Dependabot alerts, dan security updates. Jika perlu, pindahkan repositori ke organisasi agar pengelola memiliki akses admin.
 4. Tinjau masa berlaku dan pencabutan tautan berbagi, serta pastikan snapshot tidak memuat data yang tidak perlu.
 5. Rotasi secret secara berkala dan segera setelah ada indikasi kebocoran.
 6. Jalankan ZAP Baseline secara berkala dan tinjau artifact-nya; perluas ke pemindaian terautentikasi hanya jika ada mekanisme khusus dan izin biaya.
+
+## 8. Status Verifikasi Terkini (2026-12-23)
+
+- **CSP Production:** enforced melalui `CSP_ENFORCE=true`; header `Content-Security-Policy` aktif dan `Content-Security-Policy-Report-Only` tidak dikirim. Halaman publik, redirect guest, respons `401` API, inisiasi OAuth, dan alur login serta fitur utama telah diverifikasi.
+- **CodeQL:** keempat alert code scanning untuk sanitasi host URL marketplace dan filesystem race sudah tertutup setelah commit `3ba6a8c`. Regression test ditambahkan di `src/lib/online/engine.test.ts` dan `src/lib/online/engine.loader.test.ts`.
+- **ZAP Baseline:** sudah dijalankan; tinjauan hasil dan temuan lanjutan masih berlangsung.

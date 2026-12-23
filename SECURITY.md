@@ -56,5 +56,5 @@ Repo ini dikelola secara best effort tanpa SLA. Laporan akan ditinjau, dampaknya
 
 - CI, CodeQL, Gitleaks, Dependency Review, Dependabot, audit dependensi, dan SBOM tersedia melalui GitHub Actions.
 - Regression test keamanan dijalankan dengan `npm test`.
-- Header keamanan dan CSP dikonfigurasi di `next.config.ts`; CSP masih Report-Only sampai `CSP_ENFORCE=true` diaktifkan.
+- Header keamanan dan CSP dikonfigurasi di `next.config.ts`; Production memakai `CSP_ENFORCE=true` (enforced), sedangkan lokal default Report-Only.
 - Remaining risk dan batasan kontrol didokumentasikan di `docs/THREAT_MODEL.md`.
