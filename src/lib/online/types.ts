@@ -66,6 +66,10 @@ export function isShopUrl(value: string, platform: string): boolean {
   return segments.length === 1;
 }
 
+function isHostOrSubdomain(host: string, domain: string): boolean {
+  return host === domain || host.endsWith(`.${domain}`);
+}
+
 export type CompetitorUrlKind = "shop" | "product" | "aggregator" | "search" | "none";
 
 export function classifyCompetitorUrl(
@@ -77,12 +81,7 @@ export function classifyCompetitorUrl(
   const url = new URL(value);
   const host = url.hostname.toLowerCase();
   const path = url.pathname.toLowerCase();
-  if (
-    host === "google.com" ||
-    host.endsWith(".google.com") ||
-    host === "google.co.id" ||
-    host.endsWith(".google.co.id")
-  ) {
+  if (isHostOrSubdomain(host, "google.com") || isHostOrSubdomain(host, "google.co.id")) {
     return "aggregator";
   }
   const firstSeg = path.split("/").filter(Boolean)[0] ?? "";
@@ -90,10 +89,9 @@ export function classifyCompetitorUrl(
     return "search";
   }
   if (
-    host.includes("shopee.co.id") ||
-    host.includes("tokopedia.com") ||
-    host.includes("blibli.com") ||
-    host.includes("lazada.co.id")
+    ["shopee.co.id", "tokopedia.com", "blibli.com", "lazada.co.id"].some((domain) =>
+      isHostOrSubdomain(host, domain),
+    )
   ) {
     return "product";
   }

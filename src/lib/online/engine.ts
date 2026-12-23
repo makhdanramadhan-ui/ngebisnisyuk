@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { readFileSync, statSync } from "node:fs";
+import { closeSync, fstatSync, openSync, readFileSync } from "node:fs";
 import path from "node:path";
 import {
   isSafeHttpUrl,
@@ -22,18 +22,24 @@ import {
 } from "./types";
 
 let cachedBenchmarks: OnlineBenchmarksFile | null = null;
-let cachedBenchmarksMtimeMs = -1;
+let cachedBenchmarksSignature: string | null = null;
 
 export function loadOnlineBenchmarks(): OnlineBenchmarksFile {
   const filePath = path.join(process.cwd(), "data", "online-benchmarks.json");
-  const { mtimeMs } = statSync(filePath);
-  if (cachedBenchmarks && cachedBenchmarksMtimeMs === mtimeMs) {
+  const fd = openSync(filePath, "r");
+  try {
+    const stats = fstatSync(fd);
+    const signature = `${stats.dev}:${stats.ino}:${stats.size}:${stats.mtimeMs}`;
+    if (cachedBenchmarks && cachedBenchmarksSignature === signature) {
+      return cachedBenchmarks;
+    }
+    const raw = readFileSync(fd, "utf8");
+    cachedBenchmarks = JSON.parse(raw) as OnlineBenchmarksFile;
+    cachedBenchmarksSignature = signature;
     return cachedBenchmarks;
+  } finally {
+    closeSync(fd);
   }
-  const raw = readFileSync(filePath, "utf8");
-  cachedBenchmarks = JSON.parse(raw) as OnlineBenchmarksFile;
-  cachedBenchmarksMtimeMs = mtimeMs;
-  return cachedBenchmarks;
 }
 
 const CUSTOM_NICHE_FALLBACK: OnlineNicheBenchmark = {

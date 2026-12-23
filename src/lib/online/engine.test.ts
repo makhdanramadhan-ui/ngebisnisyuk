@@ -178,6 +178,27 @@ describe("online business deterministic engine", () => {
     expect(classifyCompetitorUrl("javascript:alert(1)", "Shopee")).toBe("none");
   });
 
+  it("classifies marketplace hosts by exact domain or subdomain instead of substring", () => {
+    const spoofed: Array<[string, string]> = [
+      ["https://shopee.co.id.evil.example/hijab", "Shopee"],
+      ["https://evilshopee.co.id/hijab", "Shopee"],
+      ["https://tokopedia.com.attacker.test/produk", "Tokopedia"],
+      ["https://blibli.com.evil.example/p/hijab", "Blibli"],
+      ["https://lazada.co.id.evil.example/products/hijab", "Lazada"],
+    ];
+    for (const [url, platform] of spoofed) {
+      expect(classifyCompetitorUrl(url, platform)).toBe("aggregator");
+    }
+
+    expect(classifyCompetitorUrl("https://www.tokopedia.com/naylahijab/hijab", "Tokopedia")).toBe(
+      "product",
+    );
+    expect(classifyCompetitorUrl("https://www.blibli.com/p/hijab", "Blibli")).toBe("product");
+    expect(classifyCompetitorUrl("https://www.lazada.co.id/products/hijab", "Lazada")).toBe(
+      "product",
+    );
+  });
+
   it("downgrades client preservedLiveCompetitors and spoofed manual provenance on refresh", () => {
     const niche = getOnlineNiche("fashion-muslim");
     const spoofedClientLive = {

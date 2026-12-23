@@ -51,12 +51,13 @@ function main() {
   const forceWrite = args.has("--write");
   const today = new Date().toISOString().slice(0, 10);
 
-  if (!fs.existsSync(BENCHMARKS_PATH)) {
-    console.error(`File tidak ditemukan: ${BENCHMARKS_PATH}`);
+  let rawJson: string;
+  try {
+    rawJson = fs.readFileSync(BENCHMARKS_PATH, "utf8");
+  } catch {
+    console.error(`File tidak ditemukan atau tidak dapat dibaca: ${BENCHMARKS_PATH}`);
     process.exit(1);
   }
-
-  const rawJson = fs.readFileSync(BENCHMARKS_PATH, "utf8");
   const benchmarks = JSON.parse(rawJson) as OnlineBenchmarksFile;
   const validNicheIds = new Set(benchmarks.niches.map((n) => n.id));
 
@@ -187,7 +188,9 @@ function main() {
   const shouldWrite = !dryRun && (forceWrite || updatedNicheCount > 0);
   if (shouldWrite) {
     benchmarks.diverifikasiPada = today;
-    fs.writeFileSync(BENCHMARKS_PATH, `${JSON.stringify(benchmarks, null, 2)}\n`, "utf8");
+    const tempPath = `${BENCHMARKS_PATH}.${process.pid}.tmp`;
+    fs.writeFileSync(tempPath, `${JSON.stringify(benchmarks, null, 2)}\n`, "utf8");
+    fs.renameSync(tempPath, BENCHMARKS_PATH);
     console.log(
       `\nBerhasil memperbarui ${updatedNicheCount} niche di data/online-benchmarks.json (diverifikasiPada: ${today}).`,
     );
