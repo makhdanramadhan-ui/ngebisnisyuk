@@ -1,20 +1,36 @@
 "use client";
 
-import { tx, useLocale } from "@/lib/client/locale";
-import { LANDING_TESTIMONIALS, pickText } from "@/lib/landing/testimonials";
+import { tx, useLocale, type Locale } from "@/lib/client/locale";
+import { LANDING_TESTIMONIALS, pickText, type TestimonialEntry } from "@/lib/landing/testimonials";
+
+function Attribution({ entry, locale }: { entry: TestimonialEntry; locale: Locale }) {
+  return (
+    <div className="flex items-center gap-3">
+      <span
+        aria-hidden="true"
+        className="flex size-10 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+        style={{ backgroundColor: entry.avatarBg, color: entry.avatarText }}
+      >
+        {entry.initials}
+      </span>
+      <div className="min-w-0">
+        <p className="text-sm font-semibold text-strong">{entry.name}</p>
+        <p className="text-xs text-muted">{pickText(entry.role, locale)}</p>
+      </div>
+    </div>
+  );
+}
 
 export function TestimonialsSection() {
   const { locale } = useLocale();
 
   const founderBagas = LANDING_TESTIMONIALS["founder-bagas"];
   const founderAkhdan = LANDING_TESTIMONIALS["founder-akhdan"];
-  const parfum = LANDING_TESTIMONIALS.parfum;
-  const tokenAi = LANDING_TESTIMONIALS["token-ai"];
-  const tiramisu = LANDING_TESTIMONIALS.tiramisu;
+  const businessOwners = [LANDING_TESTIMONIALS.parfum, LANDING_TESTIMONIALS["token-ai"]];
 
   return (
     <section id="testimoni" className="scroll-mt-24 pt-4">
-      <div className="relative overflow-hidden rounded-3xl border border-line/12 bg-surface p-6 shadow-(--shadow-card) sm:p-10">
+      <div className="relative overflow-hidden rounded-3xl border border-line/12 bg-surface p-4 shadow-(--shadow-card) sm:p-8 lg:p-10">
         {/* Restrained ambient glows matching Mercury Dark-Blue palette */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div
@@ -51,153 +67,59 @@ export function TestimonialsSection() {
           </p>
         </div>
 
-        {/* Clean 3-Column Bento Grid: 5 Testimonial Cards only (exact FigCraft layout) */}
-        <div className="relative z-10 mt-8 grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
-          {/* Column 1 (Left): Pemilik Usaha Parfum */}
-          <div className="lg:col-span-3">
-            <article className="flex min-h-[340px] flex-col justify-between rounded-[22px] border border-line/12 bg-surface-2/90 p-5 transition-colors hover:border-line/20">
+        <div className="relative z-10 mt-6 grid gap-4 md:mt-8 md:grid-cols-2 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+          <article className="min-w-0 rounded-[22px] border border-accent/40 bg-raised p-5 sm:p-6">
+            <Attribution entry={founderBagas} locale={locale} />
+            {founderBagas.headline && (
+              <h3 className="mt-5 text-xl font-semibold leading-snug tracking-[-0.015em] text-strong sm:text-[22px]">
+                &ldquo;{pickText(founderBagas.headline, locale)}&rdquo;
+              </h3>
+            )}
+            <p className="mt-3 max-w-prose text-sm leading-relaxed text-body">
+              {pickText(founderBagas.quote, locale)}
+            </p>
+          </article>
+
+          <article className="flex min-w-0 flex-col justify-between rounded-[22px] border border-line/12 bg-surface-2 p-5 sm:p-6">
+            <p className="text-sm leading-relaxed text-body">
+              {pickText(founderAkhdan.quote, locale)}
+            </p>
+            <div className="mt-5 border-t border-line/10 pt-4">
+              <Attribution entry={founderAkhdan} locale={locale} />
+            </div>
+          </article>
+
+          {businessOwners.map((entry) => (
+            <article
+              key={entry.id}
+              className="flex min-w-0 flex-col justify-between rounded-[22px] border border-line/12 bg-surface-2 p-5 sm:p-6"
+            >
               <div>
-                {parfum.headline && (
+                {entry.headline && (
                   <h3 className="text-base font-semibold leading-snug text-strong">
-                    {pickText(parfum.headline, locale)}
+                    {pickText(entry.headline, locale)}
                   </h3>
                 )}
-                <p className="mt-3 text-[13px] leading-relaxed text-body">
-                  {pickText(parfum.quote, locale)}
+                <p className="mt-3 max-w-prose text-sm leading-relaxed text-body">
+                  &ldquo;{pickText(entry.quote, locale)}&rdquo;
                 </p>
               </div>
-
-              <div className="mt-8 flex items-center gap-2.5 border-t border-line/10 pt-4">
-                <span
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold"
-                  style={{ backgroundColor: parfum.avatarBg, color: parfum.avatarText }}
-                  aria-hidden="true"
-                >
-                  {parfum.initials}
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate text-[13px] font-semibold text-strong">{parfum.name}</p>
-                  <p className="truncate text-[11px] text-muted">{pickText(parfum.role, locale)}</p>
-                </div>
-              </div>
-            </article>
-          </div>
-
-          {/* Column 2 (Center - Wider): Bagas Hero + Pemilik Tiramisu Cake */}
-          <div className="flex flex-col gap-4 lg:col-span-5">
-            {/* Slot 1: Bagas (Co-Founder Hero Featured Card) */}
-            <article className="flex flex-col justify-between rounded-3xl border border-accent/40 bg-raised/90 p-6 shadow-[0_12px_36px_rgba(79,125,240,0.12)]">
-              <div>
-                <div className="flex items-center gap-3">
-                  <span
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold"
-                    style={{
-                      backgroundColor: founderBagas.avatarBg,
-                      color: founderBagas.avatarText,
-                    }}
-                    aria-hidden="true"
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line/10 pt-4">
+                <Attribution entry={entry} locale={locale} />
+                {entry.shop && (
+                  <a
+                    href={entry.shop.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 min-w-11 cursor-pointer items-center rounded-sm text-sm font-medium text-accent-soft underline underline-offset-4 hover:text-strong hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft active:underline-offset-2"
                   >
-                    {founderBagas.initials}
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold text-strong">{founderBagas.name}</p>
-                    <p className="text-xs text-muted">{pickText(founderBagas.role, locale)}</p>
-                  </div>
-                </div>
-
-                {founderBagas.headline && (
-                  <h3 className="mt-5 text-xl font-semibold leading-snug tracking-[-0.015em] text-strong sm:text-[22px]">
-                    &ldquo;{pickText(founderBagas.headline, locale)}&rdquo;
-                  </h3>
+                    {pickText(entry.shop.label, locale)}
+                    <span className="sr-only">{` (${entry.name})`}</span>
+                  </a>
                 )}
-
-                <p className="mt-3 text-sm leading-relaxed text-body">
-                  {pickText(founderBagas.quote, locale)}
-                </p>
               </div>
             </article>
-
-            {/* Slot 5: Pemilik Tiramisu Cake */}
-            <article className="flex flex-col justify-between rounded-[22px] border border-line/12 bg-surface-2/90 p-5 transition-colors hover:border-line/20">
-              <p className="text-sm leading-relaxed text-body">
-                &ldquo;{pickText(tiramisu.quote, locale)}&rdquo;
-              </p>
-
-              <div className="mt-6 flex items-center justify-end gap-2.5">
-                <div className="text-right">
-                  <p className="text-[13px] font-semibold text-strong">{tiramisu.name}</p>
-                  <p className="text-[11px] text-muted">{pickText(tiramisu.role, locale)}</p>
-                </div>
-                <span
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold"
-                  style={{ backgroundColor: tiramisu.avatarBg, color: tiramisu.avatarText }}
-                  aria-hidden="true"
-                >
-                  {tiramisu.initials}
-                </span>
-              </div>
-            </article>
-          </div>
-
-          {/* Column 3 (Right): Akhdan (Top) + Pemilik Usaha Token AI (Bottom) */}
-          <div className="flex flex-col gap-4 lg:col-span-4">
-            {/* Slot 2: Akhdan (Co-Founder - AI Assistant Strategy) */}
-            <article className="flex flex-col justify-between rounded-[22px] border border-line/12 bg-surface-2/90 p-5 transition-colors hover:border-line/20">
-              <p className="text-[13.5px] leading-relaxed text-body">
-                {pickText(founderAkhdan.quote, locale)}
-              </p>
-
-              <div className="mt-5 flex items-center gap-2.5 border-t border-line/10 pt-3.5">
-                <span
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold"
-                  style={{
-                    backgroundColor: founderAkhdan.avatarBg,
-                    color: founderAkhdan.avatarText,
-                  }}
-                  aria-hidden="true"
-                >
-                  {founderAkhdan.initials}
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-strong">{founderAkhdan.name}</p>
-                  <p className="truncate text-[11px] text-muted">
-                    {pickText(founderAkhdan.role, locale)}
-                  </p>
-                </div>
-              </div>
-            </article>
-
-            {/* Slot 4: Pemilik Usaha Token AI (Tinted Cyan-Indigo Glass Card) */}
-            <article className="flex flex-col justify-between rounded-[22px] border border-chart-2/35 bg-surface-2/95 p-5 shadow-[inset_0_1px_0_rgba(56,189,248,0.12)] transition-colors hover:border-chart-2/50">
-              <div>
-                <div className="flex items-center gap-3">
-                  <span
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-bold ring-2 ring-chart-2/40"
-                    style={{ backgroundColor: tokenAi.avatarBg, color: tokenAi.avatarText }}
-                    aria-hidden="true"
-                  >
-                    {tokenAi.initials}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-strong">{tokenAi.name}</p>
-                    <p className="truncate text-[11px] text-muted">
-                      {pickText(tokenAi.role, locale)}
-                    </p>
-                  </div>
-                </div>
-
-                {tokenAi.headline && (
-                  <h3 className="mt-4 text-base font-semibold leading-snug text-strong">
-                    {pickText(tokenAi.headline, locale)}
-                  </h3>
-                )}
-
-                <p className="mt-2.5 text-[13px] leading-relaxed text-body">
-                  &ldquo;{pickText(tokenAi.quote, locale)}&rdquo;
-                </p>
-              </div>
-            </article>
-          </div>
+          ))}
         </div>
       </div>
     </section>

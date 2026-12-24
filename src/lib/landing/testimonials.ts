@@ -7,20 +7,17 @@ export type LocalizedText = {
 
 export type TestimonialEntry = {
   id: string;
-  slot: "founder-bagas" | "founder-akhdan" | "parfum" | "token-ai" | "tiramisu";
+  slot: "founder-bagas" | "founder-akhdan" | "parfum" | "token-ai";
   name: string;
   initials: string;
   role: LocalizedText;
+  shop?: { href: string; label: LocalizedText };
   headline?: LocalizedText;
   quote: LocalizedText;
   avatarBg: string;
   avatarText: string;
 };
 
-/**
- * Daftar 5 testimoni utama untuk section "Apa kata mereka" di landing page.
- * Tinggal ganti `name`, `initials`, `role`, `headline`, dan `quote` saat testimoni asli sudah siap.
- */
 export const LANDING_TESTIMONIALS: Record<TestimonialEntry["slot"], TestimonialEntry> = {
   "founder-bagas": {
     id: "founder-bagas",
@@ -28,8 +25,8 @@ export const LANDING_TESTIMONIALS: Record<TestimonialEntry["slot"], TestimonialE
     name: "Bagas",
     initials: "BG",
     role: {
-      id: "Co-Founder",
-      en: "Co-Founder",
+      id: "Founder",
+      en: "Founder",
     },
     headline: {
       id: "Kami bangun Ngebisnisyuk! agar mulai bisnis tidak lagi sekadar menebak-nebak.",
@@ -49,8 +46,8 @@ export const LANDING_TESTIMONIALS: Record<TestimonialEntry["slot"], TestimonialE
     name: "Akhdan",
     initials: "AK",
     role: {
-      id: "Co-Founder",
-      en: "Co-Founder",
+      id: "Founder",
+      en: "Founder",
     },
     quote: {
       id: "Fitur Asisten AI-nya jadi teman diskusi paling praktis buat menyusun strategi bisnis. Tinggal tanya dari hasil analisis kita, langsung keluar langkah diferensiasi, promosi, sampai rencana aksi 30 hari yang siap dijalankan.",
@@ -63,11 +60,15 @@ export const LANDING_TESTIMONIALS: Record<TestimonialEntry["slot"], TestimonialE
   parfum: {
     id: "friend-parfum",
     slot: "parfum",
-    name: "Pemilik Usaha Parfum",
-    initials: "PF",
+    name: "Wira Setyo Adi",
+    initials: "WS",
     role: {
-      id: "Usaha Parfum Lokal · Mode Online",
-      en: "Local Perfume Brand · Online Mode",
+      id: "Pemilik usaha parfum lokal",
+      en: "Local perfume business owner",
+    },
+    shop: {
+      href: "https://shopee.co.id/manggo_ploved?tab=shop",
+      label: { id: "Toko di Shopee", en: "Shopee store" },
     },
     headline: {
       id: "Harga jual & margin bersih ketahuan sebelum stok botol",
@@ -84,11 +85,15 @@ export const LANDING_TESTIMONIALS: Record<TestimonialEntry["slot"], TestimonialE
   "token-ai": {
     id: "friend-token-ai",
     slot: "token-ai",
-    name: "Pemilik Usaha Token AI",
-    initials: "AI",
+    name: "Ahdi Khalida Fathir",
+    initials: "AK",
     role: {
-      id: "Usaha Token AI · Produk Digital",
-      en: "AI Token Business · Digital Product",
+      id: "Pemilik usaha token AI",
+      en: "AI token business owner",
+    },
+    shop: {
+      href: "https://thirtystore.com/",
+      label: { id: "Situs toko", en: "Store website" },
     },
     headline: {
       id: "Mode custom bantu atur struktur harga produk digital",
@@ -100,23 +105,6 @@ export const LANDING_TESTIMONIALS: Record<TestimonialEntry["slot"], TestimonialE
     },
     avatarBg: "var(--chart-2)",
     avatarText: "#05080F",
-  },
-
-  tiramisu: {
-    id: "friend-tiramisu",
-    slot: "tiramisu",
-    name: "Pemilik Tiramisu Cake",
-    initials: "TC",
-    role: {
-      id: "Usaha Tiramisu Cake · F&B",
-      en: "Tiramisu Cake Business · F&B",
-    },
-    quote: {
-      id: "Dari cek kompetitor dessert sekitar, hitung modal & BEP per loyang, sampai checklist izin NIB OSS-RBA, PIRT, dan Halal langsung tersusun rapi.",
-      en: "From checking nearby dessert competitors and calculating per-tray COGS & break-even, to an auto-organized NIB, PIRT, and Halal permit checklist.",
-    },
-    avatarBg: "var(--chart-3)",
-    avatarText: "#FFFFFF",
   },
 };
 
