@@ -61,10 +61,10 @@ export const LANDING_TESTIMONIALS: Record<TestimonialEntry["slot"], TestimonialE
       en: "Co-Founder · Ngebisnisyuk!",
     },
     quote: {
-      id: "Prinsip utama kami jelas: angka dihitung rumus deterministik, AI hanya menjelaskan strategi 30 harinya. Jadi pemilik usaha pegang data nyata, bukan tebakan.",
-      en: "Our core principle is simple: formulas compute every number deterministically, and AI only explains the 30-day strategy. Founders work with real data, never guesses.",
+      id: "Fitur Asisten AI-nya jadi teman diskusi paling praktis buat menyusun strategi bisnis. Tinggal tanya dari hasil analisis kita, langsung keluar langkah diferensiasi, promosi, sampai rencana aksi 30 hari yang siap dijalankan.",
+      en: "The AI Assistant is the most practical sparring partner for shaping business strategy. Ask directly from your analysis results and it maps out positioning, promotions, and an actionable 30-day plan.",
     },
-    tags: [{ id: "AI + Data Nyata", en: "AI + Real Data" }],
+    tags: [{ id: "Asisten AI", en: "AI Assistant" }],
     rating: 5,
     avatarBg: "var(--chart-1)",
     avatarText: "#FFFFFF",

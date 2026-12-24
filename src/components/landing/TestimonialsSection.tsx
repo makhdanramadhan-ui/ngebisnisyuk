@@ -265,7 +265,14 @@ export function TestimonialsSection() {
               {/* Slot 2: Akhdan (Co-Founder) */}
               <article className="flex flex-col justify-between rounded-[22px] border border-line/12 bg-surface-2/90 p-4 transition-colors hover:border-line/20">
                 <div>
-                  <Quote className="h-5 w-5 text-accent-soft" aria-hidden="true" />
+                  <div className="flex items-center justify-between gap-2">
+                    <Quote className="h-5 w-5 text-accent-soft" aria-hidden="true" />
+                    {founderAkhdan.tags[0] && (
+                      <span className="rounded-full border border-accent/35 bg-accent/15 px-2.5 py-0.5 text-[10px] font-semibold text-accent-soft">
+                        {pickText(founderAkhdan.tags[0], locale)}
+                      </span>
+                    )}
+                  </div>
                   <p className="mt-2.5 text-[12.5px] leading-relaxed text-body">
                     &ldquo;{pickText(founderAkhdan.quote, locale)}&rdquo;
                   </p>
