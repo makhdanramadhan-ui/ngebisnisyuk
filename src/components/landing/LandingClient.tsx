@@ -1,117 +1,23 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import {
-  ArrowRight,
-  Calculator,
-  CheckCircle2,
-  ChevronDown,
-  ClipboardCheck,
-  MapPin,
-} from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { fetchCurrentSession } from "@/lib/auth/client";
-import { BUSINESS_CATEGORIES } from "@/lib/client/constants";
+import { useAuthSession } from "@/lib/client/authSession";
 import { cn } from "@/lib/client/format";
 import { tx, useLocale } from "@/lib/client/locale";
 import { FeatureShowcase } from "./FeatureShowcase";
 import { HeroLaptopZoom } from "./HeroLaptopZoom";
 import { ModeShowcase } from "./ModeShowcase";
+import { TestimonialsSection } from "./TestimonialsSection";
 import { WarungTransactionScene } from "./WarungTransactionScene";
 
 export function LandingClient() {
   const { locale } = useLocale();
-  const { data: session } = useQuery({
-    queryKey: ["auth", "session"],
-    queryFn: fetchCurrentSession,
-    staleTime: 30_000,
-    retry: false,
-  });
+  const session = useAuthSession();
 
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const isAuthenticated = session?.status === "authenticated";
-
-  const reportFeatureGroups = [
-    {
-      icon: MapPin,
-      title: tx(locale, "Analisis Lokasi & Kompetitor", "Location & Competitor Analysis"),
-      items: [
-        tx(
-          locale,
-          "Peta interaktif usaha sejenis di radius 0,5 / 1 / 2 km dari data OpenStreetMap",
-          "Interactive map of nearby competitors within 0.5 / 1 / 2 km from OpenStreetMap",
-        ),
-        tx(
-          locale,
-          "Tambah kompetitor yang belum tercatat di peta secara manual",
-          "Manually add competitors not yet recorded on the map",
-        ),
-        tx(
-          locale,
-          "Faktor permintaan sekitar: kampus, sekolah, kantor, permukiman, faskes & transportasi",
-          "Local demand drivers: campuses, schools, offices, housing, clinics & transit",
-        ),
-        tx(
-          locale,
-          `Skor peluang & peringkat ${BUSINESS_CATEGORIES.length} jenis usaha lengkap dengan grafik perbandingan`,
-          `Opportunity scores & rankings for ${BUSINESS_CATEGORIES.length} business categories with comparison charts`,
-        ),
-      ],
-    },
-    {
-      icon: Calculator,
-      title: tx(locale, "Simulasi Modal & Balik Modal", "Capital & Break-Even Simulation"),
-      items: [
-        tx(
-          locale,
-          "Hitung laba kotor per unit & laba bersih bulanan dari harga jual, HPP, dan biaya rutin",
-          "Calculate gross unit margin & monthly net profit from selling price, COGS, and fixed costs",
-        ),
-        tx(
-          locale,
-          "Estimasi lama balik modal (BEP) dan jumlah penjualan impas per bulan",
-          "Estimate payback period (BEP) and monthly break-even sales volume",
-        ),
-        tx(
-          locale,
-          "Simulasi pesimis/basis/optimis serta harga aman minimum, kompetitif, dan premium",
-          "Pessimistic/base/optimistic scenarios plus min-safe, competitive, and premium pricing",
-        ),
-        tx(
-          locale,
-          "Analisis peluang lokasi offline dan margin bersih toko online",
-          "Analyze offline location opportunity and online store net margins",
-        ),
-      ],
-    },
-    {
-      icon: ClipboardCheck,
-      title: tx(locale, "Strategi, Izin & Laporan", "Strategy, Permits & Reports"),
-      items: [
-        tx(
-          locale,
-          "AI Advisor merangkum kelebihan, risiko, strategi, & rencana aksi 30 hari dari data Anda",
-          "AI Advisor summarizes strengths, risks, strategy, & a 30-day action plan from your data",
-        ),
-        tx(
-          locale,
-          "Checklist izin usaha sesuai jenis usaha (NIB OSS-RBA, Halal, dll.) dengan progres tersimpan",
-          "Category-tailored business permit checklist (NIB OSS-RBA, Halal, etc.) with saved progress",
-        ),
-        tx(
-          locale,
-          "Unduh laporan PDF siap cetak dalam Bahasa Indonesia atau Inggris",
-          "Download print-ready PDF reports in Indonesian or English",
-        ),
-        tx(
-          locale,
-          "Riwayat laporan per akun & tautan berbagi publik yang dapat dicabut kapan saja",
-          "Account-scoped report history & revocable read-only public share links",
-        ),
-      ],
-    },
-  ];
 
   const faqs = [
     {
@@ -186,60 +92,8 @@ export function LandingClient() {
           <ModeShowcase />
         </section>
 
-        {/* Section 3: Report Contents */}
-        <section id="isi-laporan" className="scroll-mt-24 pt-4">
-          <div className="mercury-inverted-card rounded-3xl p-6 sm:p-10">
-            <div className="max-w-2xl">
-              <span className="text-xs font-medium uppercase tracking-[0.06em] text-accent-soft">
-                {tx(locale, "Isi Laporan Rencana Bisnis", "Business Plan Report Contents")}
-              </span>
-              <h2 className="mt-2 text-2xl font-medium text-strong sm:text-3xl">
-                {tx(
-                  locale,
-                  "Semua yang Anda dapat dalam satu laporan",
-                  "Everything you get in one unified report",
-                )}
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted">
-                {tx(
-                  locale,
-                  "Setiap analisis menghasilkan laporan lengkap—dari kondisi lokasi atau marketplace, hitungan modal, sampai strategi dan izin usaha—yang bisa Anda simpan, bagikan, dan unduh kapan saja.",
-                  "Every analysis produces a complete report—from location or marketplace conditions, capital math, to strategy and permits—ready to save, share, and download anytime.",
-                )}
-              </p>
-            </div>
-
-            <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-3">
-              {reportFeatureGroups.map((group) => {
-                const Icon = group.icon;
-                return (
-                  <div
-                    key={group.title}
-                    className="rounded-2xl border border-line/10 bg-raised/70 p-5"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent/20 text-accent-soft">
-                        <Icon className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                      <h3 className="text-sm font-medium text-strong">{group.title}</h3>
-                    </div>
-                    <ul className="mt-4 space-y-2.5 text-sm text-body">
-                      {group.items.map((item) => (
-                        <li key={item} className="flex items-start gap-2">
-                          <CheckCircle2
-                            className="mt-0.5 h-4 w-4 shrink-0 text-success"
-                            aria-hidden="true"
-                          />
-                          <span className="leading-relaxed">{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
+        {/* Section 3: Testimonials ("Apa kata mereka") */}
+        <TestimonialsSection />
 
         {/* Section 4: FAQ */}
         <section id="faq" className="scroll-mt-24 mt-16 border-t border-line/10 pt-14 lg:pt-20">

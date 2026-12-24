@@ -1,13 +1,13 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, LayoutDashboard, LogOut, Menu, Plus, User, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useState, ViewTransition, type MouseEvent } from "react";
 import { PlanSwitcher, PlanSwitcherSkeleton } from "@/components/dashboard/PlanSwitcher";
-import { fetchCurrentSession, logoutUser } from "@/lib/auth/client";
+import { logoutUser } from "@/lib/auth/client";
+import { setAuthSession, useAuthSession } from "@/lib/client/authSession";
 import { tx, useLocale } from "@/lib/client/locale";
 import { consumePendingSection, scrollToSection } from "@/lib/client/scroll";
 import { LocaleToggle } from "./LocaleToggle";
@@ -28,7 +28,6 @@ function handleSectionClick(event: MouseEvent<HTMLAnchorElement>, id: string) {
 
 export function Navbar({ variant = "landing" }: NavbarProps) {
   const router = useRouter();
-  const queryClient = useQueryClient();
   const { locale } = useLocale();
   const [loggingOut, setLoggingOut] = useState(false);
   const [overHero, setOverHero] = useState(variant === "landing");
@@ -47,13 +46,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
     return () => window.removeEventListener("scroll", sync);
   }, [variant]);
 
-  const { data: session } = useQuery({
-    queryKey: ["auth", "session"],
-    queryFn: fetchCurrentSession,
-    staleTime: 30_000,
-    retry: false,
-    enabled: variant !== "auth",
-  });
+  const session = useAuthSession({ enabled: variant !== "auth" });
 
   const user = session?.status === "authenticated" ? session.user : null;
 
@@ -64,7 +57,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
     } catch {
       // Ignore logout errors if backend auth is not deployed yet
     } finally {
-      queryClient.setQueryData(["auth", "session"], { status: "unauthenticated", user: null });
+      setAuthSession({ status: "unauthenticated", user: null });
       setLoggingOut(false);
       setMobileMenuOpen(false);
       router.push("/");
@@ -89,7 +82,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                 alt={tx(locale, "Logo Ngebisnisyuk!", "Ngebisnisyuk! logo")}
                 width={40}
                 height={40}
-                priority
+                loading="eager"
                 className="h-full w-full object-cover"
               />
             </span>
@@ -123,11 +116,11 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                   {tx(locale, "Fitur", "Features")}
                 </a>
                 <a
-                  href="#isi-laporan"
-                  onClick={(event) => handleSectionClick(event, "isi-laporan")}
+                  href="#testimoni"
+                  onClick={(event) => handleSectionClick(event, "testimoni")}
                   className="hidden rounded-4xl px-3 py-2 text-sm text-muted transition-colors hover:text-strong md:inline-block"
                 >
-                  {tx(locale, "Isi Laporan", "Report Contents")}
+                  {tx(locale, "Apa Kata Mereka", "Testimonials")}
                 </a>
                 <a
                   href="#faq"
@@ -339,14 +332,14 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                 {tx(locale, "Fitur", "Features")}
               </a>
               <a
-                href="#isi-laporan"
+                href="#testimoni"
                 onClick={(event) => {
-                  handleSectionClick(event, "isi-laporan");
+                  handleSectionClick(event, "testimoni");
                   setMobileMenuOpen(false);
                 }}
                 className="rounded-xl px-3 py-2 text-sm text-body hover:bg-line/8 hover:text-strong"
               >
-                {tx(locale, "Isi Laporan", "Report Contents")}
+                {tx(locale, "Apa Kata Mereka", "Testimonials")}
               </a>
               <a
                 href="#faq"
