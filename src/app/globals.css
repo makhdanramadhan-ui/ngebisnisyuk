@@ -132,6 +132,19 @@
   }
 }
 
+.hero-stage {
+  container-type: size;
+}
+
+.hero-scene {
+  position: absolute;
+  left: 50%;
+  top: 20%;
+  width: max(100cqw, calc(100cqh * 1717 / 916));
+  height: max(100cqh, calc(100cqw * 916 / 1717));
+  transform: translate(-50%, -20%);
+}
+
 .planning-canvas {
   background-color: var(--canvas);
 }
@@ -412,7 +425,7 @@
 }
 
 .mercury-btn-primary {
-  background-color: var(--accent);
+  background-color: var(--accent-hover);
   color: #ffffff;
 }
 
@@ -426,7 +439,7 @@
 
 @media (hover: hover) {
   .mercury-btn-primary:hover:not(:disabled) {
-    background-color: var(--accent-hover);
+    background-color: var(--accent-active);
     box-shadow: 0 8px 20px color-mix(in oklab, var(--accent) 32%, transparent);
   }
 

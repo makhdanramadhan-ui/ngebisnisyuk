@@ -86,24 +86,31 @@ function Customer({ index }: { index: number }) {
 
 function useInView<T extends Element>() {
   const ref = useRef<T>(null);
-  const [inView, setInView] = useState(false);
+  const [state, setState] = useState({ inView: false, seen: false });
 
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
-      rootMargin: "80px",
-    });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const visible = entry.isIntersecting;
+        setState((previous) => ({
+          inView: visible,
+          seen: previous.seen || visible,
+        }));
+      },
+      { rootMargin: "240px" },
+    );
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
 
-  return [ref, inView] as const;
+  return [ref, state.inView, state.seen] as const;
 }
 
 export function WarungTransactionScene() {
   const { locale } = useLocale();
-  const [ref, inView] = useInView<HTMLElement>();
+  const [ref, inView, hasRendered] = useInView<HTMLElement>();
 
   return (
     <figure
@@ -123,30 +130,34 @@ export function WarungTransactionScene() {
         className="object-cover"
       />
       <div aria-hidden="true">
-        <span className="warung-glow left-[15.4%] top-[16.4%]" />
-        <span className="warung-glow left-[73.7%] top-[10.2%]" />
+        {hasRendered ? (
+          <>
+            <span className="warung-glow left-[15.4%] top-[16.4%]" />
+            <span className="warung-glow left-[73.7%] top-[10.2%]" />
 
-        <div className="warung-cashier">
-          <CashierSprite pose="idle" />
-          <CashierSprite pose="hand" />
-          <CashierSprite pose="wave" />
-        </div>
+            <div className="warung-cashier">
+              <CashierSprite pose="idle" />
+              <CashierSprite pose="hand" />
+              <CashierSprite pose="wave" />
+            </div>
 
-        <Image
-          src="/images/warung/counter.webp"
-          alt=""
-          width={599}
-          height={328}
-          sizes="(min-width: 1024px) 24vw, 60vw"
-          className="absolute left-[41.5%] top-[48.98%] w-[58.5%]"
-        />
+            <Image
+              src="/images/warung/counter.webp"
+              alt=""
+              width={599}
+              height={328}
+              sizes="(min-width: 1024px) 24vw, 60vw"
+              className="absolute left-[41.5%] top-[48.98%] w-[58.5%]"
+            />
 
-        {ORDERS.map((order, index) => (
-          <Customer key={order} index={index} />
-        ))}
+            {ORDERS.map((order, index) => (
+              <Customer key={order} index={index} />
+            ))}
 
-        <span className="warung-ping" />
-        <span className="warung-ping" />
+            <span className="warung-ping" />
+            <span className="warung-ping" />
+          </>
+        ) : null}
       </div>
 
       <div

@@ -2,7 +2,7 @@
 
 import { Moon, Sun } from "lucide-react";
 import { useSyncExternalStore } from "react";
-import { cn } from "@/lib/client/format";
+import { cx } from "@/lib/client/cx";
 import { tx, useLocale } from "@/lib/client/locale";
 import { applyTheme, readTheme, serverTheme, subscribeTheme, type Theme } from "@/lib/client/theme";
 
@@ -31,14 +31,14 @@ export function ThemeToggle() {
     >
       <Sun
         aria-hidden="true"
-        className={cn(
+        className={cx(
           ICON_CLASS,
           theme === "light" ? "scale-100 opacity-100 blur-0" : "scale-25 opacity-0 blur-[4px]",
         )}
       />
       <Moon
         aria-hidden="true"
-        className={cn(
+        className={cx(
           ICON_CLASS,
           theme === "dark" ? "scale-100 opacity-100 blur-0" : "scale-25 opacity-0 blur-[4px]",
         )}

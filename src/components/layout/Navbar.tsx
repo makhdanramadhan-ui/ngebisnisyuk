@@ -1,17 +1,31 @@
 "use client";
 
-import { ArrowLeft, LayoutDashboard, LogOut, Menu, Plus, User, X } from "lucide-react";
+import dynamic from "next/dynamic";
+import { ArrowLeft, LayoutDashboard, Layers, LogOut, Menu, Plus, User, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useState, ViewTransition, type MouseEvent } from "react";
-import { PlanSwitcher, PlanSwitcherSkeleton } from "@/components/dashboard/PlanSwitcher";
 import { logoutUser } from "@/lib/auth/client";
 import { setAuthSession, useAuthSession } from "@/lib/client/authSession";
 import { tx, useLocale } from "@/lib/client/locale";
 import { consumePendingSection, scrollToSection } from "@/lib/client/scroll";
 import { LocaleToggle } from "./LocaleToggle";
 import { ThemeToggle } from "./ThemeToggle";
+
+const PlanSwitcher = dynamic(
+  () => import("@/components/dashboard/PlanSwitcher").then((module) => module.PlanSwitcher),
+  { ssr: false, loading: () => <PlanSwitcherSkeleton /> },
+);
+
+function PlanSwitcherSkeleton() {
+  return (
+    <span className="inline-flex h-9 w-[180px] animate-pulse items-center gap-2 rounded-4xl border border-line/10 bg-raised px-3.5">
+      <Layers className="h-4 w-4 text-muted" aria-hidden="true" />
+      <span className="h-3 w-24 rounded-full bg-line/10" />
+    </span>
+  );
+}
 
 type NavbarProps = {
   variant?: "landing" | "auth" | "planning" | "dashboard" | "report";
@@ -73,6 +87,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
       >
         <div className="mx-auto flex h-[72px] max-w-[1360px] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:px-8">
           <Link
+            prefetch={false}
             href="/"
             className="group flex min-w-0 items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft"
           >
@@ -139,6 +154,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
               <>
                 {user ? (
                   <Link
+                    prefetch={false}
                     href="/dashboard"
                     className="mercury-btn-primary hidden h-9 items-center gap-1.5 rounded-4xl px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:inline-flex"
                   >
@@ -147,12 +163,14 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                 ) : (
                   <>
                     <Link
+                      prefetch={false}
                       href="/masuk"
                       className="mercury-btn-frosted hidden h-9 items-center rounded-4xl px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:inline-flex"
                     >
                       {tx(locale, "Masuk", "Sign In")}
                     </Link>
                     <Link
+                      prefetch={false}
                       href="/daftar"
                       className="mercury-btn-primary hidden h-9 items-center rounded-4xl px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:inline-flex"
                     >
@@ -178,6 +196,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
 
             {variant === "auth" && (
               <Link
+                prefetch={false}
                 href="/"
                 className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:px-3.5"
               >
@@ -207,6 +226,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                   </span>
                 )}
                 <Link
+                  prefetch={false}
                   href="/dashboard"
                   aria-label={tx(locale, "Dashboard", "Dashboard")}
                   className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-4xl px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:px-3.5"
@@ -237,6 +257,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                       <PlanSwitcher />
                     </Suspense>
                     <Link
+                      prefetch={false}
                       href="/planning"
                       aria-label={tx(locale, "Rencana Baru", "New Plan")}
                       className="mercury-btn-primary inline-flex h-9 w-9 items-center justify-center rounded-4xl text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:w-auto sm:gap-1.5 sm:px-4"
@@ -284,6 +305,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
             {variant === "report" && (
               <>
                 <Link
+                  prefetch={false}
                   href="/dashboard"
                   aria-label={tx(locale, "Dashboard", "Dashboard")}
                   className="mercury-btn-frosted inline-flex h-9 w-9 items-center justify-center rounded-4xl text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:w-auto sm:gap-1.5 sm:px-3.5"
@@ -292,6 +314,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                   <span className="sr-only sm:not-sr-only">Dashboard</span>
                 </Link>
                 <Link
+                  prefetch={false}
                   href="/planning"
                   aria-label={tx(locale, "Rencana Baru", "New Plan")}
                   className="mercury-btn-primary inline-flex h-9 w-9 items-center justify-center rounded-4xl text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:w-auto sm:gap-1.5 sm:px-4"
@@ -354,6 +377,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
               <div className="mt-2 flex flex-wrap gap-2 border-t border-line/10 pt-2.5 sm:hidden">
                 {user ? (
                   <Link
+                    prefetch={false}
                     href="/dashboard"
                     onClick={() => setMobileMenuOpen(false)}
                     className="mercury-btn-primary inline-flex h-9 flex-1 items-center justify-center rounded-4xl px-4 text-sm font-medium"
@@ -363,6 +387,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                 ) : (
                   <>
                     <Link
+                      prefetch={false}
                       href="/masuk"
                       onClick={() => setMobileMenuOpen(false)}
                       className="mercury-btn-frosted inline-flex h-9 flex-1 items-center justify-center rounded-4xl px-4 text-sm font-medium"
@@ -370,6 +395,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
                       {tx(locale, "Masuk", "Sign In")}
                     </Link>
                     <Link
+                      prefetch={false}
                       href="/daftar"
                       onClick={() => setMobileMenuOpen(false)}
                       className="mercury-btn-primary inline-flex h-9 flex-1 items-center justify-center rounded-4xl px-4 text-sm font-medium"

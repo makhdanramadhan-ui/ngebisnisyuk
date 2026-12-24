@@ -4,7 +4,7 @@ import { ArrowRight, CheckCircle2, Pause, Play, ShoppingBag, Store } from "lucid
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { cn } from "@/lib/client/format";
+import { cx } from "@/lib/client/cx";
 import { tx, useLocale } from "@/lib/client/locale";
 import stageStyles from "./FeatureShowcase.module.css";
 import styles from "./ModeShowcase.module.css";
@@ -31,14 +31,14 @@ function VisualOffline() {
     <div className={stageStyles.map}>
       <div className={stageStyles.mapGrid} />
       <div className={stageStyles.ring} />
-      <div className={cn(stageStyles.ring, stageStyles.ring2)} />
-      <div className={cn(stageStyles.ring, stageStyles.ring3)} />
+      <div className={cx(stageStyles.ring, stageStyles.ring2)} />
+      <div className={cx(stageStyles.ring, stageStyles.ring3)} />
       <div className={stageStyles.pin} />
 
       {OFFLINE_POIS.map((poi, index) => (
         <span
           key={index}
-          className={cn(stageStyles.poi, poi.tone)}
+          className={cx(stageStyles.poi, poi.tone)}
           style={{
             top: poi.top,
             left: poi.left,
@@ -51,11 +51,11 @@ function VisualOffline() {
 
       <div className={styles.legend}>
         <span className={styles.legendItem}>
-          <span className={cn(styles.legendDot, styles.legendDanger)} />
+          <span className={cx(styles.legendDot, styles.legendDanger)} />
           {tx(locale, "Kompetitor", "Competitors")}
         </span>
         <span className={styles.legendItem}>
-          <span className={cn(styles.legendDot, styles.legendSuccess)} />
+          <span className={cx(styles.legendDot, styles.legendSuccess)} />
           {tx(locale, "Permintaan", "Demand")}
         </span>
       </div>
@@ -151,14 +151,14 @@ function ModeCard({
 
   return (
     <article className="mercury-card overflow-hidden rounded-3xl p-2.5">
-      <div className={cn(stageStyles.stage, styles.stageTall, paused && stageStyles.paused)}>
+      <div className={cx(stageStyles.stage, styles.stageTall, paused && stageStyles.paused)}>
         <div className={stageStyles.canvas} aria-hidden="true">
           {children}
         </div>
         <button
           type="button"
           onClick={() => setUserPaused((value) => !value)}
-          className={cn(stageStyles.pauseBtn, styles.pauseHit)}
+          className={cx(stageStyles.pauseBtn, styles.pauseHit)}
           aria-label={
             userPaused
               ? tx(locale, "Putar animasi", "Play animation")
@@ -186,6 +186,7 @@ function ModeCard({
 
         <Link
           href={href}
+          prefetch={false}
           className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent-soft hover:text-strong"
         >
           <span>{cta}</span>
@@ -199,7 +200,7 @@ function ModeCard({
 export function ModeShowcase() {
   const { locale } = useLocale();
   const gridRef = useRef<HTMLDivElement | null>(null);
-  const [active, setActive] = useState(true);
+  const [active, setActive] = useState(false);
 
   useEffect(() => {
     const element = gridRef.current;

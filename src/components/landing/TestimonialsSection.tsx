@@ -34,19 +34,19 @@ export function TestimonialsSection() {
         {/* Restrained ambient glows matching Mercury Dark-Blue palette */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div
-            className="absolute -left-32 -top-40 h-[440px] w-[440px] rounded-full opacity-20 blur-[110px] dark:opacity-25"
+            className="absolute -left-32 -top-40 h-[440px] w-[440px] rounded-full opacity-20 dark:opacity-25"
             style={{
               background: "radial-gradient(circle, var(--chart-1) 0%, transparent 70%)",
             }}
           />
           <div
-            className="absolute -bottom-40 -right-28 h-[440px] w-[440px] rounded-full opacity-15 blur-[110px] dark:opacity-22"
+            className="absolute -bottom-40 -right-28 h-[440px] w-[440px] rounded-full opacity-15 dark:opacity-22"
             style={{
               background: "radial-gradient(circle, var(--chart-2) 0%, transparent 70%)",
             }}
           />
           <div
-            className="absolute left-1/3 top-1/4 h-[300px] w-[300px] rounded-full opacity-10 blur-[90px]"
+            className="absolute left-1/3 top-1/4 h-[300px] w-[300px] rounded-full opacity-10"
             style={{
               background: "radial-gradient(circle, var(--chart-3) 0%, transparent 70%)",
             }}

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { ViewTransition } from "react";
 import { IBM_Plex_Mono, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
-import { QueryProvider } from "@/components/providers/QueryProvider";
 import { LOCALE_INIT_SCRIPT } from "@/lib/client/locale";
 import { THEME_INIT_SCRIPT } from "@/lib/client/theme";
 import "./globals.css";
@@ -19,6 +18,7 @@ const newsreader = Newsreader({
   weight: ["400", "500"],
   style: ["normal", "italic"],
   display: "swap",
+  preload: false,
 });
 
 const ibmPlexMono = IBM_Plex_Mono({
@@ -26,6 +26,7 @@ const ibmPlexMono = IBM_Plex_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -69,11 +70,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: LOCALE_INIT_SCRIPT }} />
       </head>
       <body className="min-h-full bg-canvas text-body font-sans selection:bg-accent/30 selection:text-strong">
-        <QueryProvider>
-          <ViewTransition default="none" update="page-swap">
-            {children}
-          </ViewTransition>
-        </QueryProvider>
+        <ViewTransition default="none" update="page-swap">
+          {children}
+        </ViewTransition>
       </body>
     </html>
   );

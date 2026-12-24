@@ -54,7 +54,7 @@ export const LANDING_TESTIMONIALS: Record<TestimonialEntry["slot"], TestimonialE
       en: "The AI Assistant is the most practical sparring partner for shaping business strategy. Ask directly from your analysis results and it maps out positioning, promotions, and an actionable 30-day plan.",
     },
     avatarBg: "var(--chart-1)",
-    avatarText: "#FFFFFF",
+    avatarText: "#05080F",
   },
 
   parfum: {
@@ -79,7 +79,7 @@ export const LANDING_TESTIMONIALS: Record<TestimonialEntry["slot"], TestimonialE
       en: "Calculating Shopee admin fees, ads, and glass-bottle packaging used to be a headache. Here you immediately see the safe selling price and daily order target.",
     },
     avatarBg: "var(--chart-1)",
-    avatarText: "#FFFFFF",
+    avatarText: "#05080F",
   },
 
   "token-ai": {

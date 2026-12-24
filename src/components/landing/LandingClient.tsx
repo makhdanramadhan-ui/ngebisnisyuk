@@ -4,7 +4,7 @@ import { ArrowRight, ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useAuthSession } from "@/lib/client/authSession";
-import { cn } from "@/lib/client/format";
+import { cx } from "@/lib/client/cx";
 import { tx, useLocale } from "@/lib/client/locale";
 import { FeatureShowcase } from "./FeatureShowcase";
 import { HeroLaptopZoom } from "./HeroLaptopZoom";
@@ -131,7 +131,7 @@ export function LandingClient() {
                           {faq.q}
                         </span>
                         <ChevronDown
-                          className={cn(
+                          className={cx(
                             "h-5 w-5 shrink-0 text-accent-soft transition-transform duration-300",
                             open && "rotate-180",
                           )}
@@ -141,7 +141,7 @@ export function LandingClient() {
                       <div
                         id={`faq-panel-${idx}`}
                         role="region"
-                        className={cn(
+                        className={cx(
                           "grid transition-[grid-template-rows] duration-300 ease-out-soft",
                           open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
                         )}
@@ -185,6 +185,7 @@ export function LandingClient() {
           <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
               href={isAuthenticated ? "/dashboard" : "/daftar"}
+              prefetch={false}
               className="mercury-btn-primary inline-flex h-12 w-full items-center justify-center gap-2 rounded-4xl px-7 text-sm font-medium sm:w-auto"
             >
               <span>
@@ -197,6 +198,7 @@ export function LandingClient() {
             {!isAuthenticated && (
               <Link
                 href="/masuk"
+                prefetch={false}
                 className="mercury-btn-frosted inline-flex h-12 w-full items-center justify-center rounded-4xl px-6 text-sm font-medium sm:w-auto"
               >
                 {tx(locale, "Sudah punya akun? Masuk", "Already have an account? Sign in")}

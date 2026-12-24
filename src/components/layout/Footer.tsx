@@ -14,10 +14,18 @@ export function Footer() {
           {tx(locale, "Siap Membantu Bisnis Impianmu.", "Ready to Build Your Dream Business.")}
         </p>
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-          <Link href="/privasi" className="text-muted transition-colors hover:text-strong">
+          <Link
+            prefetch={false}
+            href="/privasi"
+            className="text-muted transition-colors hover:text-strong"
+          >
             {tx(locale, "Kebijakan Privasi", "Privacy Policy")}
           </Link>
-          <Link href="/ketentuan" className="text-muted transition-colors hover:text-strong">
+          <Link
+            prefetch={false}
+            href="/ketentuan"
+            className="text-muted transition-colors hover:text-strong"
+          >
             {tx(locale, "Syarat & Ketentuan", "Terms & Conditions")}
           </Link>
           <span className="hidden text-line/20 sm:inline" aria-hidden="true">

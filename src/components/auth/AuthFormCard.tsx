@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -10,6 +9,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { loginUser, registerUser, resolvePostLoginPath, sanitizeNextPath } from "@/lib/auth/client";
 import { ApiClientError } from "@/lib/client/api";
+import { setAuthSession } from "@/lib/client/authSession";
 import { tx, useLocale } from "@/lib/client/locale";
 
 type LoginFormValues = { email: string; password: string };
@@ -22,7 +22,6 @@ type AuthFormCardProps = {
 export function AuthFormCard({ mode }: AuthFormCardProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const queryClient = useQueryClient();
   const { locale } = useLocale();
 
   const schema = useMemo(() => {
@@ -33,7 +32,10 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
         .email(tx(locale, "Masukkan alamat email yang valid", "Enter a valid email address")),
       password: z
         .string()
-        .min(8, tx(locale, "Kata sandi minimal 8 karakter", "Password must be at least 8 characters")),
+        .min(
+          8,
+          tx(locale, "Kata sandi minimal 8 karakter", "Password must be at least 8 characters"),
+        ),
     });
     if (mode === "register") {
       return loginSchema.extend({
@@ -99,10 +101,7 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
             password: (values as LoginFormValues).password,
           });
 
-      queryClient.setQueryData(["auth", "session"], {
-        status: "authenticated",
-        user: response.user,
-      });
+      setAuthSession({ status: "authenticated", user: response.user });
       const target = await resolvePostLoginPath(nextParam);
       router.push(target);
     } catch (err) {
@@ -244,7 +243,11 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
               </>
             ) : (
               <>
-                <span>{isRegister ? tx(locale, "Buat Akun", "Create Account") : tx(locale, "Masuk", "Sign In")}</span>
+                <span>
+                  {isRegister
+                    ? tx(locale, "Buat Akun", "Create Account")
+                    : tx(locale, "Masuk", "Sign In")}
+                </span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </>
             )}

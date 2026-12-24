@@ -1,6 +1,5 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, LogOut } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,7 +7,8 @@ import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { LocaleToggle } from "@/components/layout/LocaleToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
-import { fetchCurrentSession, logoutUser } from "@/lib/auth/client";
+import { logoutUser } from "@/lib/auth/client";
+import { setAuthSession, useAuthSession } from "@/lib/client/authSession";
 import { useDraftStatus } from "@/lib/client/drafts";
 import { cn } from "@/lib/client/format";
 import { tx, useLocale } from "@/lib/client/locale";
@@ -69,17 +69,11 @@ export function PlanningPanel({
 
 function PlanningTopBar({ mode }: { mode: PlanningMode }) {
   const router = useRouter();
-  const queryClient = useQueryClient();
   const { locale } = useLocale();
   const [loggingOut, setLoggingOut] = useState(false);
   const draftState = useDraftStatus();
 
-  const { data: session } = useQuery({
-    queryKey: ["auth", "session"],
-    queryFn: fetchCurrentSession,
-    staleTime: 30_000,
-    retry: false,
-  });
+  const session = useAuthSession();
 
   const user = session?.status === "authenticated" ? session.user : null;
   const initial = user?.name?.trim().charAt(0).toUpperCase() || "N";
@@ -91,7 +85,7 @@ function PlanningTopBar({ mode }: { mode: PlanningMode }) {
     } catch {
       // Keep logout usable as a local action when the auth backend is unavailable.
     } finally {
-      queryClient.setQueryData(["auth", "session"], { status: "unauthenticated", user: null });
+      setAuthSession({ status: "unauthenticated", user: null });
       setLoggingOut(false);
       router.push("/");
     }
@@ -102,11 +96,7 @@ function PlanningTopBar({ mode }: { mode: PlanningMode }) {
       <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center gap-2 px-3 sm:px-6 lg:px-8">
         <Link
           href="/planning"
-          aria-label={tx(
-            locale,
-            "Kembali ke semua mode perencanaan",
-            "Back to all planning modes",
-          )}
+          aria-label={tx(locale, "Kembali ke semua mode perencanaan", "Back to all planning modes")}
           className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line/10 bg-line/[0.05] text-muted transition-colors hover:bg-line/10 hover:text-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -122,7 +112,7 @@ function PlanningTopBar({ mode }: { mode: PlanningMode }) {
               alt={tx(locale, "Logo Ngebisnisyuk!", "Ngebisnisyuk! logo")}
               width={36}
               height={36}
-              priority
+              loading="eager"
               className="h-full w-full object-cover"
             />
           </span>
@@ -161,14 +151,10 @@ function PlanningTopBar({ mode }: { mode: PlanningMode }) {
           }
           className={cn(
             "ml-auto hidden items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10px] font-medium md:inline-flex",
-            draftState.status === "saved" &&
-              "border-success/15 bg-success/10 text-success",
-            draftState.status === "saving" &&
-              "border-warning/20 bg-warning/10 text-warning",
-            draftState.status === "error" &&
-              "border-danger/20 bg-danger/10 text-danger",
-            draftState.status === "idle" &&
-              "border-line/15 bg-line/[0.05] text-muted",
+            draftState.status === "saved" && "border-success/15 bg-success/10 text-success",
+            draftState.status === "saving" && "border-warning/20 bg-warning/10 text-warning",
+            draftState.status === "error" && "border-danger/20 bg-danger/10 text-danger",
+            draftState.status === "idle" && "border-line/15 bg-line/[0.05] text-muted",
           )}
         >
           <span

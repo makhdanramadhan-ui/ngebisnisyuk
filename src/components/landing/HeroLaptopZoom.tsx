@@ -1,11 +1,16 @@
 "use client";
 
 import { ArrowRight, ChevronDown } from "lucide-react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { tx, useLocale } from "@/lib/client/locale";
-import { LaptopScreenDashboard } from "./LaptopScreenDashboard";
+
+const LaptopScreenDashboard = dynamic(
+  () => import("./LaptopScreenDashboard").then((module) => module.LaptopScreenDashboard),
+  { ssr: false, loading: () => null },
+);
 
 const PHOTO = { width: 1717, height: 916 } as const;
 const SCREEN = { x: 750, y: 539, width: 218, height: 123 } as const;
@@ -115,6 +120,8 @@ export function HeroLaptopZoom({ isAuthenticated }: HeroLaptopZoomProps) {
   const scrimRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
   const screenContentRef = useRef<HTMLDivElement>(null);
+  const screenRequestedRef = useRef(false);
+  const [showScreen, setShowScreen] = useState(false);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -139,6 +146,11 @@ export function HeroLaptopZoom({ isAuthenticated }: HeroLaptopZoomProps) {
       const travel = track.offsetHeight - stage.offsetHeight;
       const progress =
         travel > 0 ? clamp01((layout.stickyTop - track.getBoundingClientRect().top) / travel) : 0;
+
+      if (progress > ZOOM_START && !screenRequestedRef.current) {
+        screenRequestedRef.current = true;
+        setShowScreen(true);
+      }
 
       const copyOpacity = 1 - clamp01(progress / COPY_FADE_END);
       copy.style.opacity = `${copyOpacity}`;
@@ -172,6 +184,7 @@ export function HeroLaptopZoom({ isAuthenticated }: HeroLaptopZoomProps) {
     const resizeObserver = new ResizeObserver(relayout);
     resizeObserver.observe(stage);
     if (animated) window.addEventListener("scroll", schedule, { passive: true });
+    render();
 
     return () => {
       resizeObserver.disconnect();
@@ -188,14 +201,15 @@ export function HeroLaptopZoom({ isAuthenticated }: HeroLaptopZoomProps) {
     >
       <div
         ref={stageRef}
-        className="sticky top-0 h-svh min-h-[620px] w-full overflow-hidden bg-[#1b1830] motion-reduce:relative"
+        className="hero-stage sticky top-0 h-svh min-h-[620px] w-full overflow-hidden bg-[#1b1830] motion-reduce:relative"
       >
-        <div ref={sceneRef} aria-hidden="true" className="absolute will-change-transform">
+        <div ref={sceneRef} aria-hidden="true" className="hero-scene will-change-transform">
           <Image
             src="/images/hero-rooftop-desk.webp"
             alt=""
             fill
-            preload
+            loading="eager"
+            fetchPriority="high"
             sizes="100vw"
             className="select-none object-cover"
           />
@@ -207,7 +221,8 @@ export function HeroLaptopZoom({ isAuthenticated }: HeroLaptopZoomProps) {
               src="/images/hero-rooftop-desk-blur.webp"
               alt=""
               fill
-              preload
+              loading="lazy"
+              fetchPriority="low"
               sizes="50vw"
               className="select-none object-cover"
             />
@@ -217,13 +232,17 @@ export function HeroLaptopZoom({ isAuthenticated }: HeroLaptopZoomProps) {
             className="absolute inset-0 opacity-0"
             style={{ maskImage: DEPTH_BLUR_MASK, WebkitMaskImage: DEPTH_BLUR_MASK }}
           >
-            <Image
-              src="/images/hero-rooftop-desk-blur.webp"
-              alt=""
-              fill
-              sizes="50vw"
-              className="select-none object-cover"
-            />
+            {showScreen ? (
+              <Image
+                src="/images/hero-rooftop-desk-blur.webp"
+                alt=""
+                fill
+                loading="lazy"
+                fetchPriority="low"
+                sizes="50vw"
+                className="select-none object-cover"
+              />
+            ) : null}
           </div>
         </div>
 
@@ -244,7 +263,7 @@ export function HeroLaptopZoom({ isAuthenticated }: HeroLaptopZoomProps) {
           className="pointer-events-none absolute origin-center overflow-hidden bg-canvas opacity-0 motion-reduce:hidden"
         >
           <div ref={screenContentRef} className="absolute">
-            <LaptopScreenDashboard />
+            {showScreen ? <LaptopScreenDashboard /> : null}
           </div>
         </div>
 
@@ -273,6 +292,7 @@ export function HeroLaptopZoom({ isAuthenticated }: HeroLaptopZoomProps) {
           <div className="mt-7 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
             {isAuthenticated ? (
               <Link
+                prefetch={false}
                 href="/dashboard"
                 className="mercury-btn-primary inline-flex h-12 w-full items-center justify-center gap-2 rounded-4xl px-7 text-sm font-medium shadow-lg shadow-accent/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:w-auto"
               >
@@ -282,6 +302,7 @@ export function HeroLaptopZoom({ isAuthenticated }: HeroLaptopZoomProps) {
             ) : (
               <>
                 <Link
+                  prefetch={false}
                   href="/daftar"
                   className="mercury-btn-primary inline-flex h-12 w-full items-center justify-center gap-2 rounded-4xl px-7 text-sm font-medium shadow-lg shadow-accent/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:w-auto"
                 >
@@ -289,6 +310,7 @@ export function HeroLaptopZoom({ isAuthenticated }: HeroLaptopZoomProps) {
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
+                  prefetch={false}
                   href="/masuk"
                   className="inline-flex h-12 w-full items-center justify-center rounded-4xl border border-white/25 bg-white/10 px-7 text-sm font-medium text-white backdrop-blur-[20px] transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft sm:w-auto"
                 >

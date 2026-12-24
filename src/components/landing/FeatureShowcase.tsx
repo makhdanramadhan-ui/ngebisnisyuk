@@ -14,7 +14,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { cn } from "@/lib/client/format";
+import { cx } from "@/lib/client/cx";
 import { tx, useLocale } from "@/lib/client/locale";
 import styles from "./FeatureShowcase.module.css";
 
@@ -128,8 +128,8 @@ function VisualMap() {
     <div className={styles.map}>
       <div className={styles.mapGrid} />
       <div className={styles.ring} />
-      <div className={cn(styles.ring, styles.ring2)} />
-      <div className={cn(styles.ring, styles.ring3)} />
+      <div className={cx(styles.ring, styles.ring2)} />
+      <div className={cx(styles.ring, styles.ring3)} />
       <div className={styles.pin} />
       {POIS.map((poi, i) => (
         <span
@@ -160,7 +160,7 @@ function VisualScore() {
             <circle cx="40" cy="40" r="30" className={styles.donutValue} />
           </svg>
           <div className={styles.scoreCenter}>
-            <span className={cn(styles.scoreNum, "tabular-nums")}>82</span>
+            <span className={cx(styles.scoreNum, "tabular-nums")}>82</span>
           </div>
         </div>
         <span className={styles.scoreBadge}>{tx(locale, "Berpeluang", "Promising")}</span>
@@ -208,7 +208,7 @@ function VisualAi() {
 
   return (
     <div className={styles.aiWrap}>
-      <div className={cn(styles.bubble, styles.bubbleOut)}>
+      <div className={cx(styles.bubble, styles.bubbleOut)}>
         {tx(
           locale,
           "Lokasi ini dekat kampus, potensi ramai.",
@@ -220,7 +220,7 @@ function VisualAi() {
         <span className={styles.dot} />
         <span className={styles.dot} />
       </div>
-      <div className={cn(styles.bubble, styles.bubbleIn)}>
+      <div className={cx(styles.bubble, styles.bubbleIn)}>
         {tx(
           locale,
           "Buka di jam makan siang dan tawarkan paket hemat.",
@@ -329,7 +329,7 @@ function FeatureCard({
 
   return (
     <article className="mercury-card overflow-hidden rounded-2xl p-2.5">
-      <div className={cn(styles.stage, paused && styles.paused)}>
+      <div className={cx(styles.stage, paused && styles.paused)}>
         <div className={styles.canvas} aria-hidden="true">
           {children}
         </div>
@@ -363,7 +363,7 @@ function FeatureCard({
 export function FeatureShowcase({ isAuthenticated }: { isAuthenticated: boolean }) {
   const { locale } = useLocale();
   const gridRef = useRef<HTMLDivElement | null>(null);
-  const [active, setActive] = useState(true);
+  const [active, setActive] = useState(false);
 
   useEffect(() => {
     const el = gridRef.current;
@@ -405,6 +405,7 @@ export function FeatureShowcase({ isAuthenticated }: { isAuthenticated: boolean 
         footer={
           <Link
             href={isAuthenticated ? "/dashboard" : "/daftar"}
+            prefetch={false}
             className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-accent-soft hover:text-strong"
           >
             <span>
