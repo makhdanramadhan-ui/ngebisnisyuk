@@ -8,10 +8,12 @@ function Attribution({ entry, locale }: { entry: TestimonialEntry; locale: Local
     <div className="flex items-center gap-3">
       <span
         aria-hidden="true"
-        className="flex size-10 shrink-0 items-center justify-center rounded-full text-xs font-bold"
-        style={{ backgroundColor: entry.avatarBg, color: entry.avatarText }}
+        className="grid size-10 shrink-0 place-items-center rounded-full bg-surface text-muted ring-1 ring-line/20"
       >
-        {entry.initials}
+        <svg className="size-6 fill-current" viewBox="0 0 24 24" focusable="false">
+          <circle cx="12" cy="7.5" r="4" />
+          <path d="M4 20a8 8 0 0 1 16 0v1H4z" />
+        </svg>
       </span>
       <div className="min-w-0">
         <p className="text-sm font-semibold text-strong">{entry.name}</p>
@@ -67,8 +69,8 @@ export function TestimonialsSection() {
           </p>
         </div>
 
-        <div className="relative z-10 mt-6 grid gap-4 md:mt-8 md:grid-cols-2 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-          <article className="min-w-0 rounded-[22px] border border-accent/40 bg-raised p-5 sm:p-6">
+        <div className="relative z-10 mt-6 grid items-start gap-4 md:mt-8 md:grid-cols-2 lg:grid-cols-12 lg:gap-x-5 lg:gap-y-3">
+          <article className="min-w-0 rounded-[22px] border border-accent/40 bg-raised p-5 sm:p-6 lg:col-span-7 lg:p-8">
             <Attribution entry={founderBagas} locale={locale} />
             {founderBagas.headline && (
               <h3 className="mt-5 text-xl font-semibold leading-snug tracking-[-0.015em] text-strong sm:text-[22px]">
@@ -80,7 +82,7 @@ export function TestimonialsSection() {
             </p>
           </article>
 
-          <article className="flex min-w-0 flex-col justify-between rounded-[22px] border border-line/12 bg-surface-2 p-5 sm:p-6">
+          <article className="min-w-0 rounded-[22px] border border-line/12 bg-surface-2 p-5 sm:p-6 lg:col-span-5 lg:mt-10">
             <p className="text-sm leading-relaxed text-body">
               {pickText(founderAkhdan.quote, locale)}
             </p>
@@ -92,7 +94,7 @@ export function TestimonialsSection() {
           {businessOwners.map((entry) => (
             <article
               key={entry.id}
-              className="flex min-w-0 flex-col justify-between rounded-[22px] border border-line/12 bg-surface-2 p-5 sm:p-6"
+              className={`min-w-0 rounded-[22px] border border-line/12 bg-surface-2 p-5 sm:p-6 ${entry.slot === "parfum" ? "lg:col-span-5 lg:mt-6" : "lg:col-span-7"}`}
             >
               <div>
                 {entry.headline && (
