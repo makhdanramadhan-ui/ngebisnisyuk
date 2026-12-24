@@ -97,6 +97,11 @@ export type SessionCheckResult =
   | { status: "unauthenticated"; user: null }
   | { status: "unavailable"; user: null };
 
+export function hasAuthSessionCookie(): boolean {
+  if (typeof document === "undefined") return false;
+  return /(?:^|;\s*)sb-[^=;]*-auth-token(?:\.\d+)?=/.test(document.cookie);
+}
+
 export async function fetchCurrentSession(): Promise<SessionCheckResult> {
   try {
     const res = await fetch("/api/auth/me", {
