@@ -53,6 +53,7 @@ import {
   buildSpatialScatterPoints,
 } from "./chartMath";
 import { DASHBOARD_CHART_COLORS, DASHBOARD_SERIES_COLORS } from "./dashboardPalette";
+import { OfflineChartGrid } from "./OfflineChartGrid";
 
 function MapLoading() {
   const { locale } = useLocale();
@@ -500,224 +501,203 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
         </div>
       )}
 
-      {/* 7-Chart Asymmetric Grid Matching Saved Figcraft Layout */}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-        {/* LEFT ZONE (4 Charts in Asymmetric 2x2) */}
-        <div className="flex min-w-0 flex-col gap-4 xl:col-span-7">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
-            {/* L1: Radial Gauge */}
-            <div className="min-w-0 md:col-span-5">
-              <ChartCardButton
-                title={tx(locale, "Skor Peluang Lokasi", "Location Opportunity Score")}
-                subtitle={`${CATEGORY_META[targetCategory].shortLabel} · Radius ${report.radiusKm} km`}
-                badge={{
-                  text: targetRank ? `Top #${targetRank}` : targetTone.badgeText,
-                  tone:
-                    targetCategoryData?.score != null && targetCategoryData.score >= 60
-                      ? "success"
-                      : "accent",
-                }}
-                highlighted
-                onOpen={() => setPreviewSection("skor")}
-              >
-                <RadialScoreGaugeChart
-                  score={targetCategoryData?.score ?? null}
-                  statusLabel={targetTone.badgeText}
-                  miniTitle={tx(locale, "Skor 3 Kategori Teratas", "Top 3 Category Scores")}
-                  miniBars={topThreeMini}
-                />
-              </ChartCardButton>
-            </div>
-
-            {/* L2: Horizontal Bar Ranking */}
-            <div className="min-w-0 md:col-span-7">
-              <ChartCardButton
-                title={tx(locale, "Peringkat Skor Kategori", "Category Score Ranking")}
-                subtitle={
-                  hasCalibratedScores
-                    ? tx(
-                        locale,
-                        "Skor deterministik 0-100 di koordinat aktif",
-                        "Deterministic 0-100 score at active coordinates",
-                      )
-                    : tx(
-                        locale,
-                        "Rasio permintaan vs kompetitor (belum terkalibrasi)",
-                        "Demand vs competitor ratio (uncalibrated)",
-                      )
-                }
-                badge={{
-                  text: `${sortedCategories.length} ${tx(locale, "Kategori", "Categories")}`,
-                  tone: "accent",
-                }}
-                onOpen={() => setPreviewSection("peringkat")}
-              >
-                <HorizontalRankingChart
-                  items={barItems}
-                  ticks={hasCalibratedScores ? [0, 25, 50, 75, 100] : [0, 5, 10]}
-                />
-              </ChartCardButton>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
-            {/* L3: Cashflow & BEP Curve */}
-            <div className="min-w-0 md:col-span-7">
-              <ChartCardButton
-                title={tx(locale, "Kurva Arus Kas & BEP 12 Bln", "12-Mo Cashflow & BEP Curve")}
-                subtitle={
-                  extras.simulationInput && extras.simulationResult
-                    ? `${tx(locale, "Modal", "Capital")} ${formatRupiah(extras.simulationInput.modalAwal, locale)} · ${tx(locale, "Laba", "Profit")} ${formatRupiah(extras.simulationResult.labaBersihBulanan, locale)}/${tx(locale, "bln", "mo")}`
-                    : tx(
-                        locale,
-                        "Isi target jual harian untuk proyeksi kurva BEP",
-                        "Enter daily sales target for BEP curve projection",
-                      )
-                }
-                badge={
-                  extras.simulationResult
-                    ? {
-                        text:
-                          extras.simulationResult.bepBulan !== null
-                            ? `BEP ${formatNumber(extras.simulationResult.bepBulan, 1, locale)} ${tx(locale, "bln", "mo")}`
-                            : tx(locale, "Belum BEP", "Not yet BEP"),
-                        tone: extras.simulationResult.bepBulan !== null ? "success" : "warning",
-                      }
-                    : { text: tx(locale, "Hitung BEP", "Calculate BEP"), tone: "neutral" }
-                }
-                onOpen={() => setPreviewSection("bep")}
-              >
-                <CumulativeBepAreaChart
-                  series={cashflowSeries}
-                  targetLegend={
-                    extras.simulationInput
-                      ? `${tx(locale, "Target", "Target")} ${extras.simulationInput.penjualanPerHari} ${tx(locale, "unit/hr", "units/day")}`
-                      : undefined
+      <OfflineChartGrid
+        score={
+          <ChartCardButton
+            title={tx(locale, "Skor Peluang Lokasi", "Location Opportunity Score")}
+            subtitle={`${CATEGORY_META[targetCategory].shortLabel} · Radius ${report.radiusKm} km`}
+            badge={{
+              text: targetRank ? `Top #${targetRank}` : targetTone.badgeText,
+              tone:
+                targetCategoryData?.score != null && targetCategoryData.score >= 60
+                  ? "success"
+                  : "accent",
+            }}
+            highlighted
+            onOpen={() => setPreviewSection("skor")}
+          >
+            <RadialScoreGaugeChart
+              score={targetCategoryData?.score ?? null}
+              statusLabel={targetTone.badgeText}
+              miniTitle={tx(locale, "Skor 3 Kategori Teratas", "Top 3 Category Scores")}
+              miniBars={topThreeMini}
+            />
+          </ChartCardButton>
+        }
+        ranking={
+          <ChartCardButton
+            title={tx(locale, "Peringkat Skor Kategori", "Category Score Ranking")}
+            subtitle={
+              hasCalibratedScores
+                ? tx(
+                    locale,
+                    "Skor deterministik 0-100 di koordinat aktif",
+                    "Deterministic 0-100 score at active coordinates",
+                  )
+                : tx(
+                    locale,
+                    "Rasio permintaan vs kompetitor (belum terkalibrasi)",
+                    "Demand vs competitor ratio (uncalibrated)",
+                  )
+            }
+            badge={{
+              text: `${sortedCategories.length} ${tx(locale, "Kategori", "Categories")}`,
+              tone: "accent",
+            }}
+            onOpen={() => setPreviewSection("peringkat")}
+          >
+            <HorizontalRankingChart
+              items={barItems}
+              ticks={hasCalibratedScores ? [0, 25, 50, 75, 100] : [0, 5, 10]}
+            />
+          </ChartCardButton>
+        }
+        cashflow={
+          <ChartCardButton
+            title={tx(locale, "Kurva Arus Kas & BEP 12 Bln", "12-Mo Cashflow & BEP Curve")}
+            subtitle={
+              extras.simulationInput && extras.simulationResult
+                ? `${tx(locale, "Modal", "Capital")} ${formatRupiah(extras.simulationInput.modalAwal, locale)} · ${tx(locale, "Laba", "Profit")} ${formatRupiah(extras.simulationResult.labaBersihBulanan, locale)}/${tx(locale, "bln", "mo")}`
+                : tx(
+                    locale,
+                    "Isi target jual harian untuk proyeksi kurva BEP",
+                    "Enter daily sales target for BEP curve projection",
+                  )
+            }
+            badge={
+              extras.simulationResult
+                ? {
+                    text:
+                      extras.simulationResult.bepBulan !== null
+                        ? `BEP ${formatNumber(extras.simulationResult.bepBulan, 1, locale)} ${tx(locale, "bln", "mo")}`
+                        : tx(locale, "Belum BEP", "Not yet BEP"),
+                    tone: extras.simulationResult.bepBulan !== null ? "success" : "warning",
                   }
-                  pessimisticLegend={
-                    extras.simulationInput
-                      ? `${tx(locale, "Pesimis", "Pessimistic")} ${Math.round(extras.simulationInput.penjualanPerHari * 0.6)} ${tx(locale, "unit/hr", "units/day")}`
-                      : undefined
-                  }
-                />
-              </ChartCardButton>
-            </div>
-
-            {/* L4: Spatial Scatter Plot */}
-            <div className="min-w-0 md:col-span-5">
-              <ChartCardButton
-                title={tx(
-                  locale,
-                  `Peta Kompetitor Radius ${report.radiusKm} km`,
-                  `Competitor Map ${report.radiusKm} km Radius`,
-                )}
-                subtitle={`${targetCompetitors.length} ${CATEGORY_META[targetCategory].shortLabel} · ${formatNumber(targetCategoryData?.densityPerKm2 ?? 0, 1, locale)}/km²`}
-                onOpen={() => setPreviewSection("peta")}
-              >
-                <SpatialRadiusScatterChart
-                  radiusKm={report.radiusKm}
-                  points={spatialPoints}
-                  osmCount={osmCount}
-                  manualCount={manualCount}
-                  demandCount={scores.demandPoints.length}
-                />
-              </ChartCardButton>
-            </div>
-          </div>
-        </div>
-
-        {/* RIGHT ZONE (Donut + Sensitivity) */}
-        <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:col-span-5 xl:grid-cols-1">
-          {/* R-Top: Market Composition Donut */}
-          <div className="min-w-0">
-            <ChartCardButton
-              title={tx(locale, "Distribusi Porsi Pasar POI", "POI Market Share Distribution")}
-              subtitle={tx(
-                locale,
-                `${scores.totalBusinesses} usaha aktif di radius ${report.radiusKm} km`,
-                `${scores.totalBusinesses} active businesses within ${report.radiusKm} km`,
-              )}
-              onOpen={() => setPreviewSection("komposisi")}
-            >
-              <DonutCompositionChart
-                segments={donutSegments}
-                centerValue={String(scores.totalBusinesses)}
-                centerLabel={tx(locale, "Total POI", "Total POI")}
-              />
-            </ChartCardButton>
-          </div>
-
-          <div className="min-w-0">
-            <ChartCardButton
-              title={
-                sensitivityScenarios
-                  ? tx(locale, "Sensitivitas Omzet vs Biaya", "Revenue vs Cost Sensitivity")
-                  : tx(locale, "Permintaan vs Kompetitor", "Demand vs Competitors")
+                : { text: tx(locale, "Hitung BEP", "Calculate BEP"), tone: "neutral" }
+            }
+            onOpen={() => setPreviewSection("bep")}
+          >
+            <CumulativeBepAreaChart
+              series={cashflowSeries}
+              targetLegend={
+                extras.simulationInput
+                  ? `${tx(locale, "Target", "Target")} ${extras.simulationInput.penjualanPerHari} ${tx(locale, "unit/hr", "units/day")}`
+                  : undefined
               }
-              subtitle={
-                sensitivityScenarios
-                  ? tx(
-                      locale,
-                      "Proyeksi bulanan 3 skenario penjualan",
-                      "Monthly projection for 3 sales scenarios",
-                    )
-                  : tx(
-                      locale,
-                      "Perbandingan 3 kategori teratas (klik untuk BEP)",
-                      "Comparison of the top 3 categories (click for BEP)",
-                    )
+              pessimisticLegend={
+                extras.simulationInput
+                  ? `${tx(locale, "Pesimis", "Pessimistic")} ${Math.round(extras.simulationInput.penjualanPerHari * 0.6)} ${tx(locale, "unit/hr", "units/day")}`
+                  : undefined
               }
-              onOpen={() => setPreviewSection("sensitivitas")}
-            >
-              <SensitivityColumnsChart
-                groups={sensitivityDisplayGroups}
-                formatYTick={
-                  sensitivityScenarios
-                    ? (v) => formatCompactIdr(v, locale, { unit: "m", maxFractionDigits: 0 })
-                    : (v) => String(Math.round(v / 10))
-                }
-                seriesConfig={
-                  sensitivityScenarios
-                    ? [
-                        {
-                          key: "a",
-                          label: tx(locale, "Omzet", "Revenue"),
-                          color: DASHBOARD_SERIES_COLORS.primary,
-                        },
-                        {
-                          key: "b",
-                          label: tx(locale, "Biaya", "Costs"),
-                          color: DASHBOARD_SERIES_COLORS.tertiary,
-                        },
-                        {
-                          key: "c",
-                          label: tx(locale, "Laba Bersih", "Net Profit"),
-                          color: DASHBOARD_SERIES_COLORS.secondary,
-                        },
-                      ]
-                    : [
-                        {
-                          key: "a",
-                          label: tx(locale, "Permintaan", "Demand"),
-                          color: DASHBOARD_SERIES_COLORS.primary,
-                        },
-                        {
-                          key: "b",
-                          label: tx(locale, "Kompetitor", "Competitors"),
-                          color: DASHBOARD_SERIES_COLORS.tertiary,
-                        },
-                        {
-                          key: "c",
-                          label: tx(locale, "Skor", "Score"),
-                          color: DASHBOARD_SERIES_COLORS.secondary,
-                        },
-                      ]
-                }
-              />
-            </ChartCardButton>
-          </div>
-        </div>
-      </div>
+            />
+          </ChartCardButton>
+        }
+        map={
+          <ChartCardButton
+            title={tx(
+              locale,
+              `Peta Kompetitor Radius ${report.radiusKm} km`,
+              `Competitor Map ${report.radiusKm} km Radius`,
+            )}
+            subtitle={`${targetCompetitors.length} ${CATEGORY_META[targetCategory].shortLabel} · ${formatNumber(targetCategoryData?.densityPerKm2 ?? 0, 1, locale)}/km²`}
+            onOpen={() => setPreviewSection("peta")}
+          >
+            <SpatialRadiusScatterChart
+              radiusKm={report.radiusKm}
+              points={spatialPoints}
+              osmCount={osmCount}
+              manualCount={manualCount}
+              demandCount={scores.demandPoints.length}
+            />
+          </ChartCardButton>
+        }
+        composition={
+          <ChartCardButton
+            title={tx(locale, "Distribusi Porsi Pasar POI", "POI Market Share Distribution")}
+            subtitle={tx(
+              locale,
+              `${scores.totalBusinesses} usaha aktif di radius ${report.radiusKm} km`,
+              `${scores.totalBusinesses} active businesses within ${report.radiusKm} km`,
+            )}
+            onOpen={() => setPreviewSection("komposisi")}
+          >
+            <DonutCompositionChart
+              segments={donutSegments}
+              centerValue={String(scores.totalBusinesses)}
+              centerLabel={tx(locale, "Total POI", "Total POI")}
+            />
+          </ChartCardButton>
+        }
+        comparison={
+          <ChartCardButton
+            title={
+              sensitivityScenarios
+                ? tx(locale, "Sensitivitas Omzet vs Biaya", "Revenue vs Cost Sensitivity")
+                : tx(locale, "Permintaan vs Kompetitor", "Demand vs Competitors")
+            }
+            subtitle={
+              sensitivityScenarios
+                ? tx(
+                    locale,
+                    "Proyeksi bulanan 3 skenario penjualan",
+                    "Monthly projection for 3 sales scenarios",
+                  )
+                : tx(
+                    locale,
+                    "Perbandingan 3 kategori teratas (klik untuk BEP)",
+                    "Comparison of the top 3 categories (click for BEP)",
+                  )
+            }
+            onOpen={() => setPreviewSection("sensitivitas")}
+          >
+            <SensitivityColumnsChart
+              groups={sensitivityDisplayGroups}
+              formatYTick={
+                sensitivityScenarios
+                  ? (v) => formatCompactIdr(v, locale, { unit: "m", maxFractionDigits: 0 })
+                  : (v) => String(Math.round(v / 10))
+              }
+              seriesConfig={
+                sensitivityScenarios
+                  ? [
+                      {
+                        key: "a",
+                        label: tx(locale, "Omzet", "Revenue"),
+                        color: DASHBOARD_SERIES_COLORS.primary,
+                      },
+                      {
+                        key: "b",
+                        label: tx(locale, "Biaya", "Costs"),
+                        color: DASHBOARD_SERIES_COLORS.tertiary,
+                      },
+                      {
+                        key: "c",
+                        label: tx(locale, "Laba Bersih", "Net Profit"),
+                        color: DASHBOARD_SERIES_COLORS.secondary,
+                      },
+                    ]
+                  : [
+                      {
+                        key: "a",
+                        label: tx(locale, "Permintaan", "Demand"),
+                        color: DASHBOARD_SERIES_COLORS.primary,
+                      },
+                      {
+                        key: "b",
+                        label: tx(locale, "Kompetitor", "Competitors"),
+                        color: DASHBOARD_SERIES_COLORS.tertiary,
+                      },
+                      {
+                        key: "c",
+                        label: tx(locale, "Skor", "Score"),
+                        color: DASHBOARD_SERIES_COLORS.secondary,
+                      },
+                    ]
+              }
+            />
+          </ChartCardButton>
+        }
+      />
 
       {/* FULL INTERACTIVE PREVIEW MODAL ON CARD CLICK */}
       <ChartPreviewModal

@@ -120,8 +120,26 @@ export function HeroLaptopZoom({ isAuthenticated }: HeroLaptopZoomProps) {
   const scrimRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
   const screenContentRef = useRef<HTMLDivElement>(null);
+  const staticPreviewRef = useRef<HTMLDivElement>(null);
   const screenRequestedRef = useRef(false);
   const [showScreen, setShowScreen] = useState(false);
+  const [showStaticPreview, setShowStaticPreview] = useState(false);
+
+  useEffect(() => {
+    const preview = staticPreviewRef.current;
+    if (!preview) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting || entry.boundingClientRect.width === 0) return;
+        setShowStaticPreview(true);
+        observer.disconnect();
+      },
+      { rootMargin: "200px 0px" },
+    );
+    observer.observe(preview);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -136,13 +154,26 @@ export function HeroLaptopZoom({ isAuthenticated }: HeroLaptopZoomProps) {
       return;
     }
 
-    const animated = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const motion = window.matchMedia(
+      "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+    );
     const parts = { stage, scene, screen, screenContent };
     let layout = layoutStage(parts);
     let frame = 0;
 
     const render = () => {
       frame = 0;
+      if (!motion.matches) {
+        copy.style.removeProperty("opacity");
+        copy.style.removeProperty("transform");
+        copy.style.removeProperty("visibility");
+        scrim.style.removeProperty("opacity");
+        scene.style.transform = "none";
+        depthBlur.style.opacity = "0";
+        screen.style.opacity = "0";
+        return;
+      }
+
       const travel = track.offsetHeight - stage.offsetHeight;
       const progress =
         travel > 0 ? clamp01((layout.stickyTop - track.getBoundingClientRect().top) / travel) : 0;
@@ -173,22 +204,24 @@ export function HeroLaptopZoom({ isAuthenticated }: HeroLaptopZoomProps) {
     };
 
     const schedule = () => {
-      if (frame === 0) frame = requestAnimationFrame(render);
+      if (motion.matches && frame === 0) frame = requestAnimationFrame(render);
     };
 
     const relayout = () => {
       layout = layoutStage(parts);
-      if (animated) render();
+      render();
     };
 
     const resizeObserver = new ResizeObserver(relayout);
     resizeObserver.observe(stage);
-    if (animated) window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("scroll", schedule, { passive: true });
+    motion.addEventListener("change", relayout);
     render();
 
     return () => {
       resizeObserver.disconnect();
       window.removeEventListener("scroll", schedule);
+      motion.removeEventListener("change", relayout);
       cancelAnimationFrame(frame);
     };
   }, []);
@@ -197,11 +230,11 @@ export function HeroLaptopZoom({ isAuthenticated }: HeroLaptopZoomProps) {
     <section
       ref={trackRef}
       aria-labelledby="hero-title"
-      className="relative -mt-[72px] h-[320svh] w-full motion-reduce:h-auto"
+      className="relative -mt-[72px] w-full lg:h-[320svh] motion-reduce:lg:h-auto"
     >
       <div
         ref={stageRef}
-        className="hero-stage sticky top-0 h-svh min-h-[620px] w-full overflow-hidden bg-[#1b1830] motion-reduce:relative"
+        className="hero-stage relative top-0 h-svh min-h-[620px] w-full overflow-hidden bg-[#1b1830] lg:sticky motion-reduce:lg:relative"
       >
         <div ref={sceneRef} aria-hidden="true" className="hero-scene will-change-transform">
           <Image
@@ -260,10 +293,10 @@ export function HeroLaptopZoom({ isAuthenticated }: HeroLaptopZoomProps) {
         <div
           ref={screenRef}
           aria-hidden="true"
-          className="pointer-events-none absolute origin-center overflow-hidden bg-canvas opacity-0 motion-reduce:hidden"
+          className="pointer-events-none absolute hidden origin-center overflow-hidden bg-canvas opacity-0 lg:block motion-reduce:lg:hidden"
         >
           <div ref={screenContentRef} className="absolute">
-            {showScreen ? <LaptopScreenDashboard /> : null}
+            {showScreen ? <LaptopScreenDashboard embedded /> : null}
           </div>
         </div>
 
@@ -320,6 +353,12 @@ export function HeroLaptopZoom({ isAuthenticated }: HeroLaptopZoomProps) {
             )}
           </div>
         </div>
+      </div>
+      <div
+        ref={staticPreviewRef}
+        className="min-h-64 bg-canvas px-4 py-8 sm:px-6 lg:hidden motion-reduce:lg:block"
+      >
+        {showStaticPreview ? <LaptopScreenDashboard /> : null}
       </div>
     </section>
   );

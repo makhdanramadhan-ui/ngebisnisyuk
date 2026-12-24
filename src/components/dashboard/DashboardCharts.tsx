@@ -26,7 +26,7 @@ export type ChartCardButtonProps = {
   subtitle: string;
   badge?: { text: string; tone?: BadgeTone };
   highlighted?: boolean;
-  onOpen: () => void;
+  onOpen?: () => void;
   className?: string;
   children: ReactNode;
 };
@@ -41,13 +41,15 @@ export function ChartCardButton({
   className,
   children,
 }: ChartCardButtonProps) {
+  const Card = onOpen ? "button" : "article";
+
   return (
-    <button
-      type="button"
-      onClick={onOpen}
+    <Card
+      {...(onOpen ? { type: "button" as const, onClick: onOpen } : {})}
       className={cn(
-        "group mercury-card mercury-card-hover relative flex h-full w-full min-w-0 flex-col justify-between overflow-hidden rounded-3xl p-4 text-left transition-colors sm:p-5",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
+        "mercury-card relative flex h-full w-full min-w-0 flex-col justify-between overflow-hidden rounded-3xl p-4 text-left sm:p-5",
+        onOpen &&
+          "group mercury-card-hover transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft",
         highlighted && "dashboard-peak-card",
         className,
       )}
@@ -71,17 +73,19 @@ export function ChartCardButton({
               {badge.text}
             </span>
           )}
-          <span
-            aria-hidden="true"
-            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-line/10 bg-raised text-muted transition-colors group-hover:border-accent-soft/40 group-hover:text-accent-soft"
-          >
-            <Maximize2 className="h-3 w-3" />
-          </span>
+          {onOpen && (
+            <span
+              aria-hidden="true"
+              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-line/10 bg-raised text-muted transition-colors group-hover:border-accent-soft/40 group-hover:text-accent-soft"
+            >
+              <Maximize2 className="h-3 w-3" />
+            </span>
+          )}
         </div>
       </div>
 
       <div className="mt-3 flex w-full min-w-0 flex-1 flex-col justify-between">{children}</div>
-    </button>
+    </Card>
   );
 }
 
@@ -359,10 +363,12 @@ export function CumulativeBepAreaChart({
   series,
   targetLegend,
   pessimisticLegend,
+  readOnly = false,
 }: {
   series: CumulativeCashflowSeries | null;
   targetLegend?: string;
   pessimisticLegend?: string;
+  readOnly?: boolean;
 }) {
   const { locale } = useLocale();
   if (!series) {
@@ -374,11 +380,17 @@ export function CumulativeBepAreaChart({
             {tx(locale, "Simulasi BEP belum dihitung", "BEP simulation not calculated")}
           </p>
           <p className="mt-1 max-w-[240px] text-[11px] leading-relaxed text-muted">
-            {tx(
-              locale,
-              "Klik kartu ini untuk mengisi modal dan target penjualan harian agar kurva 12 bulan tampil akurat.",
-              "Click this card to enter capital and daily sales target for an accurate 12-month curve.",
-            )}
+            {readOnly
+              ? tx(
+                  locale,
+                  "Kurva 12 bulan akan tampil setelah modal dan target penjualan harian diisi.",
+                  "The 12-month curve appears after entering capital and daily sales targets.",
+                )
+              : tx(
+                  locale,
+                  "Klik kartu ini untuk mengisi modal dan target penjualan harian agar kurva 12 bulan tampil akurat.",
+                  "Click this card to enter capital and daily sales target for an accurate 12-month curve.",
+                )}
           </p>
         </div>
         <div className="mt-2 flex items-center justify-between text-[11px] text-muted">
