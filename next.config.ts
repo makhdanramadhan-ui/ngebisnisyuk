@@ -8,6 +8,7 @@ const isProd = process.env.NODE_ENV === "production";
  * - script-src keeps 'unsafe-inline' because app/layout.tsx injects the theme/locale init scripts
  *   inline (no nonce: nonces force dynamic rendering, which conflicts with cacheComponents).
  *   'unsafe-eval' is only added in dev (React/Next dev tooling).
+ * - 'wasm-unsafe-eval' lets @react-pdf/renderer compile its layout engine; it does not allow JS eval.
  * - Tiles: Leaflet loads https://{s}.tile.openstreetmap.org. Avatars come from Google accounts.
  * - Supabase is listed for any browser-side auth/realtime call.
  *
@@ -18,7 +19,7 @@ const enforceCsp = process.env.CSP_ENFORCE === "true";
 
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"}`,
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isProd ? "" : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://*.googleusercontent.com",
   "font-src 'self' data:",
