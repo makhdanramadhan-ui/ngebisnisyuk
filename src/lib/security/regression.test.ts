@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { safeNextPath } from "@/lib/auth/server";
-import { isSafeHttpUrl, isShopUrl } from "@/lib/online/types";
+import { isSafeHttpUrl, isShopUrl } from "@/lib/online/urls";
 import { isWithinIndonesia } from "@/lib/scoring";
 
 describe("security regression", () => {

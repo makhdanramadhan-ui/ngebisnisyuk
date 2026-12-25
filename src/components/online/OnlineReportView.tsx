@@ -12,27 +12,32 @@ import {
   Trash2,
   TrendingUp,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useMemo, useState, type FormEvent } from "react";
 import { OnlinePdfDownloadButton } from "@/components/online/OnlinePdfDownloadButton";
 import { AiAdviceCards } from "@/components/report/AiAdviceCards";
+import { RenderWhenVisible } from "@/components/ui/RenderWhenVisible";
 import { tx, useLocale } from "@/lib/client/locale";
 import { refreshOnlineCompetitorsAnalysis } from "@/lib/online/refreshCompetitors";
 import { CompetitorForm, CompetitorLinks } from "./CompetitorShop";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import type { AiAdvice } from "@/lib/ai/advisor";
 import { cn, formatNumber, formatRupiah } from "@/lib/client/format";
 import { getOnlineExtras, updateOnlineExtras } from "@/lib/client/onlineStorage";
 import { useHydrated } from "@/lib/client/useHydrated";
 import type { OnlineAnalysisResult, OnlineBepResult, OnlineCompetitor } from "@/lib/online/types";
+
+const OnlineReportPriceChart = dynamic(
+  () => import("./OnlineReportPriceChart").then((mod) => mod.OnlineReportPriceChart),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        className="h-[280px] w-full animate-pulse rounded-2xl bg-raised/50"
+        aria-hidden="true"
+      />
+    ),
+  },
+);
 
 type OnlineTab = "pasar" | "bep" | "advisor" | "izin";
 
@@ -546,50 +551,10 @@ function HydratedOnlineReportView({
               )}
             </p>
 
-            <div className="mt-4 h-[280px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={priceChartData}
-                  layout="vertical"
-                  margin={{ top: 4, right: 20, left: 10, bottom: 4 }}
-                >
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    stroke="color-mix(in oklab, var(--line) 12%, transparent)"
-                    horizontal={false}
-                  />
-                  <XAxis
-                    type="number"
-                    tick={{ fill: "var(--muted)", fontSize: 11 }}
-                    tickFormatter={(v) => `${Math.round(Number(v) / 1000)}${tx(locale, "rb", "k")}`}
-                  />
-                  <YAxis
-                    type="category"
-                    dataKey="name"
-                    width={130}
-                    tick={{ fill: "var(--body)", fontSize: 11 }}
-                  />
-                  <Tooltip
-                    cursor={{ fill: "color-mix(in oklab, var(--line) 6%, transparent)" }}
-                    contentStyle={{
-                      backgroundColor: "var(--surface)",
-                      color: "var(--strong)",
-                      borderRadius: 12,
-                      border: "1px solid color-mix(in oklab, var(--line) 14%, transparent)",
-                      fontSize: 12,
-                    }}
-                    formatter={(value) => [
-                      formatRupiah(Number(value)),
-                      tx(locale, "Harga", "Price"),
-                    ]}
-                  />
-                  <Bar dataKey="price" radius={[0, 6, 6, 0]} barSize={18}>
-                    {priceChartData.map((entry, idx) => (
-                      <Cell key={idx} fill={entry.isUser ? "var(--chart-1)" : "var(--chart-4)"} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
+            <div className="mt-4">
+              <RenderWhenVisible minHeight={280}>
+                <OnlineReportPriceChart data={priceChartData} />
+              </RenderWhenVisible>
             </div>
           </div>
 

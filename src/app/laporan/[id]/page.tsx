@@ -4,13 +4,17 @@ import { AuthGuard } from "@/components/auth/AuthGuard";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { ReportDashboardClient } from "@/components/report/ReportDashboardClient";
+import { ReportPreloader } from "@/components/report/ReportPreloader";
 
 async function ReportContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   return (
-    <AuthGuard>
-      <ReportDashboardClient reportId={id} />
-    </AuthGuard>
+    <>
+      <ReportPreloader reportId={id} />
+      <AuthGuard>
+        <ReportDashboardClient reportId={id} />
+      </AuthGuard>
+    </>
   );
 }
 

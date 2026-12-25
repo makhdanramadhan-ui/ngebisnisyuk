@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { isSafeHttpUrl, isShopUrl, OnlineCompetitorSchema, type OnlineCompetitor } from "./types";
+import { OnlineCompetitorSchema, type OnlineCompetitor } from "./types";
+import { isSafeHttpUrl, isShopUrl } from "./urls";
 
 export type TrendSeriesPoint = {
   date: string;

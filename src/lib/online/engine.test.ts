@@ -7,12 +7,8 @@ import {
   resolveOnlineNiche,
   scoreOnlineBusiness,
 } from "./engine";
-import {
-  classifyCompetitorUrl,
-  isSafeHttpUrl,
-  isShopUrl,
-  type OnlineNicheBenchmark,
-} from "./types";
+import type { OnlineNicheBenchmark } from "./types";
+import { classifyCompetitorUrl, isSafeHttpUrl, isShopUrl } from "./urls";
 
 describe("online business deterministic engine", () => {
   it("computes deterministic online score and marketplace fee deductions", () => {

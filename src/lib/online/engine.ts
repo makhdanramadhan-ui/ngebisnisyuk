@@ -2,8 +2,6 @@ import { randomUUID } from "node:crypto";
 import { closeSync, fstatSync, openSync, readFileSync } from "node:fs";
 import path from "node:path";
 import {
-  isSafeHttpUrl,
-  isShopUrl,
   OnlineAnalyzeInputSchema,
   OnlineBepInputSchema,
   type OnlineAnalysisResult,
@@ -20,6 +18,7 @@ import {
   type OnlineSourceQuality,
   type PricePosition,
 } from "./types";
+import { isSafeHttpUrl, isShopUrl } from "./urls";
 
 let cachedBenchmarks: OnlineBenchmarksFile | null = null;
 let cachedBenchmarksSignature: string | null = null;

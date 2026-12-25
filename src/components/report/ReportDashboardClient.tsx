@@ -18,9 +18,10 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { AiAdvice } from "@/lib/ai/advisor";
-import { ApiClientError, fetchReport, type ManualCompetitorItem } from "@/lib/client/api";
+import { ApiClientError, type ManualCompetitorItem } from "@/lib/client/api";
 import { CATEGORY_META } from "@/lib/client/constants";
 import { PillTabs } from "@/components/ui/PillTabs";
+import { RenderWhenVisible } from "@/components/ui/RenderWhenVisible";
 import { tx, useLocale } from "@/lib/client/locale";
 import {
   cn,
@@ -37,14 +38,10 @@ import {
   subscribeStorage,
   updateReportExtras,
 } from "@/lib/client/storage";
+import { loadReport } from "@/lib/client/reportPreload";
 import type { BreakEvenInput, BreakEvenResult } from "@/lib/finance/breakEven";
 import type { ScoringResult } from "@/lib/scoring/types";
-import { AiAdvisorPanel } from "./AiAdvisorPanel";
-import { BreakEvenSimulator } from "./BreakEvenSimulator";
 import type { SelectedCompetitor } from "./CompetitorMap";
-import { ManualCompetitorPanel } from "./ManualCompetitorPanel";
-import { PermitChecklist } from "./PermitChecklist";
-import { ScoreChartsAndRanking } from "./ScoreChartsAndRanking";
 
 const CompetitorMap = dynamic(
   () => import("@/components/report/CompetitorMap").then((mod) => mod.CompetitorMap),
@@ -56,6 +53,39 @@ const CompetitorMap = dynamic(
       </div>
     ),
   },
+);
+
+function TabPanelLoading() {
+  return (
+    <div className="flex min-h-[320px] items-center justify-center" aria-busy="true">
+      <Loader2 className="h-6 w-6 animate-spin text-accent-soft" aria-hidden="true" />
+    </div>
+  );
+}
+
+const ManualCompetitorPanel = dynamic(
+  () => import("./ManualCompetitorPanel").then((mod) => mod.ManualCompetitorPanel),
+  { ssr: false },
+);
+
+const ScoreChartsAndRanking = dynamic(
+  () => import("./ScoreChartsAndRanking").then((mod) => mod.ScoreChartsAndRanking),
+  { ssr: false, loading: () => <TabPanelLoading /> },
+);
+
+const BreakEvenSimulator = dynamic(
+  () => import("./BreakEvenSimulator").then((mod) => mod.BreakEvenSimulator),
+  { ssr: false, loading: () => <TabPanelLoading /> },
+);
+
+const AiAdvisorPanel = dynamic(
+  () => import("./AiAdvisorPanel").then((mod) => mod.AiAdvisorPanel),
+  { ssr: false, loading: () => <TabPanelLoading /> },
+);
+
+const PermitChecklist = dynamic(
+  () => import("./PermitChecklist").then((mod) => mod.PermitChecklist),
+  { ssr: false },
 );
 
 const CompetitorSpotlight3D = dynamic(
@@ -79,7 +109,7 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
   const queryClient = useQueryClient();
   const { data, isLoading, error } = useQuery({
     queryKey: ["report", reportId],
-    queryFn: () => fetchReport(reportId),
+    queryFn: () => loadReport(reportId),
   });
 
   const [scoresOverride, setScoresOverride] = useState<ScoringResult | null>(null);
@@ -559,17 +589,19 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
             </div>
 
             {/* Interactive Leaflet Map */}
-            <CompetitorMap
-              center={{ lat: report.lat, lng: report.lng }}
-              radiusKm={report.radiusKm}
-              competitors={targetCompetitors}
-              demandPoints={scores.demandPoints}
-              showDemandPoints={showDemandPoints}
-              pickMode={pickMode}
-              pickedCoords={pickedCoords}
-              onMapPick={(nextLat, nextLng) => setPickedCoords({ lat: nextLat, lng: nextLng })}
-              onSelectCompetitor={(comp) => setSelectedCompetitor(comp)}
-            />
+            <RenderWhenVisible minHeight={380}>
+              <CompetitorMap
+                center={{ lat: report.lat, lng: report.lng }}
+                radiusKm={report.radiusKm}
+                competitors={targetCompetitors}
+                demandPoints={scores.demandPoints}
+                showDemandPoints={showDemandPoints}
+                pickMode={pickMode}
+                pickedCoords={pickedCoords}
+                onMapPick={(nextLat, nextLng) => setPickedCoords({ lat: nextLat, lng: nextLng })}
+                onSelectCompetitor={(comp) => setSelectedCompetitor(comp)}
+              />
+            </RenderWhenVisible>
 
             {/* 3D Competitor Spotlight Card on Marker Click */}
             {selectedCompetitor && (
@@ -581,16 +613,18 @@ export function ReportDashboardClient({ reportId }: { reportId: string }) {
             )}
 
             {/* Manual Competitor Form & List */}
-            <ManualCompetitorPanel
-              reportId={report.id}
-              defaultCategory={targetCategory}
-              center={{ lat: report.lat, lng: report.lng }}
-              manualCompetitors={manualCompetitors}
-              pickMode={pickMode}
-              pickedCoords={pickedCoords}
-              onTogglePickMode={setPickMode}
-              onUpdated={handleManualCompetitorsUpdated}
-            />
+            <RenderWhenVisible minHeight={110}>
+              <ManualCompetitorPanel
+                reportId={report.id}
+                defaultCategory={targetCategory}
+                center={{ lat: report.lat, lng: report.lng }}
+                manualCompetitors={manualCompetitors}
+                pickMode={pickMode}
+                pickedCoords={pickedCoords}
+                onTogglePickMode={setPickMode}
+                onUpdated={handleManualCompetitorsUpdated}
+              />
+            </RenderWhenVisible>
           </div>
         )}
 

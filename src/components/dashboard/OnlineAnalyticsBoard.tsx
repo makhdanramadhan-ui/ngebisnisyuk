@@ -5,8 +5,9 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { OnlinePdfDownloadButton } from "@/components/online/OnlinePdfDownloadButton";
 import { patchOnlinePlan } from "@/lib/client/api";
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { ScenarioAndPricingSummary } from "@/components/finance/ScenarioAndPricingSummary";
+import { RenderWhenVisible } from "@/components/ui/RenderWhenVisible";
 import { cn, formatCompactIdr, formatNumber, formatRupiah } from "@/lib/client/format";
 import { tx, useLocale } from "@/lib/client/locale";
 import { refreshOnlineCompetitorsAnalysis } from "@/lib/online/refreshCompetitors";
@@ -75,52 +76,6 @@ const CompetitorLinks = dynamic(
   () => import("@/components/online/CompetitorShop").then((mod) => mod.CompetitorLinks),
   { ssr: false },
 );
-
-function DeferredChart({
-  minHeight,
-  children,
-}: {
-  minHeight: number;
-  children: ReactNode;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    if (visible) return;
-    const node = ref.current;
-    if (!node) return;
-    if (typeof IntersectionObserver === "undefined") {
-      const frame = requestAnimationFrame(() => setVisible(true));
-      return () => cancelAnimationFrame(frame);
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "64px 0px" },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [visible]);
-
-  return (
-    <div ref={ref} className="flex w-full min-w-0 flex-1 flex-col" style={{ minHeight }}>
-      {visible ? (
-        children
-      ) : (
-        <div
-          className="w-full flex-1 animate-pulse rounded-2xl bg-raised/50"
-          style={{ minHeight }}
-          aria-hidden="true"
-        />
-      )}
-    </div>
-  );
-}
 
 export function OnlineAnalyticsBoard({
   analysis,
@@ -590,7 +545,7 @@ function HydratedOnlineAnalyticsBoard({
                 highlighted
                 onOpen={() => setPreviewSection("skor")}
               >
-                <DeferredChart minHeight={277}>
+                <RenderWhenVisible minHeight={277}>
                   <RadialScoreGaugeChart
                     score={effectiveScore}
                     statusLabel={
@@ -608,7 +563,7 @@ function HydratedOnlineAnalyticsBoard({
                       { label: tx(locale, "Tren", "Trend"), value: safeTrendScore },
                     ]}
                   />
-                </DeferredChart>
+                </RenderWhenVisible>
               </ChartCardButton>
             </div>
 
@@ -631,7 +586,7 @@ function HydratedOnlineAnalyticsBoard({
                 }}
                 onOpen={() => setPreviewSection("peringkat")}
               >
-                <DeferredChart minHeight={hasMarketSample ? 217 : 150}>
+                <RenderWhenVisible minHeight={hasMarketSample ? 217 : 150}>
                   {hasMarketSample ? (
                     <HorizontalRankingChart
                       items={rankBarItems}
@@ -649,7 +604,7 @@ function HydratedOnlineAnalyticsBoard({
                       )}
                     </div>
                   )}
-                </DeferredChart>
+                </RenderWhenVisible>
               </ChartCardButton>
             </div>
           </div>
@@ -681,7 +636,7 @@ function HydratedOnlineAnalyticsBoard({
                 }
                 onOpen={() => setPreviewSection("bep")}
               >
-                <DeferredChart minHeight={223}>
+                <RenderWhenVisible minHeight={223}>
                   <CumulativeBepAreaChart
                     series={cashflowSeries}
                     targetLegend={
@@ -695,7 +650,7 @@ function HydratedOnlineAnalyticsBoard({
                         : undefined
                     }
                   />
-                </DeferredChart>
+                </RenderWhenVisible>
               </ChartCardButton>
             </div>
 
@@ -714,7 +669,7 @@ function HydratedOnlineAnalyticsBoard({
                 }
                 onOpen={() => setPreviewSection("histogram")}
               >
-                <DeferredChart minHeight={hasMarketSample ? 246 : 150}>
+                <RenderWhenVisible minHeight={hasMarketSample ? 246 : 150}>
                   {hasMarketSample ? (
                     <PriceHistogramChart
                       buckets={histogramBuckets}
@@ -731,7 +686,7 @@ function HydratedOnlineAnalyticsBoard({
                       )}
                     </div>
                   )}
-                </DeferredChart>
+                </RenderWhenVisible>
               </ChartCardButton>
             </div>
           </div>
@@ -749,13 +704,13 @@ function HydratedOnlineAnalyticsBoard({
               )}
               onOpen={() => setPreviewSection("struktur")}
             >
-              <DeferredChart minHeight={203}>
+              <RenderWhenVisible minHeight={203}>
                 <DonutCompositionChart
                   segments={unitDonutSegments}
                   centerValue={`${current.netMarginPct}%`}
                   centerLabel="Net Margin"
                 />
-              </DeferredChart>
+              </RenderWhenVisible>
             </ChartCardButton>
           </div>
 
@@ -783,7 +738,7 @@ function HydratedOnlineAnalyticsBoard({
               }
               onOpen={() => setPreviewSection("sensitivitas")}
             >
-              <DeferredChart minHeight={235}>
+              <RenderWhenVisible minHeight={235}>
                 <SensitivityColumnsChart
                   groups={sensitivityDisplayGroups}
                   formatYTick={
@@ -813,7 +768,7 @@ function HydratedOnlineAnalyticsBoard({
                     },
                   ]}
                 />
-              </DeferredChart>
+              </RenderWhenVisible>
             </ChartCardButton>
           </div>
         </div>

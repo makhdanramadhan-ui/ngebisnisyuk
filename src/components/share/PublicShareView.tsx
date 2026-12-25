@@ -4,7 +4,7 @@ import { AiAdviceCards } from "@/components/report/AiAdviceCards";
 import { CATEGORY_META } from "@/lib/client/constants";
 import { formatNumber, formatRupiah } from "@/lib/client/format";
 import { tx, useLocale } from "@/lib/client/locale";
-import { isSafeHttpUrl } from "@/lib/online/types";
+import { isSafeHttpUrl } from "@/lib/online/urls";
 import type { PublicShareRecord } from "@/lib/supabase/shares";
 
 export function PublicShareView({ share }: { share: PublicShareRecord }) {

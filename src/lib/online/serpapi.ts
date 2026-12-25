@@ -1,9 +1,5 @@
-import {
-  classifyCompetitorUrl,
-  isSafeHttpUrl,
-  type OnlineCompetitor,
-  type OnlinePlatform,
-} from "./types";
+import type { OnlineCompetitor, OnlinePlatform } from "./types";
+import { classifyCompetitorUrl, isSafeHttpUrl } from "./urls";
 
 type SerpShoppingItem = {
   position?: number;
