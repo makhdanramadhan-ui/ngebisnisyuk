@@ -1,21 +1,11 @@
 "use client";
 
 import { AlertTriangle, Calculator, ExternalLink, Loader2, Trash2, TrendingUp } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { CompetitorForm, CompetitorLinks } from "@/components/online/CompetitorShop";
 import { OnlinePdfDownloadButton } from "@/components/online/OnlinePdfDownloadButton";
 import { patchOnlinePlan } from "@/lib/client/api";
-import { useMemo, useState, type FormEvent } from "react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ScenarioAndPricingSummary } from "@/components/finance/ScenarioAndPricingSummary";
 import { cn, formatCompactIdr, formatNumber, formatRupiah } from "@/lib/client/format";
 import { tx, useLocale } from "@/lib/client/locale";
@@ -62,6 +52,75 @@ function translateOnlineScoreLabel(label: string | null | undefined, locale: "id
 }
 
 const BAR_COLORS = DASHBOARD_CHART_COLORS;
+
+const OnlinePriceComparisonChart = dynamic(
+  () => import("./OnlinePriceComparisonChart").then((mod) => mod.OnlinePriceComparisonChart),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        className="mt-4 h-[290px] w-full animate-pulse rounded-2xl bg-raised/70"
+        aria-hidden="true"
+      />
+    ),
+  },
+);
+
+const CompetitorForm = dynamic(
+  () => import("@/components/online/CompetitorShop").then((mod) => mod.CompetitorForm),
+  { ssr: false },
+);
+
+const CompetitorLinks = dynamic(
+  () => import("@/components/online/CompetitorShop").then((mod) => mod.CompetitorLinks),
+  { ssr: false },
+);
+
+function DeferredChart({
+  minHeight,
+  children,
+}: {
+  minHeight: number;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (visible) return;
+    const node = ref.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === "undefined") {
+      const frame = requestAnimationFrame(() => setVisible(true));
+      return () => cancelAnimationFrame(frame);
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "64px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [visible]);
+
+  return (
+    <div ref={ref} className="flex w-full min-w-0 flex-1 flex-col" style={{ minHeight }}>
+      {visible ? (
+        children
+      ) : (
+        <div
+          className="w-full flex-1 animate-pulse rounded-2xl bg-raised/50"
+          style={{ minHeight }}
+          aria-hidden="true"
+        />
+      )}
+    </div>
+  );
+}
 
 export function OnlineAnalyticsBoard({
   analysis,
@@ -489,6 +548,7 @@ function HydratedOnlineAnalyticsBoard({
 
           <Link
             href={`/laporan/online/${storageId}`}
+            prefetch={false}
             className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium"
           >
             <span>{tx(locale, "Laporan Penuh", "Full Report")}</span>
@@ -530,23 +590,25 @@ function HydratedOnlineAnalyticsBoard({
                 highlighted
                 onOpen={() => setPreviewSection("skor")}
               >
-                <RadialScoreGaugeChart
-                  score={effectiveScore}
-                  statusLabel={
-                    hasMarketSample
-                      ? scoreBadgeText
-                      : tx(locale, "Belum cukup sampel", "Insufficient samples")
-                  }
-                  miniTitle={tx(locale, "Skor Pilar Utama", "Core Pillar Scores")}
-                  miniBars={[
-                    { label: "Margin", value: safeMarginScore, highlight: true },
-                    {
-                      label: tx(locale, "Harga", "Price"),
-                      value: hasMarketSample ? safePriceScore : null,
-                    },
-                    { label: tx(locale, "Tren", "Trend"), value: safeTrendScore },
-                  ]}
-                />
+                <DeferredChart minHeight={277}>
+                  <RadialScoreGaugeChart
+                    score={effectiveScore}
+                    statusLabel={
+                      hasMarketSample
+                        ? scoreBadgeText
+                        : tx(locale, "Belum cukup sampel", "Insufficient samples")
+                    }
+                    miniTitle={tx(locale, "Skor Pilar Utama", "Core Pillar Scores")}
+                    miniBars={[
+                      { label: "Margin", value: safeMarginScore, highlight: true },
+                      {
+                        label: tx(locale, "Harga", "Price"),
+                        value: hasMarketSample ? safePriceScore : null,
+                      },
+                      { label: tx(locale, "Tren", "Trend"), value: safeTrendScore },
+                    ]}
+                  />
+                </DeferredChart>
               </ChartCardButton>
             </div>
 
@@ -569,23 +631,25 @@ function HydratedOnlineAnalyticsBoard({
                 }}
                 onOpen={() => setPreviewSection("peringkat")}
               >
-                {hasMarketSample ? (
-                  <HorizontalRankingChart
-                    items={rankBarItems}
-                    ticks={[0, Math.round(maxBarPrice * 0.5), maxBarPrice]}
-                    formatValue={(val) =>
-                      formatCompactIdr(val, locale, { unit: "k", maxFractionDigits: 0 })
-                    }
-                  />
-                ) : (
-                  <div className="flex h-[150px] items-center justify-center rounded-2xl border border-dashed border-line/15 px-4 text-center text-xs text-muted">
-                    {tx(
-                      locale,
-                      "Belum ada sampel kompetitor untuk dibandingkan.",
-                      "No competitor samples yet to compare.",
-                    )}
-                  </div>
-                )}
+                <DeferredChart minHeight={hasMarketSample ? 217 : 150}>
+                  {hasMarketSample ? (
+                    <HorizontalRankingChart
+                      items={rankBarItems}
+                      ticks={[0, Math.round(maxBarPrice * 0.5), maxBarPrice]}
+                      formatValue={(val) =>
+                        formatCompactIdr(val, locale, { unit: "k", maxFractionDigits: 0 })
+                      }
+                    />
+                  ) : (
+                    <div className="flex h-[150px] items-center justify-center rounded-2xl border border-dashed border-line/15 px-4 text-center text-xs text-muted">
+                      {tx(
+                        locale,
+                        "Belum ada sampel kompetitor untuk dibandingkan.",
+                        "No competitor samples yet to compare.",
+                      )}
+                    </div>
+                  )}
+                </DeferredChart>
               </ChartCardButton>
             </div>
           </div>
@@ -617,19 +681,21 @@ function HydratedOnlineAnalyticsBoard({
                 }
                 onOpen={() => setPreviewSection("bep")}
               >
-                <CumulativeBepAreaChart
-                  series={cashflowSeries}
-                  targetLegend={
-                    bepInputSaved
-                      ? `${tx(locale, "Target", "Target")} ${bepInputSaved.penjualanPerHari} ${tx(locale, "pcs/hr", "pcs/day")}`
-                      : undefined
-                  }
-                  pessimisticLegend={
-                    bepInputSaved
-                      ? `${tx(locale, "Pesimis", "Pessimistic")} ${Math.round(bepInputSaved.penjualanPerHari * 0.6)} ${tx(locale, "pcs/hr", "pcs/day")}`
-                      : undefined
-                  }
-                />
+                <DeferredChart minHeight={223}>
+                  <CumulativeBepAreaChart
+                    series={cashflowSeries}
+                    targetLegend={
+                      bepInputSaved
+                        ? `${tx(locale, "Target", "Target")} ${bepInputSaved.penjualanPerHari} ${tx(locale, "pcs/hr", "pcs/day")}`
+                        : undefined
+                    }
+                    pessimisticLegend={
+                      bepInputSaved
+                        ? `${tx(locale, "Pesimis", "Pessimistic")} ${Math.round(bepInputSaved.penjualanPerHari * 0.6)} ${tx(locale, "pcs/hr", "pcs/day")}`
+                        : undefined
+                    }
+                  />
+                </DeferredChart>
               </ChartCardButton>
             </div>
 
@@ -648,22 +714,24 @@ function HydratedOnlineAnalyticsBoard({
                 }
                 onOpen={() => setPreviewSection("histogram")}
               >
-                {hasMarketSample ? (
-                  <PriceHistogramChart
-                    buckets={histogramBuckets}
-                    totalSkus={current.competitors.length}
-                    plannedLabel={`${tx(locale, "Anda", "You")} ${formatCompactIdr(current.plannedPrice, locale, { unit: "k", maxFractionDigits: 0 })}`}
-                    medianLabel={`Med ${formatCompactIdr(current.priceStats.median, locale, { unit: "k", maxFractionDigits: 0 })}`}
-                  />
-                ) : (
-                  <div className="flex h-[150px] items-center justify-center rounded-2xl border border-dashed border-line/15 px-4 text-center text-xs text-muted">
-                    {tx(
-                      locale,
-                      "Belum ada sampel kompetitor. Klik kartu ini untuk menambah produk pembanding.",
-                      "No competitor samples yet. Click this card to add comparable products.",
-                    )}
-                  </div>
-                )}
+                <DeferredChart minHeight={hasMarketSample ? 246 : 150}>
+                  {hasMarketSample ? (
+                    <PriceHistogramChart
+                      buckets={histogramBuckets}
+                      totalSkus={current.competitors.length}
+                      plannedLabel={`${tx(locale, "Anda", "You")} ${formatCompactIdr(current.plannedPrice, locale, { unit: "k", maxFractionDigits: 0 })}`}
+                      medianLabel={`Med ${formatCompactIdr(current.priceStats.median, locale, { unit: "k", maxFractionDigits: 0 })}`}
+                    />
+                  ) : (
+                    <div className="flex h-[150px] items-center justify-center rounded-2xl border border-dashed border-line/15 px-4 text-center text-xs text-muted">
+                      {tx(
+                        locale,
+                        "Belum ada sampel kompetitor. Klik kartu ini untuk menambah produk pembanding.",
+                        "No competitor samples yet. Click this card to add comparable products.",
+                      )}
+                    </div>
+                  )}
+                </DeferredChart>
               </ChartCardButton>
             </div>
           </div>
@@ -681,11 +749,13 @@ function HydratedOnlineAnalyticsBoard({
               )}
               onOpen={() => setPreviewSection("struktur")}
             >
-              <DonutCompositionChart
-                segments={unitDonutSegments}
-                centerValue={`${current.netMarginPct}%`}
-                centerLabel="Net Margin"
-              />
+              <DeferredChart minHeight={203}>
+                <DonutCompositionChart
+                  segments={unitDonutSegments}
+                  centerValue={`${current.netMarginPct}%`}
+                  centerLabel="Net Margin"
+                />
+              </DeferredChart>
             </ChartCardButton>
           </div>
 
@@ -713,50 +783,53 @@ function HydratedOnlineAnalyticsBoard({
               }
               onOpen={() => setPreviewSection("sensitivitas")}
             >
-              <SensitivityColumnsChart
-                groups={sensitivityDisplayGroups}
-                formatYTick={
-                  sensitivityScenarios
-                    ? (v) => formatCompactIdr(v, locale, { unit: "m", maxFractionDigits: 0 })
-                    : (v) => formatCompactIdr(v, locale, { unit: "k", maxFractionDigits: 0 })
-                }
-                seriesConfig={[
-                  {
-                    key: "a",
-                    label: sensitivityScenarios
-                      ? tx(locale, "Omzet", "Revenue")
-                      : tx(locale, "Harga Jual", "Selling Price"),
-                    color: DASHBOARD_SERIES_COLORS.primary,
-                  },
-                  {
-                    key: "b",
-                    label: sensitivityScenarios
-                      ? tx(locale, "Biaya", "Costs")
-                      : tx(locale, "Total Biaya", "Total Cost"),
-                    color: DASHBOARD_SERIES_COLORS.tertiary,
-                  },
-                  {
-                    key: "c",
-                    label: tx(locale, "Laba Bersih", "Net Profit"),
-                    color: DASHBOARD_SERIES_COLORS.secondary,
-                  },
-                ]}
-              />
+              <DeferredChart minHeight={235}>
+                <SensitivityColumnsChart
+                  groups={sensitivityDisplayGroups}
+                  formatYTick={
+                    sensitivityScenarios
+                      ? (v) => formatCompactIdr(v, locale, { unit: "m", maxFractionDigits: 0 })
+                      : (v) => formatCompactIdr(v, locale, { unit: "k", maxFractionDigits: 0 })
+                  }
+                  seriesConfig={[
+                    {
+                      key: "a",
+                      label: sensitivityScenarios
+                        ? tx(locale, "Omzet", "Revenue")
+                        : tx(locale, "Harga Jual", "Selling Price"),
+                      color: DASHBOARD_SERIES_COLORS.primary,
+                    },
+                    {
+                      key: "b",
+                      label: sensitivityScenarios
+                        ? tx(locale, "Biaya", "Costs")
+                        : tx(locale, "Total Biaya", "Total Cost"),
+                      color: DASHBOARD_SERIES_COLORS.tertiary,
+                    },
+                    {
+                      key: "c",
+                      label: tx(locale, "Laba Bersih", "Net Profit"),
+                      color: DASHBOARD_SERIES_COLORS.secondary,
+                    },
+                  ]}
+                />
+              </DeferredChart>
             </ChartCardButton>
           </div>
         </div>
       </div>
 
       {/* FULL INTERACTIVE PREVIEW MODAL */}
-      <ChartPreviewModal
-        open={previewSection !== null}
-        title={previewSection ? modalMetaMap[previewSection].title : ""}
-        subtitle={previewSection ? modalMetaMap[previewSection].subtitle : ""}
-        tabs={modalTabs}
-        activeTab={previewSection ?? "skor"}
-        onSelectTab={(tab) => setPreviewSection(tab as OnlinePreviewSection)}
-        onClose={() => setPreviewSection(null)}
-      >
+      {previewSection && (
+        <ChartPreviewModal
+          open
+          title={modalMetaMap[previewSection].title}
+          subtitle={modalMetaMap[previewSection].subtitle}
+          tabs={modalTabs}
+          activeTab={previewSection}
+          onSelectTab={(tab) => setPreviewSection(tab as OnlinePreviewSection)}
+          onClose={() => setPreviewSection(null)}
+        >
         {(previewSection === "skor" || previewSection === "peringkat") && (
           <div className="space-y-5">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -812,53 +885,7 @@ function HydratedOnlineAnalyticsBoard({
                 )}
               </p>
 
-              <div className="mt-4 h-[290px] w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart
-                    data={fullChartData}
-                    layout="vertical"
-                    margin={{ top: 4, right: 20, left: 10, bottom: 4 }}
-                  >
-                    <CartesianGrid
-                      strokeDasharray="3 3"
-                      stroke="color-mix(in oklab, var(--line) 12%, transparent)"
-                      horizontal={false}
-                    />
-                    <XAxis
-                      type="number"
-                      tick={{ fill: "var(--muted)", fontSize: 11 }}
-                      tickFormatter={(v) =>
-                        formatCompactIdr(Number(v), locale, { unit: "k", maxFractionDigits: 0 })
-                      }
-                    />
-                    <YAxis
-                      type="category"
-                      dataKey="name"
-                      width={130}
-                      tick={{ fill: "var(--body)", fontSize: 11 }}
-                    />
-                    <Tooltip
-                      cursor={{ fill: "color-mix(in oklab, var(--line) 6%, transparent)" }}
-                      contentStyle={{
-                        backgroundColor: "var(--surface)",
-                        color: "var(--strong)",
-                        borderRadius: 12,
-                        border: "1px solid color-mix(in oklab, var(--line) 14%, transparent)",
-                        fontSize: 12,
-                      }}
-                      formatter={(value) => [
-                        formatRupiah(Number(value), locale),
-                        tx(locale, "Harga", "Price"),
-                      ]}
-                    />
-                    <Bar dataKey="price" radius={[0, 6, 6, 0]} barSize={18}>
-                      {fullChartData.map((entry, idx) => (
-                        <Cell key={idx} fill={entry.isUser ? "var(--accent)" : "var(--info)"} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
+              <OnlinePriceComparisonChart data={fullChartData} />
             </div>
           </div>
         )}
@@ -1360,7 +1387,8 @@ function HydratedOnlineAnalyticsBoard({
             </div>
           </div>
         )}
-      </ChartPreviewModal>
+        </ChartPreviewModal>
+      )}
     </div>
   );
 }

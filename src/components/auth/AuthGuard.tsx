@@ -10,9 +10,10 @@ import { tx, useLocale } from "@/lib/client/locale";
 
 type AuthGuardProps = {
   children: ReactNode;
+  loadingFallback?: ReactNode;
 };
 
-export function AuthGuard({ children }: AuthGuardProps) {
+export function AuthGuard({ children, loadingFallback }: AuthGuardProps) {
   const router = useRouter();
   const pathname = usePathname();
   const { locale } = useLocale();
@@ -32,7 +33,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
   }, [data, pathname, router]);
 
   if (isLoading) {
-    return (
+    return loadingFallback ?? (
       <main className="mx-auto flex min-h-[60vh] max-w-[1360px] flex-col items-center justify-center gap-3 px-4 text-sm text-muted">
         <Loader2 className="h-6 w-6 animate-spin text-accent-soft" aria-hidden="true" />
         <span>{tx(locale, "Memeriksa sesi login...", "Checking login session...")}</span>

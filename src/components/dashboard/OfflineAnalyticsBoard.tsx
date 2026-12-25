@@ -452,6 +452,7 @@ export function OfflineAnalyticsBoard({ reportId }: { reportId: string }) {
 
           <Link
             href={`/laporan/${reportId}`}
+            prefetch={false}
             className="mercury-btn-frosted inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium"
           >
             <span>{tx(locale, "Laporan Penuh", "Full Report")}</span>

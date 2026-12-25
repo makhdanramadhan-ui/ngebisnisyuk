@@ -2,11 +2,10 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { FolderKanban, Loader2, Sparkles, Store, Trash2 } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { AssistantWidget } from "@/components/assistant/AssistantWidget";
-import { PlanManagerDrawer } from "@/components/dashboard/PlanManagerDrawer";
 import {
   deleteUserOnlinePlan,
   fetchCurrentSession,
@@ -14,7 +13,7 @@ import {
   type UserReportSummary,
 } from "@/lib/auth/client";
 import { ApiClientError, deleteReport } from "@/lib/client/api";
-import { tx, useLocale } from "@/lib/client/locale";
+import { tx, useLocale, type Locale } from "@/lib/client/locale";
 import {
   getOnlineReportById,
   removeOnlineHistoryItem,
@@ -32,8 +31,80 @@ import {
 import { removeReportHistoryItem } from "@/lib/client/storage";
 import { useHydrated } from "@/lib/client/useHydrated";
 import type { OnlineAnalysisResult } from "@/lib/online/types";
-import { OfflineAnalyticsBoard } from "./OfflineAnalyticsBoard";
-import { OnlineAnalyticsBoard } from "./OnlineAnalyticsBoard";
+
+function DashboardBoardLoading() {
+  const { locale } = useLocale();
+  return (
+    <div
+      className="flex min-h-[860px] flex-col items-center justify-center gap-3 text-sm text-muted"
+      aria-busy="true"
+    >
+      <Loader2 className="h-6 w-6 animate-spin text-accent-soft" aria-hidden="true" />
+      <span>{tx(locale, "Memuat analitik rencana...", "Loading plan analytics...")}</span>
+    </div>
+  );
+}
+
+const OfflineAnalyticsBoard = dynamic(
+  () => import("./OfflineAnalyticsBoard").then((mod) => mod.OfflineAnalyticsBoard),
+  { ssr: false, loading: () => <DashboardBoardLoading /> },
+);
+
+const OnlineAnalyticsBoard = dynamic(
+  () => import("./OnlineAnalyticsBoard").then((mod) => mod.OnlineAnalyticsBoard),
+  { ssr: false, loading: () => <DashboardBoardLoading /> },
+);
+
+const AssistantWidget = dynamic(
+  () => import("@/components/assistant/AssistantWidget").then((mod) => mod.AssistantWidget),
+  { ssr: false, loading: () => null },
+);
+
+const PlanManagerDrawer = dynamic(
+  () => import("./PlanManagerDrawer").then((mod) => mod.PlanManagerDrawer),
+  { ssr: false, loading: () => null },
+);
+
+function DashboardGreeting({ firstName, subtitle }: { firstName: string; subtitle: string }) {
+  const { locale } = useLocale();
+  return (
+    <div className="mb-4">
+      <h1 className="text-2xl font-semibold tracking-[-0.02em] text-strong sm:text-[30px]">
+        {tx(locale, `Halo ${firstName},`, `Hello ${firstName},`)}
+      </h1>
+      <p className="mt-0.5 line-clamp-2 min-h-[3rem] text-base font-medium text-muted sm:min-h-[1.75rem] sm:text-[19px]">
+        {subtitle}
+      </p>
+    </div>
+  );
+}
+
+function defaultSubtitle(locale: Locale) {
+  return tx(
+    locale,
+    "Ringkasan analitik dan simulasi rencana bisnis Anda.",
+    "Analytics and simulation summary for your business plan.",
+  );
+}
+
+export function DashboardLoading({ firstName }: { firstName?: string }) {
+  const { locale } = useLocale();
+  return (
+    <main className="mx-auto w-full max-w-[1440px] px-4 pb-28 pt-6 sm:px-6 lg:px-8">
+      <DashboardGreeting
+        firstName={firstName ?? tx(locale, "Wirausaha", "Entrepreneur")}
+        subtitle={defaultSubtitle(locale)}
+      />
+      <div
+        className="flex min-h-[60vh] flex-col items-center justify-center gap-3 text-sm text-muted"
+        aria-busy="true"
+      >
+        <Loader2 className="h-6 w-6 animate-spin text-accent-soft" aria-hidden="true" />
+        <span>{tx(locale, "Memuat rencana Anda...", "Loading your plans...")}</span>
+      </div>
+    </main>
+  );
+}
 
 export function DashboardClient() {
   const router = useRouter();
@@ -46,7 +117,6 @@ export function DashboardClient() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [managerOpen, setManagerOpen] = useState(false);
-
   const { data: session } = useQuery({
     queryKey: ["auth", "session"],
     queryFn: fetchCurrentSession,
@@ -189,12 +259,7 @@ export function DashboardClient() {
   }
 
   if (!hydrated || (isLoading && plans.length === 0)) {
-    return (
-      <main className="mx-auto flex min-h-[60vh] max-w-[1440px] flex-col items-center justify-center gap-3 px-4 text-sm text-muted">
-        <Loader2 className="h-6 w-6 animate-spin text-accent-soft" aria-hidden="true" />
-        <span>{tx(locale, "Memuat rencana Anda...", "Loading your plans...")}</span>
-      </main>
-    );
+    return <DashboardLoading firstName={firstName} />;
   }
 
   if (!activePlan) {
@@ -237,13 +302,10 @@ export function DashboardClient() {
 
   return (
     <main className="mx-auto w-full max-w-[1440px] px-4 pb-28 pt-6 sm:px-6 lg:px-8">
-      {/* Greeting Header */}
-      <div className="mb-4">
-        <h1 className="text-2xl font-semibold tracking-[-0.02em] text-strong sm:text-[30px]">
-          {tx(locale, `Halo ${firstName},`, `Hello ${firstName},`)}
-        </h1>
-        <p className="mt-0.5 text-base font-medium text-muted sm:text-[19px]">
-          {activePlan.model === "offline"
+      <DashboardGreeting
+        firstName={firstName}
+        subtitle={
+          activePlan.model === "offline"
             ? tx(
                 locale,
                 `Ringkasan analitik rencana ${activePlan.title.toLowerCase()} Anda.`,
@@ -253,9 +315,9 @@ export function DashboardClient() {
                 locale,
                 `Ringkasan analitik rencana toko online ${activePlan.title.toLowerCase()} Anda.`,
                 `Analytics summary for your ${activePlan.title.toLowerCase()} online store plan.`,
-              )}
-        </p>
-      </div>
+              )
+        }
+      />
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold tracking-[-0.01em] text-strong sm:text-[21px]">
@@ -329,10 +391,7 @@ export function DashboardClient() {
         </div>
       )}
 
-      <AssistantWidget
-        key={activePlan.key}
-        plan={{ type: activePlan.model, id: activePlan.id }}
-      />
+      <AssistantWidget key={activePlan.key} plan={{ type: activePlan.model, id: activePlan.id }} />
 
       {planToDelete && (
         <div
@@ -409,16 +468,18 @@ export function DashboardClient() {
         </div>
       )}
 
-      <PlanManagerDrawer
-        open={managerOpen}
-        onClose={() => setManagerOpen(false)}
-        activePlanKey={activePlan?.key}
-        onRequestDelete={(plan) => {
-          setDeleteError(null);
-          setPlanToDelete(plan);
-        }}
-        isAuthenticated={session?.status === "authenticated"}
-      />
+      {managerOpen && (
+        <PlanManagerDrawer
+          open
+          onClose={() => setManagerOpen(false)}
+          activePlanKey={activePlan?.key}
+          onRequestDelete={(plan) => {
+            setDeleteError(null);
+            setPlanToDelete(plan);
+          }}
+          isAuthenticated={session?.status === "authenticated"}
+        />
+      )}
     </main>
   );
 }
