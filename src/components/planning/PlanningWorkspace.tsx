@@ -1,10 +1,10 @@
 "use client";
 
 import { ArrowLeft, LogOut } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { BrandMark } from "@/components/brand/BrandMark";
 import { LocaleToggle } from "@/components/layout/LocaleToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { logoutUser } from "@/lib/auth/client";
@@ -104,18 +104,10 @@ function PlanningTopBar({ mode }: { mode: PlanningMode }) {
 
         <Link
           href="/"
-          className="flex min-w-0 items-center gap-2.5 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft"
+          aria-label="Ngebisnisyuk!"
+          className="flex min-h-11 min-w-0 items-center gap-2.5 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-line/10">
-            <Image
-              src="/images/logo-ngebisnisyuk.png"
-              alt={tx(locale, "Logo Ngebisnisyuk!", "Ngebisnisyuk! logo")}
-              width={36}
-              height={36}
-              loading="eager"
-              className="h-full w-full object-cover"
-            />
-          </span>
+          <BrandMark />
           <span className="hidden min-w-0 flex-col leading-tight sm:flex">
             <span className="truncate text-sm font-medium text-strong">Ngebisnisyuk!</span>
             <span className="truncate text-[10px] text-muted">

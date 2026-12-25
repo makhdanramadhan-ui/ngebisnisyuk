@@ -2,10 +2,10 @@
 
 import dynamic from "next/dynamic";
 import { ArrowLeft, LayoutDashboard, Layers, LogOut, Menu, Plus, User, X } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useState, ViewTransition, type MouseEvent } from "react";
+import { BrandMark } from "@/components/brand/BrandMark";
 import { logoutUser } from "@/lib/auth/client";
 import { setAuthSession, useAuthSession } from "@/lib/client/authSession";
 import { tx, useLocale } from "@/lib/client/locale";
@@ -89,18 +89,10 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
           <Link
             prefetch={false}
             href="/"
-            className="group flex min-w-0 items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft"
+            aria-label="Ngebisnisyuk!"
+            className="flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-soft"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full shadow-sm transition-transform duration-200 group-hover:scale-105 sm:h-10 sm:w-10">
-              <Image
-                src="/images/logo-ngebisnisyuk.png"
-                alt={tx(locale, "Logo Ngebisnisyuk!", "Ngebisnisyuk! logo")}
-                width={40}
-                height={40}
-                loading="eager"
-                className="h-full w-full object-cover"
-              />
-            </span>
+            <BrandMark className="sm:size-10" />
             <div
               className={
                 variant === "dashboard" || variant === "report"
