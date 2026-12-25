@@ -2,13 +2,13 @@
 
 import { ArrowLeft, LogOut } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { LocaleToggle } from "@/components/layout/LocaleToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { logoutUser } from "@/lib/auth/client";
-import { setAuthSession, useAuthSession } from "@/lib/client/authSession";
+import { reloadForAccountChange } from "@/lib/client/accountNavigation";
+import { useAuthSession } from "@/lib/client/authSession";
 import { useDraftStatus } from "@/lib/client/drafts";
 import { cn } from "@/lib/client/format";
 import { tx, useLocale } from "@/lib/client/locale";
@@ -68,7 +68,6 @@ export function PlanningPanel({
 }
 
 function PlanningTopBar({ mode }: { mode: PlanningMode }) {
-  const router = useRouter();
   const { locale } = useLocale();
   const [loggingOut, setLoggingOut] = useState(false);
   const draftState = useDraftStatus();
@@ -83,11 +82,9 @@ function PlanningTopBar({ mode }: { mode: PlanningMode }) {
     try {
       await logoutUser();
     } catch {
-      // Keep logout usable as a local action when the auth backend is unavailable.
+      // Ignore logout errors if the auth backend is unavailable
     } finally {
-      setAuthSession({ status: "unauthenticated", user: null });
-      setLoggingOut(false);
-      router.push("/");
+      reloadForAccountChange("/");
     }
   }
 

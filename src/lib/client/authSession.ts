@@ -35,12 +35,6 @@ function getServerSnapshot(): SessionCheckResult | undefined {
   return undefined;
 }
 
-export function setAuthSession(session: SessionCheckResult | undefined) {
-  sessionState = session;
-  loadedAt = session ? Date.now() : 0;
-  emit();
-}
-
 export function refreshAuthSession(force = false) {
   if (typeof window === "undefined") return;
   if (inflight) return;

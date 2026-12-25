@@ -3,13 +3,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { loginUser, registerUser, resolvePostLoginPath, sanitizeNextPath } from "@/lib/auth/client";
 import { ApiClientError } from "@/lib/client/api";
-import { setAuthSession } from "@/lib/client/authSession";
+import { reloadForAccountChange } from "@/lib/client/accountNavigation";
 import { tx, useLocale } from "@/lib/client/locale";
 
 type LoginFormValues = { email: string; password: string };
@@ -20,7 +20,6 @@ type AuthFormCardProps = {
 };
 
 export function AuthFormCard({ mode }: AuthFormCardProps) {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const { locale } = useLocale();
 
@@ -90,20 +89,21 @@ export function AuthFormCard({ mode }: AuthFormCardProps) {
     setServerError(null);
     setSubmitting(true);
     try {
-      const response = isRegister
-        ? await registerUser({
-            name: values.name,
-            email: values.email,
-            password: values.password,
-          })
-        : await loginUser({
-            email: (values as LoginFormValues).email,
-            password: (values as LoginFormValues).password,
-          });
+      if (isRegister) {
+        await registerUser({
+          name: values.name,
+          email: values.email,
+          password: values.password,
+        });
+      } else {
+        await loginUser({
+          email: (values as LoginFormValues).email,
+          password: (values as LoginFormValues).password,
+        });
+      }
 
-      setAuthSession({ status: "authenticated", user: response.user });
       const target = await resolvePostLoginPath(nextParam);
-      router.push(target);
+      reloadForAccountChange(target);
     } catch (err) {
       if (err instanceof ApiClientError) {
         setServerError(err.message);

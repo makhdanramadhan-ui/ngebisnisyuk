@@ -32,6 +32,14 @@ export function AuthGuard({ children, loadingFallback }: AuthGuardProps) {
     }
   }, [data, pathname, router]);
 
+  useEffect(() => {
+    function reloadRestoredPage(event: PageTransitionEvent) {
+      if (event.persisted) window.location.reload();
+    }
+    window.addEventListener("pageshow", reloadRestoredPage);
+    return () => window.removeEventListener("pageshow", reloadRestoredPage);
+  }, []);
+
   if (isLoading) {
     return loadingFallback ?? (
       <main className="mx-auto flex min-h-[60vh] max-w-[1360px] flex-col items-center justify-center gap-3 px-4 text-sm text-muted">

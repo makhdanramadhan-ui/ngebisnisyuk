@@ -3,11 +3,11 @@
 import dynamic from "next/dynamic";
 import { ArrowLeft, LayoutDashboard, Layers, LogOut, Menu, Plus, User, X } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useState, ViewTransition, type MouseEvent } from "react";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { logoutUser } from "@/lib/auth/client";
-import { setAuthSession, useAuthSession } from "@/lib/client/authSession";
+import { reloadForAccountChange } from "@/lib/client/accountNavigation";
+import { useAuthSession } from "@/lib/client/authSession";
 import { tx, useLocale } from "@/lib/client/locale";
 import { consumePendingSection, scrollToSection } from "@/lib/client/scroll";
 import { LocaleToggle } from "./LocaleToggle";
@@ -41,7 +41,6 @@ function handleSectionClick(event: MouseEvent<HTMLAnchorElement>, id: string) {
 }
 
 export function Navbar({ variant = "landing" }: NavbarProps) {
-  const router = useRouter();
   const { locale } = useLocale();
   const [loggingOut, setLoggingOut] = useState(false);
   const [overHero, setOverHero] = useState(variant === "landing");
@@ -71,10 +70,7 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
     } catch {
       // Ignore logout errors if backend auth is not deployed yet
     } finally {
-      setAuthSession({ status: "unauthenticated", user: null });
-      setLoggingOut(false);
-      setMobileMenuOpen(false);
-      router.push("/");
+      reloadForAccountChange("/");
     }
   }
 
