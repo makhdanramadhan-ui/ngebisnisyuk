@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { closeSync, fstatSync, openSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { ceilWithPrecision } from "@/lib/finance/rounding";
 import {
   OnlineAnalyzeInputSchema,
   OnlineBepInputSchema,
@@ -183,10 +184,6 @@ function median(values: number[]): number {
 
 function clamp(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, val));
-}
-
-function ceilWithPrecision(value: number): number {
-  return Math.ceil(Number(value.toFixed(9)));
 }
 
 export function scoreOnlineBusiness(params: {

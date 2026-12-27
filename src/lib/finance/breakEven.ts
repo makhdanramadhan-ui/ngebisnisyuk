@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ceilWithPrecision } from "./rounding";
 
 export const BreakEvenInputSchema = z.object({
   modalAwal: z.number().finite().positive("Modal awal harus lebih dari 0"),
@@ -28,10 +29,6 @@ export type BreakEvenResult = {
   unitImpasPerBulan: number | null;
   status: BreakEvenStatus;
 };
-
-function ceilWithPrecision(value: number): number {
-  return Math.ceil(Number(value.toFixed(9)));
-}
 
 export function computeBreakEven(rawInput: BreakEvenInput): BreakEvenResult {
   const input = BreakEvenInputSchema.parse(rawInput);

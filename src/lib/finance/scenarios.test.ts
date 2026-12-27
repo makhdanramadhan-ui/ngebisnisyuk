@@ -20,7 +20,7 @@ describe("computeScenarioTiers", () => {
     expect(tiers[1].id).toBe("base");
     expect(tiers[1].isLoss).toBe(false);
     expect(tiers[1].monthlyNetProfit).toBe(660_000);
-    expect(tiers[1].bepMonths).toBe(22.7);
+    expect(tiers[1].bepMonths).toBe(22.8);
 
     expect(tiers[2].id).toBe("optimistic");
     expect(tiers[2].isLoss).toBe(false);

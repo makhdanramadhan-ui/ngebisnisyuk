@@ -2,6 +2,7 @@ import { CATEGORY_META } from "@/lib/client/constants";
 import { formatCompactIdr } from "@/lib/client/format";
 import type { Locale } from "@/lib/client/locale";
 import type { BreakEvenInput } from "@/lib/finance/breakEven";
+import { paybackMonths } from "@/lib/finance/rounding";
 import type { OnlineAnalysisResult, OnlineCompetitor } from "@/lib/online/types";
 import type { CategoryScoreResult, ScoringResult } from "@/lib/scoring/types";
 import { DASHBOARD_CHART_COLORS } from "./dashboardPalette";
@@ -95,7 +96,7 @@ export function buildCumulativeCashflowSeries(params: {
     });
   }
 
-  const bepMonth = targetNet > 0 && modal > 0 ? Math.round((modal / targetNet) * 10) / 10 : null;
+  const bepMonth = paybackMonths(modal, targetNet);
 
   return {
     points,

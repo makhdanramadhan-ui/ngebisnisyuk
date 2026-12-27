@@ -1,3 +1,5 @@
+import { paybackMonths } from "./rounding";
+
 export type ScenarioTier = {
   id: "pessimistic" | "base" | "optimistic";
   factor: number;
@@ -41,10 +43,7 @@ export function computeScenarioTiers(params: {
     const monthlyRevenue = Math.round(monthlyUnits * params.sellingPrice);
     const monthlyCost = Math.round(monthlyUnits * totalUnitCost + params.fixedMonthlyCost);
     const monthlyNetProfit = monthlyRevenue - monthlyCost;
-    const bepMonths =
-      monthlyNetProfit > 0 && params.initialCapital > 0
-        ? Math.round((params.initialCapital / monthlyNetProfit) * 10) / 10
-        : null;
+    const bepMonths = paybackMonths(params.initialCapital, monthlyNetProfit);
 
     return {
       id,
