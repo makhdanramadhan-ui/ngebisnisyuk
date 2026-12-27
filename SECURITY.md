@@ -50,11 +50,11 @@ Penelitian yang dilakukan dengan niat baik dan menghormati privasi akan ditangan
 
 ## Penanganan
 
-Repo ini dikelola secara best effort tanpa SLA. Laporan akan ditinjau, dampaknya diverifikasi, lalu perbaikan dan pengungkapan yang wajar dilakukan sesuai risiko. Kredit dapat diberikan jika pelapor menginginkan.
+Setiap laporan akan ditinjau, dampaknya diverifikasi, lalu perbaikan dan pengungkapan yang wajar dilakukan sesuai risiko. Kredit dapat diberikan jika pelapor menginginkan.
 
 ## Kontrol Keamanan Saat Ini
 
 - CI, CodeQL, Gitleaks, Dependency Review, Dependabot, audit dependensi, dan SBOM tersedia melalui GitHub Actions.
 - Regression test keamanan dijalankan dengan `npm test`.
 - Header keamanan dan CSP dikonfigurasi di `next.config.ts`; Production memakai `CSP_ENFORCE=true` (enforced), sedangkan lokal default Report-Only.
-- Remaining risk dan batasan kontrol didokumentasikan di `docs/THREAT_MODEL.md`.
+- Ancaman dan perlindungan aplikasi didokumentasikan di `docs/SECURITY_DESIGN.md`.

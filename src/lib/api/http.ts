@@ -41,6 +41,9 @@ export function handleApiError(error: unknown): NextResponse {
     );
   }
 
-  const message = error instanceof Error ? error.message : "Internal server error";
-  return NextResponse.json({ error: message }, { status: 500 });
+  console.error("Unhandled API error", error);
+  return NextResponse.json(
+    { error: "Terjadi kesalahan pada server. Silakan coba lagi." },
+    { status: 500 },
+  );
 }

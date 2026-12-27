@@ -2,11 +2,20 @@
 
 **Cek persaingan sebelum buka usaha.**
 
-Ngebisnisyuk! membantu calon pelaku UMKM di Indonesia menilai lokasi usaha atau menentukan harga jual produk daring sebelum mengeluarkan modal.
+Ngebisnisyuk! menggabungkan peta pesaing, simulasi keuangan, daftar periksa izin, dan Asisten AI dalam satu aplikasi. Calon pelaku UMKM di Indonesia dapat menilai lokasi dan harga jual sebelum mengeluarkan modal.
 
 _IT Competition 2026 — Cabang Web Development_
 
-[**Buka aplikasi**](https://ngebisnisyuk.vercel.app/) · [Dokumentasi API](docs/API.md) · [Model ancaman](docs/THREAT_MODEL.md)
+[**Buka aplikasi**](https://ngebisnisyuk.vercel.app/) · [Dokumentasi API](docs/API.md) · [Rancangan keamanan](docs/SECURITY_DESIGN.md)
+
+## Keunggulan
+
+- **Dua model usaha dalam satu akun.** Pengguna dapat merencanakan toko fisik berdasarkan lokasi dan toko daring di Shopee atau Tokopedia.
+- **32 kategori usaha fisik.** Setiap lokasi mendapat skor 0 sampai 100 dari perbandingan sumber permintaan dan jumlah pesaing.
+- **281 sampel produk dalam 20 kelompok.** Penjual dapat membandingkan harga dan melihat margin setelah komisi, iklan, serta kemasan.
+- **Perhitungan terbuka.** Rumus aplikasi menghitung skor, titik impas, dan arus kas 12 bulan. Asisten AI menjelaskan hasilnya berdasarkan rencana pengguna.
+- **Laporan siap dibagikan.** Pengguna dapat mengunduh PDF dalam bahasa Indonesia atau Inggris dan membagikan tautan baca-saja.
+- **Keamanan diuji otomatis.** Lima alur GitHub Actions memeriksa kode, dependensi, kredensial, dan aplikasi produksi.
 
 ## Memilih mode usaha
 
@@ -19,10 +28,10 @@ Buka `/planning` untuk membuat rencana atau `/dashboard` untuk meninjau rencana 
 
 ### Cara membaca hasil
 
-- **Lokasi usaha.** Aplikasi membandingkan sumber permintaan di sekitar lokasi, seperti sekolah dan kantor, dengan jumlah pesaing. Aplikasi menyimpan hasil pencarian Overpass selama tujuh hari. Gunakan skor untuk memilih lokasi yang perlu disurvei langsung.
-- **Penjualan daring.** Aplikasi memakai [data acuan 20 kategori produk](data/online-benchmarks.json). SerpAPI dapat melengkapi data saat kategori belum memiliki sampel atau saat diminta melalui API. Saat data pesaing kosong, margin tetap tersedia dan skor peluang tidak ditampilkan.
-- **Simulasi keuangan.** Pengguna memasukkan asumsi penjualan harian. Simulator menghitung jumlah unit yang perlu terjual untuk menutup biaya tetap. Waktu balik modal dihitung saat laba bulanan positif.
-- **Saran AI.** Modul perhitungan menghasilkan skor dan proyeksi. Asisten AI membaca hasil tersebut untuk menjelaskan risiko dan menyarankan langkah berikutnya.
+- **Lokasi usaha.** Aplikasi membandingkan sumber permintaan di sekitar lokasi, seperti sekolah dan kantor, dengan jumlah pesaing. Aplikasi menyimpan hasil pencarian Overpass selama tujuh hari. Skor membantu pengguna memprioritaskan lokasi terbaik untuk disurvei.
+- **Penjualan daring.** Aplikasi memakai [data acuan 20 kategori produk](data/online-benchmarks.json). Pencarian produk khusus melalui SerpAPI memperluas perbandingan ke produk di luar kategori tersebut.
+- **Simulasi keuangan.** Pengguna memasukkan asumsi penjualan harian. Simulator menghitung jumlah unit yang perlu terjual untuk menutup biaya tetap. Hasilnya mencakup laba bulanan, waktu balik modal, dan tiga skenario penjualan.
+- **Saran AI.** Modul perhitungan menghasilkan skor dan proyeksi. Asisten AI membaca hasil tersebut untuk menyusun strategi dan menyarankan langkah berikutnya.
 
 ## Tech stack
 
