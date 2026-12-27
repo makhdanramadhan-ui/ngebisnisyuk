@@ -26,6 +26,22 @@ describe("computeScenarioTiers", () => {
     expect(tiers[2].isLoss).toBe(false);
     expect(tiers[2].monthlyNetProfit).toBeGreaterThan(tiers[1].monthlyNetProfit);
   });
+
+  it("deducts marketplace fees and ads from every tier", () => {
+    const tiers = computeScenarioTiers({
+      initialCapital: 4_500_000,
+      sellingPrice: 40_000,
+      unitVariableCost: 20_000,
+      fixedMonthlyCost: 1_500_000,
+      dailyUnits: 10,
+      openDaysPerMonth: 25,
+      feeAndAdsPct: 12.5,
+    });
+
+    expect(tiers.map((tier) => tier.dailyUnits)).toEqual([6, 10, 14]);
+    expect(tiers.map((tier) => tier.monthlyNetProfit)).toEqual([750_000, 2_250_000, 3_750_000]);
+    expect(tiers[1].bepMonths).toBe(2);
+  });
 });
 
 describe("computePricingTiers", () => {

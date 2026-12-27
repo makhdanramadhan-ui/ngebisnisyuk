@@ -24,19 +24,22 @@ export function computeScenarioTiers(params: {
   fixedMonthlyCost: number;
   dailyUnits: number;
   openDaysPerMonth: number;
+  feeAndAdsPct?: number;
 }): ScenarioTier[] {
   const days = Math.max(1, Math.round(params.openDaysPerMonth));
+  const totalUnitCost =
+    params.unitVariableCost + (params.sellingPrice * (params.feeAndAdsPct ?? 0)) / 100;
   const tiers: Array<{ id: ScenarioTier["id"]; factor: number }> = [
-    { id: "pessimistic", factor: 0.65 },
+    { id: "pessimistic", factor: 0.6 },
     { id: "base", factor: 1.0 },
-    { id: "optimistic", factor: 1.35 },
+    { id: "optimistic", factor: 1.4 },
   ];
 
   return tiers.map(({ id, factor }) => {
     const dailyUnits = Math.max(0, Math.round(params.dailyUnits * factor));
     const monthlyUnits = dailyUnits * days;
     const monthlyRevenue = Math.round(monthlyUnits * params.sellingPrice);
-    const monthlyCost = Math.round(monthlyUnits * params.unitVariableCost + params.fixedMonthlyCost);
+    const monthlyCost = Math.round(monthlyUnits * totalUnitCost + params.fixedMonthlyCost);
     const monthlyNetProfit = monthlyRevenue - monthlyCost;
     const bepMonths =
       monthlyNetProfit > 0 && params.initialCapital > 0

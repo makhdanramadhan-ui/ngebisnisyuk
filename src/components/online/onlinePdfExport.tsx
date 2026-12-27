@@ -106,6 +106,7 @@ function OnlineReportPdfDocument({ data, locale }: { data: OnlinePdfData; locale
           fixedMonthlyCost: bepInput.biayaTetapBulanan ?? 0,
           dailyUnits: bepInput.penjualanPerHari ?? 0,
           openDaysPerMonth: bepInput.hariBukaPerBulan ?? 30,
+          feeAndAdsPct: analysis.marketplaceFeePct + analysis.adsPct,
         })
       : null;
 

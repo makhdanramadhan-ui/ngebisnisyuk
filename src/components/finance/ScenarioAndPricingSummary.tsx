@@ -33,6 +33,7 @@ export function ScenarioAndPricingSummary({
     fixedMonthlyCost,
     dailyUnits,
     openDaysPerMonth,
+    feeAndAdsPct,
   });
 
   const pricing = computePricingTiers({
@@ -44,9 +45,9 @@ export function ScenarioAndPricingSummary({
   });
 
   const scenarioLabels = {
-    pessimistic: tx(locale, "Pesimis (65%)", "Pessimistic (65%)"),
+    pessimistic: tx(locale, "Pesimis (60%)", "Pessimistic (60%)"),
     base: tx(locale, "Basis (100%)", "Base (100%)"),
-    optimistic: tx(locale, "Optimis (135%)", "Optimistic (135%)"),
+    optimistic: tx(locale, "Optimis (140%)", "Optimistic (140%)"),
   };
 
   return (
