@@ -37,7 +37,7 @@ export const LANDING_TESTIMONIALS: Record<TestimonialEntry["slot"], TestimonialE
   "founder-akhdan": {
     id: "founder-akhdan",
     slot: "founder-akhdan",
-    name: "Muhammad Akhdan Ramadhan",
+    name: "Muhamad Akhdan Ramadhan",
     role: {
       id: "Founder",
       en: "Founder",
