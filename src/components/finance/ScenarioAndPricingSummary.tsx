@@ -86,13 +86,13 @@ export function ScenarioAndPricingSummary({
             </div>
             <p
               className={cn(
-                "mt-1.5 font-mono text-sm font-semibold tabular-nums",
+                "mt-1.5 whitespace-nowrap font-mono text-xs font-semibold tabular-nums",
                 tier.isLoss ? "text-danger" : "text-success",
               )}
             >
               {formatRupiah(tier.monthlyNetProfit, locale)}
-              <span className="text-[10px] font-normal text-muted">
-                /{tx(locale, "bln", "mo")}
+              <span className="block text-[10px] font-normal text-muted">
+                {tx(locale, "per bulan", "per month")}
               </span>
             </p>
             <p className="mt-1 text-[10px] text-muted">
